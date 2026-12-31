@@ -955,8 +955,8 @@ describe('the parts of a step (frictionByCell)', () => {
   /** The eddy viscosity of which one step of 1/60 s over 1 m bears `share` times the old limit. */
   const eddy = (share: number) => (share * 0.2) / STEP;
   /** Rows 3.9 m deep and columns 1 m wide, as at the Canyon tank's seaward end, 7.9 m deep; the zone over the first 60 m writes `target` over the water. */
-  const tank = (frictionByCell: boolean, target: (x: number, z: number, t: number, out: WaterTarget) => void = calmTarget) => {
-    const solver = new BoussinesqSolver({ nx: 24, xMin: 0, dx: 1, zEdges: uniformEdges(0, 195, 50), xBoundary: 'periodic' }, () => 7.9, { breaking: { onset: 0.35 }, frictionByCell });
+  const tank = (frictionByCell: boolean, target: (x: number, z: number, t: number, out: WaterTarget) => void = calmTarget, depth: (x: number, z: number) => number = () => 7.9) => {
+    const solver = new BoussinesqSolver({ nx: 24, xMin: 0, dx: 1, zEdges: uniformEdges(0, 195, 50), xBoundary: 'periodic' }, depth, { breaking: { onset: 0.35 }, frictionByCell });
     solver.addRelaxationZone({ weights: solver.zoneWeightsAlongZ(60, 0), target });
     return solver;
   };
@@ -1011,16 +1011,27 @@ describe('the parts of a step (frictionByCell)', () => {
       return solver.stepParts(STEP);
     };
     expect(asked(() => {})).toBe(1);
-    for (const beside of [1, -1, nx, -nx, nx + 1, nx - 1, 1 - nx, -1 - nx]) expect(asked(() => { solver.h[cell + beside] = 8.5; }), `${beside}`).toBe(2);
-    for (const further of [2, -2, 2 * nx, -2 * nx]) expect(asked(() => { solver.h[cell + further] = 8.5; }), `${further}`).toBe(1);
-    // Ten rows on, 8.5 m of water over a bed 7.9 m down, its surface rising at `share` of its onset, 0.35 √(g 7.9) m/s: the current slackens by twice that over two columns. Half as fast again is
-    // what the coming step may make of it: 1.2 times the onset, which gives 8.7 m²/s, or 1.5 times, which gives the most there is.
-    const rising = (share: number, column = 12) => () => { const far = 35 * nx + column; solver.h[far] = 8.5; solver.qx[column > 0 ? far - 1 : far + nx - 1] = 2 * share * 0.35 * Math.sqrt(GRAVITY * 7.9); };
-    for (const column of [12, 0]) {
-      expect(asked(rising(0.8, column))).toBe(1);
-      expect(asked(rising(1, column))).toBe(2);
-      expect(asked(rising(-1, column))).toBe(1);
-    }
+    // A hole in the bed, 3.5 m deeper than the 4.4 m all round, under a level surface: beside the white cell, and two cells from it.
+    const hole = (cells: number): number => {
+      const row = 25 + Math.round(cells / nx), column = 12 + cells - nx * Math.round(cells / nx), dug = tank(true, calmTarget, (x, z) => (Math.floor(z / 3.9) === row && Math.floor(x) === column ? 7.9 : 4.4));
+      for (let i = 0; i < dug.h.length; i += 1) dug.h[i] = 0.6 - dug.bed[i];
+      dug.breakingStrength[cell] = 0.5; dug.viscosity[cell] = eddy(1.1);
+      dug.adoptDeviceStep(0);
+      expect(dug.h[cell + cells]).toBeCloseTo(8.5, 9);
+      return dug.stepParts(STEP);
+    };
+    for (const beside of [1, -1, nx, -nx, nx + 1, nx - 1, 1 - nx, -1 - nx]) expect(hole(beside), `${beside}`).toBe(2);
+    for (const further of [2, -2, 2 * nx, -2 * nx]) expect(hole(further), `${further}`).toBe(1);
+    // Far from it the water deepens evenly to 8.5 m, over a bed 7.9 m down, and there the flow alone makes it rise, at `share` of its onset, 0.35 √(g 7.9) m/s, over eight rows. At 1.4 times the
+    // onset the friction it gives itself is too much for one part; well under it, or falling, it isn't.
+    const deepens = () => { for (let i = 0; i < solver.h.length; i += 1) { const on = Math.max(0, Math.min(1, (Math.floor(i / nx) - 27) / 12)); if (on > 0) solver.h[i] = 5 + 3.5 * on * on * (3 - 2 * on); } };
+    const rising = (share: number) => () => { deepens(); for (let i = 27 * nx; i < solver.h.length; i += 1) solver.qz[i] = share * 0.35 * Math.sqrt(GRAVITY * 7.9) * 3.9 * Math.max(0, Math.min(8, 48 - Math.floor(i / nx))); };
+    expect(asked(deepens)).toBe(1);
+    expect(asked(rising(0.6))).toBe(1);
+    expect(asked(rising(1.4))).toBe(2);
+    expect(asked(rising(-1.4))).toBe(1);
+    // Of its own accord water fills a trough, too: one column 1 m lower than those beside it, in the middle or where the columns wrap.
+    for (const column of [12, 0, 1, nx - 1]) expect(asked(() => { deepens(); for (const beside of [1, 2, nx - 1, nx - 2]) solver.h[44 * nx + ((column + beside) % nx)] += 1; }), `${column}`).toBe(2);
   });
 
   it('keeps its parts where the water\'s own speed asks for them, and never takes more than before', () => {
@@ -1031,17 +1042,13 @@ describe('the parts of a step (frictionByCell)', () => {
   });
 
   /**
-   * A bore on 1 m rows, `step` m high over `depth` - `step` m of water, its front `wide` m long, its water at `speed` m/s; `led`: the water behind it slackens to nothing over four rows. For each
-   * sixtieth of a second: the parts the old rule asks for, those it takes, and the largest sum of Courant x + Courant z + 2 x friction in it with the friction it worked out for itself (none: every
-   * cell's friction stayed within the old limit).
+   * `steps` sixtieths of a second of a sea 8 x 20 m on 1 m cells: for each the parts the old rule asks for, those it takes, and the largest sum of Courant x + Courant z + 2 x friction in it with the
+   * friction it worked out for itself (none: every cell's friction stayed within the old limit). `elsewhere`: the friction, m²/s, of white water in the rest of a larger sea in the step before.
    */
-  const bore = ({ depth, step, wide, speed, onset, led = false }: { depth: number; step: number; wide: number; speed: number; onset: number; led?: boolean }, steps: number) => {
-    const still = depth - step, solver = new BoussinesqSolver({ nx: 8, xMin: 0, dx: 1, zEdges: uniformEdges(0, 20, 20), xBoundary: 'periodic' }, () => still, { breaking: { onset }, frictionByCell: true, sharpCrests: true });
-    for (let i = 0; i < solver.h.length; i += 1) {
-      const row = i >> 3, behind = Math.max(0, Math.min(1, (10 - row) / wide));
-      solver.h[i] = still + behind * step;
-      solver.qz[i] = solver.h[i] * behind * speed * (led ? [1, 0, 0.3, 0.6][row] ?? 1 : 1);
-    }
+  const followed = (still: number, onset: number, water: (row: number) => { h: number; qz: number }, steps: number, elsewhere = 0) => {
+    const solver = new BoussinesqSolver({ nx: 8, xMin: 0, dx: 1, zEdges: uniformEdges(0, 20, 20), xBoundary: 'periodic' }, () => still, { breaking: { onset }, frictionByCell: true, sharpCrests: true });
+    for (let i = 0; i < solver.h.length; i += 1) ({ h: solver.h[i], qz: solver.qz[i] } = water(i >> 3));
+    solver.viscosityPeak = elsewhere;
     return Array.from({ length: steps }, () => {
       const asked = cflSubsteps(STEP, solver.maxStableStep()), taken = solver.stepParts(STEP), h = solver.h.slice(), qx = solver.qx.slice(), qz = solver.qz.slice();
       solver.step(STEP);
@@ -1053,31 +1060,70 @@ describe('the parts of a step (frictionByCell)', () => {
       return { asked, taken, sum };
     });
   };
+  /** How many steps went through in one part where the old rule asks for more; none of them may have passed the limit inside. */
+  const through = (steps: ReturnType<typeof followed>, name: string): number => steps.reduce((count, { asked, taken, sum }, k) => {
+    if (asked === 1 || taken > 1) return count;
+    expect(sum, `${name}, step ${k}`).toBeLessThanOrEqual(0.85);
+    return count + 1;
+  }, 0);
+  /** A bore `step` m high over `depth` - `step` m of water, its front `wide` m long, its water at `speed` m/s; `led`: the water behind it slackens to nothing over four rows. */
+  const bore = ({ depth, step, wide, speed, onset, led = false }: { depth: number; step: number; wide: number; speed: number; onset: number; led?: boolean }, steps: number) =>
+    followed(depth - step, onset, (row) => { const behind = Math.max(0, Math.min(1, (10 - row) / wide)), h = depth - step + behind * step; return { h, qz: h * behind * speed * (led ? [1, 0, 0.3, 0.6][row] ?? 1 : 1) }; }, steps);
+  /** White water at the seaward wall, which asks for two parts; far from it row 14 stands `lower` m under the two rows on either side, and their water runs away from it at `apart` m²/s, or towards it from the rows beyond at `further`. */
+  const trough = ({ lower, apart, further }: { lower: number; apart: number; further: number }, steps: number) =>
+    followed(4, 0.65, (row) => {
+      const side = row - 14;
+      if (Math.abs(side) <= 2) return { h: 8.3 + (side ? lower : 0), qz: Math.sign(side) * (Math.abs(side) === 1 ? apart : further) };
+      return { h: row < 5 ? 6 : row < 10 ? 6 + (row - 4) * 0.46 : 8.3, qz: row < 3 ? -9 : 0 };
+    }, steps);
 
   // Codex, 2026-12-31 (review-repairs-astra.md, finding 4): the parts were chosen by the friction of the part before, 0.78 in its fourth step; the step's own rise took row 8's viscosity from 7.6 to
   // 20.1 m²/s and its sum to 1.0005.
-  it('lets no step through whose own friction passes the limit where the old rule asks for two parts', () => {
+  // What a bore holds is how white water and the cells beside it count: it passes as well with the rise of all other cells left out, which the three tests after it catch.
+  it('lets no bore through whose own friction passes the limit where the old rule asks for two parts', () => {
     const fourth = bore({ depth: 7.6, step: 3.7, wide: 2, speed: 3, onset: 0.65, led: true }, 4)[3];
     expect(fourth.asked).toBe(2);
     expect(fourth.taken).toBe(2);
     let let1 = 0;
-    for (const onset of [0.2, 0.32, 0.65]) for (const depth of [6, 7, 7.6, 8.5]) for (const step of [1.5, 3.7]) for (const speed of [1.5, 3]) for (const wide of [1, 2, 4]) {
-      const steps = bore({ depth, step, wide, speed, onset }, 24);
-      steps.forEach(({ asked, taken, sum }, k) => {
-        if (asked === 1 || taken > 1) return;
-        let1 += 1;
-        expect(sum, `${JSON.stringify({ onset, depth, step, speed, wide })}, step ${k}`).toBeLessThanOrEqual(0.85);
-      });
-    }
+    for (const onset of [0.2, 0.32, 0.65]) for (const depth of [6, 7, 7.6, 8.5]) for (const step of [1.5, 3.7]) for (const speed of [1.5, 3]) for (const wide of [1, 2, 4]) let1 += through(bore({ depth, step, wide, speed, onset }, 24), JSON.stringify({ onset, depth, step, speed, wide }));
     // And it still lets many through.
-    expect(let1).toBeGreaterThan(150);
+    expect(let1).toBeGreaterThan(140);
+  });
+
+  // Codex, 2026-12-31 (cures-look, finding 3): the row was falling at 5.6 m/s by its flow, the step's own flux filled it at 5.7 m/s, and it turned white with a sum of 1.06 in a step taken in one part.
+  it('nor a trough that fills within the step, though its water runs apart when the parts are chosen', () => {
+    const second = trough({ lower: 1.2, apart: 6, further: -6 }, 2)[1];
+    expect(second.asked).toBe(2);
+    expect(second.taken).toBe(2);
+    let let1 = 0;
+    for (const lower of [0.1, 0.4, 0.8, 1.2, 1.6]) for (const apart of [-3, 0, 3, 6]) for (const further of [-6, 0, 6]) let1 += through(trough({ lower, apart, further }, 8), JSON.stringify({ lower, apart, further }));
+    expect(let1).toBeGreaterThan(20);
+  });
+
+  it('nor level water whose flow turns sharply from row to row', () => {
+    const jets = (flows: number[]) => followed(4, 0.65, (row) => ({ h: 9, qz: flows[row - 12] ?? 0 }), 1, 13)[0];
+    // In one part each would pass 1 (1.04 to 1.17): by its flow the row that turns white rises at 4.0 m/s, just under its onset; the step makes it 5.3 to 5.8.
+    for (const flows of [[0, -4, -8, -8, -10], [-4, -8, -8, -2, -7], [3, 3, -1, -5, -5], [0, 8, 9, 8, 3]]) expect(jets(flows), `${flows}`).toMatchObject({ asked: 2, taken: 2 });
+    for (const flows of [[0, 0, 0, 0, 0], [1, 2, 2, 1, 0], [-1, 0, 1, 2, 2]]) expect(jets(flows), `${flows}`).toMatchObject({ asked: 2, taken: 1, sum: 0 });
+  });
+
+  it('nor water that runs against a wall; what only runs along beside one costs nothing', () => {
+    // By its flow the wall's row rises at 6.0 m/s, 1.15 times its onset, and bears that; the step makes it 6.7, and its sum 1.1.
+    expect(followed(6.6, 0.65, () => ({ h: 9, qz: -6 }), 1, 13)[0]).toMatchObject({ asked: 2, taken: 2 });
+    // The first four rows of a Big wave at the Canyon tank's seaward wall (second 14 of Big 2, 31 December): row 1 rises at 1.1 m/s, a third of its onset.
+    const solver = tank(true), rows = [[9.27, 11.7], [9.1, 10.2], [8.85, 8.1], [8.56, 5.6], [8.25, 3.2], [7.9, 0]];
+    for (let i = 0; i < solver.h.length; i += 1) [solver.h[i], solver.qz[i]] = rows[Math.min(5, Math.floor(i / solver.nx))];
+    solver.viscosityPeak = eddy(1.1);
+    expect(cflSubsteps(STEP, solver.maxStableStep())).toBe(2);
+    expect(solver.stepParts(STEP)).toBe(1);
   });
 
   it('steps a Big swell past the seaward wall in one part, where its troughs asked for two, and no ripple grows there', () => {
     const swell = longWaveTarget(2, 14, 7.9);
     const run = (frictionByCell: boolean) => {
       const solver = tank(frictionByCell, swell);
-      solver.addRelaxationZone({ weights: solver.zoneWeightsAlongZ(120, 195), target: calmTarget });
+      // It dies away before it steepens towards breaking, which would ask for two parts by itself.
+      solver.addRelaxationZone({ weights: solver.zoneWeightsAlongZ(60, 120), target: calmTarget });
       // A ripple of up to 1 mm in every cell, from chance.
       let chance = 7;
       for (let i = 0; i < solver.h.length; i += 1) solver.h[i] += 1e-3 * ((chance = (Math.imul(chance, 1664525) + 1013904223) >>> 0) / 2 ** 31 - 1);

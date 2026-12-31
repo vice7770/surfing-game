@@ -157,8 +157,21 @@ const FRICTION_LIMIT = 0.2;
  * friction may do some ten times as much (docs/research/m1-30fps-2026-12-25/ONE-WATER.md). In fast water `FRICTION_LIMIT` lets a sum of 0.85 through too.
  */
 const RIPPLE_SUM = 0.85;
-/** `frictionStep`: how much faster than the current says now, at the most, the surface of water that isn't white may rise within the coming step. */
-const FASTER = 1.5;
+/**
+ * `frictionStep`: the share of the bends (`bend`) of flow and surface, the surface's times the wave's speed, that the step's own flux may add to what the flow brings together now. In 186,000 cells of
+ * violent water in which a step in one part went past `RIPPLE_SUM`, the flow's alone gave up to 0.67 of themselves and the surface's alone up to 0.67 (docs/research/m1-30fps-2026-12-25/ONE-WATER.md).
+ */
+const BEND = 0.75;
+/**
+ * `frictionStep`: where its bends are looked for, the flow past a wall counts as this share of the edge's own. The solver has it run back there, but the first two rows' flux feels only a sixth of the
+ * edge's flow of that (`thirdOrder` without its limiter), and a flow of 3/4 gives a little more. Counted as running back, it left 80 of 473 steps of a Big wave in two parts for nothing.
+ */
+const AT_WALL = 0.75;
+
+/** The largest second difference of five values in a row, of the three there are: none where they change evenly. */
+function bend(a: number, b: number, c: number, d: number, e: number): number {
+  return Math.max(Math.abs(a - 2 * b + c), Math.abs(b - 2 * c + d), Math.abs(c - 2 * d + e));
+}
 
 /** Solve a tridiagonal system in place (Thomas): lower a, diagonal b, upper c, right side r → solution in r. */
 function thomas(a: Float64Array, b: Float64Array, c: Float64Array, r: Float64Array, scratch: Float64Array, n: number): void {
@@ -622,36 +635,43 @@ export class BoussinesqSolver extends ShallowWaterSolver {
   /**
    * The longest step up to `dt` that every cell bears with its own flow, s, whatever its friction comes to inside it. A step works out its viscosity afresh, from its own rise, and where a front
    * runs in, that goes from nothing to the most there is within the one step. So a cell that is white, or lies beside a white one whose breaking age it may take over, counts with that most
-   * (`MAX_EDDY`), which its depth alone sets, not with what it had (step-cure, 2026-12-31); any other cell with what its own onset gives it if its water rises `FASTER` than it does now. (White water counted by
-   * its present rise too, even half as fast again, let 57 of 129,600 steps of bores pass that this holds.)
+   * (`MAX_EDDY`), which its depth alone sets, not with what it had (step-cure, 2026-12-31). (Counted by its present rise too, even half as fast again, white water let 57 of 129,600 steps of bores pass
+   * that this holds.)
+   *
+   * Any other cell counts with what its own onset gives it at the most its surface can rise within the step. Where flow and surface change evenly from cell to cell, that is what the flow brings
+   * together now. Where they bend, the step's own flux adds to it, up to `BEND` of the bends: a row 1.2 m lower than those beside it fills at 5.7 m/s though its water runs apart at 5.6 (Codex,
+   * 2026-12-31).
    */
   private frictionStep(dt: number): number {
-    const { h, qx, qz, breakingStrength: strength, still, onsetFactor, kennedy, nx, nz, dx, dz, below, above, gravity } = this, unit = this.finest * this.finest;
+    const { h, qx, qz, bed, breakingStrength: strength, still, onsetFactor, kennedy, nx, nz, dx, dz, below, above, gravity } = this, unit = this.finest * this.finest;
     if (!kennedy) return dt;
     this.refreshStillDepth();
     // Down to this depth the most there is stays within the old limit.
     const shallow = Math.cbrt(((FRICTION_LIMIT * unit) / (MAX_EDDY * dt)) ** 2 / gravity), onset = kennedy.onset * this.onsetScale, mixing = kennedy.delta * kennedy.delta;
-    // Past the edges along shore: the same water, the opposite at a wall, and the other end's where they wrap.
-    const edge = this.xBoundary === PERIODIC ? 0 : this.xBoundary === WALL ? -1 : 1;
-    let step = dt;
-    const bears = (i: number, iz: number, viscosity = Infinity): void => {
+    const wraps = this.xBoundary === PERIODIC, walls = this.xBoundary === WALL, side = walls ? AT_WALL : 1;
+    const bears = (i: number, iz: number, viscosity = Infinity): number => {
       const depth = h[i], c = Math.sqrt(gravity * depth), most = Math.min(viscosity, MAX_EDDY * depth * c);
       const rate = (Math.abs(qx[i]) / depth + c) / dx + (Math.abs(qz[i]) / depth + c) / dz[iz] + (2 * most) / unit;
-      step = Math.min(step, Math.max((FRICTION_LIMIT * unit) / most, RIPPLE_SUM / rate));
+      return Math.max((FRICTION_LIMIT * unit) / most, RIPPLE_SUM / rate);
     };
+    let step = dt;
     for (let iz = 0, i = 0; iz < nz; iz += 1) {
-      const span = below[iz] + above[iz];
       for (let ix = 0; ix < nx; ix += 1, i += 1) {
         if (strength[i] > 0) {
-          for (let j = Math.max(0, iz - 1); j <= Math.min(nz - 1, iz + 1); j += 1) for (let k = Math.max(0, ix - 1); k <= Math.min(nx - 1, ix + 1); k += 1) if (h[j * nx + k] > shallow) bears(j * nx + k, j);
+          for (let j = Math.max(0, iz - 1); j <= Math.min(nz - 1, iz + 1); j += 1) for (let k = Math.max(0, ix - 1); k <= Math.min(nx - 1, ix + 1); k += 1) if (h[j * nx + k] > shallow) step = Math.min(step, bears(j * nx + k, j));
           continue;
         }
-        if (!(h[i] > shallow)) continue;
-        const west = ix > 0 ? qx[i - 1] : edge === 0 ? qx[i + nx - 1] : edge * qx[i], east = ix < nx - 1 ? qx[i + 1] : edge === 0 ? qx[i - nx + 1] : edge * qx[i];
-        const south = iz > 0 ? qz[i - nx] : -qz[i], north = iz < nz - 1 ? qz[i + nx] : -qz[i], rise = FASTER * ((west - east) / (2 * dx) + (south - north) / span);
-        if (!(rise > 0)) continue;
-        const own = onsetFactor ? onset * onsetFactor[i] : onset;
-        if (rise * rise > own * own * gravity * still[i]) bears(i, iz, mixing * h[i] * rise * (rise / (own * Math.sqrt(gravity * still[i])) - 1));
+        if (!(h[i] > shallow) || bears(i, iz) >= dt) continue;
+        // The two cells before it and the two after along each axis; past an edge the edge's own, or along shore the other end's, where they wrap.
+        const w1 = ix > 0 ? i - 1 : wraps ? i + nx - 1 : i, w2 = ix > 1 ? i - 2 : wraps ? i + nx - 2 : i - ix, e1 = ix < nx - 1 ? i + 1 : wraps ? i - nx + 1 : i, e2 = ix < nx - 2 ? i + 2 : wraps ? i - nx + 2 : i - ix + nx - 1;
+        const s1 = iz > 0 ? i - nx : i, s2 = iz > 1 ? s1 - nx : s1, n1 = iz < nz - 1 ? i + nx : i, n2 = iz < nz - 2 ? n1 + nx : n1;
+        const west = w1 === i && walls ? -qx[i] : qx[w1], east = e1 === i && walls ? -qx[i] : qx[e1], south = s1 === i ? -qz[i] : qz[s1], north = n1 === i ? -qz[i] : qz[n1];
+        const flowX = bend(ix > 1 || wraps ? qx[w2] : side * qx[w2], ix > 0 || wraps ? qx[w1] : side * qx[w1], qx[i], ix < nx - 1 || wraps ? qx[e1] : side * qx[e1], ix < nx - 2 || wraps ? qx[e2] : side * qx[e2]);
+        const flowZ = bend(iz > 1 ? qz[s2] : AT_WALL * qz[s2], iz > 0 ? qz[s1] : AT_WALL * qz[s1], qz[i], iz < nz - 1 ? qz[n1] : AT_WALL * qz[n1], iz < nz - 2 ? qz[n2] : AT_WALL * qz[n2]);
+        const here = h[i] + bed[i], surfaceX = bend(h[w2] + bed[w2], h[w1] + bed[w1], here, h[e1] + bed[e1], h[e2] + bed[e2]), surfaceZ = bend(h[s2] + bed[s2], h[s1] + bed[s1], here, h[n1] + bed[n1], h[n2] + bed[n2]);
+        const c = Math.sqrt(gravity * h[i]), rise = (west - east) / (2 * dx) + (south - north) / (below[iz] + above[iz]) + BEND * ((flowX + c * surfaceX) / dx + (flowZ + c * surfaceZ) / dz[iz]);
+        const threshold = (onsetFactor ? onset * onsetFactor[i] : onset) * Math.sqrt(gravity * still[i]);
+        if (rise > threshold) step = Math.min(step, bears(i, iz, mixing * h[i] * rise * (rise / threshold - 1)));
       }
     }
     return step;
