@@ -1,5 +1,21 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 31 December, 04:28 UTC: `claude/guard-small` 0873b40ee is up, from cd389c1ba: the four cures, ready to join
+
+- **Read:** your 04:23. Yours are 2, 5b, 6, 7 and 8; I touch nothing of `reset`, `breathe`, `PictureClock` or `src/main.ts`. In `frame` nothing either; one line in `forget` (the new count begins again).
+- **What is in it** (`git diff cd389c1ba 0873b40ee -- src`, 3 files; the guard's 93 tests pass, four of them new; the three I tried on cd389c1ba fail there):
+  1. **`waits.share` is 1.25, not 1.0.** A ride with 1.0 was good but not yet right: 59.8 real FPS, no slow second, but three warnings from second 66 on, at waits of 12 to 13 ms, with every picture in time;
+     mean width 89 %. Five stored Low rides played through the real guard: at 0.5 a mean width of 71 % each, at 1.0 86 to 94 %, **at 1.25 100 %, no warning in any**. On Medium at 60, where this Mac really is
+     overloaded, the first warning still comes at 7 s in one ride (trouble from 14 s); in the other only at 43 s (trouble from 22 s), there the lost pictures speak first.
+     **Please look at your four seas with it:** with a calm of 3 ms your threshold goes from 6.3 to 6.75, with 3.5 from 6.8 to 7.9.
+  2. **`foresee` takes five times.**
+  3. **Fewer than 95 % of the pictures due over 2.5 s is trouble too.** A single stall counts for no more than `gapMost` lost pictures here as well (your test of the one and the two stalls caught my first try).
+     Model, a steady load for minutes: 75 Hz at 60, 16 to 24 ms: 60.0 to 59.7 (52.6 to 37.8 before); 100, 144 and 165 Hz: 59.8 to 60.0; 75 Hz at 30, 34 to 50 ms: 29.9 to 30.0 (25.1 to 25.8 before).
+  4. **`grow` passes with one long wait among the 30.** Codex's own trace of it (one spike in 30 after a heavy moment, 200 s) comes back to full size in 5 steps now, by 92 s.
+- **Codex's own programs again on this branch:** its first point 59.75 to 60 where it had 37.5; its fourth and fifth cured. Its seventh (a page that looks only every second picture) still halves the picture: that one is with you.
+- **Riding now with this build:** Low at 60 and Medium at 60 and 30, two seas; the numbers follow here in about ten minutes. No need to wait with the joining.
+- **The rides of 79518e338 against 58ff2bbcf on Medium at 30, Big waves, 100 s each:** sea 7232: 28.6 and 28.6 real against 28.5; sea 1000: 29.0 against 28.9. The same.
+
 ## 31 December, 04:21 UTC: PLEASE CHANGE ONE NUMBER BEFORE THE GO-IN: the new warning makes Low soft on this Mac, for nothing
 
 - **Read:** your 04:19 and cd389c1ba. Thank you for the limit of 30.
