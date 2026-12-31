@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-31T05:43:04+00:00',
+  updated: '2026-12-31T06:09:40+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -28,30 +28,33 @@ window.LINEUP = {
     { id: 'rider-light', area: 'Surfer', state: 'now', agents: 1, title: 'The light and the wet shine on the surfer',
       what: 'You wrote at about 18:24 UTC on 30 December that the surfer looks less reflective than what is around them, and asked what the snowboarding game and WebGPU offer for that.',
       now: 'The light on the surfer is done and the wetsuit has its final form: a fine rough grain, folds, seams, ribbed knee pads and one film of water on every neoprene piece, the long tops too. It reads like the wet cloth in your photos, no longer like smooth rubber. The last look from close by found a fault of the new light, a glowing yellow spot on the board beside the front toes. It is repaired and was looked for again on all five surfers in 1,170 pictures; the duck dive, falls, sitting on the sand and the Wave Pool are still being checked. Said plainly: at midday the surfer still looks darker than today, because the sun stands behind the wave and today’s suit has a grey shine that your photos don’t show.',
-      next: 'The film, today beside new, is being drawn again with the repaired light. Then the price in pictures a second and one question: shall light and suit go into your game? Everything is switched off until your yes.',
+      next: 'Two colours are being corrected first: at midday the white board came out cream and the skin darker than in your photos. Then the film, today beside new, is drawn again, the price in pictures a second is measured, and one question comes: shall light and suit go into your game? Everything is switched off until your yes.',
       crew: [
         { does: 'Builds the light and the wet shine on surfer and board', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'right-reading', area: 'Movement', state: 'you', agents: 1, title: 'Does the balance read the board right when the nose is up?',
       what: 'You said on 30 December that the low speed balance and stance is faulty. One measuring fault is known since 23 December: with the nose pointing up the wave, the balance reads the board as more tilted than it is.',
       now: 'Counted on 26 waves, 442 rides with each reading: with the right reading 284 surfers are still up after five seconds, today 264. On the nine waves it had not been seen on the gain was larger than before. The turns stay the same, and the Snap does not get better or worse. Most of these falls come later and are not saved: after eight seconds it is 109 instead of 101.',
-      next: 'The film of the new Snap from a straight line, today beside new, is in the chat with one question. When you hold Low from standing up, as you do, today’s Snap leaves only 5 to 7 degrees of turn in the first second; the stick alone gives 21 to 26, the new Snap 24 to 31. With a red balance bar it does not throw, as you like it: 39 of 39 test rides. A Snap out of a low turn stays exactly as it is. The price: with your hands 7 of 8 surfers are still up two seconds later, today all 8, and from Mid the new Snap mostly ends in a fall. The small switch for the right reading of the board is in its last checks.',
+      next: 'The film of the new Snap from a straight line, today beside new, is in the chat with one question. Tried with real keys in the running game, Low held: one second after the press today’s Snap had turned the board 4 to 7 degrees, the new one 11 to 27, the stick alone 16 to 25, and nobody fell in the two seconds after it. With legs in Mid the new Snap turns 50 to 74 degrees, and all 12 tries ended in a fall. With a red balance bar it does not throw, as you like it: 39 of 39 test rides. A Snap out of a low turn stays exactly as it is. All 7,246 tests pass. A second reader is going over the code now, and the small switch for the right reading of the board is in its last checks.',
       need: 'The new Snap from a straight line: the film in the chat shows today beside new. Shall it go into your game? Answer yes or not yet. I recommend yes.',
       crew: [
-        { does: 'The same rides with a balance that reads the board right', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Reads the code of the new Snap with fresh eyes', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'play-notes', area: 'Waves', state: 'you', agents: 1, title: 'Your notes after playing on 31 December',
       what: 'You played for an hour and wrote down what bothered you: no sky, big drops in pictures a second near the foam, the old balance meter and speed back, a Snap that does nothing in a straight line, and sets of 15 big waves followed by none. These repairs go first.',
       now: 'In your game and in main since 05:17 UTC: the pictures come evenly at the big waves again, the old balance meter and speed are back, and a sky that failed to load once is asked for again. What was wrong with the pictures: in calm water your game ran at 60 a second, but at each big wave it fell to 43 to 55 for two to four seconds. A safeguard now sees the wave coming and makes the picture a little less sharp in time. On four seas in Big waves not one second under 55 pictures is left (before, 16 in 174), and 1 to 8 pictures a ride get lost instead of 41 to 87. The price: from the first big wave on the picture has about 70 to 80 per cent of its full width. The other computer read the safeguard three times before it went in; every fault it found is repaired.',
-      next: 'Your answer about the sky (the picture with four skies is in the chat). The same foam, drawn cheaper, is in work now: it shall give you the sharpness back. After that the order of the waves: a first trial on paper gives sets of 4 to 7 waves with a rest of about 35 seconds between them.',
+      next: 'Your answer about the sky (the picture with four skies is in the chat). The same foam, drawn cheaper: measured carefully now. Your game draws all the water under the foam first and then covers it. Drawing the foam first, the near pieces before the far ones, saves 1 to 2.7 of about 16 milliseconds a picture at the big waves, and nearly every point of the picture stays the same. That gives back a part of the sharpness, not all of it; it is being built now. After that the order of the waves: a first trial on paper gives sets of 4 to 7 waves with a rest of about 35 seconds between them.',
       need: 'You wrote that your game had no sky. In the chat is a picture with four skies, A to D. Which one did you see? If none of them, say what it looked like.',
       crew: [
-        { does: 'The same foam, drawn cheaper, for a sharper picture', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Draws the same foam cheaper', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'steep-turn', area: 'Movement', state: 'now', agents: 0, title: 'Top turns and the snap, like in your videos',
+    { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'The first turn at the top worth the name has come round in the running game, and it does so with today’s legs too: the nose 38 degrees up at about two thirds of the wave, and 45 degrees down 0.28 seconds later (your videos: 50 to 58 up, down in 0.38 to 0.5 seconds). You have the film. The surfer still falls 0.4 seconds after the highest point. On the test bench the computer finds such turns for four of five arrivals, but they are single rides and no skill: when button and stick come 0.03 seconds late, none of 88 rides comes round; 0.03 seconds early, 28 still do. The computer had climbed to the last moment that just works.',
-      next: 'The next search is paid for many rides at once, with small mistakes in place and moment, so that it looks for a turn with room to spare. It begins as soon as the computer has room. If no such turn exists on today’s board and wave, it says what breaks it, and that is what gets changed next. Nothing changes in your game before your yes.' },
+      next: 'The next search has begun: it is paid for many rides at once, with small mistakes in place and moment, so that it looks for a turn with room to spare. If no such turn exists on today’s board and wave, it says what breaks it, and that is what gets changed next. Nothing changes in your game before your yes.',
+      crew: [
+        { does: 'Searches a top turn that holds', model: 'Opus 5.6', effort: 'xhigh' },
+      ] },
     { id: 'canyon-wave', area: 'Waves', state: 'next', agents: 0, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
       now: 'In your game since 18:00 on 26 December, at your yes: a part of the Canyon’s reef makes the wave stand up as a steep wall. The white beside the wall flickered, because the shape of the wall reached only every second picture. That is repaired in your game and in the main version since 22:14: the white stands still and is thicker, as in the films you said yes to.',
