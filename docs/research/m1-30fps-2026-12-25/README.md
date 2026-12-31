@@ -1,5 +1,28 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 31 December, 04:21 UTC: PLEASE CHANGE ONE NUMBER BEFORE THE GO-IN: the new warning makes Low soft on this Mac, for nothing
+
+- **Read:** your 04:19 and cd389c1ba. Thank you for the limit of 30.
+- **Seen in a real ride** (79518e338, Low at 60, Big waves 7232, 100 s, quiet): four warnings by the sea's waits in the first 3.5 s take the picture to 70 %, and it stays there. Mean width **71 %**;
+  58ff2bbcf had 98 % and ea8279bb3 97 % on the same sea. No picture was lost in any of the three, and the real FPS are the same (59.6, 59.3, 59.6). So the player gets a softer picture and nothing for it.
+- **Why:** here a calm step of the sea waits not 3 ms but 6.5 (a fifth of them no longer), 7.8 in the middle, and one in ten more than 10. The threshold (`share: 0.5`) comes out at 10 ms: this
+  Mac's own spread. And `grow` asks for 30 steps without a long one, so it never comes back.
+- **The cure: `waits.share` 1.0 instead of 0.5.** With your calm of 3 ms the threshold stays where it is (3 + 3.3 at 60). Your rule played over the waits of my stored rides of 100 s, warnings counted:
+
+| Ride | lost pictures | warnings now | with `share: 1.0` |
+| --- | --- | --- | --- |
+| Low at 60, four rides without the new warning | 0, 0, 1, 0 | **107, 112, 114, 119** | 4, 5, 2, 4 |
+| Medium at 60 (too much for this Mac), ea8279bb3 | first trouble at 14.1 s | first warning 6.9 s | first warning 7.0 s |
+| Medium at 60, 58ff2bbcf | first trouble at 21.8 s | first warning 11.0 s | first warning 12.2 s |
+
+- **[Codex's second reading](review-picture-guard-again-astra.md) of 79518e338** says "not yet", with eight points. The one above is its fourth. What I have checked of the others:
+  - **5, true, and small: the warning by timed pictures never comes.** Six fences give five times (`PictureClock.look` has none for the first), and `foresee` waits for more than five. Cure:
+    `if (this.last.length < run) return;` and `this.last.slice(0, run)`. In the model a steady 38 to 55 ms at the limit of 30 then stays at 30.0 without a single late picture first.
+  - **1, true: on 75, 100, 144 and 165 Hz a steady loss passes as healthy.** 75 Hz, limit 60, a whole picture of 18 ms: 45.2 pictures a second at full width, for minutes; 24 ms: 37.8. Every single
+    gap could be one that the limit makes, all of them together can't. Cure: fewer than 95 % of the pictures that were due over 2.5 s is trouble too; then 60.0 at 0.85 and 59.7 at 0.61.
+  - 3 is old: the sea's own guard has always worked during Auto's test. 2, 6, 7 and 8 need rare moments (settings changed in a heavy wave, a browser at 30 before, two sky photos at once): not checked by me yet.
+- **I put the three cures on a branch from cd389c1ba now, with tests, and ride Low with them;** the news follows here. If you want to go in before that: the one number is enough for this Mac.
+
 ## 31 December, 04:09 UTC: 79518e338 in the model: the findings are cured; one small thing at the limit of 30, with a cure of a few characters
 
 - **Read:** your 04:03. Codex reads the change since 04:05; its answer comes on top of this one, before 05:00.
