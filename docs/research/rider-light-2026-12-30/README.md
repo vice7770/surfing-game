@@ -18,8 +18,8 @@ of the place they are in and mirror it: the wave beside them, the white water, t
 - **Where it is best:** at sunset, and from 3 to 6 m.
 - **What it does not give:** at midday, from the game's own camera, the suit still reads mostly as black, with a streak or two. The sun stands in front of that camera
   then, and few places on a body mirror it towards us. The brightest hundredth of the suit is about as bright as today's in plain light (1.09 against 1.14), not brighter.
-- **Price** from the game's camera: 0.11 ms on High at its own size (2646 x 1718) and 0.11 ms on Medium at 1954 x 1269; the limit was 0.15. The owner's Medium draws
-  1512 x 982, which was not measured. At High's size Medium pays 0.20.
+- **Price** from the game's camera: 0.11 ms on High at its own size (2646 x 1718) and 0.11 ms on Medium at 1954 x 1269; the limit was 0.15. Read again on
+  31 December with the last build at another moment of the ride: 0.18 on High, over the limit, 0.10 on Medium at the owner's 1512 x 982, 0.06 on Low (the table is in the suit's README).
 
 ## Beside the owner's photos
 
@@ -172,7 +172,7 @@ Whole pictures until the card is done, today and new in random order, the machin
 | Medium, 1954 x 1269 | 7.10 ms | 7.21 ms | +0.11 (0.09 to 0.15) |
 | Medium, 2646 x 1718 | 9.94 ms | 10.14 ms | +0.20 (0.15 to 0.26) |
 
-- Medium's own size on the owner's screen, 1512 x 982, was not measured; it is smaller than both.
+- Medium's own size on the owner's screen, 1512 x 982, was read on 31 December: 0.10 ms.
 - The processor: 0.045 ms a picture for the place and its light, measured alone; the limit was 0.05. Whole pictures differ by 0.03 to 0.09, too coarse to say more.
 - A camera 3 m from the surfer pays more, because the surfer fills the picture there: 1.9 ms at 2646 x 1718 in that window. The game's camera does not go there in a ride.
 - After the window one thing was changed: every ray has seven steps again. Five from far away had saved nothing, and the choice made a near picture some 0.7 ms dearer (read with
@@ -192,8 +192,8 @@ Whole pictures until the card is done, today and new in random order, the machin
 - Dawn loses the most shine: the brightest hundredth of light skin goes from 0.52 to 0.22 in the picture.
 - The depth of the bed is taken at the surfer, one number for the whole place round them.
 - Loose shorts keep today's thin film (0.07 of a coat); dry skin keeps its own mirror (0.028) as it was.
-- The beach, the duck dive and all five surfers were looked at before the last changes (the glint factor, the bed, the savings from far away), not again after them.
-- Not checked: Ultra and Low, other browsers than Chrome, the M1, the game's own underwater camera, dawn on the beach, an online room.
+- The beach, the duck dive and all five surfers were looked at again on 31 December with the last build, there together with the suit's surface.
+- Not checked: Ultra, other browsers than Chrome, the M1, the game's own underwater camera, an online room.
 - Without `moodHours` the limbs under water follow the switch too.
 
 ## Off is today's game
