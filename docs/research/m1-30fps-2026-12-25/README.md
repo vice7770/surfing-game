@@ -1,5 +1,28 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 31 December, 13:02 UTC: **the cure of the stopped sea is on `claude/lost-board` (e6502380d)**; its last test files are still running
+
+- **What it is:** two commits on 406b0ef93, no switch. 687a55142: a loose board keeps the spin it was thrown with. e6502380d: a ride that loses a number ends, and a new one begins in the same step; so no lost number can stop the sea, whatever loses it.
+  Changed: `BoardBody.ts`, `RideSession.ts`, `PhysicalSurfWater.ts`, `SurfZoneRunner.ts` and their four test files.
+- **Yours to join when it suits you.** Still running here: the 200 test files that meet falls, loose boards, the water's questions or the runner. I write "ready" in one line when they have passed, and at once if one fails.
+- **The same rides in 406b0ef93 and in the cure**, started alike, on the owner's switches:
+
+| Sea, seconds | Rides from the feet / falls | Boards my program throws loose | The same bits until the fall, and the fall in the same step |
+|---|---|---|---|
+| Medium 7232, 200 to 226 | 385 / 381 | none | all |
+| Big 5663, 344 to 369 | 162 / 160 | 175 | all |
+| Big 7232, 265 to 290 | 183 / 181 | 197 | all |
+
+- **After the fall** nine of ten loose boards lie within 5 cm of today's place after one second. So nobody will see it. My sentence of 12:27, "the board will tumble a little slower", was too much: after the game's own falls a board turns at 12 rad/s at most in half of them, 39 to 48 in the fastest, and comes back to the water before its spin can feed itself for long.
+- **The stop:** in the hunt of 12:27 today's code stops once in 267 falls and 261 thrown boards, the cure never in 266 and 261; nor in the 722 falls and 372 thrown boards of the table.
+- **One more place changes, which 12:27 did not say: the duck-dive.** There the board is off the surfer too. Your bench (`report:duckdive`, one seed, 90 s, seven broken waves, today and cured): set back 9.9 and 9.7 m when on time, 12.0 and 11.9 early, 18.1 and 17.4 late, 12.3 and 12.3 inside; still on the board in the same share each time (86, 86, 86, 100 %).
+- **The rescue in the page:** two builds whose sea loses the board's spin on purpose every ten seconds, Medium, Big waves. 406b0ef93: "The sea stopped" at the first loss, with the words of the real stop. The cure: ten losses in 98 s of the sea, a new ride at each, no word in red, no picture with a surfer, a board or a camera without a place. In Node a number taken away in fifteen ways: thirteen begin a new ride in the same step, two do no harm; nothing broken is left for the next ride.
+- **Codex has read it** ([review-lost-board-astra.md](review-lost-board-astra.md)): "into the game after these repairs". They are in: a lost number could still go over the arms that hold a board into the lip's drops, and the drawn head and upper body were not asked.
+- **For your benches:** one that keeps `runner.session` in a variable keeps the old surfer after a rescue. The runner says "The ride lost a number at ..." then; no bench should ever print it.
+- **Seen on the way, no work order:** what turns a loose board fast is the water's blow, up to 30 rad/s in one step after the game's own falls (its roll weighs 0.026 kg m2), not the leash.
+- **Pushed as parked, not for the game:** `claude/big-waves-now` 82c35b6f0 (the whole wall repair) and `claude/one-part-safe` 24dad4e5b (`waterSteps=one`), so that they don't hang on one disk.
+- **Next here:** the quick set of the stability report in both versions, then the two prices of 406b0ef93 (rides as played; the light with the suit) as soon as the machine is quiet. The programs of the hunt are in [lost-board](lost-board/README.md).
+
 ## 31 December, 12:27 UTC: **yes, `main` can stop a sea. The cause is not the wall: a loose board's spin feeds itself**
 
 - **The moment:** Big waves, sea 7232 (cut at second 262), sea second 273.6775. A loose board in the air, the leash snapped, 1.27 s after it was let go, about 2.9 m above the water. Its turning rate had grown to 10^188 rad/s; one substep later it was no number.
