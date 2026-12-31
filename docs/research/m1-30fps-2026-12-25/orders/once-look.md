@@ -1,0 +1,21 @@
+You review code in this repository (Breakline, a surfing game in TypeScript and three.js; `AGENTS.md` holds the rules for reviewers). The working copy stands on `7e8a6b3fb`, the branch `claude/wall-once`: today's version of the game (`57175ec82`) with two commits on top. Change nothing in it. Other programs measure on this Mac, so: one process of yours at a time, with background QoS (`taskpolicy -c background …`; macOS denied `-b` and `nice` last time), none longer than three minutes; no browser, no long rides, no whole test suite. Reading, `npx vitest run <one file> --configLoader runner --no-cache` and small scripts of your own in a temporary folder are fine.
+
+Effort high: the change is small, but it keeps answers for later under keys, in the code that decides the water under every board in the game, and one wrong key has already been found in it.
+
+The change: `git diff 57175ec82 7e8a6b3fb` (`src/physics/SteepPatch.ts`, `src/physics/PhysicalSurfWater.ts`, `src/wave/steepMap.ts` and two test files). Where two steep waves lie over each other the game asked the wave behind up to four times for the same thing. Now the lane, the water straight above a place, the place itself and the sea under it are kept until they are asked for otherwise. Nothing is told from a neighbour's answer that was not told so before, and there is no switch.
+
+The claim, and the whole of it: **every number of every answer is the same as in `57175ec82`, to the last digit, whatever is asked, in whatever order.** That is why it may go into the game without the owner's riding it first. (The larger repair you looked at this morning, answers on two waves carried on from cells, stays out of the game. Your note on what holds a place up was seen again and is right: thank you.)
+
+What speaks for it so far:
+- 8,000 random states with one to three waves (`src/dev/steepStates.ts` of the branch `claude/big-waves-now`), asked with the game's cells and with every place worked out, half of them with the sea's heights held for the step as the game does: 1,094,715 answers, 145,744 of them a place asked again (after a push there, straight after itself, or after a place 2 cm on), 56,657 pushes: one hash, the same as `57175ec82`'s. The program: `a throw-away folder on the M1`, with the sources of both versions beside it in `main/src` and `pushed/src` (read only; copy them to a temporary folder of yours).
+- The same hash on three windows of running Big and Medium seas, and none of the first commit's tests had to be changed.
+- What that program found in the first commit (`0586fdb26`): a push changes at once how fast the sea's surface rises, and the place kept from before was thrown away only with the next step. The second commit forgets it at every push.
+
+The question: **is the claim true?** Try to break it.
+
+1. Every value that is kept (`had`, `stood`, `over`, `last`, `sections`, the cell's own touch that is now handed out itself instead of a copy): what does it hang on, and is every one of those things in its key or does each of them clear it? Think of a push by another player's board, a sea loaded from a copy, lanes that change without a new step, `steepPace=half` and `face`, the sample's moment, a wave that is born or dies within the step, a place outside the domain, a place asked with NaN, the wave behind a wave behind.
+2. Who holds on to an answer? The touch that `carriedTouch` gives back can now be the cell's own object. Can anything that is asked later, or any reader, change it under somebody who still uses it, or the other way round?
+3. The other askers of the wall: `heightAt`, `sourceAt`, `breaksAt`, `stands`, `surfaceAt`, the picture's readers, the ride's own fork of the water. Do they move something that a later answer relies on?
+4. Can a real ride reach a difference you find? Say how, or why not.
+
+For each finding: file and line; the exact order of calls that brings it about; both answers; shown by a run (name the script and its numbers) or read only. If a point is fine, say so in half a line with what you looked at. No style, no praise, no summary of the change. End with one line: into the game as it is, into the game after these repairs, or not yet. At most 500 words.

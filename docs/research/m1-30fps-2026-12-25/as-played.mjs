@@ -72,11 +72,11 @@ try {
     await sleep(250);
   }
   const played = await page.eval('(() => { const L = window.__played; L.begun = 0; return { rows: L.rows, left: L.left ?? 0, full: L.full, calls: L.calls, errors: L.errors, guard: globalThis.breaklinePictureGuard?.history ?? null, seaGuard: globalThis.breaklineSeaGuard?.level ?? null }; })()'); rides.release(); wake();
-  const last = played.rows.at(-1), since = played.rows.find((r) => r[5] === last[5]), stopped = last[0] - since[0] > 3000 ? { second: +((since[0] - played.rows[0][0]) / 1000).toFixed(1), sea: last[5] } : undefined;
+  const last = played.rows.at(-1), since = played.rows.find((r) => r[5] === last[5]), stopped = last[0] - since[0] > 3000 ? { second: +((since[0] - played.rows[0][0]) / 1000).toFixed(1), sea: last[5], broke: await page.eval('String(window.breaklineDiagnostics.mode.host.broke?.message ?? "")'), ride: await page.eval('(() => { const { ride, board } = window.breaklineDiagnostics.mode.host.snapshot.status; return JSON.stringify({ ride, board }, (key, value) => typeof value === "number" ? +value.toPrecision(6) : ArrayBuffer.isView(value) || (Array.isArray(value) && value.length > 12) ? undefined : value).slice(0, 4000); })()') } : undefined;
   writeFileSync(OUT, `${JSON.stringify({ arm: PRESET, wave: WAVE, waves: flags.waves ?? 'big', limit, add: flags.add ?? '', window: [width, height], stand: flags.stand, config, full: played.full, leftOut: played.left, calls: played.calls, guard: played.guard, seaGuard: played.seaGuard, loads, errors: played.errors, stopped, rows: played.rows })}\n`);
   const { rows } = played, span = (rows.at(-1)[0] - rows[0][0]) / 1000;
   console.log(`${PRESET}, ${JSON.stringify(config)}, ${span.toFixed(0)} s, ${(rows.length / span).toFixed(1)} pictures a second, ${played.left} left out, the page called ${played.calls.slice(0, 3).join(', ')} times in the first seconds, the full picture ${played.full} wide; beside it: ${loads.join(' / ').slice(0, 200)}`);
-  if (stopped) console.log(`THE SEA STOOD STILL from second ${stopped.second} on, at sea second ${stopped.sea}`);
+  if (stopped) console.log(`THE SEA STOOD STILL from second ${stopped.second} on, at sea second ${stopped.sea}: ${stopped.broke || 'no word of an error'}`);
   for (const said of played.errors) console.log(`SAID IN RED at ${said}`);
 } catch (error) { console.log('STOPPED', error.message); process.exitCode = 1; } finally { await page.close(); server.close?.(); rides.release(); wake(); }
 process.exit();

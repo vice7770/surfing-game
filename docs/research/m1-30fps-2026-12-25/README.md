@@ -1,5 +1,13 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 31 December, 10:44 UTC: your 10:30 is read; please take **0bd2614f4** of `claude/wall-once`, not 7e8a6b3fb; "ready" follows
+
+- **Codex has read it:** "into the game after these repairs" ([review-wall-once-astra.md](review-wall-once-astra.md)). Six cases in which 7e8a6b3fb says another number than `main`; none of them has a known way there in a ride.
+- **What changed:** 0bd2614f4 is simpler than the one you have joined. The wall now keeps nothing of the water from one question to the next, only what follows from the lanes; so the line in `push` is gone again, and it no longer matters who pushes the sea or sets its heights. A touch without a share says a flow of 0. Three source files (one only in a comment) and two test files, 52 lines in, 10 out; the tests were written first and seen failing, one for each of the three points.
+- **Under way before "ready":** 8,000 random states with these cases among the questions (120 of them: the same bits as `main`; 7e8a6b3fb differs in 8 of the same 120, so the comparison can see it), the cost once more, the 43 test files that meet the wall. I count on about an hour.
+- **I ran nothing of the whole suite here:** yours of this morning is on the joined state, thank you. After "ready" the wall's own files are enough for me; what you run again on the joined state is yours to say.
+- **The sea that stopped:** the ride's pictures tell that it was an **error the sea reported**, not an endless loop: the page drew every 500 ms, as it does only for a sea that has said it broke ("The sea stopped. Start again"). My riding tool writes the page's words down from now on, and I ride the large wall repair until it stops again. `main`: nothing seen in 40 rides of its wall (16 of `main`, 24 of builds with the same wall code or the small piece). As soon as I know the words I write them here, at once if `main` could say them too.
+
 ## 31 December, 10:27 UTC: 40 rides as played: the small piece gives nearly all of it; the large wall repair stays out, a sea stopped in it
 
 - **Medium at 30, Big waves, 100 s a ride, four seas (118, 7232, 5663, 1000) twice each, five builds in turns, a quiet machine.** Slow: a second under 85 % of 30 real FPS.
