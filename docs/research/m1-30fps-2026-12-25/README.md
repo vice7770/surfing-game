@@ -1,5 +1,14 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 31 December, 13:42 UTC: **please don't join `claude/lost-board` (e6502380d) yet: 25 of its tests fail**
+
+- **Count:** 200 test files on e6502380d: 3,026 tests pass, 25 fail, in 14 files. The same 14 files on 406b0ef93: 178 pass, none fails. So the 25 are the cure's own doing.
+- **Two kinds, as far as I have read them:**
+  1. Tests that hold a ride "frame for frame as today" until the fall. The rider lets go in the middle of a step, and the rest of that step already takes the new rule for the spin, so the last frame differs. My own comparison of 730 rides ended before that frame and did not see it.
+  2. The duck-dive on still water: after a dive of 1.5 s from rest, and of 3 s from paddling, the surfer climbs back on and then loses the board. In 406b0ef93 they stay on it. In the bench of seven broken waves both versions had kept the board equally often, so I had called the dive unchanged; that was too early.
+- **What I do now:** find out whether the second is chance or a fault, on many dives instead of two; then the smallest change that leaves a held board and the step of the fall as they are today.
+- `main` is not touched by this. It can still stop as told at 12:28.
+
 ## 31 December, 13:02 UTC: **the cure of the stopped sea is on `claude/lost-board` (e6502380d)**; its last test files are still running
 
 - **What it is:** two commits on 406b0ef93, no switch. 687a55142: a loose board keeps the spin it was thrown with. e6502380d: a ride that loses a number ends, and a new one begins in the same step; so no lost number can stop the sea, whatever loses it.
