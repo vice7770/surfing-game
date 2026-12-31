@@ -61,7 +61,8 @@ flat out vec2 fit;
 void main() {
   vec4 sums = vec4( 0.0 );
   for ( int k = 0; k < ${FOAM_LIVE_HEIGHT}; k ++ ) sums += texelFetch( foamSums, ivec2( 0, k ), 0 );
-  float mean = sums.y / max( 1e-12, sums.x ), wide = ${REACH.toFixed(1)} * sqrt( max( 1e-4, sums.z / max( 1e-12, sums.x ) - mean * mean ) );
+  // Held between a tenth of a metre and a kilometre: one broken number among the pieces may spoil the order of a picture, but it never loses a piece.
+  float mean = clamp( sums.y / max( 1e-12, sums.x ), -2.0, 7.0 ), wide = clamp( ${REACH.toFixed(1)} * sqrt( max( 0.0, sums.z / max( 1e-12, sums.x ) - mean * mean ) ), 0.02, 9.0 );
   fit = vec2( mean - wide, ${(SHELLS / 2).toFixed(1)} / wide );
   gl_Position = vec4( gl_VertexID == 1 ? 3.0 : - 1.0, gl_VertexID == 2 ? 3.0 : - 1.0, 0.0, 1.0 );
 }
