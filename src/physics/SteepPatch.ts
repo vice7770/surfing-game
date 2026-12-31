@@ -252,6 +252,8 @@ type Changes = typeof BOTH | typeof ALONG | typeof RISES;
 const HAND = 0.05;
 /** Further than this from the place it was worked out for nothing is carried on, m; and so high over the water nothing of it is felt, m. */
 const FAR = 0.35, DRY = 0.15;
+/** From this share of its shape on a wave has begun: under it, it lifts the water by a thousandth of its height at the most, and how that grows can't be told from there (`SteepPatch.lends`). */
+const BEGUN = 0.005;
 /** By how much the contact may turn within a hand's width as it goes over to the water straight above, and still be carried on (`goes`), rad. */
 const OVER = 0.0175;
 
@@ -503,9 +505,10 @@ export class SteepPatch {
   readonly lane = emptyLane();
   private readonly along = emptyLane();
   private readonly rate = emptyLane();
-  /** For a lane asked for in between, and its pace: nothing remembers what stands on these two. */
+  /** For a lane asked for in between, its pace, and how it runs along the shore: nothing remembers what stands on these. */
   private readonly own = emptyLane();
   private readonly ownRate = emptyLane();
+  private readonly ownAlong = emptyLane();
   private readonly curve = new SteepCurve();
   private readonly other = new SteepCurve();
   private readonly sea: SteepUnderPoint = { height: 0, slopeX: 0, slopeZ: 0, rate: 0 };
@@ -969,6 +972,29 @@ export class SteepPatch {
     }
     return u;
   }
+
+  /**
+   * Which waves have begun at x, `offset` s from the step's moment, as one number. What was found of the wall where that was one number can't be carried to where it is another. `begins`: whether it can be another one within `FAR` along the shore in this step.
+   */
+  standing(x: number, offset: number): number {
+    const { now, map, rates, dt, own, ownRate, ownAlong } = this;
+    let all = 0;
+    this.begins = false;
+    /** Whether `v`, that grows by `rate` a second and by `along` a metre, is over `edge`: 1 or 0. */
+    const over = (v: number, rate: number, along: number, edge: number): number => {
+      const far = FAR * Math.abs(along), first = v - dt * rate;
+      if (Math.min(v, first) - far <= edge && Math.max(v, first) + far > edge) this.begins = true;
+      return v + offset * rate > edge ? 1 : 0;
+    };
+    for (let slot = 0; slot < STEEP_SLOTS; slot += 1) {
+      all <<= 1;
+      if (!(now[slot * STEEP_SLOT_FLOATS + 1] > 0) || !map.laneAt(slot, x, own, ownAlong, rates, ownRate) || !(own.g > 0)) continue;
+      all += over(own.g, ownRate.g, ownAlong.g, BEGUN);
+    }
+    return all;
+  }
+  /** What `standing` said last: whether that changes near there within the step. */
+  begins = false;
 
   /** Whether anything of the wave in `slot` can reach the place z. */
   private reaches(slot: number, z: number): boolean {

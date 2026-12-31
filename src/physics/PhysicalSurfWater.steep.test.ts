@@ -126,9 +126,10 @@ describe("the steep face in the ride's own water", () => {
 });
 
 /**
- * A wave of 2 m with a face of 8.5 m: where its crest stands at x 0, how that slants, m for each metre along the shore, its share of the steep shape, its pace at x, m/s, and which lies on top.
+ * A wave of 2 m with a face of 8.5 m: where its crest stands at x 0, how that slants, m for each metre along the shore, its share of the steep shape (which may change with
+ * the time, s from now), its pace at x, m/s, and which lies on top.
  */
-interface Wave { zc?: number; slant?: number; share?: number; pace?: (x: number) => number; rank?: number }
+interface Wave { zc?: number; slant?: number; share?: number | ((time: number) => number); pace?: (x: number) => number; rank?: number }
 /** Some of them on 3 m of water, or `depth`, the first at z -90; `swell`: the sea under them has their heights too, and runs in with them. */
 function waves(all: Wave[], { cell, halfPace = false, facePace = false, swell = false, depth = 3 }: { cell: number; halfPace?: boolean; facePace?: boolean; swell?: boolean; depth?: number }): PhysicalSurfWater {
   const solver = new ShallowWaterSolver({ nx: 80, xMin: -40, dx: 1, zEdges: uniformEdges(-130, -50, 80), xBoundary: 'open' }, () => depth);
@@ -142,7 +143,7 @@ function waves(all: Wave[], { cell, halfPace = false, facePace = false, swell = 
       const head = n * STEEP_SLOT_FLOATS, wide = 25 * Math.abs(slant);
       data.set([-20, STEEP_LANES, zc - 10 - wide, zc + 20.5 + wide, 0, -1, n + 1, rank], head);
       for (let k = 0; k < STEEP_LANES; k += 1) {
-        const x = 2 * k - 20, lane = { ...emptyLane(), zc: zc + slant * x + pace(x) * time, c: pace(x), L: 8.5, m: 4, top: 2, low: 0, g: k < 3 || k > STEEP_LANES - 4 ? 0 : share };
+        const x = 2 * k - 20, lane = { ...emptyLane(), zc: zc + slant * x + pace(x) * time, c: pace(x), L: 8.5, m: 4, top: 2, low: 0, g: k < 3 || k > STEEP_LANES - 4 ? 0 : typeof share === 'number' ? share : share(time) };
         lane.d = steepForward(lane, 1);
         writeLane(data, head + STEEP_HEAD + k * STEEP_LANE_STRIDE, lane);
       }
@@ -207,6 +208,17 @@ describe('no answer of the cells and the strip is far from the place worked out 
       const { deep, tilt, water: flow } = off(water, 0.5, y, -86.56);
       expect(deep).toBeLessThan(1e-3); expect(tilt).toBeLessThan(0.1); expect(flow).toBeLessThan(0.02);
       expect(Math.abs(water.feltAt(0.5, y, -86.56, createWaterSample()).flowZ - before), `${impulse}, ${y}`).toBeGreaterThan(0.05);
+    }
+  });
+
+  it('where a wave begins within the step, over another or where there was none (29 mm, from over the water to under it)', () => {
+    for (const cell of [STEEP_CELL.riding, STEEP_CELL.fallen]) for (const behind of [[{ zc: -99 }], []]) {
+      const water = waves([{ share: (time) => 0.015 * (1 + 60 * time), rank: 1 }, ...behind], { cell });
+      water.steepGoesWith({ x: 0, y: 0, z: 6 });
+      water.setSampleTime(-1 / 60);
+      water.feltAt(0.01, 0.405, -94.605, createWaterSample());
+      water.setSampleTime(0);
+      near(off(water, 0.01, 0.405, -94.505));
     }
   });
 

@@ -167,7 +167,7 @@ export const STEEP_CELL = { riding: 0.07, fallen: 0.1 } as const;
 const STEEP_CELLS = 1024;
 
 /** One of them: which it is, in which step it was worked out, where and when, and what was found there. */
-interface SteepCell { step: number; i: number; j: number; k: number; x: number; y: number; z: number; time: number; found: boolean; slot: number; touch: SteepTouch }
+interface SteepCell { step: number; i: number; j: number; k: number; x: number; y: number; z: number; time: number; found: boolean; slot: number; touch: SteepTouch; standing: number; begins: boolean }
 
 export interface PhysicalSurfWaterOptions {
   poolWave?: SurfZoneSimulation['poolWave'];
@@ -808,14 +808,17 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
       n = (n + 1) & (STEEP_CELLS - 1);
       cell = steepCells[n];
     }
-    if (!cell) cell = steepCells[n] = { step: -1, i, j, k, x, y, z, time, found: false, slot: 0, touch: emptyTouch() };
+    if (!cell) cell = steepCells[n] = { step: -1, i, j, k, x, y, z, time, found: false, slot: 0, touch: emptyTouch(), standing: 0, begins: false };
     const { touch } = cell;
     const first = cell.step !== step;
     if (first) {
       cell.step = step; cell.i = i; cell.j = j; cell.k = k;
-      cell.x = x; cell.y = y; cell.z = z; cell.time = time;
-      cell.found = patch.touch(x, y, z, time, touch);
-      cell.slot = patch.slot;
+      this.steepBegins(cell, patch, x, y, z, time);
+    }
+    // Where a wave begins in this step: from there on it is another wall, also where there was none at all.
+    if (!first && cell.begins && patch.standing(x, time) !== cell.standing) {
+      if (time === cell.time) return patch.touch(x, y, z, time, out, true) ? out : undefined;
+      return this.steepBegins(cell, patch, x, y, z, time) ? touch : undefined;
     }
     if (!cell.found) return undefined;
     // At the wall's round shoulder, and where the nearest surface goes over from the wall to the top, nothing can be carried on (but for places well over the water): there the kept
@@ -829,6 +832,15 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     // Further off than the cell can answer for: worked out for itself, at the top on its strip.
     if ((touch.shoulder || touch.turns) && !touch.stacked && patch.touchTop(cell.slot, x, y, z, time, out)) return out;
     return patch.touch(x, y, z, time, out, true) ? out : undefined;
+  }
+  /** Works a cell out, at a place and moment: the first one asked of it, and a later one where it is another wall. */
+  private steepBegins(cell: SteepCell, patch: SteepPatch, x: number, y: number, z: number, time: number): boolean {
+    cell.x = x; cell.y = y; cell.z = z; cell.time = time;
+    cell.found = patch.touch(x, y, z, time, cell.touch);
+    cell.slot = patch.slot;
+    cell.standing = patch.standing(x, time);
+    cell.begins = patch.begins;
+    return cell.found;
   }
 
   /** The render nodes' surface at one of the sea's own places, with its tilt and how fast it rises. */
