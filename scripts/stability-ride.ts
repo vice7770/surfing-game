@@ -318,6 +318,8 @@ const RIDER_KEYS = [
   'turnHold',
   // The Snap in the rhythm of the turn (`?snapMove=rhythm`).
   'snapMove',
+  // And pressed on a straight line (`?snapLine=free|throw`).
+  'snapLine',
   // The surfer's own body while lying and getting up (`?lying=body`).
   'lying',
   // Climbing back on after a fall, dry only inside the board (`?climbWater=board`); the report's rides end at the fall.

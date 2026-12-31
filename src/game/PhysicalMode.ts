@@ -645,6 +645,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...turnHoldSwitch(),
     // `?snapMove=rhythm`: the Snap's button only says when, and the surfer turns with the balance they ride with otherwise, opt-in, to ride.
     ...snapMoveSwitch(),
+    // `?snapLine=free|throw`: pressed on a straight line the button takes no lean from the stick, or throws as well, opt-in, to test.
+    ...snapLineSwitch(),
     // `?backFoot=press`: the press of the back foot on a button (X and R5, Q), opt-in, to ride.
     ...backFootSwitch(),
     // `?railWet=on`: while a surfer stands on it, the water climbs the tilted bottom of the board, opt-in, to test.
@@ -2107,6 +2109,12 @@ export function quickHandsSwitch(search?: string): { quickHands?: 'off' | 'on' |
 export function snapMoveSwitch(search?: string): { snapMove?: 'rhythm' | 'light' | 'wall' } {
   const v = devParam('snapMove', search);
   return v === 'rhythm' || v === 'light' || v === 'wall' ? { snapMove: v } : {};
+}
+
+/** The `?snapLine=free|throw` dev switch (`SurfZoneConfig.snapLine`; `docs/research/stability/top-turn/README.md`): the Snap pressed on a straight line. Only these values, as written. Nothing without `?snapMove`. */
+export function snapLineSwitch(search?: string): { snapLine?: 'free' | 'throw' } {
+  const v = devParam('snapLine', search);
+  return v === 'free' || v === 'throw' ? { snapLine: v } : {};
 }
 
 /** The `?turnForce=on` dev switch (`SurfZoneConfig.turnForce`; `docs/research/stability/turn-force/README.md`): the stick says how tight the turn is and the surfer leans as far as its force asks. Only the one value, as written. Nothing without `?waterPicture=plan|face`. */
