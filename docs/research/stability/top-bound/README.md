@@ -62,6 +62,19 @@ Bench, recorded waves; the nine plans of each arrival as found, 26 rides each wi
 
 **Expected of the search (written 31 December, 07:01 UTC, before its first ride).** At the gate (40 generations, 13 new close rides, 7 whole or stop): arrival 2 passes with 8 or 9 whole and 2 or 3 good, arrival 8 stops at 5. At the end arrival 2 has 22 of 40 held-out rides whole and 8 good: it comes round, but mostly below 35 degrees.
 
+### Point 3: the search, and its gate (31 December, 09:02 UTC)
+
+Bench, recorded waves, 20 plans a generation, each on the same 13 new close rides (5,200 rides an arrival up to the gate). The 40 check rides are the same at every look and from starts that no generation used.
+
+| arrival 2, of 40 check rides | whole | good | nose of the whole ones, at height |
+| --- | --- | --- | --- |
+| after 10 generations | 29 | 2 | 27 at 0.49 |
+| 20 | 31 | 2 | 28 at 0.53 |
+| 30 | 35 | 2 | 27 at 0.50 |
+| 40 | 31 | 13 | 31 at 0.56 |
+
+**The gate, 13 new close rides: 7 whole, 5 good: it goes on.** Of 40 such rides (the 13 among them) 27 whole and 16 good. The plan is `found/hold-2.json`. Arrival 8 is still on its way to the gate.
+
 ## Step 0: the bench and the arrivals
 
 - Two rides of F3 and one of F4b (`../wall-glide/`, sections 23 and 24) ridden again: the same to the last digit. A turn of the new program (`tools/top.ts`) ridden by `flat.ts`: 234 steps, no number different. The same turn alone, among others, and ridden whole from the pop-up: the same ride.
