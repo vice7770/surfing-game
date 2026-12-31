@@ -1,0 +1,68 @@
+--- flat.ts
++++ flatJ.ts
+@@ -22,6 +22,7 @@
+ import { STEP, Player as Tape, optionsOf, seaOf, type Any } from '../../top-turn/tools/sea';
+ import { COLUMNS, rowOf } from '../../top-turn/tools/rows';
+ import { settle } from '../../top-turn/tools/settings';
++import { verdicts, type Verdicts } from '../../top-bound/tools/late';
+ import { Swimmer } from '../../top-turn/tools/swim';
+ import { RideSession } from '../../../../../src/physics/RideSession';
+ import { WaveFrameGauge } from '../../../../../src/physics/waveFrame';
+@@ -48,7 +49,7 @@
+ }
+ /** `WET=1`: how the board and the body lie in the water, m: of each point how deep it is straight under the surface (`..Down`) and to the nearest water surface (`..Near`), both + under water; the share of the bottom that is wet. Tail, middle and nose are on the board's middle line, `tailWave` and `tailBeach` the tail's two rails. */
+ const DEPTHS = ['tail', 'tailWave', 'tailBeach', 'middle', 'nose', 'hips', 'chest', 'head'] as const, WET = process.env.WET === '1' ? [...DEPTHS.flatMap((k) => [`${k}Down`, `${k}Near`]), 'bottomWet'] : [];
+-const SEEN = ['tiltNow', 'tiltThen', 'leanPut', 'offWater', 'softNow'] as const, COLS = [...COLUMNS, ...SEEN, ...WET], W = COLS.length, THROUGH = COLUMNS.indexOf('through');
++const SEEN = ['tiltNow', 'tiltThen', 'leanPut', 'offWater', 'softNow', 'dHips', 'dChest', 'dTail', 'past'] as const, COLS = [...COLUMNS, ...SEEN, ...WET], W = COLS.length, THROUGH = COLUMNS.indexOf('through');
+ /** PLACES (a file: wave to place to [m further along, m further in, s after the tape's begin at which the surfer is put there], `reef.ts` writes it) instead of STARTS. */
+ const places = E.PLACES ? JSON.parse(readFileSync(E.PLACES, 'utf8')) as Record<string, Record<string, [number, number, number]>> : undefined;
+ const starts = places ? Object.assign({}, ...Object.values(places)) as Record<string, [number, number]> : E.STARTS ? JSON.parse(E.STARTS) as Record<string, [number, number]> : undefined;
+@@ -73,6 +74,8 @@
+   deckOf.copy(board.orientation); across.set(1, 0, 0).applyQuaternion(deckOf); up.set(0, 1, 0).applyQuaternion(deckOf); under.set(u.normalX, u.normalY, u.normalZ);
+   return -Math.atan2(under.dot(across) * Math.sign(across.z), under.dot(up)) * DEG;
+ }
++const spot3 = createWaterSample(), p3 = new Vector3(), deep3 = (v: Vector3): number => { const y = water.surfaceAt(v.x, v.z), n = water.sampleAt(v.x, y, v.z, spot3); return (y - v.y) * (n.normalY > 0 ? n.normalY : 1); };
++function depthsOf(session: Any): number[] { const h = deep3(session.renderPoint(0, p3)), c = deep3(session.renderPoint(1, p3)); return [h, c, deep3(p3.set(0, 0, -0.889).applyQuaternion(session.board.orientation).add(session.board.position))]; }
+ /** The columns of `WET`. */
+ const at3 = new Vector3();
+ function wetOf(session: Any): number[] {
+@@ -120,9 +123,11 @@
+ const LOW = 1;
+ writeFileSync(`${OUT}.jsonl`, `${JSON.stringify({ kind: 'sea', swell: info.swell, seed: info.seed, address, arms, columns: COLS, way: WAY })}\n`);
+ const file = openSync(`${OUT}.f32`, 'w'); let written = 0;
+-interface Ride { plan: Plan; arm: string; session: Any; gauge: Any; hand: Player; seen: number | null; round: number; trimmed: boolean; rows: number[][]; stand?: number; fell?: number; cause?: string; test?: string; after: number; done: boolean; out: boolean; held?: Any; before?: (session: Any, since: number, held: Any) => void; said?: () => number[]; clock: { since: number } }
++interface Ride { late?: Verdicts; plan: Plan; arm: string; session: Any; gauge: Any; hand: Player; seen: number | null; round: number; trimmed: boolean; rows: number[][]; stand?: number; fell?: number; cause?: string; test?: string; after: number; done: boolean; out: boolean; held?: Any; before?: (session: Any, since: number, held: Any) => void; said?: () => number[]; clock: { since: number } }
+ 
+ function go(r: Ride, t: number, pop: boolean, tape: Tape): void {
++  // A trunk is copied, and a copy takes no functions along: it keeps the game's own test.
++  r.late ??= r.plan.name!.startsWith('trunk ') ? { at: [null, null, null, null] as any, over: false } : verdicts(r.session.rider, 3, () => r.rows.length);
+   const { session } = r, on = session.phase === 'standing', since = r.stand === undefined ? -1 : t - r.stand, { board } = session, f = r.gauge.update(water, board.centerOfMass, board.velocity, STEP, 55);
+   let held = { stick: 0, l2: 0, r2: 0, snap: 0, trim: 0, back: 0 };
+   if (on) {
+@@ -143,7 +148,7 @@
+   const c = board.centerOfMass;
+   if (!tape.inside(c.x, c.z)) { r.out = true; r.done = true; return; }
+   r.held = held;
+-  if (r.stand !== undefined) r.rows.push([...rowOf(session, water, sim.solver.time, f, held), ...(r.said ? r.said() : [Number.NaN, Number.NaN, 0, offWater(session), 0]), ...(WET.length ? wetOf(session) : [])]);
++  if (r.stand !== undefined) r.rows.push([...rowOf(session, water, sim.solver.time, f, held), ...(r.said ? r.said() : [Number.NaN, Number.NaN, 0, offWater(session), 0]), ...depthsOf(session), r.late!.over ? 1 : 0, ...(WET.length ? wetOf(session) : [])]);
+   if (!session.rider.attached && r.fell === undefined) { r.fell = t; r.cause = session.separation ?? '?'; r.test = session.rider.fallTest ?? '?'; }
+   if (r.fell !== undefined && (r.after += 1) > 3) r.done = true;
+   if (r.plan.only && r.hand.gaveUp) r.done = true;
+@@ -205,7 +210,7 @@
+       if (kids.length && r.hand.step >= kids[0].from!.step) {
+         // The trunk's ride ends here; every branch goes on from a copy of it.
+         const shared = [water, sea.physical, sim, sim.solver, sea.config, r.session.board.shape] as object[];
+-        for (const plan of kids) { const session = forkOf(r.session, shared) as Any; rides.push({ ...r, plan, clock: { since: 0 }, said: undefined, session, gauge: forkOf(r.gauge, shared), hand: new Along(plan, (plan as Any).follow, r.held, r.plan.steps[r.hand.step], t - r.stand! - STEP), rows: r.rows.slice(), before: settle(session, plan.set) }); }
++        for (const plan of kids) { const session = forkOf(r.session, shared) as Any; rides.push({ ...r, plan, late: undefined, clock: { since: 0 }, said: undefined, session, gauge: forkOf(r.gauge, shared), hand: new Along(plan, (plan as Any).follow, r.held, r.plan.steps[r.hand.step], t - r.stand! - STEP), rows: r.rows.slice(), before: settle(session, plan.set) }); }
+         r.done = true;
+       }
+     }
+@@ -235,7 +240,7 @@
+     const bytes = new Uint8Array(flat.buffer); let left = bytes.length, at = 0; while (left > 0) { const k = writeSync(file, bytes, at, left); at += k; left -= k; }
+     const zero = head.placed + (r.stand ?? 0), rows = rowsOf({ way: WAY, columns: COLS, rows: r.rows.map((x) => [x[0] - zero, ...x.slice(1)]) });
+     const tops = rows.length > 5 ? bottomTops(rows, WAY).map((m) => r3({ moments: m.moments, why: m.why, measures: { ...wayMeasures(trackOf(rows), m.moments), ...m.measures } })) : [];
+-    appendFileSync(`${OUT}.jsonl`, `${JSON.stringify({ kind: 'ride', wave: n, arm: r.arm, name: r.plan.name, plan: { ...r.plan, name: undefined }, placed: head.placed, wave0: head.stand ?? null, stand: r.stand ?? null, begins: r.hand.begins, ...(r.hand.gaveUp ? { gaveUp: true } : {}), fell: r.fell === undefined || r.stand === undefined ? null : r3(r.fell - r.stand), cause: r.cause ?? null, test: r.test ?? null, ...(r.out ? { out: true } : {}), at: written, count: r.rows.length, tops })}\n`);
++    appendFileSync(`${OUT}.jsonl`, `${JSON.stringify({ kind: 'ride', wave: n, arm: r.arm, name: r.plan.name, plan: { ...r.plan, name: undefined }, placed: head.placed, wave0: head.stand ?? null, stand: r.stand ?? null, begins: r.hand.begins, ...(r.hand.gaveUp ? { gaveUp: true } : {}), fell: r.fell === undefined || r.stand === undefined ? null : r3(r.fell - r.stand), cause: r.cause ?? null, test: r.test ?? null, late: r.late!.at, ...(r.out ? { out: true } : {}), at: written, count: r.rows.length, tops })}\n`);
+     written += r.rows.length;
+   }
+   tape.close();

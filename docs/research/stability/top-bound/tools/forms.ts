@@ -13,6 +13,12 @@ export function formOf(x: readonly number[], free: boolean): Form {
   const feet: (number | undefined)[] = three('feet'); if (free) feet[0] = undefined;
   return { button: v.button, gap: v.gap, its: { shoulders: three('shoulders'), trunk: three('trunk'), feet, along: three('along'), legs: three('legs'), first: v.first / DEG, over: v.over / DEG, share: v.share, lead: v.lead, after: v.after, drops: v.drops / DEG, longest: v.longest, last: v.last, deep: v.deep } };
 }
+/** The rule that waits (step 3): after the 26 numbers three more. The button only allows the turn; act 1 begins when the board is `leads` s from water of `foot` deg as the rule sees it, act 2 with the throw but no sooner than `least` s after act 1. */
+export const WAITS: [string, number, number][] = [['leads', 0, 0.6], ['foot', 15, 55], ['least', 0.05, 0.6]];
+export function waitOf(x: readonly number[], free: boolean): Form {
+  const f = formOf(x.slice(0, NUMBERS.length), free), [leads, foot, least] = WAITS.map(([, a, b], i) => a + (b - a) * x[NUMBERS.length + i]);
+  return { ...f, its: { ...f.its, leads, foot: foot / DEG, least, stands: 0, keeps: 1.2 } };
+}
 /** The numbers in plain units. */
 export const plain = (x: readonly number[]): Record<string, number> => Object.fromEntries(NUMBERS.map(([n, a, b], i) => [n, a + (b - a) * x[i]]));
 export const at = (o: Record<string, number>): number[] => NUMBERS.map(([n, a, b]) => Math.max(0, Math.min(1, (o[n] - a) / (b - a))));

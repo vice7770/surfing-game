@@ -45,6 +45,29 @@ Arrival 6 (nose 34, 384 rides) and `climb5-b` (nose 39 at 0.74, 96 rides) were o
 
 **These are single rides and not a skill yet.** The last column rides each turn thirteen times: as found, from a start 3 cm and 25 cm off along and across with the same keys, and with button and throw together 0.03 and 0.07 s sooner and later (whole ticks of 1/60 s). Three to eight of the thirteen stay whole. What breaks them: 0.03 s later, always; 25 cm, nearly always; 3 cm in one direction and not in the other. So from here on a turn is ranked by that share, and a search's last part is paid by the worst of three such rides.
 
+## J: the balance judged later while the turn is on (the coordinator's test; written down 30 December, 23:32 UTC, before its rides)
+
+The capture test ends a ride as soon as the capture point is past what the feet can still catch: a forecast. In the coordinator's ride in the running game one of these turns came round when that forecast had to stand for 0.3 s before it counted. So here, on the bench only (`tools/late.ts`; `tools/flat-late.diff` puts it into the wall test's own ride tool; nothing in `src/`): J0 as the game; J1 it counts after 0.15 s without a break; J2 after 0.3 s; J3 never while the wall's turn is on. All other tests stay, and once the turn is over the game's rule holds at once. One ride tells all four, since a verdict changes nothing of the ride before its end.
+
+**Expected.** (1) The thirteen close rides of the best turns: whole in 4 of 13 under J0, 6 under J1, 7 under J2, 7 under J3: under the 8 that would take it further. The ends after the nose is level are the posture test's and stay. (2) The wall test's high throws: 3 of 100 under J2, because two thirds of them end by the capture test but most are pressed off sideways and do not come back. (3) Where the turn does not come round the surfer is held on for 0.15 to 0.2 s longer, in one ride of four with the hips or the chest under water. (4) The ordinary Snap has no wall's turn, so nothing can change.
+
+**What came out (31 December, 01:18 UTC): a later verdict does not make the turn.** Not taken into step 3.
+
+| | J0, as the game | J1, 0.15 s | J2, 0.3 s | J3, never while the turn is on |
+| --- | --- | --- | --- | --- |
+| free body, 9 turns, 13 close rides each: whole in both views, of 117 | 39 | 40 | 40 | 40 |
+| three acts (step 1), 10 turns: whole, of 130 | 40 | 41 | 41 | 41 |
+| the wall test's high throws, 299: whole in both views | 0 | 0 | 0 | 0 |
+| of these the nose level again on loaded feet | 0 | 0 | 0 | 0 |
+
+- Every turn stays far from 8 of 13; the best have 6. One more ride of the 247 comes round, from arrival 2, whose forecast stood for two ticks only.
+- The capture test falls first in 101 of the 168 close rides that fail, but the posture test ends the same rides 0.15 to 0.3 s later (`balance posture`, `lost board posture`). Of the 299 high throws the nose comes level in 18 before a physical end, 0.67 s after its highest, with no weight on the feet. So there the forecast was right.
+- What it costs: of the close rides that do not come round 89 are held on, 0.30 s in the middle under J2, 15 of them with hips or chest 5 cm or more under water. Of the high throws 180 are held on, 106 of them in the water.
+- The high throws were drawn at random from 2,790 that ended before the nose was level (F1 to F5 have 2,869 different throws that went up 35 or more; 79 came level). 298 of the 299 end at the same moment as the stored rides. One of the 300 was lost with its trunk.
+- The ordinary Snap has no `wallTurn` at all (`AttachedRider` makes it only for `snapMove=wall`), so the rule has nothing to act on; its 168 hands were therefore not ridden again.
+- **Step by step.** Arrival 2, 3 cm to the side (comes round only under J1 to J3): 0.20 s after the highest nose the capture point is 22 cm past the edge with 18 cm to catch it. Two ticks later the test lets go, not because the point came back (it runs on to 1.3 m) but because the body's weight is over the feet again: the body has swung from 66 degrees back to 14. Arrival 1, 3 cm in (does not): at the same moment the point is 92 cm past with 26 to catch it, the body has swung from 71 degrees to one side to 36 on the other in 0.2 s, the hips are down to 20 cm over the water, and 0.15 s later the posture test ends it.
+- So what ends the good turns is one movement: **the body whips over to the other side faster than the board comes round under it.** In the turns that hold, the body comes back to upright and stops there.
+
 ## Written down before the first ride of the search (30 December, 21:14 UTC)
 
 ### What I expect
