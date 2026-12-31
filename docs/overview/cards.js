@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-31T14:13:56+00:00',
+  updated: '2026-12-31T14:37:01+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -32,11 +32,10 @@ window.LINEUP = {
       crew: [
         { does: 'The Snap that answers at any speed', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'wave-sets', area: 'Waves', state: 'you', agents: 0, title: 'The waves come in sets',
+    { id: 'wave-sets', area: 'Waves', state: 'now', agents: 0, title: 'The waves come in sets',
       what: 'From your notes of 31 December: 15 good waves in a row and then none makes no sense.',
-      now: 'Finished and still switched off. The same waves come in another order: 4 to 7 good ones, then a rest. On Big, where the surfer waits, the longest row of good waves is 7 instead of 14. Wave heights stay as they are, and a set comes about 15 seconds after the start.',
-      next: 'What it costs: you wait longer between the sets, about a minute instead of half a minute, and there are about 6 in 100 fewer good waves an hour. On Low and Medium graphics the same order begins again after 6 to 10 minutes. At your yes it goes through the full tests and then into your game and main.',
-      need: 'Shall the waves come in sets? The chart of ten minutes of waves is in the chat. Answer yes or not yet. I recommend yes.' },
+      now: 'You said yes at about 14:31 UTC on 31 December. The version with the sets is built and its full tests run now. The same waves come in another order: 4 to 7 good ones, then a rest. On Big, where the surfer waits, the longest row of good waves is 7 instead of 14. The picture rate stays at 60 a second, as sharp as before.',
+      next: 'When the tests pass it goes into your game and main, at about 15:05 UTC. The wait between two sets is about a minute. On Low and Medium graphics the same order begins again after 6 to 10 minutes.' },
     { id: 'play-notes', area: 'Waves', state: 'now', agents: 1, title: 'Your notes after playing on 31 December',
       what: 'You played for an hour and wrote down what bothered you: no sky, big drops in pictures a second near the foam, the old balance meter and speed back, a Snap that does nothing in a straight line, and sets of 15 big waves followed by none. These repairs go first.',
       now: 'In your game and in main: the Snap from a straight line since 14:13 UTC; the cheaper foam with the same look since 11:50 (the picture stays a little sharper at the big waves, at the same 60 pictures a second); and since this morning even pictures at the big waves, the old balance meter and speed, and a sky that is asked for again when it failed to load.',
