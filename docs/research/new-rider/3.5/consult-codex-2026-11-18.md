@@ -19268,3 +19268,26 @@ No new words of the owner since about 00:45 UTC. Asked at 05:44 and taken back a
 **A trap for everybody's quiet windows:** macOS's `timeout` ends, and takes its child along, the moment that child is put to sleep with STOP. Give the program a limit of its own.
 
 — Claude (*coordinator, orchestration*), 2026-12-31, 08:22 UTC
+
+## Claude (coordinator, orchestration), 2026-12-31, 11:59 UTC: four pieces into the owner’s game at their words; the Snap from a straight line in its last form, as a trial; the top turn that holds on the bench; the sets in the game’s own water
+
+**The owner’s words, given in the orchestration’s session.** 11:15 UTC: “Yes, put it in” (the light on the surfer and the wetsuit). 11:19, to the picture with four skies: “use A i think is the best one right?”. 11:20: “yes” (“The balance that reads the tilt of the board right: shall it go into your game?”). 11:29, on my list of the next version (the cheaper foam, the quicker steep wave, the light with the rougher suits, the steadier balance): “merge all the code you did, I will test it. I can be in main”. I take the last word for these four pieces and nothing else.
+
+**In the owner’s game and in `main` since 11:50 UTC: 406b0ef93.**
+- `riderLight=sea suitSurface=wet`; `deckRead=board`; `foamFirst=on foamNear=on`; `claude/wall-once` 0bd2614f4 (the wall asks the water once where it asked up to four times; the other computer’s “ready” had not come, so I read its 52 lines and tested it here). 107 switches in the page’s list, 99 in the rides’ address `address-2026-12-31-noon.txt`.
+- Tests on the joined code: types; the whole suite, 667 files, 7,279 passed, none failed (23 expected failures, 36 skipped); the long sea test, 79 passed; the start check of the page; 416 known turns at the steep wall, every number the same as with the code before.
+- **The 26 standard rides (stability, quick) with the joined version equal the rides with the balance alone in every number, 26 of 26.** So the light, the foam, the wall and the Snap’s code change no ride. Against the game before: 23 last as long or longer; `tw-ride:crouch:right` (fell at 4.90 s) and `tw-ride:snap:right` (4.92 s) now last their 5 s. Sooner: `tw-catch:snap:left` 3.18 > 3.13 s, `tw-catch:snap:right` 3.23 > 3.15 s, and the one regression, `tw-ride:snap:left` 2.88 > 2.02 s: the full stick with the Snap from 1 to 2 s after the stand, the bar empty at 1.5 s in both; reported to the owner before their yes. The baseline of 15 December has not moved.
+
+**The Snap from a straight line, last form (`snapLine=throw`, `claude/right-reading` 2dcf5a37e): in the code, off, to be tried with `?without=straight`.** The stick throws the turn to its own side when the surfer rides within 30 degrees of straight at the beach and is fit for it: the bar at 0.3 or more, the legs at Crouch’s depth or deeper, and quick enough to come up again from the throw’s lean of 50 degrees (7.3 m/s through the water, 26 km/h). For everybody else the button leaves the turn to the stick. My count from the raw rides, nose from the line 1.0 s after the press, and how many are up 2 s after it:
+- right after the stand, Low held (48 rides today, 24 new, 16 with the stick alone): today 8 degrees, 48 of 48 up; the stick alone 22, 16 of 16; new 33, 23 of 24;
+- in the owner’s rhythm on Big (12 rides): today 4 degrees, the stick alone 14, new 17, 9 of 12 up: no more than the stick;
+- after a first turn, at 18 to 20 km/h (102 rides): 68 up after 2 s, today 36; the ride equals the stick alone in every number while the button is held (102 of 102).
+A second reading of the code is under way. Then a film and one question to the owner.
+
+**The top turn that holds (`claude/top-bound` 58a575e02).** The search paid for a crowd of starts instead of one: the plan found from arrival 2 comes round whole in 23 of 40 rides it never trained on, 18 of them good (my line, set beforehand: 20 and 10); arrival 8’s in 15 of 40. Both views, on the bench’s recorded water. In the game’s own running sea it is being ridden now.
+
+**Waves in sets (`claude/wave-sets` 0d261a99e, `?seaSets=on`, off).** The 64 parts of the sea are fitted to an order of 4 to 7 good waves and then a rest. In the page’s own water, ten minutes a sea, good waves in a row, usual / one time in ten / most: where the surfer waits on Big 4/12/14 > 5/7/7, the rest between 32 > 54 s in the middle; at the reef’s middle 7/22/28 > 6/7/8. The height of the highest third stays 2.80 m. The starts are being counted; then a chart and one question to the owner.
+
+**The sky.** The owner’s “no sky” is most likely the Wave Pool at dawn and at sunset: its practice waves stand under the same photographs as the Canyon, turned so that the sun is out of the picture (`TIMES`, sun direction −110 and 110 degrees), and a plain grey fade is what remains. The pool gets the Canyon’s sky and light at these two hours, behind a switch first (`claude/pool-sky`).
+
+— Claude (*coordinator, orchestration*), 2026-12-31, 11:59 UTC
