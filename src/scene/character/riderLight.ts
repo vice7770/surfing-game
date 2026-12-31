@@ -370,9 +370,6 @@ export const FILM: readonly (readonly [today: string, film: string])[] = [
 /** A line of the hair's program (`hairFinish`). Its cards lie over each other round the head's bar and look every way: no bar is in its light, and its mirror is the light from that side. */
 const HAIR = 'float soaked = smoothstep(0.0, 0.93, vMoisture);';
 
-/** The film on it: a tenth to a third of what lies on every wet strand. */
-const HAIR_FILM = /material\.clearcoat = mix\(0\.025, 0\.\d+, soaked \* soaked\);/;
-
 /** Loose cloth's film of water (`clothMaterial`). */
 const CLOTH = 'float film = pow(soaked, 5.0);';
 /** How much the film's facets hide each other: by its own roughness, not by the widened one, which took a twentieth of the light away. */
@@ -380,8 +377,8 @@ const HIDES = /(vec3 BRDF_GGX_Clearcoat\([\s\S]*?V_GGX_SmithCorrelated\( )alpha,
 /** The sun in the film (three's `RE_Direct_Physical`): with the gain the sea's own glints have, and no other light. */
 const GLINT = ['clearcoatSpecularDirect += ccIrradiance * BRDF_GGX_Clearcoat(', 'clearcoatSpecularDirect += ( rlOn.x < 0.5 ? 1.0 : mix( 1.0, rlGlint, rlWet ) ) * ccIrradiance * BRDF_GGX_Clearcoat('] as const, DIRECT = '#include <lights_physical_pars_fragment>';
 
-/** The deck's water: how wide its picture is, m, and its slope in the mean. How much of soaked hair is under a film (0: as without the switch). */
-export const WATER = { wide: 0.2, lumps: 0.15, hair: 0.55 };
+/** The deck's water: how wide its picture is, m, and its slope in the mean. */
+export const WATER = { wide: 0.2, lumps: 0.15 };
 /** The wet deck: over the wax, which stays matt, the water lies smooth between the bumps (`waxPixels`: the wax is the rough part). */
 const wetDeck = () => `#if defined( USE_ROUGHNESSMAP ) && defined( RL_BOARD )
   float lies = rlDeck[ 2 ].w * smoothstep( 0.78, 0.5, roughnessFactor );
@@ -426,7 +423,7 @@ function lit(shader: WebGLProgramParametersWithUniforms, board: boolean): void {
   let { fragmentShader } = shader;
   if (!fragmentShader.includes(SURROUNDINGS)) return;
   fragmentShader = fragmentShader.replace(SURROUNDINGS, () => surroundings(board ? 'board' : fragmentShader.includes(HAIR) ? 'hair' : 'body')).replace(LIGHTS, () => `rlOwn = diffuseColor.rgb;\n${LIGHTS}\n${board ? wetDeck() : ''}\n${SUN}`).replace(BEGIN, () => `${FILTERED}\n${BEGIN}`).replace(COAT[0], () => COAT[1])
-    .replace(DIRECT, () => ShaderChunk.lights_physical_pars_fragment.replace(GLINT[0], () => GLINT[1]).replace(HIDES, '$1rlOwnAlpha,')).replace(HAIR, () => `${HAIR}\nrlWet = soaked;`).replace(HAIR_FILM, (today) => (WATER.hair ? `material.clearcoat = mix(0.025, ${f(WATER.hair)}, soaked * soaked);` : today)).replace(CLOTH, () => `${CLOTH}\nrlWet = film;`);
+    .replace(DIRECT, () => ShaderChunk.lights_physical_pars_fragment.replace(GLINT[0], () => GLINT[1]).replace(HIDES, '$1rlOwnAlpha,')).replace(HAIR, () => `${HAIR}\nrlWet = soaked;`).replace(CLOTH, () => `${CLOTH}\nrlWet = film;`);
   if (fragmentShader.includes(FILM[1][0])) for (const [today, film] of FILM) fragmentShader = fragmentShader.replace(today, () => film);
   shader.fragmentShader = fragmentShader;
   if (board) riderLightUniforms.rlLumps.value ??= waterLumps();

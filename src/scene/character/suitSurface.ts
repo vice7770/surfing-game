@@ -12,6 +12,7 @@ import { LUMP_CELLS, SLOPE_RANGE, waterLumps } from './waterLumps';
  *
  * - **The wet knit.** Water stands in the knit in patches of centimetres, and there its film is smooth; between them the ribs break through and scatter the
  *   light wide. So the shine is a broad, mottled band and no knife. Water runs down: chest and shoulders lie bare first, legs and lower arms last.
+ * - **Streams.** The water on it is not flat: it runs along the limbs, on skin too. Mostly level, with a few steep edges, so single places glint in the sun as the sea's slopes do.
  * - **Folds** where a bent joint squeezes the sheet along the limb. A stiff sheet on a soft bed wrinkles at 2 pi h (E_sheet / 3 E_bed)^(1/3) (Cerda & Mahadevan 2003,
  *   "Geometry and Physics of Wrinkling"): 3 mm of neoprene over skin and fat give 2.8 to 3.6 cm. They take up the squeeze e with a height of at most spacing/pi sqrt(e).
  *   Their places are fixed on the suit in the rest pose; only their height follows the bend, so nothing swims.
@@ -168,8 +169,10 @@ export const SUIT = {
   lumps: 0.16, thin: 0.11, skin: 0.14, water: 0.15,
   /** The streams' picture across them, mm, and how many times longer than wide they are. */
   stream: 56, long: 4,
-  /** How many pixels wide a stream is at least. */
-  pixels: 3.5,
+  /** How many pixels wide a stream is at least: at a third of it the trunk blinks twice as much. */
+  pixels: 10,
+  /** How much rougher the film is from afar, and from which size of a pixel on the suit to which, mm: what is finer than a pixel belongs to the lobe, and a sharp one blinks. */
+  far: 0.11, farFrom: 2.5, farTo: 5,
 };
 const f = (value: number) => (Number.isInteger(value) ? `${value}.0` : `${value}`);
 
@@ -177,7 +180,7 @@ const pars = () => /* glsl */ `
 uniform vec4 suitJoint[ ${FOLDS} ], suitLimb[ ${FOLDS} ], suitBend[ ${FOLDS} ], suitDrain;
 uniform vec3 suitRound[ ${FOLDS} ];
 uniform highp sampler3D suitKnit;
-float suitShade = 1.0, suitClosed = 0.0, suitWet = 0.0;
+float suitShade = 1.0, suitClosed = 0.0, suitWet = 0.0, suitFar = 0.0;
 vec3 suitLumps = vec3( 0.0 );
 float suitHash( float a, float b ) { return fract( sin( a * 127.1 + b * 311.7 ) * 4375.85453 ); }
 /** How tall a ridge stands at \`x\` round the limb, of the tallest: each has its own height and its own middle, and ends softly. */
@@ -259,6 +262,7 @@ if ( garmentA > 0.0 ) {
 #ifdef OCEAN_CONTACT
 if ( wet > 0.0 ) {
   suitWet = garmentA * wet;
+  suitFar = ${f(SUIT.far)} * smoothstep( ${f(SUIT.farFrom)}, ${f(SUIT.farTo)}, 1000.0 * length( suitX.xy ) );
   // How far down the water has run: over the trunk by its height, over an arm by the way along it; the legs are the lowest.
   float low = max( smoothstep( 0.0, 0.9, ( suitDrain.x - vFace.y ) / ( suitDrain.x - suitDrain.y ) ), smoothstep( mix( suitDrain.z, suitDrain.w, 0.25 ), suitDrain.w, abs( vFace.x ) ) );
   // Seen from afar the picture is its own mean, and so is this.
@@ -298,7 +302,7 @@ const AFTER = `if (uRashGuard) {
 const LIGHTS = '#include <lights_physical_fragment>';
 const wetKnit = () => /* glsl */ `#ifdef OCEAN_CONTACT
             if ( suitWet > 0.0 ) {
-              material.clearcoatRoughness = mix( material.clearcoatRoughness, mix( ${f(SUIT.ribs)}, ${f(SUIT.film)}, suitClosed ), suitWet );
+              material.clearcoatRoughness = mix( material.clearcoatRoughness, mix( ${f(SUIT.ribs)}, ${f(SUIT.film)}, suitClosed ) + suitFar, suitWet );
               material.clearcoat *= mix( 1.0, suitShade, garmentA );
               material.roughness = mix( material.roughness, ${f(SUIT.cloth)}, suitWet );
               float keeps = mix( ${f(SUIT.bare)}, ${f(SUIT.under)}, suitClosed ) * suitShade;
@@ -307,7 +311,7 @@ const wetKnit = () => /* glsl */ `#ifdef OCEAN_CONTACT
               material.specularF90 = mix( material.specularF90, keeps, suitWet );${riderLight.on ? '\n              rlFilm = 1.0;' : ''}
             }
             if ( wet > 0.0 ) {
-              material.clearcoatRoughness = mix( material.clearcoatRoughness, min( material.clearcoatRoughness, ${f(SUIT.water)} ), wet * ( 1.0 - fabric ) );
+              material.clearcoatRoughness = mix( material.clearcoatRoughness, min( material.clearcoatRoughness, ${f(SUIT.water)} + suitFar ), wet * ( 1.0 - fabric ) );
               clearcoatNormal = normalize( clearcoatNormal - suitLumps );
             }
           #endif
