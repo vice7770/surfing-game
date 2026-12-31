@@ -94,19 +94,21 @@ pictures left out: this one does. Never online, never while the menu's test runs
 
 ## Results
 
-The same page, menus and seas; every picture from the first on; "lost" are the pictures left out in the whole run (34 to 60 s). The numbers on the right are this commit's.
+The same page, menus and seas; every picture from the first on; "lost" are the pictures left out in the whole run (34 to 60 s). The numbers on the right are those of 28c1edd6d, both readings cured (04:47 to 04:53 UTC).
 
 | Level, seed | The game as it was: a second / least from the 3rd second on / lost / width | With the guard: a second / least / lost / width |
 | --- | --- | --- |
-| High, 118 | 57.2 / 43 / 87 / 0.84 | 59.9 / 57 / 4 / 0.82 |
-| High, 7202 | 59.0 / 50 / 41 / 0.83 | 60.0 / 59 / 1 / 0.79 |
-| High, 5663 | 58.7 / 50 / 52 / 0.82 | 60.0 / 58 / 2 / 0.75 |
-| High, 5116 | 59.1 / 53 / 58 / 0.91 | 59.9 / 55 / 6 / 0.86 |
-| Ultra, 118 | 57.9 / 45 / 71 / 1.03 | 59.7 / 53 / 12 / 0.83 (0.5 once) |
-| Medium, 118 | 59.1 / 59 / 31 / 1.00 | 60.0 / 59 / 1 / 1.00 |
+| High, 118 | 57.2 / 43 / 87 / 0.84 | 59.9 / 58 / 4 / 0.74 |
+| High, 7202 | 59.0 / 50 / 41 / 0.83 | 60.0 / 59 / 1 / 0.78 |
+| High, 5663 | 58.7 / 50 / 52 / 0.82 | 60.0 / 58 / 2 / 0.76 |
+| High, 5116 | 59.1 / 53 / 58 / 0.91 | 59.8 / 55 / 8 / 0.83 |
+| Ultra, 118 | 57.9 / 45 / 71 / 1.03 | 59.7 / 54 / 15 / 0.88 |
+| Medium, 118 | 59.1 / 59 / 31 / 1.00 | 60.0 / 59 / 2 / 1.00 |
 
 - Seconds under 55 pictures, High, all four seas together: 16 of 174 before, none of 160 now. The first two seconds of a ride (43 to 48 before) are at 60.
-- What it costs is sharpness: 0.75 to 0.86 of the width in the mean instead of 0.82 to 0.91, never under 0.7 by a warning alone. The picture is whole until the first big wave comes.
+- What it costs is sharpness: 0.74 to 0.83 of the width in the mean instead of 0.82 to 0.91, never under 0.7 by a warning alone. The picture is whole until the first big wave comes, or until
+  something else fills the card: on seed 118 a disturbance in the first three seconds (waits of 13 to 33 ms, not the game's own; the run before had none) made it small nine seconds before the wave
+  (0.74; 0.82 without).
 - **With another game page open on the same computer** a ride of seed 7202 had 54.7 a second, least 40, at 0.54 of the width (an earlier form): a card that somebody else fills too can't be
   helped by a smaller picture alone.
 - Steps on the way: the first form saw late pictures only (59 a second, one lost second at every first wave); the second warned from two single readings and halved the
@@ -150,6 +152,21 @@ The other computer ran its model on the cured guard (79518e338) and found the fi
 
 On the M1 it rode 58ff2bbcf as played (Big waves, 100 s each): Low at 60 and Medium at 30 as fast as before (59.3 to 59.9 and 29.1 real pictures a second), Medium with
 76 and 78 % of the width instead of 74 and 73. The drops there come from the sea's step on the processor, which no size of the picture helps.
+
+## The third look, at the two halves joined (28c1edd6d)
+
+Codex reached its limit before it wrote an answer; the other computer's coordinator went on from its programs and log (`docs/research/m1-30fps-2026-12-25/README.md`, 31 December, 04:59 UTC). Four remarks,
+none a reason to wait:
+
+- On a screen of 120 Hz with slow answers of the sea the stand-in drew 48 a second with the guard and 59.6 without. In the stand-in a step goes to the card at the end of the worker's own work; the game sends
+  the next step's water ahead. Built again in the game's order and tried on 400 made-up computers with two heavy waves each: at a limit of 60, 55.7 a second before and 57.2 now, slow seconds 11.5 and 7.1 of 62,
+  the same width, 90 of 194 clearly better and 3 clearly worse; without a limit 55.8 and 62.0, 51 of 64 better and 1 worse; at 30 the same (29.7 and 29.6, 1 better and 8 worse, by half a picture or more).
+- On screens of 64 to 68 Hz 6 to 16 breaths a minute that find nothing; as many pictures as before.
+- Where a browser goes to half its pace in the middle of a ride, a rest can end too early for a minute: the sea at 97.8 % of its pace.
+- A page called 30 times a second that hears nothing from its fences draws at half the width for two minutes and loses no picture.
+
+Ridden on the M1, old and new in turns, Big waves, 100 s each: Medium at 30, six rides before 29.1 real pictures a second and 78 % of the width in the mean, four now 28.9 and 75 %; Low at 60, 59.6 and 59.8, 98 %
+of the width, no warning. Left for later: if the sea's guard also heard of the pictures left out while this one rests, nobody without a limit would lose anything; it costs 2 % of the width at 60.
 
 ## The sky that did not come back
 
