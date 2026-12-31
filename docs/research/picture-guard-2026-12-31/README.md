@@ -70,7 +70,7 @@ picture, and waits for all of it. So at the player's 30 pictures, and where the 
 ## The guard
 
 1. **It looks ahead** (above). A warning takes the width to 0.9 of what it is and looks again 0.3 s later; warnings alone never go under 0.7.
-2. **Late pictures are trouble at once:** four lost in half a second, or eight in two and a half. Late is half of one of the screen's own pictures more than the longest gap the
+2. **Late pictures are trouble at once:** four lost in half a second, or eight in two and a half (four at the player's 30, where half as many pictures are due). Late is half of one of the screen's own pictures more than the longest gap the
    limit leaves on that screen: at a limit of 60 the pictures come 13 and 27 ms apart on a screen of 75 Hz, and 14 and 21 on one of 144.
 3. **A breath:** ten pictures in which the sea takes no more than a picture's own steps. It loses a tenth of a second and frees the jam. If the pictures then come in
    time, nothing else changes.
@@ -128,7 +128,10 @@ Codex read the guard as of 58ff2bbcf for the other computer's coordinator, which
 The model came along as `src/game/pictureGuardLoop.test.ts`: the page's own loop with the real frame limit, step clock and sea guard, on screens from 50 to 240 Hz and cards of all
 speeds.
 
-On the M1 the other computer rode 58ff2bbcf as played (Big waves, 100 s each): Low at 60 and Medium at 30 as fast as before (59.3 to 59.9 and 29.1 real pictures a second), Medium with
+The other computer ran its model on the cured guard (79518e338) and found the findings gone, and one thing new: at the limit of 30 a card always a little too slow was left at 27.6 to
+28.9 pictures a second, for `steady` counted as if 60 were due. Now it counts by the pictures due, and those come at 29.4 and more.
+
+On the M1 it rode 58ff2bbcf as played (Big waves, 100 s each): Low at 60 and Medium at 30 as fast as before (59.3 to 59.9 and 29.1 real pictures a second), Medium with
 76 and 78 % of the width instead of 74 and 73. The drops there come from the sea's step on the processor, which no size of the picture helps.
 
 ## The sky that did not come back

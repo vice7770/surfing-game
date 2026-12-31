@@ -109,6 +109,19 @@ describe('a card too slow even for the smallest picture', () => {
   });
 });
 
+describe('a card that is always a little too slow', () => {
+  it('doesn\'t go on losing pictures at the player\'s 30 either: half as many are as much there', () => {
+    for (const full of [38, 42, 45, 55]) {
+      const page = new Page(30);
+      page.play(60, 2, () => 5);
+      page.play(60, 60, () => full);
+      const { pictures, sea } = page.play(60, 540, () => full);
+      expect(pictures, `${full} ms`).toBeGreaterThan(29.4);
+      expect(sea, `${full} ms`).toBeGreaterThan(0.99);
+    }
+  });
+});
+
 describe('any screen', () => {
   it('the gaps its own pictures leave under a limit are not late ones', () => {
     for (const hz of [50, 59.94, 60, 75, 90, 100, 120, 144, 165, 240]) for (const limit of [30, 60, 0]) for (const tells of [true, false]) {

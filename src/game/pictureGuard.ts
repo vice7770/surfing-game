@@ -31,7 +31,7 @@ export const PICTURE_GUARD = {
   gapMost: 2,
   /** Trouble: at least so many pictures lost over this long, ms, in at least so many gaps. */
   soon: { ms: 500, lost: 4, gaps: 3 },
-  /** Or, for a card only a little too slow: so many over this long. */
+  /** Or, for a card only a little too slow: so many over this long, of 60 a second; where fewer pictures are due, so many fewer are as much. */
   steady: { ms: 2500, lost: 8, gaps: 6 },
   /** A breath is so many pictures long; the first ones still carry what was queued and aren't read. */
   breath: { pictures: 10, unread: 3 },
@@ -353,7 +353,8 @@ export class PictureGuard {
     }
     if (gap > late) this.late.push({ wall: wallMs, lost: Math.min(gapMost, gap / interval - 1) });
     while (this.late.length && this.late[0].wall < wallMs - steady.ms) this.late.shift();
-    if (!this.over(wallMs, soon) && !this.over(wallMs, steady)) return;
+    const due = Math.min(1, 1000 / 60 / interval);
+    if (!this.over(wallMs, soon) && !this.over(wallMs, { ms: steady.ms, lost: due * steady.lost, gaps: due * steady.gaps })) return;
     this.breathLeft = breath.pictures;
     this.breathCard = [];
     this.breathWaits = [];
