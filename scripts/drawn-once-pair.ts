@@ -197,7 +197,7 @@ async function main(): Promise<void> {
       if (tilt > 45) steep.over45 += 1;
       steep.most = Math.max(steep.most, tilt);
       // The places the board and the surfer asked the wall for in the last step (`PhysicalSurfWater.steepCells`).
-      const found = (water.steepCells as Any[]).filter((cell) => cell.step === water.steepStep && cell.found).length;
+      const found = (water.steepCells as Any[]).filter((cell) => cell.step === water.steepPatch?.turn && cell.found).length;
       if (found > 0) steep.places += 1;
       steep.cells += found;
     }
