@@ -53,3 +53,12 @@ export function wants(b: Body, s: number, thrown: boolean): Any {
   if (x > KNOTS - 1) return { longest: 0, last: 0 };
   return { shoulders: all('shoulders'), trunk: all('trunk'), feet: b.free && !thrown ? [undefined, v('feet'), v('feet')] : all('feet'), along: all('along'), legs: all('legs'), hip: v('hip') };
 }
+
+/** The hand of a turn: the low turn's steps as they begin (`begins`, s after the stand) until `from`, then those that still begin before the throw, the button, the stick over its -0.3 exactly at the throw, the hand off 0.8 s later. The fingers need a tick (button) and two (stick) to be there. */
+export function handOf(low: readonly Any[], begins: readonly number[], from: number, button: number, thrown: number): Any[] {
+  const STEP = 1 / 60, r = (x: number): number => Math.round(x * 1e4) / 1e4, tb = button - STEP, tt = thrown - 2 * STEP, k0 = Math.max(0, begins.filter((b) => b <= from + 1e-3).length - 1), steps: Any[] = low.slice(0, k0).map((s: Any) => ({ ...s }));
+  const rest: [number, Any][] = [[-1, { ...low[k0] }]]; for (let k = k0 + 1; k < begins.length; k += 1) if (begins[k] < tt - 1e-3) rest.push([begins[k], { ...low[k] }]);
+  const all: [number, Any][] = [...rest, [tb, { snap: 1 }], [tt, { stick: [-1, 0, 0.1], l2: 0, r2: 0, snap: 1 }], [tt + 0.8, { stick: 0, snap: 0 }]]; all.sort((a, b) => a[0] - b[0]);
+  all.forEach(([, s], i) => { const { until: _, ...x } = s; steps.push(i + 1 < all.length ? { ...x, until: { since: r(all[i + 1][0]) } } : x); });
+  return steps;
+}

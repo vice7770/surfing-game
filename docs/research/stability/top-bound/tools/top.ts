@@ -17,7 +17,7 @@ import { COLUMNS, rowOf } from '../../top-turn/tools/rows';
 import { settle } from '../../top-turn/tools/settings';
 import { Swimmer } from '../../top-turn/tools/swim';
 import { Cma, clamp, rng } from './cma';
-import { FORMS, KNOTS, NUMBERS, WAITS, PARTS, at, bodyAt, bodyFrom, bodyOf, formOf, waitOf, wants, type Form } from './forms';
+import { FORMS, handOf, KNOTS, NUMBERS, WAITS, PARTS, at, bodyAt, bodyFrom, bodyOf, formOf, waitOf, wants, type Form } from './forms';
 import { judge, type Tick, type Verdict } from './judge';
 import { M, RAW, Steer, corrected, feel, type Given } from './steer';
 import { LATE, verdicts, type Verdicts } from './late';
@@ -28,7 +28,7 @@ const tape = new Tape(sim, J.sea, J.wave), { head } = tape, SHARED = [water, sea
 const STARTS: [number, number][] = J.starts ?? [[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]];
 
 interface Ride { /** The board's middle in front of the crest at this tick, m. */ ahead?: number; late?: Verdicts;  session: Any; gauge: Any; hand: Player; seen: number | null; round: number; trims: boolean; held: Held; stand?: number; ticks: Tick[]; more: number[][]; rows?: number[][]; would?: number; fell?: number; fellAt?: number; cause?: string; after: number; done: boolean; out: boolean; ask?: (since: number) => void; ends: number; steep?: boolean; /** What each fall test reads, every step. */ tests?: number[][] }
-const p = new Vector3(), q0 = new Vector3();
+const p = new Vector3(), q0 = new Vector3(), p1 = new Vector3();
 /** How deep a point is under the water, m, square to the surface there. */
 const deep = (v: Vector3): number => { const y = water.surfaceAt(v.x, v.z), n = water.sampleAt(v.x, y, v.z, spot); return (y - v.y) * (n.normalY > 0 ? n.normalY : 1); };
 /** The steepest water across the wave from the crest beside the surfer to 4.8 m in front of it, deg, as `WallTurn.stands` looks for it. */
@@ -57,9 +57,11 @@ function step(r: Ride, t: number, pop: boolean): void {
     const q = board.orientation, v = board.velocity, hips = session.renderPoint(0, p), nx = 2 * (q.x * q.z + q.w * q.y), ny = 2 * (q.y * q.z - q.w * q.x), nz = 1 - 2 * (q.x * q.x + q.y * q.y), above = Math.atan2(-nz, -nx) * DEG, last = r.ticks[r.ticks.length - 1], u = water.sampleAt(board.position.x, board.position.y, board.position.z, sample), wet = u.outsideDomain ? 0 : 1, F = rider.contact.force;
     const body = Math.atan2(hips.z - c.z, hips.y - c.y) * DEG, dHips = deep(hips), hz = hips.z, dChest = deep(session.renderPoint(1, q0)); q0.set(0, 0, -0.889).applyQuaternion(q).add(board.position);
     r.ticks.push({ t: sim.solver.time - head.placed - r.stand, nose: Math.atan2(ny, -nx) * DEG, above: last ? last.above + wrap(above - last.above) : above, seen: Math.hypot(nx, ny), load: rider.attached ? Math.hypot(F.x, F.y, F.z) / (rider.mass * 9.81) : NaN, face: f.valid ? f.faceFraction : NaN, ahead: f.valid ? f.aheadOfCrest : NaN, pace: Math.hypot(v.x - wet * u.flowX, v.y - wet * u.flowY, v.z - wet * u.flowZ), body, hips: dHips, chest: dChest, tail: deep(q0) });
+    // The wall under the board: which way it faces, how fast the crest comes on square to it, the deck's roll against it (+ the deck laid over to the wave), the board's own speed over the water square to it.
+    const flat = Math.hypot(u.normalX, u.normalZ) || 1, wx = u.normalX / flat, wz = u.normalZ / flat, comes = f.valid ? f.crestSpeed * (f.directionX * wx + f.directionZ * wz) - v.x * wx - v.z * wz : NaN, roll = (() => { const s = p1.set(1, 0, 0).applyQuaternion(q), a = s.x * u.normalX + s.y * u.normalY + s.z * u.normalZ, o = p1.set(0, 1, 0).applyQuaternion(q), b = o.x * u.normalX + o.y * u.normalY + o.z * u.normalZ; return Math.atan2(a, b) * DEG; })();
     // The crest behind the body; the deck's roll; the steepest the water is; the hand; the turn's act.
     const stands = r.steep ? standing(f, c) : NaN;
-    r.more.push([f.valid ? f.aheadOfCrest + hz - c.z : NaN, Math.atan2(2 * (q.x * q.y + q.w * q.z), 1 - 2 * (q.x * q.x + q.z * q.z)) * DEG, Math.atan(Math.hypot(wet * u.slopeX, wet * u.slopeZ)) * DEG, held.stick, held.snap, rider.wallTurn?.phase ?? 0, stands]);
+    r.more.push([f.valid ? f.aheadOfCrest + hz - c.z : NaN, Math.atan2(2 * (q.x * q.y + q.w * q.z), 1 - 2 * (q.x * q.x + q.z * q.z)) * DEG, Math.atan(Math.hypot(wet * u.slopeX, wet * u.slopeZ)) * DEG, held.stick, held.snap, rider.wallTurn?.phase ?? 0, stands, comes, roll, f.valid ? f.faceHeight : NaN, Math.atan2(wx, wz) * DEG]);
     if (r.tests) { const h = (rider as Any).human?.state ?? {}, d = (rider as Any); r.tests.push([h.across, h.along, h.pointAcross, h.past, h.reach, h.height, d.postureError, d.overPose ?? NaN, Math.hypot(d.sway.x, d.sway.z), d.flightTime, d.leg.extension, d.leg.rest, d.human?.frozen ? 1 : 0, r.late?.over ? 1 : 0, d.wallTurn?.phase ?? 0]); }
     if (r.rows) r.rows.push(rowOf(session, water, sim.solver.time, f, held));
   }
@@ -100,6 +102,11 @@ function seedsOf(): Seed[] {
     seed.t45 = T[i45].t; const steep = Math.max(...m.slice(i45, Math.min(e, i45 + 60)).map((x) => x[2]));
     const wall = m.slice(i45, Math.min(m.length, i45 + 40)).map((x) => x[6]).filter(Number.isFinite); seed.arrival = { wall: Math.max(0, ...wall), wall3: m[Math.min(m.length - 1, i45 + 18)][6], t: seed.t45, closing: cl(i45), deck: m[i45][1], body: T[i45].body, steep, load: T[i45].load, nose: T[i45].nose, above: T[i45].above, through: T[i45].pace, fell: r.fell === undefined ? null : T[r.fell].t, highest: Math.max(...T.slice(i45, e).map((x) => x.nose)) };
   }
+  // As the wall comes: the first tick, from 1.2 s before the crest is 4.5 m behind the body on, at which the water under the board stands 35 deg after it stood under 30.
+  for (const s of seeds) if (!Number.isNaN(s.t45)) {
+    const T = s.alone.ticks, m = s.alone.more, e = s.alone.fell ?? T.length, i0 = T.findIndex((x) => x.t >= s.t45 - 1.2); let low = false, i = i0; for (; i < e; i += 1) { if (m[i][2] < 30) low = true; if (low && m[i][2] >= (J.foot ?? 35)) break; }
+    s.arrival.foot = i < e ? { t: T[i].t, above: T[i].above, nose: T[i].nose, through: T[i].pace, comes: m[i][7], roll: m[i][8], face: T[i].face, ahead: T[i].ahead, height: m[i][9], faces: m[i][10], load: T[i].load, body: T[i].body, deck: m[i][1] } : { steepest: Math.max(...m.slice(Math.max(0, i0), e).map((x) => x[2])) };
+  }
   const good = seeds.filter((s) => !Number.isNaN(s.t45)); for (const s of seeds) if (Number.isNaN(s.t45)) say({ kind: 'never', name: s.of.name, start: s.start, ...r3(s.arrival) }); if (!good.length) return good;
   // Again to the branch, 0.35 s before that.
   const again = good.map((s) => ({ s, r: copy(s.at) })), t0 = (i: number): number => { tape.apply(i); return sim.solver.time - head.placed; };
@@ -109,11 +116,7 @@ function seedsOf(): Seed[] {
 /** The whole plan of a turn: the low turn's steps as they are until the button, then the button, the throw and the hand off, each at its moment (s after the stand); the stick is over its -0.3 exactly at the throw. */
 function planOf(seed: Seed, form: Form, moved: [number, number] = [0, 0], clock = seed.t45): { plan: Any; button: number; thrown: number } {
   const button = Math.max(seed.t45 - BEFORE + 2 * STEP, clock + form.button + moved[0]), thrown = Math.max(button + 0.05, clock + form.button + form.gap + moved[1]), r = (x: number): number => Math.round(x * 1e4) / 1e4;
-  // The fingers need a tick (button) and two (stick) to be there.
-  const tb = button - STEP, tt = thrown - 2 * STEP, low = seed.of.low, ends = seed.begins, k0 = Math.max(0, ends.filter((b) => b <= seed.t45 - BEFORE + 1e-3).length - 1), steps: Any[] = low.slice(0, k0).map((s: Any) => ({ ...s }));
-  const rest: [number, Any][] = [[-1, { ...low[k0] }]]; for (let k = k0 + 1; k < ends.length; k += 1) if (ends[k] < tt - 1e-3) rest.push([ends[k], { ...low[k] }]);
-  const all: [number, Any][] = [...rest, [tb, { snap: 1 }], [tt, { stick: [-1, 0, 0.1], l2: 0, r2: 0, snap: 1 }], [tt + 0.8, { stick: 0, snap: 0 }]]; all.sort((a, b) => a[0] - b[0]);
-  all.forEach(([, s], i) => { const { until: _, ...x } = s; steps.push(i + 1 < all.length ? { ...x, until: { since: r(all[i + 1][0]) } } : x); });
+  const steps = handOf(seed.of.low, seed.begins, seed.t45 - BEFORE, button, thrown);
   return { plan: { name: seed.of.name, steps, trims: seed.of.trims !== false, ends: r(thrown + 1.8) }, button, thrown };
 }
 export interface Job { seed: Seed; form: Form; moved?: [number, number]; /** The keys of another start's arrival: the same moments after the stand. */ clock?: Seed; /** The game's own fall test from the copy on. */ hard?: boolean; tests?: boolean; /** Steered back onto the found turn. */ given?: Given; /** Which of LATE ends the ride (J.late, or the game's). */ late?: number; /** From the pop-up on, with the game's own fall test, every row kept. */ whole?: boolean; ends?: number }

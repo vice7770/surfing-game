@@ -95,6 +95,24 @@ So the upper lines are missed on both, and arrival 1 is under the lower one. The
 
 **December's tries of this kind** (`../wall-turn/answers.ts`, `foresight.ts`, on the old hull and a test wall): a table made by moving everything a little to both sides held 21 of 30 arrivals that nobody held without it, but knew all without delay. New here: today's board and the real wall, the senses 0.1 s late, rules fitted from whole rides with ordinary misses instead of tiny pushes (no blow to be hidden from the body's memory), the misses in the player's moments, and the corrections given only through what the turn's rule can already tell the body.
 
+## Step 3: one setting for many low turns (expectation written down 31 December, 02:56 UTC, before the count on fresh low turns)
+
+The search: 12 low turns at once, 3 on each of 4 waves, the nose no more than 35 below the crest's line as the crest is 4.5 m behind the body, each with the button as told and one of three moments 0.03 s apart. It never saw the fresh ones: 100 other low turns, on six waves.
+
+**Expected of 100 fresh low turns, button and throw as told:** the best rule 15 whole and 2 good, the free body 8 whole and 3 good, no pass or one. With the button 0.1 s sooner or later half of that. The coordinator's lines: 15 expected, under 5 not worth building.
+
+## The found turns in the game's own running sea (written down 31 December, 02:56 UTC, before the first ride)
+
+Seven files in `found/turns/` (`tools/turns.py` writes them): the sea, the start, the hand of the low turn, the moments of button and throw and the body's plan over time, in plain units. `tools/running.sh <address file> <out folder> [names]` rides them in the sea that the game runs itself, where the surfer pushes the water. The clock is the search's: the crest 4.5 m behind the body, read there from the low turn ridden alone.
+
+**Expected:** the crest within 0.05 s of the bench's moment. As told, 2 of the 7 whole in both views; with the button and the throw also 0.03 and 0.07 s sooner or later, 4 of the 7 whole at one of the five moments. In the bench 3 to 8 of 13 close rides hold, and the running sea is a miss of its own.
+
+## Why ordinary low turns do not come to where the found turns began (written down 31 December, 02:56 UTC, before the count)
+
+Every upright low turn with a wall in front (313 on six waves) and the nine arrivals of the list above, all ridden by the hand alone. Read at the first tick at which the water under the board stands at 35 degrees.
+
+**Expected:** the nose below the line separates best (the nine within 25, the middle one of the others at 26), the closing speed square to the wall next; the speed over the water, the height on the wave and the deck's roll little.
+
 ## Written down before the first ride of the search (30 December, 21:14 UTC)
 
 ### What I expect
