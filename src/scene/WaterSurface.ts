@@ -759,7 +759,7 @@ export class WaterSurface {
     });
     // Step 5i: the cap lives in the uniform (so every mesh sharing it takes it), the age in the Rich program.
     onFoamAlbedoChange(() => {
-      this.uniforms.waterFoamColor.value = foamAlbedoColour();
+      this.tintFoam(this.foamWhite);
       if (this.effectiveLook === 'rich') material.needsUpdate = true;
     });
     onRockBedChange(() => this.refreshRockBed());
@@ -1538,6 +1538,13 @@ export class WaterSurface {
   /** The body gain for the look drawn: Rich's shared one (`richBodyGain`, the water light's) or Classic's. */
   refreshBodyGain(): void {
     this.uniforms.waterBodyGain.value = this.effectiveLook === 'rich' ? richBodyGain.value : WATER_BODY_GAIN;
+  }
+
+  private foamWhite?: readonly [number, number, number];
+  /** The flat foam in a colour of its own, linear (`HourLight.white`); without one the foam's own (`foamAlbedo.ts`). */
+  tintFoam(white?: readonly [number, number, number]): void {
+    this.foamWhite = white;
+    this.uniforms.waterFoamColor.value = white ? new Color(...white) : foamAlbedoColour();
   }
 
   private readonly patchCamera = new Vector3();

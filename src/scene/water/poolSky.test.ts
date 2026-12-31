@@ -9,6 +9,7 @@ import { PoolScenery } from '../PoolScenery';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { SPOT_OPTICS } from '../waterOptics';
 import { setFaceLight } from './faceLight';
+import { foamAlbedoMode, setFoamAlbedo } from './foamAlbedo';
 import { glitterMode, setGlitter } from './glitter';
 import { MOOD_HOURS, POOL_HOURS, applyMoodHoursConfig, hourLight, moodLight, setMoodHour } from './moodHours';
 import { poolSkyConfig, poolSkyFor, poolSkySwitch } from './poolSky';
@@ -109,6 +110,23 @@ describe('?poolSky=low|all: the evening sky and its light on the pool\'s practic
     const deck = (pool: PoolScenery) => { pool.show(bounds, true); return [...(pool.group.children[0] as unknown as { instanceColor: { array: Float32Array } }).instanceColor.array]; };
     scenery.tint(POOL_HOURS.sunset.land);
     expect(deck(scenery)).toEqual(deck(new PoolScenery()));
+  });
+
+  it('lights the practice foam as white, and the other seas keep the foam they have', () => {
+    for (const hour of ['dawn', 'midday', 'sunset'] as const) expect(MOOD_HOURS[hour].white, hour).toBeUndefined();
+    const water = new WaterSurface({ grid: { xMin: -4, zMin: -4, spacing: 1, nx: 9, nz: 9 }, time: 0, bedRevision: 0, write: () => {}, writeBed: () => {} } as SurfaceSource), albedo = foamAlbedoMode.value, colour = () => (water.materialUniforms.waterFoamColor.value as { toArray(): number[] }).toArray(), own = colour();
+    for (const hour of ['dawn', 'sunset'] as const) {
+      const white = POOL_HOURS[hour].white!;
+      expect(Math.max(...white) - Math.min(...white), hour).toBe(0);
+      water.tintFoam(white);
+      expect(colour()).toEqual([...white]);
+    }
+    // Another albedo of the foam meanwhile takes nothing of it, and gives the sea its own again.
+    setFoamAlbedo(albedo === 'on' ? 'off' : 'on');
+    expect(colour()).toEqual([...POOL_HOURS.sunset.white!]);
+    setFoamAlbedo(albedo);
+    water.tintFoam(undefined);
+    expect(colour()).toEqual(own);
   });
 
   it('fits the pool\'s water, whose foam and floor are not the Canyon\'s; without the light its program is the one it was', () => {

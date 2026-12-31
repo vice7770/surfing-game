@@ -2001,10 +2001,11 @@ export class SurfGame implements GameHost {
     this.syncGlow();
   }
 
-  /** The Canyon's sand, and the practice pool's deck, in the light of the hour shown (`hourSand`, `HourLight.land`). */
+  /** The Canyon's sand, and the practice pool's deck and foam, in the light of the hour shown (`hourSand`, `HourLight.land`, `HourLight.white`). */
   private tintSand(): void {
     this.physicalMode.seabed.mesh.material.color.setRGB(...hourSand(this.moodDrawn));
     this.physicalMode.poolScenery.tint((this.moodDrawn ? moodLight() : MOOD_HOURS.midday).land);
+    this.water.tintFoam(this.moodDrawn ? moodLight().white : undefined);
   }
 
   /** Whether the frame draws `?waterMood=bold` (the Canyon's Rich water under a low sun). */

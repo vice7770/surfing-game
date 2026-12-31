@@ -27,6 +27,8 @@ export interface HourLight {
   lip: readonly [number, number, number];
   /** What foam takes of the sun and of the sky, against midday's sums (`hourFoamUniforms`). */
   foam: readonly [number, number];
+  /** The flat foam's own colour, in linear light, where it is not the game's pale green (`foamAlbedoColour`). */
+  white?: readonly [number, number, number];
   /** How much fresh foam glows against the sun, of midday's (`hourUnderUniforms`). */
   glow: number;
   /** The steepest the wall of the board's track is lit as (`GROOVE_LOOK.wall`): a low sun stood square on it, and its foam was a lit plank. */
@@ -55,22 +57,25 @@ export const MOOD_HOURS: Record<TimeOfDay, HourLight> = {
   },
 };
 
+/** Foam as white as a thick mat of it (P): the eye reads it as white under a coloured light only if it is no colour itself. */
+const POOL_WHITE = [0.66, 0.66, 0.66] as const;
 /**
  * The same hours on the Wave Pool's practice waves (`?poolSky`, `poolSky.ts`), where the Canyon's numbers do not fit, by eye on 31 December:
  * - The camera looks some 20 degrees to the right of the open water and 37 to each side: dawn's sun, 30 to the left, stood outside. It has the photo turned.
  * - The water is clear over a pale floor and sends back far more light than the Canyon's: it shone turquoise under a dim sky. The gain takes that back, and
  *   the far water mirrors more of the warm horizon, or it was violet beside it.
- * - The foam is the older flat one, thin over that water: with the Canyon's shares it was olive mud. The surfer's light goes with it (`placeLight.ts`).
+ * - The foam is the older flat one, with no lumps that catch the sun: with the Canyon's shares it was olive mud. The surfer's light goes with it
+ *   (`placeLight.ts`). And it is painted a pale green (`#d8f2e9`), which only a high white sun hides: under the evening's yellow one it was green sand.
  * - Deck, hall and ground take `riderSky` too, which is meant for the surfer: they were the brightest thing under the sky.
  */
 export const POOL_HOURS: Record<TimeOfDay, HourLight> = {
   dawn: {
-    ...MOOD_HOURS.dawn, sunAzimuth: 0, bodyGain: 0.55, foam: [0.9, 1.1], land: [0.47, 0.42, 0.42],
+    ...MOOD_HOURS.dawn, sunAzimuth: 0, bodyGain: 0.55, foam: [1.6, 1.1], white: POOL_WHITE, land: [0.47, 0.42, 0.42],
     water: { ...MOOD_HOURS.dawn.water, waterMoodSea: [0.37, 0.35, 0.39] },
   },
   midday: MOOD_HOURS.midday,
   sunset: {
-    ...MOOD_HOURS.sunset, bodyGain: 0.55, foam: [0.85, 1.05], land: [0.62, 0.54, 0.48],
+    ...MOOD_HOURS.sunset, bodyGain: 0.55, foam: [1.6, 1.1], white: POOL_WHITE, land: [0.62, 0.54, 0.48],
     water: { ...MOOD_HOURS.sunset.water, waterMoodSea: [0.37, 0.35, 0.39] },
   },
 };
