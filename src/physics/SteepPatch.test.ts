@@ -163,6 +163,24 @@ describe('the steep face as a body feels it', () => {
     for (const [x, z] of [[-30, -100], [30, -100], [-2, -99.2 - STEEP_BACK - 0.01], [-2, -99.2 + 8.5 + STEEP_AHEAD + 0.01]]) expect(some.patch.touch(x, 0.3, z, 0, touch), `${x}, ${z}`).toBe(false);
   });
 
+  it('leaves nothing of what a touch held before in a sample the wall has no share of', () => {
+    const { patch } = wall(), used = emptyTouch();
+    let none = 0;
+    for (let z = -111; z < -86; z += 0.35) {
+      const fresh = emptyTouch(), y = patch.heightAt(-8, z);
+      // What a place that is no number leaves there: 0 times that is no 0.
+      used.flowX = used.flowY = used.flowZ = Number.NaN;
+      expect(patch.touch(-8, y, z, 0, used, true)).toBe(patch.touch(-8, y, z, 0, fresh, true));
+      if (Number.isNaN(y)) continue;
+      const one = createWaterSample(), other = createWaterSample();
+      patch.apply(used, one);
+      patch.apply(fresh, other);
+      expect(one, `${z}`).toEqual(other);
+      if (used.share === 0) none += 1;
+    }
+    expect(none).toBeGreaterThan(5);
+  });
+
   it('stands where the drawn face stands, with its slope', () => {
     const { sea, patch } = wall(), touch = emptyTouch(), lane = emptyLane(), p = { z: 0, q: 0, w: 0 };
     const drawn = (x: number, u: number): [number, number, number] => {

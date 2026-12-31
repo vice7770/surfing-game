@@ -39,7 +39,8 @@ export const SHOULDER = 0.08;
 /**
  * The steepest angle by the face's height, degrees: `low` up to `STEEP_TOP_HEIGHTS[0]` m, `high` from `STEEP_TOP_HEIGHTS[1]` m, a straight line
  * between. At 80 degrees a face of 1.2 m has a foot of 0.9 m radius, too tight for a board; at 65 it has 1.3. The two are
- * settings of the sea (`canyonFaceTop`), the same for what is drawn and what is ridden.
+ * settings of the sea (`canyonFaceTop`), the same for what is drawn and what is ridden. Set before a sea begins: what a wall found on a lane it keeps for the step
+ * (`SteepPatch`).
  */
 export const STEEP_TOP_HEIGHTS = [1.2, 1.8] as const;
 export const STEEP_TOP = { low: 65, high: 80 } as const;

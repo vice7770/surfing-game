@@ -122,17 +122,34 @@ describe("the steep face in the ride's own water", () => {
     expect(at / weight).toBeGreaterThan(CREST + 3.2);
   });
 
-  it('tells a place anew once the water was pushed there, to the last digit what a water says that was not asked before', () => {
+  it('tells a place anew once the water was pushed there, by whomever, to the last digit what a water says that was not asked before', () => {
     let changed = 0;
-    for (const g of [1, 0.4]) for (let z = CREST - 9.5; z < CREST + 20; z += 0.7) {
+    for (const by of ['itself', 'another']) for (const g of [1, 0.4]) for (let z = CREST - 9.5; z < CREST + 20; z += 0.7) {
       const { water, wall } = tank(g), before = createWaterSample(), after = createWaterSample(), fresh = createWaterSample(), y = water.surfaceAt(0.3, z) - 0.05;
       // The pushed water rises otherwise from then on, and the wall that lies partly on it moves with it.
       water.sampleAt(0.3, y, z, before);
-      water.addReaction(0.3, z, 300, 0, 900);
+      (by === 'itself' ? water : wall()).addReaction(0.3, z, 300, 0, 900);
       water.sampleAt(0.3, y, z, after);
       wall().sampleAt(0.3, y, z, fresh);
-      expect(after, `${g}, ${z}`).toEqual(fresh);
+      expect(after, `${by}, ${g}, ${z}`).toEqual(fresh);
       if (after.flowZ !== before.flowZ) changed += 1;
+    }
+    expect(changed).toBeGreaterThan(80);
+  });
+
+  it('tells a place anew once the water stands otherwise within one hold of its heights and that was said', () => {
+    let changed = 0;
+    for (const g of [1, 0.4]) for (let z = CREST - 9.5; z < CREST + 20; z += 0.7) {
+      const { solver, water, wall } = tank(g), before = createWaterSample(), after = createWaterSample(), fresh = createWaterSample();
+      water.withSurfaceNodeCache(() => {
+        water.sampleAt(0.3, 0.2, z, before);
+        for (let i = 0; i < solver.h.length; i += 1) solver.h[i] += 0.125;
+        water.invalidateSurfaceNodeCache();
+        water.sampleAt(0.3, 0.2, z, after);
+      });
+      wall().sampleAt(0.3, 0.2, z, fresh);
+      expect(after, `${g}, ${z}`).toEqual(fresh);
+      if (after.surfaceY !== before.surfaceY) changed += 1;
     }
     expect(changed).toBeGreaterThan(40);
   });

@@ -1206,7 +1206,6 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
       this.options.poolWave?.retainDischarge(i, -dx, -dz);
       solver.markWater(i);
     }
-    this.steepPatch?.pushed();
   }
 
   private surface(x: number, z: number, out: WaterSample): void {

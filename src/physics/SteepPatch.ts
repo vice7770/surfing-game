@@ -505,8 +505,11 @@ export class SteepPatch {
   }
   /** Which water `at` holds with all of `whole`, `sea` what lies under it and `curve` its place on the lane at hand: `u`; NaN where one of them holds something else. */
   private stood = Number.NaN;
-  /** Something pushed the sea's water: from now on its surface rises otherwise, so what `at` and `sea` hold is no longer so. (Where the lanes and the heights stand, no push changes within a step.) */
-  pushed(): void { this.stood = Number.NaN; this.rear?.pushed(); }
+  /**
+   * A new question: what hangs on the sea's own water is asked anew, for anyone may have pushed that water, or set it, since the last one. From one question to the
+   * next only what follows from the lanes is kept (`had`, `over`, `last`), and those change with a step and with nothing else.
+   */
+  private forget(): void { this.stood = Number.NaN; this.rear?.forget(); }
 
   /**
    * How the place `run` last found changes with the lane's numbers (`by`, a change of each) and the sea's own height (`rise`). First at the same
@@ -726,6 +729,7 @@ export class SteepPatch {
 
   /** The wave that lies on top at (x, z), of those behind the one in the slot `front` if that is given: its lane into `lane`. False where none moves the water. */
   private top(x: number, z: number, offset: number, asked: Asked, front = -1): boolean {
+    if (front < 0) this.forget();
     if (!this.root.meets) {
       for (let slot = 0; slot < STEEP_SLOTS; slot += 1) if (this.reaches(slot, z) && this.laneAt(slot, x, offset, asked) && this.onLane() && this.section(x, z)) return true;
       return false;
@@ -742,7 +746,8 @@ export class SteepPatch {
 
   /** `top` where the reach of two waves meets. */
   private topOf(x: number, z: number, offset: number, asked: Asked, front: number): boolean {
-    // As `SteepStack` has them: by their rank, one for a wave's whole length. The first of them, from the one furthest in, that moves the water there is the one.
+    // As `SteepStack` has them: by their rank, one for a wave's whole length and no two alike (`SteepOrder`). The first of them, from the one furthest in, that moves the
+    // water there is the one.
     const { map } = this;
     for (let before = front < 0 ? Infinity : map.rank(front); ;) {
       let on = -1, most = -Infinity;
@@ -796,6 +801,7 @@ export class SteepPatch {
 
   /** Where the water that the point (x, y, z) finds stands in the sea's own field, z: `touch`'s own `sourceZ`, right after `stands`. */
   sourceOf(x: number, y: number, z: number): number {
+    this.forget();
     if (!this.root.meets) return this.lane.zc + this.place(x, y, z, this.found);
     let from = this.asked;
     if (!this.touch(x, y, z, this.offset, from, true)) return z;
@@ -865,7 +871,8 @@ export class SteepPatch {
     out.moveY = at.yt;
     out.moveZ = at.zt;
     out.square = moves;
-    if (here && share === 0) { this.close(out, known); return; }
+    // `apply` takes none of the flow then, but 0 times whatever an earlier place left there need not be 0.
+    if (here && share === 0) { out.flowX = out.flowY = out.flowZ = 0; this.close(out, known); return; }
     // The wall's own travel at this place along the shore. (The lane's `c` follows the middle of the face and lags where the wave speeds up: by 2 m/s on Big.)
     out.pace = Math.max(3, this.rate.zc);
     // What the water is reckoned from: that, or the travel of the wall's half height, over whose water the crest then runs at its own speed.
