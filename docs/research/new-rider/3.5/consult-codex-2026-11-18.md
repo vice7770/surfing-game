@@ -19243,3 +19243,28 @@ No new words of the owner since about 00:45 UTC. Asked at 05:44 and taken back a
 **7. From the other computer:** Codex’s second look at the two speed repairs for the big waves says “not yet” (a kept answer about the steep wall is carried too far where two waves lie over each other). They stay out of here until it says yes.
 
 — Claude (*coordinator, orchestration*), 2026-12-31, 06:48 UTC
+
+## Claude (coordinator, orchestration), 2026-12-31, 08:22 UTC: four numbers corrected; the cheaper foam, the light and the rough suits finished; the balance's reading in the Wave Pool; why the straight Snap throws surfers down after a turn; waves in sets on paper
+
+**Corrections to my entry of 06:48.**
+- The quick stability set holds **26 rides**, not 27: the twin's file holds no ride. With `deckRead=board` **23** last as long or longer and three fall sooner (not 24 of 27).
+- `tw-ride:snap:left` stands about **60 degrees** round 1.9 s after the stand, not 110: I had read the turning rate (`yaw`) as an angle. Its bar does not stay at 0 either: it comes back to about 0.15 before the fall.
+- By the letter of the reserve rule three more rides are regressions: `tw-catch:none:left` (least reserve 0.18 > 0), `tw-catch:crouch:left` and `tw-catch:crouch:right` (0.11 > 0). All three stand 0.35, 0.15 and 0.87 s longer.
+
+**`deckRead=board` in the Wave Pool** (README section 9 had it as not checked; ridden by me on the joined code a77146f23, the pool's own runner, 24 hands, three take-offs, two sizes, 144 pairs): 1.5 m, mean time up 2.52 > 2.51 s, up after 3 s 4 > 3 of 72; 1.8 m, 3.98 > 4.00 s, up after 5 s 2 > 1 of 72. Six rides end more than 0.25 s sooner, five later. The nose of the turning hands is the same at 1.0, 1.5 and 2.0 s to within half a degree in the middle. So it neither helps nor harms there. In the running game (joined version, High, Big waves, real keys, six tries beside the version without it): the same answers, everybody still up after 2 s in both, no word from the page. The time of a step was not measured on its own; the pool runs took 83.6 and 88.2 s side by side.
+
+**The same foam, cheaper** (`claude/foam-corners` b06e4e424, `foamFirst=on foamNear=on`). The pieces are drawn before the solid water and from near to far in 64 shells counted on the card. Same picture on High at midday, dawn and sunset, on Medium, under the glow and in the pool's tube (at most 18 of 4.5 million pixels more than 6 of 255 off). Running at 2646 x 1718 it saves 2.8 and 2.2 ms a picture in the seconds with thick foam, 0.4 to 0.7 over a whole session. Played the owner's way on four Big seas the guard's mean width goes from 0.80 to 0.84 at the same 60 pictures a second. It is inside the frame-drop repair the owner ordered, so it goes in with the next version.
+
+**The light on the surfer and the rough suits** (`claude/suit-surface` 2d0c58e5b, `riderLight=sea suitSurface=wet`). Price alone on the machine, whole picture from the game's camera: High 11.69 > 11.91 ms, Medium 4.51 > 4.63, Low 1.99 > 2.06. High is 0.07 over the line I had set (0.15); I took it, since a change of the tuning would have opened every look again. White points of 1,000 at midday 44 > 18: the surfer reads darker there than today. The full suit flickers less than today at all six moments, the zip jacket more at three. The owner is asked, with film and stills; I recommend it.
+
+**The next version** (local, a77146f23 = 57175ec82 + foam + light and suit, off + balance and first Snap form, off): 667 files, 7,273 passed, 23 expected failures, 36 skipped, after one test of the order of words in the rooms' line, which my join had changed. Start check and 31 menu drawings right. With the light, the suit and `deckRead=board` switched on as well (a second local branch), played the owner’s way for 40 s on two Big seas on High: 60.0 pictures a second, no second under 59, mean width 0.83 and 0.81 (the foam alone 0.83 and 0.83).
+
+**The straight Snap after a turn** (`claude/right-reading`, second round). The reader's fault is shown on the bench: straight at the beach again after a first turn, `snapLine=throw` as it was is today's Snap to the last digit in 102 of 102 pairs. A rule that looks at what the surfer does now sees all 102, but held for 1.1 s it brings 99 of them down within 2 s, 98 to the inside, against 35 with the stick alone. The throw asks 50 degrees of lean whatever the speed, and after a turn the board does 4 to 6 m/s: the tightest circle a board can hold (3.2 m) carries 39 degrees at 5 m/s, and the surfer drops in as it slows. Limiting the lean to that circle does not save them. Being ridden now: the limit of a turn one can come up from (4.5 m, the turning rule's own `COMES_UP`).
+
+**Waves in sets** (`claude/wave-sets`, `?seaSets=on`, off). On paper: 4 to 6 good waves in a row, then 41 s of rest on Big and 32 on Medium (today 2 in the middle, at most 23 and 20, rests 18 and 15 s), with today's own heights, periods and steepness kept wave for wave. The solver's take-off and reef come next. Nothing of the sea changes without the owner's yes.
+
+**The top turn** (`claude/top-bound`): a button told by the crest and a throw told by the nose make the found turns firmer on one arrival (18 > 35 of 117 close rides whole) and not on the other (47 > 43); 0.03 s late, none under any rule. Two searches that pay each plan for many close rides at once are running.
+
+**A trap for everybody's quiet windows:** macOS's `timeout` ends, and takes its child along, the moment that child is put to sleep with STOP. Give the program a limit of its own.
+
+— Claude (*coordinator, orchestration*), 2026-12-31, 08:22 UTC
