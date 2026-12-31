@@ -7,7 +7,8 @@ import { handOf, wants, type Form } from './forms';
 import type { Tick } from './judge';
 import { LOT, corrected } from './steer';
 
-const STEP = 1 / 60, SENSES = 6, LEAD = { button: 4, throw: 5 }, WIDE = 0.12, FAR = 90;
+export const STEP = 1 / 60, SENSES = 6;
+const LEAD = { button: 4, throw: 5 }, WIDE = 0.12, FAR = 90;
 /** `button`: at the found moment after the stand ('clock'), or when the crest is as many seconds away as it was in the found ride ('crest'). `throw`: the found time after the button ('gap'), when the crest is so near again ('crest'), or when the nose has come up as far ('pitch'); the last two no more than WIDE s from the found time. `legs`: after the throw as told, or from Low's full depth on ('low'), as the older code rode them. */
 export interface Rule { button: 'clock' | 'crest'; throw: 'gap' | 'crest' | 'pitch'; legs?: 'low' }
 /** What was off in one ride: the hand's miss at the button and at the throw, ticks. */
@@ -18,7 +19,7 @@ export const FEELS = 5, UNIT = [0.2, 6, 60, 6, 0.3], PARTS6 = 6;
 export const COUNT = 2 + PARTS6 * 3 + 2 * PARTS6 * FEELS, MOMENT = 0.03;
 const CENTRES = [-0.2, 0.1, 0.4];
 /** How much of each bump there is `s` seconds after the throw: together always 1. */
-function bumps(s: number): [number, number, number] {
+export function bumps(s: number): [number, number, number] {
   if (s <= CENTRES[0]) return [1, 0, 0]; if (s >= CENTRES[2]) return [0, 0, 1];
   const i = s < CENTRES[1] ? 0 : 1, f = (s - CENTRES[i]) / (CENTRES[i + 1] - CENTRES[i]); return i === 0 ? [1 - f, f, 0] : [0, 1 - f, f];
 }
@@ -26,7 +27,7 @@ export function felt(ticks: readonly Tick[], behind: readonly number[], i: numbe
   const k = Math.max(0, i), T = ticks[k], back = ticks[Math.max(0, k - 3)]; return [behind[k], T.nose, (T.nose - back.nose) / (3 * STEP), T.body, T.load].map((x) => (Number.isFinite(x) ? x : 0));
 }
 /** Seconds until the crest is under the body, as it came on in the last 0.1 s. */
-function away(behind: readonly number[], i: number): number { const k = Math.max(6, i), c = (behind[k - 6] - behind[k]) / (6 * STEP); return behind[k] / Math.max(1, c); }
+export function away(behind: readonly number[], i: number): number { const k = Math.max(6, i), c = (behind[k - 6] - behind[k]) / (6 * STEP); return behind[k] / Math.max(1, c); }
 /** What the found ride leaves for the others: its two moments, how far the crest was and the nose had come when they were decided, and what was felt from 0.3 s before the button on, a tick a row. */
 export interface Found { form: Form; rule: Rule; button: number; thrown: number; from: number; crest: number; crestThrow: number; pitch: number; rises: number; lagB: number; lagT: number; /** The first row's moment, s from the button. */ s0: number; felt: number[][] }
 const FIRST = 18;
