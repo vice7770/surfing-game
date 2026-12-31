@@ -1458,7 +1458,8 @@ export class SteepPatch {
     const { yu: onY, zu: onZ } = at;
     wall.whole(side.x, u, at);
     kept[o + Side.onY] = k === TOP_CREST ? onY : at.yu; kept[o + Side.onZ] = k === TOP_CREST ? onZ : at.zu;
-    if (k === TOP_END) side.stretch = 1 / Math.sqrt(at.yu * at.yu + at.zu * at.zu);
+    // (No further than to the foot, which a low wave has within that way: there the wall bends at once.)
+    if (k === TOP_END) side.stretch = Math.min(1 / Math.sqrt(at.yu * at.yu + at.zu * at.zu), (0.999 * (lane.L - end)) / TOP_FACE[TOP_FACE.length - 1]);
     kept[o + Side.u] = u; kept[o + Side.y] = at.y; kept[o + Side.z] = at.z; kept[o + Side.yu] = at.yu; kept[o + Side.zu] = at.zu;
     kept[o + Side.ux] = at.levelU - along.zc; kept[o + Side.yx] = at.levelY; kept[o + Side.zx] = at.levelZ;
     kept[o + Side.yt] = at.levelYt; kept[o + Side.zt] = at.levelZt;
@@ -1486,7 +1487,9 @@ export class SteepPatch {
     strip.has.fill(0);
     strip.hasWay.fill(0);
     strip.when = Number.NaN;
-    strip.there = a.there && b.there && a.turning === b.turning;
+    // (Under a newborn wave and one that is all but gone the top is more than half the sea's own, which bends as it likes between the kept places.)
+    const least = (side: TopSide): number => side.own[Own.g] - Math.abs(TOP_AT * side.ownT[Own.g]);
+    strip.there = a.there && b.there && a.turning === b.turning && Math.min(least(a), least(b)) >= 0.5 * LANE_HEIGHT_FROM;
     for (let k = 0; k < Own.floats; k += 1) {
       strip.own[k] = 0.5 * (a.own[k] + b.own[k]);
       strip.ownX[k] = (b.own[k] - a.own[k]) / TOP;

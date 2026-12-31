@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { stray, type Stray } from '../dev/steepStates';
+import { steepState, stray, strays, told, type Stray } from '../dev/steepStates';
 import { ShallowWaterSolver, uniformEdges } from '../wave/ShallowWaterSolver';
 import type { SteepFaceTracker } from '../wave/SteepFaceTracker';
 import { STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS, emptyLane, steepForward, writeLane } from '../wave/steepMap';
@@ -204,5 +204,34 @@ describe('no answer of the cells and the strip is far from the place worked out 
       expect(deep).toBeLessThan(1e-3); expect(tilt).toBeLessThan(0.1); expect(flow).toBeLessThan(0.02);
       expect(Math.abs(water.feltAt(0.5, y, -86.56, createWaterSample()).flowZ - before), `${impulse}, ${y}`).toBeGreaterThan(0.05);
     }
+  });
+
+  /**
+   * The furthest that any answer may be off, whatever the state of the sea and whoever asks, in whatever order. `main`'s cells (72e86d935) on one even wave, whole, that only runs in (`steepState(seed, { slant: 0 })`, 1,500
+   * states, 72,000 answers, measured as here): 571 mm, 65 degrees, 5.4 m/s and 7.9 times its weight at the most; one in ten thousand over 197 mm, 30 degrees, 2.9 m/s and 5.1 times. The limits
+   * lie under the most of each; the worst here is 31 mm, 5.3 degrees, 0.81 m/s and 5.3 times its weight, that last in one state and for one hand's width beside the foot.
+   */
+  const MOST: Stray = { deep: 0.04, tilt: 8, water: 1.2, holds: 6 };
+  /** What the search calls off at all: then the exact answers a millimetre to each side are asked too, for they have jumps of their own, and the nearer one counts. */
+  const OFF: Stray = { deep: 0.01, tilt: 5, water: 0.5, holds: 0.5 };
+
+  it('in 1,500 states drawn at random, of one, two or three waves: the worst answer, not a share of them', () => {
+    let asked = 0, over = 0, beside = 0;
+    const worst = { deep: 0, tilt: 0, water: 0, holds: 0 }, names = { deep: '', tilt: '', water: '', holds: '' }, keys = ['deep', 'tilt', 'water', 'holds'] as const;
+    // (After the first 1,500 some that were found bad by a longer search while this was mended: to look one up, `steepState` and `told`.)
+    for (const seed of [...Array.from({ length: 1500 }, (_, n) => n + 1), 1870, 2738, 3561, 4095, 5573, 7909, 8616, 12794, 15457, 17839, 22895]) {
+      const state = steepState(seed);
+      strays(state, (off, { x, y, z, time }, _cheap, _exact, jump) => {
+        asked += 1;
+        if (jump) beside += 1;
+        if (keys.some((key) => off[key] > OFF[key])) over += 1;
+        for (const key of keys) if (off[key] > worst[key]) { worst[key] = off[key]; names[key] = `${key} at ${x}, ${y}, ${z}, ${time} s in ${told(state)}`; }
+      }, OFF);
+    }
+    for (const key of keys) expect(worst[key], names[key]).toBeLessThan(MOST[key]);
+    // (Of `main`'s on its even wave 88 in 10,000 are.)
+    expect(over / asked).toBeLessThan(5e-4);
+    // The way out beside a jump must stay as rare as the jumps are.
+    expect(beside).toBeLessThan(5);
   });
 });
