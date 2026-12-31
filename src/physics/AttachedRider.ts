@@ -4215,7 +4215,7 @@ export class AttachedRider {
 
   /**
    * `snapLine: 'throw'`: whether the surfer can take a throw from a straight line: the bar out of the red (the drawn one's own line), the legs bent as in Crouch or deeper, and the board fast enough for them to come up again from the
-   * throw's whole lean (`TurnForce.comesUp`, about 7.3 m/s through the water). `always` asks for the bar alone, and gives a surfer who stands taller than that on a board so fast the turn without the throw.
+   * throw's whole lean (`TurnForce.comesUp`, about 7.3 m/s through the water). `always` asks for the bar alone, and holds the shoulders of a surfer who stands taller than that on a board so fast.
    */
   private get fitToThrow(): boolean {
     return !this.attached || (this.balanceReserve >= FLOW_BRACE_FROM && (this.snapMove!.line === 'always' || (-this.leg.rest >= CROUCH_SHARE * CROUCH_DEPTH - ACROSS_BENT && this.fastToThrow)));
@@ -4224,7 +4224,7 @@ export class AttachedRider {
 
   /** `snapLine: 'always'`: whether Snap held on the next step does nothing by itself (`LineSnap.waits`): then the ride is the one without the button in what is decided before that step, too. */
   get snapWaits(): boolean {
-    return this.snapMove instanceof LineSnap && this.snapMove.waits(this.toBeach, this.bank.angle);
+    return this.snapMove instanceof LineSnap && this.snapMove.waits(this.toBeach);
   }
 
   /**
@@ -4235,7 +4235,7 @@ export class AttachedRider {
     const move = this.snapMove;
     if (!move) { this.snap = held; return; }
     this.snap = 0;
-    move.step(dt, held, this.steer, this.bank.angle, this.phase === 'standing' && this.freeBody && (this.phaseDuration === 0 || this.phaseTime >= STAND_READY), this.upSide, this.toBeach, !move.asksFit || this.fitToThrow, this.playersDepth, move.asksFit && this.fastToThrow);
+    move.step(dt, held, this.steer, this.bank.angle, this.phase === 'standing' && this.freeBody && (this.phaseDuration === 0 || this.phaseTime >= STAND_READY), this.upSide, this.toBeach, !move.asksFit || this.fitToThrow, this.playersDepth, move.asksFit && this.fastToThrow, this.turnForce?.speed);
     // Everything that reads the stick after this reads what the surfer hears of it (`LineSnap.hears`).
     this.steer = move.hears(this.steer);
     if (move.side !== 0) this.trim *= 1 - move.held;
@@ -5151,8 +5151,9 @@ export class AttachedRider {
     if (thrown !== 0 && this.acrossTo === 0 && thrown * this.bank.angle < COME_UPRIGHT) this.acrossTo = thrown;
     if (this.acrossTo === 0) return;
     if (this.steer * this.acrossTo <= STEER_DEADBAND || this.acrossTo * this.bank.angle >= COME_UPRIGHT) { this.endAcross(); return; }
-    this.askedPace = COME_PACE;
-    this.quickLeast = 1;
+    const given = thrown !== 0 ? this.snapMove!.given : 1;
+    this.askedPace = 1 + (COME_PACE - 1) * given;
+    this.quickLeast = given;
   }
 
   /** Whether the board is on the wave's face and runs along it or up it (ACROSS_TILT, ACROSS_DOWN). */
@@ -5691,15 +5692,15 @@ export class AttachedRider {
       }
       // `snapMove`: over the new side the Snap leans at least so far, and no deeper than its tight turn holds at this speed.
       if (this.snapMove) {
-        const { side, lean, straight } = this.snapMove, throws = lean > 0 && most > 0;
+        const { side, lean, straight, given } = this.snapMove, throws = lean > 0 && most > 0;
         // `snapLine`: thrown from a straight line no deeper than the surfer comes up from again at the speed the board is about to have, by the turning rule's own number. A slow one thrown deeper falls into the turn.
         const holds = throws && straight ? this.turnForce?.comesUp(speed) ?? Infinity : Infinity;
         const deep = throws ? Math.min(lean, holds, Math.atan((speed * speed) / (WATER.gravity * SNAP_RADIUS))) : 0;
         const told = this.wallTurn?.lean(deep, side);
         if (told !== undefined) own = told;
-        else if (deep > 0) own = side * Math.min(holds, Math.max(side * own, deep));
+        else if (deep > 0) { const over = side * Math.min(holds, Math.max(side * own, deep)); own = given === 1 ? over : own + (over - own) * given; }
         else if (this.snapMove.climb < Infinity) own = Math.max(-this.snapMove.climb, Math.min(this.snapMove.climb, own));
-        this.waterBalance!.snapLean = told === undefined ? deep : Math.abs(told);
+        this.waterBalance!.snapLean = told === undefined ? deep * given : Math.abs(told);
       }
       // Step 3.8d (`leanMetres`): the stick's own ask now, for the return; read only by that switch.
       if (this.metresMode) { this.metresStickAsk = own; this.metresStickWant = wantOwn; }
@@ -6101,7 +6102,7 @@ export class AttachedRider {
       this.schedRail = rail;
       this.schedTilt = this.faceTrim ? faceSense : faceTilt;
       this.heldAnkleRaw = -this.predictor.raw[0];
-      this.heldTwist = -u[1];
+      this.heldTwist = -(this.snapMove?.winds(u[1], this.twistBody) ?? u[1]);
     }
     this.controlDue -= h;
     const wanted = this.heldAnkleRaw - this.anklePlumb * roll;
@@ -7563,7 +7564,8 @@ export class AttachedRider {
     const share = this.snapMove!.carries(this.bank.angle);
     if (share <= 0) return;
     const { leg } = this, deepest = this.snapMove!.deepest(this.playersDepth), wanted = leg.extension + (share * this.mass * WATER.gravity - this.legLoad + this.legDamping * leg.rate) / this.legStiffness, most = MAX_LEG_SPEED * h;
-    leg.rest = Math.max(Math.min(fold, -deepest), Math.min(0, Math.max(fold - most, Math.min(fold + most, wanted))));
+    const { given } = this.snapMove!, light = Math.max(Math.min(fold, -deepest), Math.min(0, Math.max(fold - most, Math.min(fold + most, wanted))));
+    leg.rest = given === 1 ? light : leg.rest + (light - leg.rest) * given;
     this.restRate = (leg.rest - fold) / h;
     leg.force = this.legLoad - this.legStiffness * (leg.extension - leg.rest) - this.legDamping * leg.rate;
   }

@@ -12,10 +12,10 @@ const GAME: RideSessionOptions = {
 const STEP = 1 / 60, DEG = 180 / Math.PI;
 const ramp = (t: number, over = 0.1): number => Math.max(0, Math.min(1, t / over));
 /** One step of the rule alone: the button, the stick, the lean, deg, + to the side of a + stick; straight to the beach on a full bar if not told. What the surfer does: [the side thrown to, how deep the legs are asked by the Snap itself, the lean asked at most before it, deg, whether the throw is the straight line's]. */
-interface Told { up?: number; beach?: boolean; bar?: number; dt?: number; able?: boolean; own?: number; fast?: boolean }
+interface Told { up?: number; beach?: boolean; bar?: number; dt?: number; able?: boolean; own?: number; fast?: boolean; speed?: number }
 type Does = (number | string | boolean)[];
-const now = (move: SnapMove, held: number, steer: number, lean: number, { up = 0, beach = true, bar = 1, dt = STEP, able = true, own = 0.3, fast = false }: Told = {}): Does => {
-  move.step(dt, held, steer, lean / DEG, able, up, beach, bar >= FLOW_BRACE_FROM, own, fast);
+const now = (move: SnapMove, held: number, steer: number, lean: number, { up = 0, beach = true, bar = 1, dt = STEP, able = true, own = 0.3, fast = false, speed = 12 }: Told = {}): Does => {
+  move.step(dt, held, steer, lean / DEG, able, up, beach, bar >= FLOW_BRACE_FROM, own, fast, speed);
   return [move.side, move.fold, Number.isFinite(move.climb) ? Math.round(move.climb * DEG) : 'own', move.straight];
 };
 const NOTHING: Does = [0, 0, 'own', false], thrown = (side: number): Does => [side, 0, 'own', true];
@@ -31,17 +31,77 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
       // The button first: by itself nothing, and nothing with the stick short of a half.
       for (const stick of [0, 0, 0.3, 0.49]) expect(now(first, down, side * stick, 0, { up }), name).toEqual(NOTHING);
       expect(now(first, down, side * out, 2 * side, { up }), name).toEqual(thrown(side));
-      // The stick first, the button as long as the surfer is still straight.
-      for (const lean of [0, 3, 9]) expect(now(late, 0, side * out, side * lean, { up }), name).toEqual(NOTHING);
-      expect(now(late, down, side * out, 9.9 * side, { up }), name).toEqual(thrown(side));
+      // The stick first, the button however late, the surfer in the turn already.
+      for (const lean of [0, 3, 9, 20, 35]) expect(now(late, 0, side * out, side * lean, { up }), name).toEqual(NOTHING);
+      expect(now(late, down, side * out, 45 * side, { up }), name).toEqual(thrown(side));
     }
   });
-  it('not straight is a nose away from the beach or a lean of 10 degrees: then the press is today’s Snap', () => {
-    for (const told of [{ beach: false }, {}]) {
-      const today = new SnapMove(), move = new LineSnap(), lean = told.beach === false ? 2 : 10.1;
-      for (const m of [today, move]) now(m, 0, 0.8, lean, told);
-      expect(now(move, 1, 0.8, lean, told)).toEqual(now(today, 1, 0.8, lean, told));
-      expect(move.climb).toBeLessThan(1);
+  it('on the way to the beach the button never takes a lean away, however far the surfer leans; with the nose away from it the press is today’s Snap', () => {
+    for (const stick of [0, 0.3, 0.49]) for (const lean of [-50, -20, 0, 9, 20, 50]) for (const up of [-1, 0, 1]) {
+      const move = turned(new LineSnap(), up);
+      now(move, 0, stick, lean, { up });
+      for (const _ of during(0.4)) expect(now(move, 1, stick, lean, { up }), `${stick}, ${lean}, ${up}`).toEqual(NOTHING);
+    }
+    const today = new SnapMove(), move = new LineSnap(), told = { beach: false };
+    for (const m of [today, move]) now(m, 0, 0.8, 2, told);
+    expect(now(move, 1, 0.8, 2, told)).toEqual(now(today, 1, 0.8, 2, told));
+    expect(move.climb).toBeLessThan(1);
+    // Pressed there and held on while the nose comes to the beach: from then on it takes no lean away, and with the stick out it throws.
+    expect(now(move, 1, 0.3, 20, told)).toEqual([0, 0, 12, false]);
+    expect(now(move, 1, 0.3, 20)).toEqual(NOTHING);
+    expect(now(move, 1, 0.8, 20)).toEqual(thrown(1));
+  });
+  it('the throw begins once the surfer leans less than 10 degrees to the other side; until then the press waits, as long as button and stick are held', () => {
+    for (const side of [-1, 1]) {
+      const wait = (): LineSnap => { const move = new LineSnap(); now(move, 0, 0, -30 * side); for (const lean of [30, 25, 18, 10.1]) expect(now(move, 1, side, -lean * side), `${side}`).toEqual(NOTHING); return move; };
+      expect(now(wait(), 1, side, -9.9 * side), `${side}`).toEqual(thrown(side));
+      // The button up for longer than a press is heard, or the stick let go: nothing any more.
+      const up = wait(), home = wait();
+      for (const _ of during(0.25)) expect(now(up, 0, side, -15 * side)).toEqual(NOTHING);
+      expect(now(up, 0, side, -5 * side)).toEqual(NOTHING);
+      expect(now(home, 1, 0.3 * side, -5 * side)).toEqual(NOTHING);
+    }
+  });
+  it('one throw for one push of the stick: a second press in it does nothing, nor does a thumb that trembles or eases; let go is a stick back by a fifth of the furthest it was, and the next push begins from under a half', () => {
+    const push = (): LineSnap => { const move = new LineSnap(); now(move, 1, 1, 0); for (const _ of during(0.5)) now(move, 1, 1, 30); return move; };
+    // The button up, and down again, at any moment; and the stick eased and out again.
+    for (const up of [0.05, 0.15, 0.4]) { const move = push(); for (const _ of during(up)) expect(now(move, 0, 1, 40)).toEqual(NOTHING); for (const _ of during(0.5)) expect(now(move, 1, 1, 40), `${up}`).toEqual(NOTHING); }
+    for (const least of [0.9, 0.81, 0.75, 0.55]) { const move = push(); for (const stick of [least, least, 1, 0.97, 1]) expect(now(move, 1, stick, 40), `${least}`).toEqual(NOTHING); }
+    for (const [least, side] of [[0.49, 1], [0, 1], [0, -1]]) { const move = push(); now(move, 1, least, 5); expect(now(move, 1, side, 5), `${least}, ${side}`).toEqual(thrown(side)); }
+    // Off the straight line, a throw of today's was the one of its push.
+    const top = new LineSnap(), wave = { up: -1, beach: false };
+    now(top, 1, 0, -20, wave);
+    expect(now(top, 1, 1, -20, wave)).toEqual([1, 1, 'own', false]);
+    now(top, 0, 1, 30, wave);
+    for (const _ of during(0.3)) expect(now(top, 1, 1, 30)).toEqual(NOTHING);
+    // Eased by less than a fifth the push isn't over: the button that comes only now still has its throw. By more it is.
+    for (const [eased, does] of [[0.61, thrown(1)], [0.59, NOTHING]] as const) { const move = new LineSnap(); now(move, 0, 0.75, 10); for (const _ of during(0.1)) now(move, 0, eased, 15); expect(now(move, 1, eased, 15), `${eased}`).toEqual(does); }
+  });
+  it('one arrow let go and the other pressed together with the button: never thrown to the side that was let go, whether a picture holds one, two or three steps', () => {
+    for (const side of [-1, 1]) for (const first of [0.15, 0.25, 0.4]) for (const [most, over] of [[0.75, 0.2], [1, 0.2], [1, 0.08], [1, 0.25]]) for (const steps of [1, 2, 3]) {
+      const move = new LineSnap(), sides = new Set<number>(); let stick = 0, button = 0, lean = 0, t = 0;
+      for (let i = 0; i < 60; i += 1) {
+        const to = t < first ? -side * most : side * most;
+        if (i % steps === 0) { stick = Math.abs(to - stick) <= steps * STEP / over ? to : stick + Math.sign(to - stick) * steps * STEP / over; button = t < first ? 0 : 1; }
+        now(move, button, stick, lean);
+        sides.add(move.side);
+        lean += Math.max(-1, Math.min(1, 30 * stick - lean)); t += STEP;
+      }
+      expect([...sides].sort(), `${side}, ${first}, ${most}, ${over}, ${steps}`).toEqual([0, side].sort());
+    }
+    // A thumb that trembles, or has just eased the stick, is on no way home: thrown within a picture or two.
+    const move = new LineSnap();
+    for (let i = 0; i < 30; i += 1) now(move, 0, 0.9 + 0.02 * Math.sin(2 * i), 15);
+    expect(now(move, 1, 0.88, 15)[0]).toBe(1);
+  });
+  it('a push the red bar refused has no throw at all: not later in it, not with a second press, not as the surfer rolls on and not off the line', () => {
+    for (const side of [-1, 1]) for (const lean of [-20, 20]) {
+      const move = new LineSnap(), red = { bar: 0.2, up: -side };
+      for (const _ of during(0.3)) now(move, 0, 0, 0, red);
+      for (const t of during(0.3)) expect(now(move, 1, side, lean * Math.min(1, 5 * t), red)).toEqual(NOTHING);
+      for (const _ of during(0.1)) now(move, 0, side, lean);
+      for (const _ of during(0.3)) expect(now(move, 1, side, lean)).toEqual(NOTHING);
+      for (const _ of during(0.3)) expect(now(move, 1, side, 1.5 * lean, { up: -side, beach: false }), `${side}, ${lean}`).toEqual(NOTHING);
     }
   });
   it('a throw is one whole move of 0.4 s, tapped, held or pressed half down; the stick in the middle or the fall ends it at once', () => {
@@ -97,12 +157,11 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
     const inside = go({ out: 0.25, press: 1.5 }).filter((x) => x.t > 0.27 && x.stick > 0.06 && x.stick < 0.5);
     expect(inside.length).toBeGreaterThan(2);
     for (const x of inside) expect(x.heard, `${x.t}`).toBeCloseTo(x.stick / 0.75, 6);
-    // Half eased it is eased for the surfer too, by as much.
+    // Eased it is eased for the surfer too, by as much, until it is let go.
     const eased = new LineSnap();
     now(eased, 1, 0.75, 0);
     for (let i = 0; i < 30; i += 1) now(eased, 1, 0.75, 20);
-    now(eased, 1, 0.6, 20);
-    expect(eased.hears(0.6)).toBeCloseTo(0.8, 6);
+    for (const [stick, heard] of [[0.66, 0.88], [0.61, 0.61 / 0.75], [0.59, 0.59], [0.75, 0.75]]) { now(eased, 1, stick, 20); expect(eased.hears(stick), `${stick}`).toBeCloseTo(heard, 6); }
   });
   it('the drawing is told of the Snap for as long as button and stick are held, and through the whole throw of a tap', () => {
     const shown = (button: number, stick: number): number => {
@@ -201,17 +260,17 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
     expect(now(move, 1, 1, -15, { up: -1, beach: false })[0]).toBe(1);
   });
   it('a press is still heard 0.2 s after the button is up, and no longer; and not once the line is left', () => {
-    // The button for `press` s, then the stick out `gap` s after it is up again; `lean` meanwhile, deg.
-    const go = (press: number, gap: number, dt: number, lean = 0): Does => {
+    // The button for `press` s, then the stick out `gap` s after it is up again; `beach` meanwhile.
+    const go = (press: number, gap: number, dt: number, beach = true): Does => {
       const move = new LineSnap();
       for (const _ of during(press, dt)) now(move, 1, 0, 0, { dt });
-      for (const _ of during(gap, dt)) expect(now(move, 0, 0, lean, { dt })).toEqual(NOTHING);
-      return now(move, 0, 1, 0, { dt });
+      for (const _ of during(gap, dt)) expect(now(move, 0, 0, 0, { dt, beach })).toEqual(NOTHING);
+      return now(move, 0, 1, 0, { dt, beach });
     };
     for (const dt of [1 / 240, STEP, 1 / 15]) for (const press of [dt, 0.2]) {
       for (const gap of [0, 0.0667, 0.1333]) expect(go(press, gap, dt), `${gap}, ${dt}`).toEqual(thrown(1));
       for (const gap of [0.2667, 1]) expect(go(press, gap, dt), `${gap}, ${dt}`).toEqual(NOTHING);
-      expect(go(press, 0.1333, dt, 11)).toEqual(NOTHING);
+      expect(go(press, 0.1333, dt, false)).toEqual(NOTHING);
     }
   });
   it('a press is new when the button comes up again after it had begun to fall; a finger that trembles on a trigger presses once', () => {
@@ -231,44 +290,54 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
     const move = new LineSnap(), wave = { up: -1, beach: false };
     now(move, 0.8, 0, 0); now(move, 0.8, -0.4, -12);
     for (let i = 0; i < 40; i += 1) expect(now(move, 0.8 + 0.08 * Math.sin(i), -0.4, -30, wave)).toEqual(NOTHING);
-    // And a second press on the straight line, within the fade of the first, throws again with the stick out.
-    const twice = new LineSnap();
-    now(twice, 1, 0, 0); now(twice, 1, 1, 1);
-    for (const _ of during(0.5)) now(twice, 1, 1, 3);
-    expect(now(twice, 1, 1, 3)).toEqual(NOTHING);
-    now(twice, 0.6, 1, 3);
-    expect(now(twice, 0.9, 1, 3)).toEqual(thrown(1));
   });
-  it('straight again with the button still down and the stick not out, the press throws again; with the stick out it doesn’t', () => {
-    const pushed = new LineSnap(), over = new LineSnap(), wave = { up: 1, beach: false };
-    // Pressed while a chop holds the body over by 11 degrees, or on the climb: today's Snap, until the surfer is straight.
-    expect(now(pushed, 1, 0, 11)).toEqual([0, 0, 12, false]);
-    expect(now(pushed, 1, 0, 9)).toEqual(NOTHING);
-    expect(now(pushed, 1, 1, 9)).toEqual(thrown(1));
-    now(over, 1, 0.4, 14, wave);
-    expect(now(over, 1, 0.4, 8, wave)).toEqual([0, 0, 12, false]);
-    // The nose back to the beach under a stick that is still out is a turn on its way.
-    expect(now(over, 1, 0.9, 8)).toEqual([0, 0, 12, false]);
-    expect(now(over, 1, 0.4, 8)).toEqual(NOTHING);
-    // And after a throw of today's in the same press.
-    const after = new LineSnap();
+  it('the nose back on the way to the beach with button and stick still held, the turn is thrown, but for one that today’s Snap has thrown already', () => {
+    // Pressed off the line, before the stick is out or after: today's Snap, until the nose points to the beach.
+    for (const early of [true, false]) {
+      const move = new LineSnap(), wave = { up: 1, beach: false };
+      now(move, early ? 1 : 0, 0, 14, wave);
+      for (const _ of during(0.1)) expect(now(move, 1, 0.9, 14, wave)).toEqual([0, 0, 12, false]);
+      expect(now(move, 1, 0.9, 14)).toEqual(thrown(1));
+      // And along the wave again with the button still down it is a press of the line.
+      for (const _ of during(0.5)) now(move, 1, 0.9, 20);
+      expect(now(move, 1, 0.9, 20, wave)).toEqual(NOTHING);
+    }
+    const after = new LineSnap(), wave = { up: 1, beach: false };
     now(after, 1, 0, 12, wave);
     expect(now(after, 1, -1, 12, wave)).toEqual([-1, 1, 'own', false]);
     for (const lean of [-20, -30, -20]) now(after, 1, -1, lean, wave);
-    // That throw goes on over the straight line, as long as the stick isn't home.
+    // That throw goes on over the straight line, as long as the stick isn't home, pressed on the line before it or not.
     expect(now(after, 1, -0.4, -5)).toEqual([-1, 1, 'own', false]);
     now(after, 1, 0, -5);
     expect(now(after, 1, 1, 0)).toEqual(thrown(1));
+    const long = new LineSnap();
+    now(long, 1, 0, 0);
+    for (const _ of during(0.5)) now(long, 1, 1, 30);
+    now(long, 1, 1, 30, wave); now(long, 1, 0, 20, wave);
+    expect(now(long, 1, -1, 20, wave)).toEqual([-1, 1, 'own', false]);
+    for (const _ of during(0.3)) expect(now(long, 1, -1, -20)).toEqual([-1, 1, 'own', false]);
   });
-  it('pressed anywhere else it is today’s Snap to the last digit, as long as the surfer isn’t straight again with the stick at rest', () => {
+  it('the side of the turn that left the line is the stick’s where it is out, and the lean’s only where it isn’t', () => {
+    for (const side of [-1, 1]) for (const [stick, turn] of [[1, 1], [0.75, 1], [0.3, -1], [0, -1]]) {
+      // Leaning to the other side still, the press waits, and the nose leaves the line.
+      const move = new LineSnap(), wave = { up: 0, beach: false };
+      now(move, 1, 0, -20 * side);
+      for (const _ of during(0.2)) now(move, 1, side * stick, -20 * side);
+      now(move, 1, side * stick, -20 * side, wave); now(move, 1, 0, -5 * side, wave);
+      expect(now(move, 1, -side * turn, -5 * side, wave)[0], `${side}, ${stick}`).toBe(-side * turn);
+      now(move, 1, 0, -5 * side, wave);
+      expect(now(move, 1, side * turn, -5 * side, wave), `${side}, ${stick}`).toEqual(NOTHING);
+    }
+  });
+  it('pressed off the line it is today’s Snap to the last digit, as long as the nose isn’t on the way to the beach but in one of its throws', () => {
     const after = [[-1, -8], [-0.6, -5], [-0.6, -5], [-1, -2], [-1, -12], [0.6, 0], [1, 3], [1, 30], [0, 30], [1, 30], [-1, 20]] as const;
     let same = 0;
     for (const up of [0, -1, 1]) for (const beach of [false, true]) for (const first of [-40, -25, -10.1, -3, 0, 3, 10.1, 25]) for (const stick of [-1, -0.35, 0, 0.35, 1]) for (const was of [0, 1]) for (const held of [0.4, 1]) {
-      if (beach && Math.abs(first) < 10) continue;
+      if (beach) continue;
       const today = new SnapMove(true), move = new LineSnap(true), told = { up, beach, bar: 0.2 };
       for (const m of [today, move]) { if (was) turned(m, up); now(m, 0, stick, first, told); }
       for (const [i, [over, lean]] of [[stick, first] as const, ...after].entries()) {
-        const at = { ...told, beach: i > 0 ? Math.abs(over) >= 0.5 : beach };
+        const at = { ...told, beach: i > 0 && over * today.side >= 0.5 };
         expect(now(move, held, over, lean, at), `${up}, ${beach}, ${first}, ${stick}, ${was}: ${over}, ${lean}`).toEqual(now(today, held, over, lean, at));
         for (const m of [today, move]) m.weigh(STEP, 0.4);
         expect([move.held, move.lean, move.place, move.carries(0.2)]).toEqual([today.held, today.lean, today.place, today.carries(0.2)]);
@@ -279,18 +348,19 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
   });
 
   /** A ride on level water at `speed`, m/s: the hands, and what is set on the surfer. Rows of the board, the lean, deg, the hips' place and the side thrown to. */
-  const ride = (hands: (t: number) => Partial<RideInput>, { speed = 11, seconds = 2, options = {} as RideSessionOptions, bar = undefined as undefined | ((t: number) => number), holds = undefined as number | undefined } = {}) => {
-    const water = new PlaneWater({ slopeX: 0, slopeZ: 0 }), session = new RideSession({ ...GAME, ...options }), rider = session.rider as unknown as { bank: { angle: number }; leg: { rest: number }; snapMove: SnapMove; snapWaits: boolean; turnForce: { comesUp: () => number; loose: number } };
+  const ride = (hands: (t: number) => Partial<RideInput>, { speed = 11, seconds = 2, options = {} as RideSessionOptions, bar = undefined as undefined | ((t: number) => number), holds = undefined as number | undefined, water: through = undefined as number | undefined } = {}) => {
+    const water = new PlaneWater({ slopeX: 0, slopeZ: 0 }), session = new RideSession({ ...GAME, ...options }), rider = session.rider as unknown as { bank: { angle: number }; leg: { rest: number }; snapMove: SnapMove; snapWaits: boolean; twistBody: { angle: number }; turnForce: { comesUp: () => number; loose: number } };
     let t = 0;
     if (bar) Object.defineProperty(rider, 'balanceReserve', { get: () => bar(t) });
     if (holds !== undefined) rider.turnForce.comesUp = () => holds / DEG;
+    if (through !== undefined) Object.defineProperty(rider.turnForce, 'speed', { get: () => through });
     session.place({ x: 0, z: 0, heading: 0, speed, phase: 'standing' }, water);
     return during(seconds).map((at) => {
       t = at;
       const waits = rider.snapWaits;
       session.step(STEP, water, { paddle: false, popUp: false, steer: 0, ...hands(t) });
       const { x, y, z } = session.board.position, q = session.board.orientation;
-      return { t, waits, side: rider.snapMove.side, place: rider.snapMove.place, lean: rider.bank.angle * DEG, deep: -rider.leg.rest, row: [x, y, z, q.x, q.y, q.z, q.w, rider.bank.angle, rider.turnForce.loose] };
+      return { t, waits, side: rider.snapMove.side, place: rider.snapMove.place, lean: rider.bank.angle * DEG, deep: -rider.leg.rest, wound: rider.twistBody.angle * DEG, row: [x, y, z, q.x, q.y, q.z, q.w, rider.bank.angle, rider.turnForce.loose] };
     });
   };
   const rows = (r: ReturnType<typeof ride>): number[][] => r.map((x) => x.row);
@@ -307,6 +377,12 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
     const move = new LineSnap(true);
     now(move, 1, 0, 0); now(move, 1, 1, 0);
     expect([move.deepest(0.3), move.deepest(0)]).toEqual([0.38, 0.08]);
+    // The stick eased under a half within the throw, let go or not, is no other push: the stance stays the one they came from.
+    for (const least of [0.45, 0.2]) {
+      const mid = new LineSnap(true);
+      now(mid, 1, 0, 0, { own: 0 });
+      for (const t of during(0.3)) { now(mid, 1, t < 0.1 ? 0.55 : least, 20, { own: 0.3 }); expect(mid.deepest(0.3), `${least}, ${t}`).toBeCloseTo(0.08, 6); }
+    }
   });
   it('in the light moment of that throw the body drops as far from every stance, 0.08 m; along the wave to 0.38 m, as ever', () => {
     const along = new LineSnap(true);
@@ -337,9 +413,14 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
     expect(line.filter((x, i) => i > 0 && line[i - 1].side !== 0 && x.waits), 'thrown').toEqual([]);
     expect(line.some((x) => x.side === 1)).toBe(true);
     expect(line.filter((x) => x.t > 1.6 && x.t < 1.8).every((x) => x.waits), 'spent').toBe(true);
-    expect(go((t) => ({ steer: ramp(t - 0.5) })).filter((x) => Math.abs(x.lean) > 12).some((x) => x.waits), 'on a turn').toBe(false);
+    // Level water has no wave to turn along: with the nose away from the beach the button is today's.
+    const along = new LineSnap();
+    now(along, 0, 1, 20, { beach: false });
+    expect([along.waits(false), along.waits(true)]).toEqual([false, true]);
+    now(along, 1, 1, 20, { beach: false });
+    expect(along.waits(false)).toBe(false);
   });
-  it('from a stance less bent than Crouch, on a board as fast as today’s throw asks for, the press is the whole turn without the throw', () => {
+  it('from a stance less bent than Crouch, on a board too fast for a tall body, the press is the whole turn without the throw', () => {
     for (const [own, fast, throws] of [[0, true, false], [0.13, true, false], [0.14, true, true], [0.195, true, true], [0.3, true, true], [0, false, true]] as const) for (const side of [-1, 1]) for (const press of [0.1, 0.8]) {
       const move = new LineSnap(true), name = `${own}, ${fast}, ${side}, ${press}`, list: { t: number; does: Does; shown: number; light: number; heard: number }[] = [];
       now(move, 0, 0, 0, { own, fast });
@@ -356,18 +437,48 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
       now(move, 1, 1, 0, { own: 0.3, fast: true });
       expect([move.side, move.shown], `${low}`).toEqual([side, side]);
     }
+    // How much of the throw there is, by the speed as it begins: whole to 10.5 m/s, nothing from 11.7 on, in proportion between; bent legs and a slow board don't ask.
+    for (const [speed, part] of [[8, 1], [10.5, 1], [10.8, 0.75], [11.1, 0.5], [11.4, 0.25], [11.7, 0], [14, 0]]) for (const [own, fast, given] of [[0, true, part], [0.195, true, 1], [0, false, 1]] as const) {
+      const move = new LineSnap(true);
+      now(move, 0, 0, 0, { own, fast, speed });
+      for (const t of during(0.3)) now(move, 1, 1, 60 * t, { own, fast, speed: t < 0.01 ? speed : 11.1 });
+      for (const x of [move.held, move.given, move.shown]) expect(x === 0 ? 0 : x, `${speed}, ${own}, ${fast}`).toBeCloseTo(x === move.given && given === 0 ? 0 : given, 6);
+      expect(move.side !== 0).toBe(given > 0);
+    }
     // Ridden from Mid at speed: with the full stick the ride of the stick alone, to the last digit; with a key further round than the key alone; and the slow board throws.
-    const go = (most: number, snap: number, holds: number) => ride((t) => ({ steer: most * (ramp(t - 0.9, 0.15) - ramp(t - 1.7, 0.15)), snap: snap * (ramp(t - 0.9, 0.2) - ramp(t - 1.7, 0.2)) }), { speed: 9, seconds: 2.4, bar: () => 0.6, holds });
+    const go = (most: number, snap: number, holds: number, water = 12, legs = {}) => ride((t) => ({ steer: most * (ramp(t - 0.9, 0.15) - ramp(t - 1.7, 0.15)), snap: snap * (ramp(t - 0.9, 0.2) - ramp(t - 1.7, 0.2)), ...legs }), { speed: 9, seconds: 2.4, bar: () => 0.6, holds, water });
     const nose = (r: ReturnType<typeof ride>): number => { const [, , , x, y, z, w] = r.at(-1)!.row; return Math.atan2(2 * (x * z + w * y), 1 - 2 * (x * x + y * y)) * DEG; };
     expect(rows(go(1, 1, 55))).toEqual(rows(go(1, 0, 55)));
     expect(go(1, 1, 55).some((x) => x.side !== 0)).toBe(false);
     expect(nose(go(0.75, 1, 55))).toBeGreaterThan(nose(go(0.75, 0, 55)) + 2);
     expect(go(1, 1, 45).some((x) => x.side === 1)).toBe(true);
+    // Where the tall body is thrown the shoulders are held to 30 degrees; on a slow board, and from Crouch, they go where they go.
+    const most = (r: ReturnType<typeof ride>): number => Math.max(...r.map((x) => Math.abs(x.wound)));
+    expect(most(go(1, 1, 55, 9))).toBeLessThan(32);
+    expect(most(go(1, 1, 49, 9))).toBeGreaterThan(38);
+    expect(rows(go(1, 1, 55, 9, { crouch: 1 }))).toEqual(rows(go(1, 1, 55, 12, { crouch: 1 })));
+    // In the fade no jump: a step of a fortieth of the way moves the body's lean by no more than 1.5 degrees.
+    const fade = [0, 10, 20, 30, 35, 36, 37, 38, 39, 40].map((i) => go(1, 1, 55, 10.5 + 0.03 * i)), at = (r: ReturnType<typeof ride>, t: number): number => r[Math.round(t / STEP)].lean;
+    expect(rows(fade[9])).toEqual(rows(go(1, 0, 55)));
+    for (const t of [1.2, 1.4]) { expect(Math.abs(at(fade[0], t) - at(fade[9], t)), `${t}`).toBeGreaterThan(3); for (let i = 5; i <= 9; i += 1) expect(Math.abs(at(fade[i], t) - at(fade[i - 1], t)), `${t}, ${i}`).toBeLessThan(1.5); }
   });
-  it('from every stance and at any speed the surfer is thrown but from a tall one on a fast board, and no deeper than they come up from at that speed', () => {
+  it('from every stance and at any speed the surfer is thrown, and no deeper than they come up from at that speed', () => {
     const go = (speed: number, legs: Partial<RideInput>, holds?: number) => ride((t) => ({ steer: ramp(t - 0.9), snap: ramp(t - 0.9), ...legs }), { speed, bar: () => 0.6, holds });
-    for (const speed of [4, 6, 11]) for (const legs of [{}, { crouch: 1 }, { compress: 1 }]) expect(go(speed, legs).some((x) => x.side === 1), `${speed}, ${JSON.stringify(legs)}`).toBe(speed < 11 || Object.keys(legs).length > 0);
+    for (const speed of [4, 6, 11]) for (const legs of [{}, { crouch: 1 }, { compress: 1 }]) expect(go(speed, legs).some((x) => x.side === 1), `${speed}, ${JSON.stringify(legs)}`).toBe(true);
     for (const holds of [15, 25]) expect(Math.abs(Math.max(...go(9, { compress: 1 }, holds).filter((x) => x.side === 1).map((x) => x.lean)) - holds), `${holds}`).toBeLessThan(3);
+  });
+  it('with an arrow key, pressed 0.1 to 0.8 s after it or tapped twice, the surfer turns no less than with the arrow alone', () => {
+    const nose = (r: ReturnType<typeof ride>, t: number): number => { const [, , , x, y, z, w] = r[Math.round(t / STEP)].row; return Math.atan2(2 * (x * z + w * y), 1 - 2 * (x * x + y * y)) * DEG; };
+    const go = (snap: (t: number) => number, legs: Partial<RideInput>) => ride((t) => ({ steer: 0.75 * (ramp(t - 0.6, 0.15) - ramp(t - 1.6, 0.15)), snap: snap(t), ...legs }), { speed: 9, seconds: 2.4, bar: () => 0.6 });
+    for (const legs of [{ crouch: 1 }, { compress: 1 }]) {
+      const alone = go(() => 0, legs);
+      for (const [name, snap] of [...[0.1, 0.2, 0.35, 0.5, 0.8].map((late) => [`${late}`, (t: number) => ramp(t - 0.6 - late, 0.03) - ramp(t - 1.6)] as const), ['twice', (t: number) => Number((t > 0.6 && t < 0.7) || (t > 0.95 && t < 1.6))] as const]) {
+        const r = go(snap, legs);
+        expect(r.some((x) => x.side === 1), name).toBe(true);
+        // As the body goes over deeper the nose stands still for a moment, 3 degrees at most.
+        for (const [t, less] of [[1.4, 3], [1.6, 3], [2.1, 0]]) expect(nose(r, t), `${name}, ${t}, ${JSON.stringify(legs)}`).toBeGreaterThan(nose(alone, t) - less);
+      }
+    }
   });
   it('a key, three quarters of the stick, turns the surfer as far as a full stick does with the button, and as before without it', () => {
     // Where the nose is, deg, `t` s after the stick goes out, and what the rider's own stick was: a key as the page sends it, or a full stick.
@@ -407,7 +518,7 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
     }
     // Today's Snap and a throw are no such button.
     expect(ride((t) => ({ steer: ramp(t - 0.9), snap: ramp(t - 0.9), compress: 1 }), { bar: () => 0.6 }).some((x) => x.t > 0.95 && x.t < 1.3 && !x.waits)).toBe(true);
-    expect(ride((t) => ({ steer: ramp(t - 0.3), snap: ramp(t - 1) }), { bar: () => 0.6 }).at(-1)!.waits).toBe(false);
+    expect(ride((t) => ({ steer: ramp(t - 0.3), snap: ramp(t - 1) }), { bar: () => 0.6 }).some((x) => x.t > 1.1 && !x.waits)).toBe(true);
   });
   it('the turn at the steep wall hears the button only when it does something', () => {
     // What the wall's turn is told of the button, straight to the beach on a red bar and on a good one.
