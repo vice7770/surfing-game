@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-31T07:41:01+00:00',
+  updated: '2026-12-31T08:22:05+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -28,15 +28,15 @@ window.LINEUP = {
     { id: 'rider-light', area: 'Surfer', state: 'you', agents: 1, title: 'The light and the wet shine on the surfer',
       what: 'You wrote at about 18:24 UTC on 30 December that the surfer looks less reflective than what is around them, and asked what the snowboarding game and WebGPU offer for that.',
       now: 'Ready. The film in the chat shows your game today beside the new light and the rougher wetsuit: a full suit at midday and at sunset, then the long-sleeved top at midday. The suit reads like wet cloth, no longer like smooth rubber, and the long tops have the same grain. The board is white and the skin has its natural colour in the sun. Looked at on five surfers lying, standing, turning, diving, falling and sitting on the sand: no fault. The price from the game’s own camera is small: 0.2 of 11.7 milliseconds a picture on High at the full size of your screen, 0.1 of 4.5 on Medium, less than 0.1 of 2 on Low. Said plainly: at midday the surfer looks darker than today, and faces in the shade too, because the sun stands behind the wave and today’s suit has a grey shine that your photos don’t show. The long top flickers a little more than today at three of six moments, the full suit less.',
-      next: 'Your answer. With a yes both go into your next version, after the full tests. New films for the main screen come after that, in the new light.',
+      next: 'Your answer. With a yes both go into your next version: it is built, and its full tests have passed. New films for the main screen come after that, in the new light.',
       need: 'The new light on the surfer with the rougher wetsuit and tops: shall they go into your game? The film and the pictures are in the chat. Answer yes or not yet. I recommend yes.',
       crew: [
         { does: 'Builds the light and the wet shine on surfer and board', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'right-reading', area: 'Movement', state: 'you', agents: 1, title: 'Does the balance read the board right when the nose is up?',
       what: 'You said on 30 December that the low speed balance and stance is faulty. One measuring fault is known since 23 December: with the nose pointing up the wave, the balance reads the board as more tilted than it is.',
-      now: 'With the nose up, the game reads the board’s sideways tilt too large: a board tilted 10 degrees with its nose 60 degrees up reads as 19. The surfer then corrects a tilt that is not there. With the right reading 284 of 442 test surfers are still up after five seconds, today 264; after eight seconds 109 instead of 101. In the standard check of 26 rides, 23 last as long or longer and two that fell now ride to the end; three fall sooner, two by less than a tenth of a second and one by 0.9 seconds, a Snap ride that was lost either way. The turns keep their speed and their height. It is a small gain, and it is ready.',
-      next: 'Your answer. The other piece on this card, the new Snap from a straight line, went back for one more repair: a second reader found that it cures your complaint only until the first turn. A helper repairs that now and also tries the Snap from Mid again, legs first and then the throw. When it has passed the same tests, the question comes back to you with the film.',
+      now: 'With the nose up, the game reads the board’s sideways tilt too large: a board tilted 10 degrees with its nose 60 degrees up reads as 19. The surfer then corrects a tilt that is not there. With the right reading 284 of 442 test surfers are still up after five seconds, today 264; after eight seconds 109 instead of 101. In the standard check of 26 rides, 23 last as long or longer and two that fell now ride to the end; three fall sooner, two by less than a tenth of a second and one by 0.9 seconds, a Snap ride that was lost either way. The turns keep their speed and their height. It is a small gain, and it is ready. In the Wave Pool it changes nothing (144 pairs of rides, today beside new), and in the running game, with real keys, it plays like today.',
+      next: 'Your answer. The other piece on this card, the new Snap from a straight line, is in its second repair. The fault is shown: after a first turn the first version went quiet toward the wave in 102 of 102 tries. The new version answers every time, but held for a second it threw almost everybody down, because it leaned the surfer as deep as on a fast board while the board is slow after a turn. Now the lean follows the speed, as in your rule for turns, and that is being ridden. When it has passed the same tests, the question comes back to you with the film.',
       need: 'The balance that reads the tilt of the board right: shall it go into your game? Answer yes or not yet. I recommend yes: a few more surfers stay up, and the turns stay the same.',
       crew: [
         { does: 'Snap from every straight line', model: 'Opus 5.6', effort: 'xhigh' },
@@ -52,7 +52,7 @@ window.LINEUP = {
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'The first turn at the top worth the name has come round in the running game, and it does so with today’s legs too: the nose 38 degrees up at about two thirds of the wave, and 45 degrees down 0.28 seconds later (your videos: 50 to 58 up, down in 0.38 to 0.5 seconds). You have the film. The surfer still falls 0.4 seconds after the highest point. On the test bench the computer finds such turns for four of five arrivals, but they are single rides and no skill: when button and stick come 0.03 seconds late, none of 88 rides comes round; 0.03 seconds early, 28 still do. The computer had climbed to the last moment that just works.',
-      next: 'The next search has begun: it is paid for many rides at once, with small mistakes in place and moment, so that it looks for a turn with room to spare. If no such turn exists on today’s board and wave, it says what breaks it, and that is what gets changed next. Nothing changes in your game before your yes.',
+      next: 'The search for a turn with room to spare is running: every plan is paid for many close rides at once, with small mistakes in place and moment. Its first answer: pressing the button by the wave instead of by the clock makes the turn twice as firm on one arrival (35 instead of 18 of 117 close tries come round) and no firmer on the other (43 instead of 47); being late still ends it. If no turn with room to spare exists on today’s board and wave, the search says what breaks it, and that is what gets changed next. Nothing changes in your game before your yes.',
       crew: [
         { does: 'Searches a top turn that holds', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
