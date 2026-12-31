@@ -2481,7 +2481,7 @@ export interface AttachedRiderOptions {
    * `'light'`: the same, and while the body goes over the board the legs fold so fast that the feet are light. Only with a planned balance (`waterPicture: 'plan' | 'face'`). Opt-in, off by default, pinned off for online rooms; the new rider only.
    */
   snapMove?: 'rhythm' | 'light' | 'wall';
-  snapLine?: 'free' | 'throw'; // `snapMove` pressed straight to the beach (`?snapLine=free|throw`, `SnapMove`): the button takes no lean from the stick; `throw`: and it throws. Opt-in, off in online rooms.
+  snapLine?: 'free' | 'throw'; // `snapMove` pressed straight to the beach (`?snapLine=free|throw`, `SnapMove`): the button takes no lean from the stick; `throw`: and it throws, but not with the bar in the red. Opt-in, off in online rooms.
   /**
    * **On a slow board the surfer stands square to the water** (`?slowBoard=square`; `docs/research/stability/slow-square/BRIEF.md`): once the board has slowed under 6 m/s through the water, with the stick centred and the last turn over, both balances
    * are asked for a lean by the water's tilt across the board and against the lean the surfer is about to have, so a small lean is answered at once instead of being left to grow (`WaterPictureController.squareUp`).
@@ -4218,7 +4218,7 @@ export class AttachedRider {
     const move = this.snapMove;
     if (!move) { this.snap = held; return; }
     this.snap = 0;
-    move.step(held, this.steer, this.bank.angle, this.phase === 'standing' && this.freeBody && (this.phaseDuration === 0 || this.phaseTime >= STAND_READY), this.upSide);
+    move.step(held, this.steer, this.bank.angle, this.phase === 'standing' && this.freeBody && (this.phaseDuration === 0 || this.phaseTime >= STAND_READY), this.upSide, move.asksBar && this.attached ? this.balanceReserve : 1);
     if (move.side !== 0) this.trim *= 1 - move.held;
   }
 
@@ -4644,7 +4644,7 @@ export class AttachedRider {
       // `turnForce`: in a turn the bar says how near the lean is to the deepest one a board of that speed brings up again.
       if (this.turnForce && this.phase === 'standing') today = this.turnForce.bar(today);
       // Step 3.6z Part A2 (`flows: 'three'`, Vicente's "Yes, show it"): every test `endStep` can end a standing ride with,
-      // each scaled to 0 exactly where its test fires (`flowMargins`). The bar only: nothing in the physics reads it.
+      // each scaled to 0 exactly where its test fires (`flowMargins`). The bar only: nothing in the physics reads it but `snapLine: 'throw'`.
       return this.flows ? Math.min(today, this.flowMargins.posture, this.flowMargins.flight) : today;
     }
     if (this.upright) return this.balanceMargin;

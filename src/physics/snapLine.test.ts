@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { snapLineSwitch } from '../game/PhysicalMode';
+import { LOW_BALANCE } from '../ui/RideHud';
 import { PlaneWater } from './PlaneWater';
 import { RideSession, type RideInput, type RideSessionOptions } from './RideSession';
 import { SnapMove } from './snapMove';
+import { FLOW_BRACE_FROM } from './threeFlow';
 
 /** The surfer's own switches of the owner's address, as `snapMove.test.ts` has them, with the turning rule and the light Snap. */
 const GAME: RideSessionOptions = {
@@ -23,8 +25,8 @@ function ride(options: RideSessionOptions, hands: Hands, slope: number, frames =
     return { t: i * STEP, side: rider.snapMove?.side ?? 0, lean: rider.bank.angle * DEG, up: rider.attached, row: [x, y, z, q.x, q.y, q.z, q.w, rider.bank.angle, rider.attached ? 1 : 0] };
   });
 }
-/** One step of the rule alone: [the side thrown to, the lean asked at most before it, deg]. `lean` in deg, + to the side of a + stick. */
-const now = (move: SnapMove, held: number, steer: number, lean: number, up = 0): (number | string)[] => { move.step(held, steer, lean / DEG, true, up); return [move.side, Number.isFinite(move.climb) ? Math.round(move.climb * DEG) : 'own']; };
+/** One step of the rule alone: [the side thrown to, the lean asked at most before it, deg]. `lean` in deg, + to the side of a + stick; `bar`: the balance bar as the step before left it. */
+const now = (move: SnapMove, held: number, steer: number, lean: number, up = 0, bar = 1): (number | string)[] => { move.step(held, steer, lean / DEG, true, up, bar); return [move.side, Number.isFinite(move.climb) ? Math.round(move.climb * DEG) : 'own']; };
 
 describe('`snapLine`: the Snap from a straight line', () => {
   it('straight to the beach, where no side is known, the turn is the stick’s own (`free`) or thrown (`throw`), to either side', () => {
@@ -86,6 +88,50 @@ describe('`snapLine`: the Snap from a straight line', () => {
       const today = new SnapMove(true), move = new SnapMove(true, form);
       for (const m of [today, move]) now(m, 0, 0, lean);
       for (const over of [lean, lean / 2, 0]) expect(now(move, 1, stick, over), `${form}, ${lean}, ${stick}`).toEqual(now(today, 1, stick, over));
+    }
+  });
+  it('`throw` needs a bar out of the red as the stick leaves its rest; with a red one it is `free` to the last digit', () => {
+    // The drawn bar's own line, not a second number.
+    expect(FLOW_BRACE_FROM).toBe(LOW_BALANCE);
+    // [button, stick, lean, bar as the step before left it], and the side thrown to at the end.
+    const cases: [string, number, [number, number, number, number][]][] = [
+      ['healthy', 1, [[0, 0, 0, 0.5], [0, 0, 0, 0.5], [1, 1, 0, 0.5]]],
+      ['just out of the red', 1, [[0, 0, 0, 0.5], [1, 1, 0, 0.3]]],
+      ['red', 0, [[0, 0, 0, 0.5], [0, 0, 0, 0.29], [1, 1, 0, 0.29], [1, 1, 4, 0.29], [1, 1, 20, 0.2]]],
+      ['healthy at rest, red as the stick goes over, the button after it', 1, [[0, 0, 0, 0.5], [0, 0.5, 0, 0.5], [0, 1, 3, 0.2], [1, 1, 5, 0.1]]],
+      ['red at rest, better with the stick over, the button after it', 0, [[0, 0, 0, 0.2], [0, 0.5, 0, 0.2], [0, 1, 3, 0.6], [1, 1, 5, 0.6]]],
+      ['the button first, the bar red by the time the stick goes', 0, [[1, 0, 0, 0.5], [1, 0, 0, 0.4], [1, 0, 0, 0.2], [1, 1, 0, 0.2]]],
+      ['the button first, the bar good by the time the stick goes', 1, [[1, 0, 0, 0.1], [1, 0, 0, 0.2], [1, 1, 0, 0.35]]],
+      ['a second throw with the button still held asks the bar anew', 0, [[1, 0, 0, 0.6], [1, 1, 0, 0.6], [1, 0, 2, 0.6], [1, 0, 2, 0.1], [1, 1, 2, 0.1]]],
+    ];
+    for (const [name, side, steps] of cases) for (const way of [-1, 1]) {
+      const move = new SnapMove(true, 'throw'), free = new SnapMove(true, 'free'), today = new SnapMove(true);
+      let last: (number | string)[] = [], other: (number | string)[] = [];
+      for (const [held, stick, lean, bar] of steps) {
+        last = now(move, held, way * stick, way * lean, 0, bar); other = now(free, held, way * stick, way * lean, 0, bar);
+        now(today, held, way * stick, way * lean, 0, bar);
+        if (side === 0 && move.side === 0) expect([...last, move.fold, move.lean], name).toEqual([...other, free.fold, free.lean]);
+        expect(today.side + free.side, name).toBe(0);
+      }
+      expect(last, name).toEqual([side * way + 0, 'own']);
+    }
+    // Where today throws the bar has no say, and a surfer set down anew starts with a clean one.
+    const along = new SnapMove(true, 'throw');
+    now(along, 1, 0, -20, -1, 0.1);
+    expect(now(along, 1, 1, -20, -1, 0.1)).toEqual([1, 'own']);
+    const again = new SnapMove(true, 'throw');
+    now(again, 0, 0, 0, 0, 0.1); again.clear();
+    expect(now(again, 1, 1, 0, 0, 0.9)).toEqual([1, 'own']);
+  });
+  it('the surfer hands the rule the bar the screen shows', () => {
+    const water = new PlaneWater({ slopeX: 0, slopeZ: 0 }), pressed: Hands = (t) => ({ steer: ramp(t - 0.9), snap: ramp(t - 0.9) });
+    for (const [snapLine, asked] of [['throw', true], ['free', false], [undefined, false]] as const) for (const bar of [0.29, 0.31]) {
+      const session = new RideSession({ ...GAME, snapLine }), rider = session.rider;
+      Object.defineProperty(rider, 'balanceReserve', { get: () => bar });
+      session.place({ x: 0, z: 0, heading: 0, speed: 10, phase: 'standing' }, water);
+      const sides = new Set<number>();
+      for (let i = 0; i < 72; i += 1) { session.step(STEP, water, { paddle: false, popUp: false, steer: 0, ...pressed(i * STEP) }); sides.add(rider.snapMove!.side); }
+      expect(sides.has(1), `${snapLine}, ${bar}`).toBe(asked && bar >= LOW_BALANCE);
     }
   });
   it('reaches the surfer through the page, the runner’s list and the session, and does nothing without the button', () => {

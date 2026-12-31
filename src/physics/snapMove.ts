@@ -1,6 +1,7 @@
 import type { Quaternion } from 'three';
 import type { BoardBody } from './BoardBody';
 import { createWaterSample, type SurfWater } from './SurfWater';
+import { FLOW_BRACE_FROM } from './threeFlow';
 import { WaveFrameGauge, type WaveFrame } from './waveFrame';
 
 /**
@@ -23,7 +24,8 @@ import { WaveFrameGauge, type WaveFrame } from './waveFrame';
  * round. A loaded board that turns pushes the feet back under the body and holds it up. The turn is quicker with it, and more of the surfers are down within the second after.
  *
  * **From a straight line** (`line`; `?snapLine=free|throw`, `docs/research/stability/top-turn/README.md`): pressed straight to the beach, where no side is up the wave yet, by a surfer who leans less than LOW_TURN, the button takes no lean
- * away from the stick (`climb`) until it is let go, also not from a stick that rests under half once the side is known; one on its way over to the throw is no resting one. `throw`: and the stick throws to its own side, whichever that is.
+ * away from the stick (`climb`) until it is let go, also not from a stick that rests under half once the side is known; one on its way over to the throw is no resting one. `throw`: and the stick throws to its own side, whichever that is,
+ * unless the bar was red at the end of the last step with the stick at rest: a surfer low on balance only turns, as with `free`. The bar falls as the stick goes over, so a button that comes a moment later finds it red on a healthy surfer too.
  * Along the wave, where the side is known, and in a low turn the Snap is as without it, to the last digit.
  */
 const DEG = 180 / Math.PI;
@@ -52,6 +54,8 @@ export class SnapMove {
   private straight = false;
   private rests = false;
   private was = 0;
+  /** `line: 'throw'`: the bar wasn't red (FLOW_BRACE_FROM, the drawn bar's own line) as the stick last left its rest. */
+  private ready = true;
   /** Where the hips are asked, m from where they stand without the Snap (− toward the tail), and how fast they go there, m/s. */
   place = 0;
   pace = 0;
@@ -69,11 +73,14 @@ export class SnapMove {
 
   constructor(private readonly light = false, private readonly line?: 'free' | 'throw') {}
 
+  /** Whether a throw is only told with the bar out of the red: the one straight to the beach. */
+  get asksBar(): boolean { return this.line === 'throw'; }
+
   /**
    * One step: the button at `held`, 0–1, the stick, −1 to 1, and the surfer's lean, rad, + to the side a + stick leans to; `able`: they stand on the board and have come up from the pop-up; `up`: the side of the stick, −1 or 1, on which a
-   * turn takes the nose up the wave, 0 as long as that isn't known, and then the first turn counts as the low one.
+   * turn takes the nose up the wave, 0 as long as that isn't known, and then the first turn counts as the low one; `bar`: the balance bar as the step before left it, 0–1.
    */
-  step(held: number, steer: number, lean: number, able: boolean, up = 0): void {
+  step(held: number, steer: number, lean: number, able: boolean, up = 0, bar = 1): void {
     const before = this.held, far = Math.abs(steer);
     this.held = able ? Math.max(0, Math.min(1, held)) : 0;
     const out = Math.abs(steer) >= STICK_OVER ? Math.sign(steer) : 0, leans = able && Math.abs(steer) > STICK_HOME && Math.sign(steer) * lean >= LOW_TURN;
@@ -85,7 +92,8 @@ export class SnapMove {
     if (this.held <= 0 || steer * this.side < 0 || (this.side !== 0 && Math.abs(steer) <= STICK_HOME)) this.side = 0;
     if (this.side === 0 && leans && Math.sign(steer) !== -rises) this.turned = Math.sign(steer);
     if (this.held > 0 && this.side === 0 && out !== 0 && out !== rises && out !== this.turned) this.side = out;
-    if (this.line === 'throw' && this.straight && this.side === 0 && told === 0) this.side = out;
+    if (this.was <= STICK_HOME) this.ready = bar >= FLOW_BRACE_FROM;
+    if (this.asksBar && this.ready && this.straight && this.side === 0 && told === 0) this.side = out;
     this.rests = far > STICK_HOME && (this.rests || (far < STICK_OVER && far <= this.was));
     this.was = far;
     this.fold = this.side === 0 ? 0 : this.held;
