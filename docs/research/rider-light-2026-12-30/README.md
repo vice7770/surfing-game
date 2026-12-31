@@ -3,6 +3,9 @@
 *30 December 2026, Claude Opus 5.6, branch `claude/rider-light` from 83e64731d. Off by default, drawing only. The owner (18:24 UTC): "the surfer look
 less reflective than the environment around them".*
 
+*Two later changes of this light sit on `claude/suit-surface` and act with this switch alone too: a relief on the wet deck, and 6 % more of the sun's glint light on the surfer. They are
+in `docs/research/suit-surface-2026-12-30/README.md`.*
+
 ## The answer
 
 The surfer and the board were lit by a photo of the sky alone, three times over at midday, and mirrored only that photo. With the switch they stand in the light

@@ -168,8 +168,9 @@ export const SUIT = {
   stream: 56, long: 2,
   /** How many pixels wide a stream is at least: at a third of it the trunk blinks twice as much. */
   pixels: 10,
-  /** From which size of a pixel on the body to which, mm, the streams on skin and the film on a top that is worn over it go: from afar they are a few pixels at the outline, and blink. */
-  farFrom: 2.5, farTo: 5,
+  /** From which size of a pixel on the body to which, mm, it is seen from afar. There the streams on skin and the clear film over them go, for they blink. Of the film on a top that is worn over the body this much
+   * stays, but not at the outline, where it is a pixel or two wide and blinks most: from how many pixels inside it to how many. */
+  farFrom: 2.5, farTo: 5, topAfar: 0.6, rimFrom: 1, rimTo: 4,
   /** The cloth itself, wet and dry. Its grain: the side of its picture on the suit, mm; its slope in the mean; how much of it shows on the smoother cloth of lower arms and shins, and of a top's shoulders and arms, on the cuffs and on the knee pads. */
   pebble: 28, rough: 0.21, fine: 0.7, cuffed: 0.8, padded: 0.6,
   /** The film on it is thinner than the grain is high: a knit drinks its water. So it follows the grain, has no relief of its own, and the shine is a wide band of single points: its roughness on one of them; what the cloth under it keeps of its own mirror; and the slope of the streams on a top's smooth shoulders, the only place on a garment where water runs. */
@@ -525,8 +526,11 @@ const clothRelief = () => /* glsl */ `// In place of the weave's own relief, whi
           }
           #endif`;
 const clothFilm = () => /* glsl */ `${CLOTH_FILM}
-          // The film of the suits, on the cloth's folds and on its grain; a rash guard has less of it. From afar it is a few pixels at the outline, which blink: there the top keeps the film it has without all this.
-          float lies = film * ( 1.0 - smoothstep( ${f(SUIT.farFrom)}, ${f(SUIT.farTo)}, 1000.0 * length( dFdx( vViewPosition ).xy ) ) );
+          // The film of the suits, on the cloth's folds and on its grain; a rash guard has less of it. From afar its outline keeps the film it has without all this.
+          // A limb is round: the slope towards the eye is the root of twice the way in from the outline over the radius, so that slope over its change for each pixel is twice the way, in pixels.
+          float level = abs( dot( normalize( vNormal ), normalize( vViewPosition ) ) );
+          float inside = smoothstep( ${f(2 * SUIT.rimFrom)}, ${f(2 * SUIT.rimTo)}, level / max( length( vec2( dFdx( level ), dFdy( level ) ) ), 1e-5 ) );
+          float lies = film * mix( 1.0, ${f(SUIT.topAfar)} * inside, smoothstep( ${f(SUIT.farFrom)}, ${f(SUIT.farTo)}, 1000.0 * length( dFdx( vViewPosition ).xy ) ) );
           material.clearcoat = mix( mix( material.clearcoat, mix( ${f(SUIT.thinFilm)}, 1.0, suitThick ), lies ), 1.0, suitDrop );
           material.clearcoatF0 = vec3( mix( 0.04, 0.02, max( film, suitDrop ) ) );
           material.clearcoatRoughness = mix( mix( material.clearcoatRoughness, mix( ${f(SUIT.thinSheen)}, ${f(SUIT.sheen)}, suitThick ), lies ), 0.1, suitDrop );
