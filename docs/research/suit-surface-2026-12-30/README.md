@@ -13,7 +13,8 @@ band of single points where the sun is mirrored, black beside it, folds where a 
   hands and hair. The reason is below; it is geometry, not a missing light.
 - **Fewer white points than today.** At the game's camera at midday the surfer in a full suit has 18 white points of 1,000, where today has 44. Today's sheen covers 29 % of the suit, and a
   black suit against the sun has none of that; even a suit wholly under water would not reach today's number (17.5). At sunset it is 18 and 32, and the sea beside has 7 to 10.
-- **Price:** not read yet; this line changes when it is.
+- **Price:** light and surface together cost 0.23 ms a picture on High at the game's camera, over the limit of 0.15; the coordinator took it knowing that. The surface's own part is
+  0.04; the rest is the light's. Medium pays 0.13, Low 0.06. The table is under "Price".
 
 ## Why the sea glints and the surfer does not
 
@@ -187,6 +188,30 @@ a fall, 0.1, 0.5, 1.1 and 1.7 s after it began, beside today's picture: no fault
 
 **Not checked:** Ultra, other browsers than Chrome, the M1, an online room as played (that the switch is absent there is read in the code), the game's own underwater camera, every colour of
 every piece.
+
+## Price
+
+Whole pictures until the card is done, four looks in random order (today a second time as the check), the machine quiet (31 December, 07:37 to 07:40 UTC), M4 Pro, midday, full suit,
+step 680 of a held ride, build 29265f42f. Milliseconds, the middle; in brackets the middle half of the pairs.
+
+| | today | light alone, more | light with this surface, more | today against itself |
+| --- | --- | --- | --- | --- |
+| High, 2646 x 1718, game's camera | 11.69 | +0.18 (0.13 to 0.21) | +0.23 (0.16 to 0.28) | 0.00 |
+| High, from 3 m | 15.43 | +1.46 (1.41 to 1.51) | +1.61 (1.58 to 1.69) | -0.01 |
+| Medium, 1512 x 982, game's camera | 4.51 | +0.10 (0.05 to 0.15) | +0.13 (0.08 to 0.16) | 0.00 |
+| Medium, from 3 m | 6.54 | +0.60 (0.56 to 0.65) | +0.66 (0.63 to 0.71) | 0.00 |
+| Low, 1134 x 736, game's camera | 1.99 | +0.06 (0.01 to 0.13) | +0.06 (0.00 to 0.14) | -0.01 |
+| Low, from 3 m | 2.38 | +0.38 (0.33 to 0.43) | +0.44 (0.38 to 0.49) | +0.01 |
+
+- The page's thread: 0.05 ms a picture more on High, 0.03 on Medium and Low, from the game's camera.
+- On 30 December the light alone read 0.11 on High. This is another moment of the ride, and the light was changed since; which of the two makes the difference was not separated.
+
+## Off is today's game
+
+- **The programs:** a ride on High at sunset draws with the same 106 programs as 83e64731d, keys and texts to the letter.
+- **The rides:** the ride program of the stability report, bundled from 83e64731d and from this branch: no line of it is changed or missing. Added are the drawing modules of the light and of
+  the suit, one listener between them and the water's look, and two lines that add nothing to a sea's switches while both are off. The rides themselves were compared only for the light
+  (30 December: the same to the last digit), not again with the suit.
 
 ## The living doc
 
