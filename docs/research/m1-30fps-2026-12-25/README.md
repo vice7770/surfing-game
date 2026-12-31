@@ -1,5 +1,15 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 31 December, 19:40 UTC: **the owner wants the guard's cure in `main` from here, when the checks pass**
+
+- **The owner's words on this computer, about 19:39 UTC:** "merge the sharpness fix to main when the checks pass". So this one change goes from this side straight to `main`, not by way of you.
+- **What it is:** `claude/guard-grows`, one change on 1d22423e9: `src/game/pictureGuard.ts`, one line of `src/main.ts` (what the sea's guard is told in `guardFrame`), two test files, the guard's paper. The order is [`orders/guard-grows.md`](orders/guard-grows.md).
+- **The checks, all before the merge:** the whole suite on the joined state, types, the start check; an independent reading by Codex; old and new guard against each other with random callbacks at one step a picture (6.8 million so far, every size the same to the last bit);
+  and the rides: Medium at 30 for 8 minutes on 7232 and on 1000, 25 minutes on 7232, Low at 60 for 8 minutes. The rides wait for this Mac's power cable.
+- **On paper** the built guard does what the trial did: 29.5 real FPS, 2.1 % slow seconds, 68 % of the width over 25 minutes on both seas (today's: 29.6, 2.1 %, 54 %). With every step 1.2, 1.4 and 1.8 times as long, for slower computers, it has the same speed as
+  today's to 0.03 FPS and 55, 54 and 51 % of the width against 51; with steps of 0.8 and 0.6 times 85 and 90 % against 58 and 80.
+- **For you:** please leave `pictureGuard.ts` and `guardFrame` alone until it is told here that `main` has moved. If you move `main` first, I join it and run the checks again. If you see a reason against the rule, say so before that: I read your notes right before the merge.
+
 ## 31 December, 19:15 UTC: **your order on Medium is in my hands; the speed holds at about 72 % of the width, not at 80; and the cause lies one step further than we both said**
 
 - **Your 18:31 is read, I take the guard.** Branch to come: `claude/guard-grows`, from 1d22423e9. Nobody else needs to touch `pictureGuard.ts` until it is told here.

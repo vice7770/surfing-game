@@ -1,5 +1,5 @@
 // The two guards of the picture's size, driven on paper by rides that were really ridden (dev only).
-//   node replay.mjs <guards.mjs> <asis|counts|split|seaonly|full|oracle> <seconds> [--seas=7232,1000] [--seeds=3] [--out=<folder>] [--card=paced|true] [--quiet]
+//   node replay.mjs <guards.mjs> <asis|counts|split|seaonly|full|oracle> <seconds> [--seas=7232,1000] [--seeds=3] [--out=<folder>] [--card=paced|true] [--slower=1.4] [--quiet]
 // The guards, the limit, the hold and the step clock are the game's own (a bundle of one version's source). What a step of the sea takes comes from the
 // stored rides of the same sea at different widths: at a sea time and a drawn width, from the ride whose width was nearest under or over it.
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -11,7 +11,7 @@ const G = await import(pathToFileURL(bundle).href), seconds = Number(secondsText
 /** Two seas, each ridden three times for 8 minutes on the M1 (1d22423e9, Medium at 30, Big waves): without a guard, with the sea's alone, with both. Steps of the sea from one snapshot to the next, what a step took (tenths of a ms), the width drawn (%). */
 const LOADS = JSON.parse(gunzipSync(readFileSync(new URL('./loads.json.gz', import.meta.url)))), FRAME = 1000 / 60, INTERVAL = 1000 / 30, STEP = 1 / 60;
 globalThis.TRY = JSON.parse(option('try', '{}'));
-const seas = option('seas', '7232,1000').split(','), seeds = Number(option('seeds', 3)), cardRule = option('card', 'paced');
+const seas = option('seas', '7232,1000').split(','), seeds = Number(option('seeds', 3)), cardRule = option('card', 'paced'), slower = Number(option('slower', 1));
 
 const hash = (a, b, c) => { let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
 
@@ -57,7 +57,7 @@ function ride(sea, seed) {
     if (inFlight || !pending) return;
     inFlight = Math.min(pending, 2); pending -= inFlight;
     const p = plant.at(seaTime + inFlight * STEP, ratio, seed);
-    flying = p.total; stand = p.stand; doneAt = t + 1 + inFlight * p.total;
+    flying = p.total * slower; stand = p.stand; doneAt = t + 1 + inFlight * flying;
   };
   const settle = (t) => { // the worker's message is heard between the page's own tasks
     while (inFlight && Math.max(doneAt, doneAt < pageFree ? pageFree : 0) <= t) {
@@ -70,7 +70,7 @@ function ride(sea, seed) {
     if (!cap.due(t, INTERVAL)) continue;
     const elapsed = Math.min(previous ? (t - previous) / 1000 : 0, 0.1); previous = t;
     // The two guards, as main.ts asks them. `split`: at two steps a picture the sea's guard counts the pictures left out, as it does without the other one.
-    const leftSea = guard ? (arm === 'split' || arm === 'counts' ? hold.leftOut * STEP - letOff : -letOff) : hold.leftOut * STEP;
+    const leftSea = guard ? (guard.leftOutAtTwo !== undefined ? guard.leftOutAtTwo * STEP - letOff : arm === 'split' || arm === 'counts' ? hold.leftOut * STEP - letOff : -letOff) : hold.leftOut * STEP;
     seaGuard?.frame({ wallMs: t, seaTime, sea: 1, leftOut: leftSea });
     guard?.frame({ wallMs: t, sea: 1, leftOut: hold.leftOut, interval: INTERVAL, place: 'canyon big', card: times.splice(0), screen: cap.displayFrame, size: ratio, wait: undefined, work, load: seaTime !== loadAt ? 2 * total : undefined }); loadAt = seaTime;
     loadGuard?.frame(t, 2 * total / INTERVAL, ratio);
