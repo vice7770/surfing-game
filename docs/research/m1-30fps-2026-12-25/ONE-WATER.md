@@ -1,6 +1,6 @@
 # The sea worked out once a step while the wave breaks, too
 
-*Brought up to date on 31 December (`claude/one-part-safe`): the rule now reckons with the most friction a step can make, and a copied sea goes on as its original. The comparisons under "Is it the same wave?", "Blow-ups" and "The rides" were made with the first rule. In today's game address, calm water at mid tide, both rules take the same steps (Big 1 to 6 and 7232, 2100 s, nobody in the water), so the comparison of the waves stands. In deeper water the new one leaves more steps in two parts (*How often*), at the stability rides' address of 15 December nearly all: the rides would have to be ridden again to speak for it there.*
+*Brought up to date on 31 December (`claude/one-part-safe`): the rule now reckons with the most friction a step can make, and a copied sea goes on as its original. The comparisons under "Is it the same wave?", "Blow-ups" and "The rides" were made with the first rule. In today's game address, calm water at mid tide, both rules take the same steps and give the same sea to the last digit (Big 1 to 6 and 7232 on Medium's and Low's sea, Big 1 to 3 on High's, 3000 s, nobody in the water), so the comparison of the waves stands. In deeper water the new one leaves more steps in two parts (*How often*), at the stability rides' address of 15 December nearly all: the rides would have to be ridden again to speak for it there.*
 
 *Builder for the coordinator on the M1, 27 December 2026. Branch `claude/one-water`, from `main` fe9f12668. The [order](https://github.com/vice7770/surfing-game/blob/claude/m1-30fps/docs/research/m1-30fps-2026-12-25/orders/one-water.md) has the why.*
 
@@ -14,12 +14,12 @@ The switch is `?waterSteps=one`, off by itself. Off: nothing changes. On: a step
 
 may be 0.85. A cell where the old limit (friction number 0.2) allows more keeps that. Friction number = viscosity x step / cell², Courant number = speed of the water and the wave x step / cell.
 
-- **The friction in it is the most the step can make, not what the cell had** (31 December, see *What the friction does inside a step*). For a white cell, and for the eight around it, that is what the depth allows: 0.3 x depth x wave speed. Any other cell counts with what it would have if its water rose half as fast again as now.
+- **The friction in it is the most the step can make, not what the cell had** (31 December, see *What the friction does inside a step*). For a white cell, and for the eight around it, that is what the depth allows: 0.3 x depth x wave speed. Any other cell counts with what its own onset gives it at the most its water can rise within the step (*How fast can a cell rise in one step?*).
 - So white water stays in one part down to 7.7 m at rest and 7.1 m in a current of 5 m/s along the shore where the rows are 3.9 m, 7.0 and 6.4 m where they are 1 m. Deeper white water has the whole sea taken in two parts wherever today's rule has.
 - No step gets more parts than today, and a step that needs one today isn't looked at: a sea that never needed two keeps its digits.
 - Online rooms run without it: every player's sea must be the same there.
-- It costs nothing where today takes one part, and 1.1 ms where today takes two (in the browser on a quiet M1, 348 steps; 1.4 ms beside other heavy work, 3859 steps). The step it saves costs 4 to 5 ms in your rides. The processor's solver and the card's ask the same function, which runs on the processor before the step either way; on the processor the whole choice, today's rule included, took 1.1 ms (889 steps), where a part of a step costs some 130 ms.
-- `BoussinesqSolver.stepParts` and `frictionStep`, about 45 lines. The breaking itself (onset, strength, viscosity) isn't touched.
+- It costs nothing where today takes one part, and 1.7 ms where today takes two: the middle of 348 steps of Big 1 in the browser, beside other work on the M1. The estimate before the second round took 1.05 ms in the same steps, 1.1 on a quiet machine. At the stability rides' address (High, Big 3, 1465 steps), where most of the look is for nothing, 2.8 ms against 1.6. The step it saves costs 4 to 5 ms in your rides. The processor's solver and the card's ask the same function, which runs on the processor before the step either way; a part of a step on the processor costs some 130 ms.
+- `BoussinesqSolver.stepParts` and `frictionStep`, about 55 lines. The breaking itself (onset, strength, viscosity) isn't touched.
 
 ## Your two questions
 
@@ -58,6 +58,8 @@ So it happens in Big waves only. In the calm mid-tide seas you measure, Medium a
 | Big 1, 2, 3, high tide, wind onshore | 835, 1387, 1637 | 0, 0, 68 | **16, 352, 648** |
 | Big 1, 2, 3 on High's sea, the stability rides' address (15 December), 200 s each | 444, 385, 1465 | 0, 0, 488 | **444, 384, 1440** |
 
+The first three lines were counted again after the second round of the same day (*How fast can a cell rise in one step?*) and came out the same, sea by sea. Of the last line only Big 3 was: 1440 again. Big 1 and 2 are from before it.
+
 In today's game address nothing of the gain is lost in calm water at mid tide. Where white water stands deeper it is:
 
 - At high tide with the wind onshore a quarter: 1016 of 3859 steps stay in two parts.
@@ -82,12 +84,40 @@ On the processor, all three rules in one go over the same sea (Medium's and Low'
 - The friction does jump: from nothing to 12 m²/s within a step. But it can't pass 0.3 x depth x wave speed, and the white water of the calm seas stands where that is seldom too much: in Big 1 to 3 some cell might have passed 0.85 by it in 31 of 54,000 steps, and none did.
 - Today's rule looks at the friction of the part before, too. Its own limit (0.2) was passed inside 21 to 91 of the 18,000 steps of a sea that it took in one part, and the sum stayed at 0.73 or less.
 
-**Made to be violent:** 1440 bores up to 9.5 m deep, 129,600 steps. Past 0.85 inside a step let through in one part: today's rule 639, the first rule 1196, now 639, and they are the same 639. So the switch lets nothing through any more that today's rule holds. On the card, 55 bores, in the steps today's rule takes in two: the first rule 22 past 0.85 and 5 past 1 (up to 1.15), now none.
+**Made to be violent:** 1440 bores up to 9.5 m deep, 129,600 steps. Past 0.85 inside a step let through in one part: today's rule 639, the first rule 1196, now 639 (after the second round, too), and they are the same 639. So the switch lets nothing through any more that today's rule holds. On the card, 55 bores, in the steps today's rule takes in two: the first rule 22 past 0.85 and 5 past 1 (up to 1.15), now none.
 
 **Two other cures, not taken:**
 
 - *By how fast the water rises already.* That is the bound the order named. In Big 1 a rise grew by a third at most from one step to the next (cells with a sum over 0.7), but nothing holds it to that: with white water counted at half as fast a rise again as now, 57 of the 129,600 steps of the bores went past 0.85 that today's rule holds.
 - *Looking at the steps today's rule takes in one part, too.* That would leave 12 of the 639, 9 of them in the very first step of a bore put there. It costs 1.3 to 1.5 ms in every step, twice a picture, more than the switch saves; and in the 259,000 such steps of the seas above none went past 0.73.
+
+### How fast can a cell rise in one step? (second round)
+
+Codex's trough: a row 1.2 m lower than its neighbours, whose water runs apart. By its flow it falls at 5.6 m/s; in the step it rises at 5.7, turns white from nothing and comes to a sum of 1.06, let through in one part. "Half as fast again as now" said nothing about it. Seen again with his program before anything was changed.
+
+**What turns the water round** is the flux itself more than the slope's pull. Between two cells of different height the solver's flux carries water over at half the wave's speed times the jump (on cells of 1 m in 8 m of water a rise of some 4.4 m/s for each metre); the pull of the slope over half a step gives a seventh of that.
+
+**The rule now:** the most a cell can rise = what its flow brings together now + 3/4 of the bends. A bend is how much flow, or surface times the wave's speed, departs from an even change from cell to cell, in the cell and the one on either side, along both axes. Water that changes evenly has none, so a smooth swell pays nothing.
+
+**The 3/4 is measured.** In 186,000 cells of violent water in which a step went past 0.85, the flow's bends alone gave up to 0.67 of themselves, the surface's alone up to 0.67.
+
+**Ways tried**, on 100,000 steps of water made to be violent (troughs, jets, steps, waves, noise; level and bent, over even and uneven beds and rows, some of it white in places), every step looked at as if today's rule asked for two parts, and on the real seas:
+
+| How a cell away from the white is reckoned | Let through in one part | Of these past 0.85 / past 1 | Big 1, 2, 3 at the owner's address, of 1709 | High tide, onshore, Big 1, 2, 3, of 3859 |
+| --- | --- | --- | --- | --- |
+| Half as fast again as its flow says (before) | 29,325 | 2306 / 1286 | 0 | 1016 |
+| The same with the slope's pull over the step | 29,037 | 1717 / 763 | 0 | 1016 |
+| The same with the flux's jump as well | 24,205 | 23 / 7 | 0 | 1016 |
+| Two parts where the surface bends by 0.1 m | 13,851 | 1995 / 1230 | 1243 | 2815 |
+| ... by 0.3 m | 17,493 | 2064 / 1278 | 81 | 1341 |
+| ... by 0.5 m | 19,617 | 2182 / 1356 | 0 | 1016 |
+| **Flow and 3/4 of the bends** | **14,945** | **0 / 0** | **0** | **1016** |
+
+- Two parts by the surface's steepness lets more through than it should however it is set: level water with jets in it turns white, too.
+- In other wild water (600,000 steps, 88,000 let through) none went past 0.85 either. And a search that changes the water step by step towards the worst sum the rule still lets through got to 0.62 in 230 climbs (345,000 states). The same search broke an earlier version of mine, with a quarter of the flow's bends, in 9 of 100 climbs.
+- **At a wall** the solver has the flow run back, and that is no bend of twice the flow: the flux there feels a sixth of it. Counted whole, it left 80 of Big 2's 473 steps in two parts, for water that rose at a third of its onset.
+- What it costs where a wave is about to break in more than 7.7 m of water: there a front that rises at three quarters of its onset is taken in two parts already. In the ten seas at the owner's address there was none.
+- **How near is the rule to the truth?** The rise worked out as the step itself will (42 ms on the processor, so only for counting) would leave 64 of the 3859 at high tide. All that lies between comes from the white water, which is counted with the most friction there is, not from this.
 
 ## A copied sea (31 December)
 
@@ -98,7 +128,8 @@ A copy of a sea is made for a player who joins a room, and for the starts and re
 - Held against their originals, in seconds in which today's rule asks for two parts, 60 steps each: a small pool sea on the processor (a test); Big 1 at the owner's address on the card at 38, 68 and 107 s, with the switch and without, the whole game's step, straight and through the packing. No cell apart.
 - On the processor a *packed* copy is still rounded to single precision, as before: near its original, not the same. On the card the water is single precision already.
 - **An older page and a newer copy:** the page before (c67a515b1) loads a copy written now and passes over what it doesn't know. From there it goes on to the last digit as from its own copy, so its first step may still take one part where the original took two. Tried by hand on the small pool sea, 60 steps, the first of them in two parts; no test holds it. A room never mixes versions: the server takes only players on its own build (`server/RoomRegistry.ts`, with its test).
-- An older copy loads as before. Its first step reckons with the most friction its white water's depth allows, so it never takes fewer parts than its original. The three lesson seas stay at one part and keep their digits.
+- **An older copy** doesn't tell the number. It loads as before, and its first step reckons with the most friction its white water's depth allows. Codex found that too little where the boundary has drawn a white column down after its friction was worked out (5.65 to 5.19 m: 11.1 in place of 12.6 m²/s, one part in place of two). It now counts at twice the depth, so it takes too few parts only if the boundary took more than half of the column within one step. It may take more than its original, three for two in Codex's case, with the switch off as well. That is meant: never fewer, and a finer sum rather than the same one.
+- **Can a player have an older copy? Only the three lesson seas** that come with the page. A room refuses another build, and the test wave's copy is made by the page that uses it. Their white water stands 2.5 m deep at the most, so they stay at one part and keep their digits.
 
 ## Is it the same wave?
 
@@ -168,13 +199,20 @@ So a harmless change turns at least as many verdicts as the switch does, and it 
 - New: 3 tests for the rule (`the parts of a step`), 1 that the switch reaches the sea and only from the address, and the card's test takes its parts from the same function as the processor.
 - Type check: clean.
 - 31 December: 3 new tests for the rule in place of 1 (the most friction decides, not the last part's; the cells beside white water, and water rising towards its onset, count; bores with Codex's among them), 3 for the copy and 1 for the white's end behind the start. All 7 fail on the code before (c67a515b1). The 24 files that hold the solver, the card's side of it, the hold and everything that copies a sea pass (656 tests); the whole suite was not run. Type check: clean.
+- 31 December, second round: the trough, level jets, water against a wall and the older copy, 4 new tests; the one for the cells beside white water rewritten. The trough, that one and the older copy fail on the code before (dd3dac951). The bores' test passes with the rise left out, as Codex said, and now says what it holds; the other four fail then. Seven files pass (101 tests): both solvers', the copy's, the lesson's and three of the card's. The hold's (`CanyonHold`), the test wave's and the rest of the suite were not run on this code. Type check: clean. Codex's 39 programs: those that look for a trough the rule lets through find none any more, those with an older copy take three parts, the rest say what they said; without the switch no digit moves.
 
 ## Open
 
 - The 4 holds lost with the switch (above): judged by the owner's own rides, or by more seas.
 - In the real game: you ride it in the browser. I measured no frames.
 - Deeper white water (high tide, the older map): if the gain is wanted there, two ways, neither tried with the rule of 31 December. The finer rule above; or a limit nearer to 1, since the 0.85 left room for what the step makes of itself, and that is now reckoned with.
-- **Not guarded, today either:** water over some 6.4 m deep that isn't white, has none beside it, and rises more than half as fast again within the one step; and any step today's rule takes in one part. No real sea counted had such a step past 0.73. A copied sea whose white runs by the clock (`canyonRun=clock`, or the older map) starts its hold's memory of the last white anew, as before, and so does the steep wall the surfer rides on (not water).
+- **Not guarded, today either:** any step today's rule takes in one part (639 of the bores' 129,600 went past 0.85). No real sea counted had such a step past 0.73.
+- **A step in the bed fools the estimate** (Codex's third look, 31 December; seen again, not cured, on the coordinator's word). A level sea with an even flow over a ledge has no bend, but the solver lets through a ledge only the water that stands above its higher side, so the rest piles up before it: at about two thirds of the water's speed times the ledge's height (0.62 to 0.71 in nine cases). From 9 to 5 m deep within one cell at 20 m²/s that is 6.2 m/s, a sum of 1.20 in a step taken in one part; from 8 to 4 m at 16 m²/s 1.04, at 12 m²/s 0.74.
+  - *On the Canyon's own bed it can't happen by the ledge alone.* The steepest place at the owner's address falls 0.14 m a metre where the water at rest is deeper than 3 m, and 0.07 where it is deeper than 6.4 m. To reach the onset by that the water would have to run at 19 and 54 m/s. The fastest in any sea here was 7.1. (The older map of 15 December: 0.39 m a metre at 3.7 m, which would take 12 m/s.) What it could add to another rise, in water over 6 m deep that isn't white: 0.12 m/s at the most in 60 s of Big 1, 0.32 in 200 s of Big 3 on the older map, against an onset of 1.8 m/s and more. I didn't look at the current over the steepest place itself in all ten seas.
+  - *The cure, if the switch is to stay:* add 3/4 of the speed times the bed's change to the next cell, over the cell's length, to the rise, along both axes. The bed there is read already.
+- **The new tests don't see a friction that isn't a number** (Codex's third look): the helper `followed` passes over a cell unless its friction is above the old limit, and NaN never is. With every measured friction replaced by NaN all 8 pass. The cure is to turn that one line round (pass over a cell only if its friction is within the limit). Not done yet, either.
+- **Measured, not proven:** the 3/4 of the bends. Nothing in 700,000 violent steps got past it. But some of those had ledges of up to 3 m in the bed and never came upon the case above, so other water may get past, too.
+- A copied sea whose white runs by the clock (`canyonRun=clock`, or the older map) starts its hold's memory of the last white anew, as before, and so does the steep wall the surfer rides on (not water).
 - **The edge zone's pull is felt where surfers are, by centimetres.** Where the zone weighs half, a step in one part pulls the water half way to the sea it prescribes, one in two parts three quarters. Tried by itself on Big 1 to 3 (on the card, 60 s from the first doubled step on, nobody in the water): today's sea beside one that takes the same parts, but pulls in a doubled step as in a single one. For 15 s next to nothing reaches the water between z -225 and -60. After that the heights there lie 0.7 to 5.4 cm apart (root mean square; at the one worst cell 0.04 to 0.70 m, where a front stands a little further in). With the switch itself it is 0.7 to 5.7 cm. So most of what the switch changes for a surfer comes from this pull, not from the friction: before the pull arrives the difference is 0.2 to 0.6 cm. Today the pull changes with every doubled step; with the switch it is the same in every step taken in one part. Left as it is.
 
 ## The tools
