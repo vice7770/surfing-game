@@ -19,6 +19,11 @@
  * feet's grip give at that moment (`humanBank`: min(TWIST_BODY_TORQUE, grip)), or `free` times that. `twist`: the same with [from, to, N m] in s after the stand.
  * `shoulders`: the upper body's turn against the hips while the game's own Snap (`snapMove`) is held, rad, + toward the beach, by the law of `WallTurn.hold`: { lead, for, back }. `lead` from the button until the throw, or with `for`
  * until so many s after the button, thrown or not; then `back` until 0.4 s after the nose has come down 3 degrees from its highest (0.44 s after the throw at the latest), as the turn at the wall ends. Without `lead` the balance's own until the throw.
+ * `legsFirst`: the Snap from a straight line (`snapLine: 'throw'`) in two beats: from the button and the stick on the legs fold as in the throw, and the throw comes once they stand `deep` m under the riding stance or `after` s later, whichever is first.
+ * Until then the stick asks no lean, or with `leans` its own (`snapLine: 'free'`).
+ * `heavy`: the light Snap's feet keep their weight: the legs fold at their own pace only.
+ * `anyone`: the throw from a straight line asks only for a bar out of the red, on legs of any length and at any speed, as it did when `legsFirst` and `heavy` were ridden.
+ * `uncapped`: the throw from a straight line as deep at any speed, not only as deep as the surfer comes up from.
  */
 import type { Any } from '../../top-turn/tools/sea';
 const LEG_SPEED = 2.5, DEEPEST = 0.45, G = 9.81, FAST = 100, COME_PACE = 4;
@@ -30,6 +35,9 @@ export function settle(session: Any, set: Any): ((session: Any, since: number, h
   if (set.snapDepth !== undefined) rider.snapDepth = set.snapDepth;
   if (set.press !== undefined) rider.snapPress = set.press;
   if (set.its && rider.snapMove) rider.snapMove.its = { ...rider.snapMove.its, ...set.its, ...Object.fromEntries(['climb', 'lean'].filter((k) => set.its[k] !== undefined).map((k) => [k, set.its[k] / 57.29578])) };
+  if (set.heavy && rider.snapMove) rider.snapMove.carries = () => 0;
+  if (set.anyone) Object.defineProperty(rider, 'fitToThrow', { get: () => rider.balanceReserve >= 0.3 });
+  if (set.uncapped && rider.turnForce) rider.turnForce.comesUp = () => Infinity;
   if (set.rhythm) { rider.snapDepth = 0; rider.snapPress = 0.35; }
   if (set.roll) { rider.goesAcross = true; rider.rollsUnderSnap = true; }
   const kick = set.kick; let snaps = false, back = 0, goes = 0, topped = false, freed: number | undefined;
@@ -110,6 +118,18 @@ export function settle(session: Any, set: Any): ((session: Any, since: number, h
       return u;
     };
   }
+  let begun: number | undefined, waits = false, well = true;
+  const legsFirst = set.legsFirst && rider.snapMove ? (held: Any): void => {
+    const { deep = Infinity, after = Infinity, leans } = set.legsFirst, move = rider.snapMove;
+    if (held.snap <= 0 || Math.abs(held.stick) <= 0.05) { begun = undefined; waits = false; return; }
+    if (begun === undefined) { begun = now; waits = true; well = move.ready; }
+    if (!waits) return;
+    if (-rider.leg.rest >= deep - 1e-9 || now >= begun + after - 1e-9) { waits = false; if (leans) move.ready = well; } else if (!leans) held.stick = 0; else move.ready = false;
+  } : undefined;
+  if (legsFirst) {
+    const move = rider.snapMove, step = move.step.bind(move);
+    move.step = (dt: number, button: number, steer: number, lean: number, able: boolean, up: number, beach: boolean, fit: boolean) => { step(dt, button, steer, lean, able, up, beach, !(waits && set.legsFirst.leans) && fit); if (waits) move.fold = move.held; };
+  }
   const pushes: number[][] = set.legs ?? (set.light ? [set.light] : []);
   if (pushes.length) {
     const legs = rider.prepareLeg.bind(rider);
@@ -135,6 +155,7 @@ export function settle(session: Any, set: Any): ((session: Any, since: number, h
   }
   return (_, since, held) => {
     now = since;
+    legsFirst?.(held);
     if (held.stick > 0.3) wave = since;
     if (over === undefined && held.stick < -0.3 && wave >= 0 && since - wave <= 0.3) over = since;
     if (kick) {
