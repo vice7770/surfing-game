@@ -1,6 +1,7 @@
 // How often the sea's water is stepped in two parts, on the card, over many waves (dev only; the page: scripts/water-parts-card.ts):
-//   node scripts/browser/water-parts-card.mjs --address address.txt --sizes big --seeds 7232,1,2 --seconds 300 [--spot pool] [--tier] [--one] [--save 2] [--full] --out rows.jsonl
+//   node scripts/browser/water-parts-card.mjs --address address.txt --sizes big --seeds 7232,1,2 --seconds 300 [--spot pool] [--tier] [--one] [--save 2] [--full] [--inside] [--port 9690] --out rows.jsonl
 // `--address`: a file with the game's switches, or the switches. `--one`: `?waterSteps=one` behind them. `--save n`: up to n states a sea, each from up to 5 s before a stretch of two parts, into the folder of `--out`.
+// `--inside`: what the friction comes to inside each step, too. `--port`: Chrome's own (one between 9500 and 9900 by chance).
 //   --apart: instead of counting, the sea four times side by side from shortly before each such stretch, up to `--save` a sea after the first `--skip`, each `--length` s long (24; scripts/water-apart-card.ts).
 import { spawn, execFileSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -24,7 +25,7 @@ const server = createServer((request, response) => {
   else { response.setHeader('content-type', 'text/html'); response.end('<!doctype html><title>water</title><script type="module" src="/page.js"></script>'); }
 });
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
-const page0 = `http://127.0.0.1:${server.address().port}/?${address}${has('one') ? '&waterSteps=one' : ''}`, port = 9500 + Math.floor(Math.random() * 400);
+const page0 = `http://127.0.0.1:${server.address().port}/?${address}${has('one') ? '&waterSteps=one' : ''}`, port = Number(option('port', 9500 + Math.floor(Math.random() * 400)));
 const chrome = spawn(process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${join(work, 'profile')}`, '--no-first-run', '--no-default-browser-check',
   '--disable-extensions', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--mute-audio', page0], { stdio: 'ignore' });
 const end = (code) => { chrome.kill(); server.close(); setTimeout(() => { rmSync(work, { recursive: true, force: true }); process.exit(code); }, 800); };
@@ -38,7 +39,7 @@ try {
   await page.waitFor('typeof waterRun === "function"', 60000);
   const seas = option('sizes', 'big').split(',').flatMap((size) => option('seeds', '7232').split(',').map((seed) => ({
     spot: option('spot', 'canyon'), size, seed: Number(seed), seconds: Number(option('seconds', 60)), ...(option('tide') ? { tide: option('tide') } : {}), ...(option('wind') ? { wind: option('wind') } : {}),
-    ...(has('tier') ? { tier: true } : {}), ...(has('full') ? { full: true } : {}), ...(option('save') ? { save: Number(option('save')) } : {}), ...(option('skip') ? { skip: Number(option('skip')) } : {}), ...(option('length') ? { length: Number(option('length')) } : {}),
+    ...(has('tier') ? { tier: true } : {}), ...(has('full') ? { full: true } : {}), ...(has('inside') ? { inside: true } : {}), ...(option('save') ? { save: Number(option('save')) } : {}), ...(option('skip') ? { skip: Number(option('skip')) } : {}), ...(option('length') ? { length: Number(option('length')) } : {}),
   })));
   await page.eval(`(() => { globalThis.waterState = 'runs'; waterRun(${JSON.stringify(seas)}, ${has('apart')}).then((t) => { waterState = t; }, (e) => { waterState = 'FAILED: ' + (e?.stack ?? e); }); return 1; })()`);
   let taken = 0;

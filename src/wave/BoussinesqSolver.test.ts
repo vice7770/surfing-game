@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createSpot } from './Bathymetry';
 import { BoussinesqSolver, HELD_JOIN, HELD_ONSET, madsenSorensenCelerity, madsenSorensenWaveNumber } from './BoussinesqSolver';
 import { GRAVITY } from './dispersion';
-import { ShallowWaterSolver, uniformEdges, type WaterTarget } from './ShallowWaterSolver';
+import { ShallowWaterSolver, cflSubsteps, uniformEdges, type WaterTarget } from './ShallowWaterSolver';
 import { SeaFields } from './kernels/SeaFields';
 import { calmTarget, longWaveTarget, meanLag, upCrossings } from './shallowWaterTestSupport';
 
@@ -961,41 +961,116 @@ describe('the parts of a step (frictionByCell)', () => {
     return solver;
   };
   const both = () => [tank(false), tank(true)];
-  /** The parts each takes with `share` of the old limit in cell (`row`, 12) alone. */
-  const parts = (solvers: BoussinesqSolver[], share: number, row = 25) => solvers.map((solver) => {
-    solver.viscosity.fill(0);
-    solver.viscosity[row * solver.nx + 12] = eddy(share);
+  /** The parts each takes with one white cell, (`row`, 12), `depth` m deep with a current of `speed` m/s along shore, its friction `share` of the old limit until now. */
+  const parts = (solvers: BoussinesqSolver[], { share, depth, speed = 0, row = 25 }: { share: number; depth: number; speed?: number; row?: number }) => solvers.map((solver) => {
+    const cell = row * solver.nx + 12;
+    solver.h.fill(5);
+    solver.qx.fill(0);
+    solver.h[cell] = depth;
+    solver.qx[cell] = speed * depth;
+    for (const field of [solver.viscosity, solver.breakingStrength]) field.fill(0);
+    solver.breakingStrength[cell] = share > 0 ? 0.5 : 0;
+    solver.viscosity[cell] = eddy(share);
     solver.adoptDeviceStep(0);
     return solver.stepParts(STEP);
   });
+  /** Courant x + Courant z + 2 x the friction number in water `depth` m deep with that current and the most friction there can be, 0.3 h √(g h) m²/s. */
+  const most = (depth: number, speed: number) => { const c = Math.sqrt(GRAVITY * depth); return ((speed + c) / 1 + c / 3.9 + 2 * 0.3 * depth * c) * STEP; };
 
-  it('lets a cell do the friction that its own water leaves of 0.85, in the open and beside the wall, and at least the old limit', () => {
-    const solvers = both(), c = Math.sqrt(GRAVITY * 7.9);
-    /** The share of the old limit at which Courant x + Courant z + 2 x the friction number is 0.85, with a current of `speed` along shore. */
-    const share = (speed: number) => (0.85 - ((speed + c) / 1 + c / 3.9) * STEP) / 2 / 0.2;
-    expect(share(0)).toBeGreaterThan(1.6);
-    expect(share(5)).toBeGreaterThan(1.4);
+  it('takes one part where a white cell bears the most friction its depth allows, in the open and beside the wall, whatever it had until now', () => {
+    const solvers = both();
     for (const row of [25, 0]) for (const speed of [0, 5]) {
-      for (const solver of solvers) solver.qx[row * solver.nx + 12] = speed * 7.9;
-      expect(parts(solvers, 0.99, row)).toEqual([1, 1]);
-      expect(parts(solvers, 0.99 * share(speed), row)).toEqual([2, 1]);
-      expect(parts(solvers, 1.01 * share(speed), row)).toEqual([2, 2]);
-      // As many as the sum asks for, never more than the old rule.
-      expect(parts(solvers, 4.5, row)).toEqual([5, 3]);
+      // How deep a white cell may be: 7.7 m at rest, 7.1 m in a current of 5 m/s.
+      let depth = 5;
+      while (most(depth, speed) < 0.85) depth += 0.01;
+      expect(depth).toBeGreaterThan(speed ? 7 : 7.6);
+      expect(depth).toBeLessThan(speed ? 7.3 : 7.8);
+      for (const share of [1.01, 1.6]) {
+        expect(parts(solvers, { share, depth: depth - 0.02, speed, row })).toEqual([2, 1]);
+        expect(parts(solvers, { share, depth: depth + 0.02, speed, row })).toEqual([2, 2]);
+      }
+      // What needs one part today isn't looked at, and none gets more than today.
+      expect(parts(solvers, { share: 0.99, depth: 9, speed, row })).toEqual([1, 1]);
+      expect(parts(solvers, { share: 4.5, depth: 9, speed, row })).toEqual([5, 2]);
+      expect(parts(solvers, { share: 1.01, depth: 20, speed, row })).toEqual([2, 2]);
     }
-    // Water so fast that it leaves less than the old limit: the old limit.
-    for (const solver of solvers) solver.qx[25 * solver.nx + 12] = 18 * 7.9;
-    expect(share(18)).toBeLessThan(1);
-    expect(parts(solvers, 0.99)).toEqual([1, 1]);
-    expect(parts(solvers, 1.01)).toEqual([2, 2]);
+    // Down to 5.46 m the most there is stays within the old limit: one part, however fast the water.
+    expect(0.3 * 5.45 * Math.sqrt(GRAVITY * 5.45) * STEP).toBeLessThan(0.2);
+    expect(parts(solvers, { share: 1.01, depth: 5.4, speed: 18 })).toEqual([2, 1]);
+  });
+
+  it('counts the water beside a white cell, whose age it may take over, and water rising towards its own onset, but none that is calm', () => {
+    const solver = tank(true), { nx } = solver, cell = 25 * nx + 12;
+    /** The parts with a white cell in 5 m of water that asks for two today, and `water` done to the rest. */
+    const asked = (water: () => void) => {
+      solver.h.fill(5); solver.qx.fill(0); solver.qz.fill(0);
+      solver.breakingStrength.fill(0); solver.viscosity.fill(0);
+      solver.breakingStrength[cell] = 0.5; solver.viscosity[cell] = eddy(1.1);
+      water();
+      solver.adoptDeviceStep(0);
+      return solver.stepParts(STEP);
+    };
+    expect(asked(() => {})).toBe(1);
+    for (const beside of [1, -1, nx, -nx, nx + 1, nx - 1, 1 - nx, -1 - nx]) expect(asked(() => { solver.h[cell + beside] = 8.5; }), `${beside}`).toBe(2);
+    for (const further of [2, -2, 2 * nx, -2 * nx]) expect(asked(() => { solver.h[cell + further] = 8.5; }), `${further}`).toBe(1);
+    // Ten rows on, 8.5 m of water over a bed 7.9 m down, its surface rising at `share` of its onset, 0.35 √(g 7.9) m/s: the current slackens by twice that over two columns. Half as fast again is
+    // what the coming step may make of it: 1.2 times the onset, which gives 8.7 m²/s, or 1.5 times, which gives the most there is.
+    const rising = (share: number, column = 12) => () => { const far = 35 * nx + column; solver.h[far] = 8.5; solver.qx[column > 0 ? far - 1 : far + nx - 1] = 2 * share * 0.35 * Math.sqrt(GRAVITY * 7.9); };
+    for (const column of [12, 0]) {
+      expect(asked(rising(0.8, column))).toBe(1);
+      expect(asked(rising(1, column))).toBe(2);
+      expect(asked(rising(-1, column))).toBe(1);
+    }
   });
 
   it('keeps its parts where the water\'s own speed asks for them, and never takes more than before', () => {
     const solvers = both();
-    // 40 m/s over 1 m: a Courant number of 0.81 where 0.45 is allowed.
-    for (const solver of solvers) solver.qx[25 * solver.nx + 12] = 40 * 7.9;
-    expect(parts(solvers, 2, 40)).toEqual([2, 2]);
-    expect(parts(solvers, 0, 40)).toEqual([2, 2]);
+    // 40 m/s over 1 m: a Courant number of 0.78 where 0.45 is allowed.
+    expect(parts(solvers, { share: 2, depth: 5, speed: 40 })).toEqual([2, 2]);
+    expect(parts(solvers, { share: 0, depth: 5, speed: 40 })).toEqual([2, 2]);
+  });
+
+  /**
+   * A bore on 1 m rows, `step` m high over `depth` - `step` m of water, its front `wide` m long, its water at `speed` m/s; `led`: the water behind it slackens to nothing over four rows. For each
+   * sixtieth of a second: the parts the old rule asks for, those it takes, and the largest sum of Courant x + Courant z + 2 x friction in it with the friction it worked out for itself (none: every
+   * cell's friction stayed within the old limit).
+   */
+  const bore = ({ depth, step, wide, speed, onset, led = false }: { depth: number; step: number; wide: number; speed: number; onset: number; led?: boolean }, steps: number) => {
+    const still = depth - step, solver = new BoussinesqSolver({ nx: 8, xMin: 0, dx: 1, zEdges: uniformEdges(0, 20, 20), xBoundary: 'periodic' }, () => still, { breaking: { onset }, frictionByCell: true, sharpCrests: true });
+    for (let i = 0; i < solver.h.length; i += 1) {
+      const row = i >> 3, behind = Math.max(0, Math.min(1, (10 - row) / wide));
+      solver.h[i] = still + behind * step;
+      solver.qz[i] = solver.h[i] * behind * speed * (led ? [1, 0, 0.3, 0.6][row] ?? 1 : 1);
+    }
+    return Array.from({ length: steps }, () => {
+      const asked = cflSubsteps(STEP, solver.maxStableStep()), taken = solver.stepParts(STEP), h = solver.h.slice(), qx = solver.qx.slice(), qz = solver.qz.slice();
+      solver.step(STEP);
+      let sum = 0;
+      for (let i = 0; i < h.length; i += 1) {
+        if (!(solver.viscosity[i] * STEP > 0.2)) continue;
+        sum = Math.max(sum, (2 * Math.sqrt(GRAVITY * h[i]) + (Math.abs(qx[i]) + Math.abs(qz[i])) / h[i] + 2 * solver.viscosity[i]) * STEP);
+      }
+      return { asked, taken, sum };
+    });
+  };
+
+  // Codex, 2026-12-31 (review-repairs-astra.md, finding 4): the parts were chosen by the friction of the part before, 0.78 in its fourth step; the step's own rise took row 8's viscosity from 7.6 to
+  // 20.1 m²/s and its sum to 1.0005.
+  it('lets no step through whose own friction passes the limit where the old rule asks for two parts', () => {
+    const fourth = bore({ depth: 7.6, step: 3.7, wide: 2, speed: 3, onset: 0.65, led: true }, 4)[3];
+    expect(fourth.asked).toBe(2);
+    expect(fourth.taken).toBe(2);
+    let let1 = 0;
+    for (const onset of [0.2, 0.32, 0.65]) for (const depth of [6, 7, 7.6, 8.5]) for (const step of [1.5, 3.7]) for (const speed of [1.5, 3]) for (const wide of [1, 2, 4]) {
+      const steps = bore({ depth, step, wide, speed, onset }, 24);
+      steps.forEach(({ asked, taken, sum }, k) => {
+        if (asked === 1 || taken > 1) return;
+        let1 += 1;
+        expect(sum, `${JSON.stringify({ onset, depth, step, speed, wide })}, step ${k}`).toBeLessThanOrEqual(0.85);
+      });
+    }
+    // And it still lets many through.
+    expect(let1).toBeGreaterThan(150);
   });
 
   it('steps a Big swell past the seaward wall in one part, where its troughs asked for two, and no ripple grows there', () => {

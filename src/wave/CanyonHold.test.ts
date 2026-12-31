@@ -153,6 +153,33 @@ describe("CanyonRun (the straight map's one run of the white, canyon-reef)", () 
     expect(clock.held).toBeGreaterThan(0);
   });
 
+  // The white's end is set four times a second. A copied sea set it anew for the moment of the copy, so up to a quarter of a second other water was held there than in its original (step-cure).
+  it("takes over the moment the white's end was last set, so a copied sea holds the same water as its original until the next is due, and from then on", () => {
+    const line = (x: number) => (x >= 30 ? -30 : -30 + (30 - x)), fray = (z: number, time: number) => 31 + ((time * 10 + z) % 4 + 4) % 4;
+    const original = sea(), hold = new CanyonRun(original.solver, { ...PLAN, line, fray, fringe: 4 }, 6, -40);
+    const held = ({ heldRows }: ReturnType<typeof sea>) => range(28, 39).map(heldRows);
+    hold.reset(10);
+    run(hold, 10.05, 10.4);
+    expect(hold.frayedAt).toBe(10.25);
+    const copy = sea(), copied = new CanyonRun(copy.solver, { ...PLAN, line, fray, fringe: 4 }, 6, -40);
+    copied.reset(3);
+    copied.reset(10.4, hold.frayedAt);
+    expect(copied.frayedAt).toBe(10.25);
+    for (let k = 208; k < 240; k += 1) {
+      expect(held(copy), `at ${k / 20} s`).toEqual(held(original));
+      expect(copied.held).toBe(hold.held);
+      hold.update((k + 1) / 20);
+      copied.update((k + 1) / 20);
+    }
+    // Without it: the end as it is due at the moment of the copy.
+    const anew = sea();
+    new CanyonRun(anew.solver, { ...PLAN, line, fray, fringe: 4 }, 6, -40).reset(10.4);
+    const then = sea(), original2 = new CanyonRun(then.solver, { ...PLAN, line, fray, fringe: 4 }, 6, -40);
+    original2.reset(10);
+    run(original2, 10.05, 10.4);
+    expect(held(anew)).not.toEqual(held(then));
+  });
+
   it('holds every wave until it is in at the start patch, and everything beside the run but the shore break', () => {
     const { solver, heldRows } = sea();
     expect(CANYON_RUN).toEqual({ frays: 4, ticks: 20, lead: 6, rise: 0.15, ahead: 0.45, soonest: 0.02, seaward: 25, crest: 5.5, beside: 4, run: 9, memory: 1.6, open: 0.35, shore: 1.6 });

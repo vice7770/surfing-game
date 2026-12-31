@@ -157,6 +157,8 @@ const FRICTION_LIMIT = 0.2;
  * friction may do some ten times as much (docs/research/m1-30fps-2026-12-25/ONE-WATER.md). In fast water `FRICTION_LIMIT` lets a sum of 0.85 through too.
  */
 const RIPPLE_SUM = 0.85;
+/** `frictionStep`: how much faster than the current says now, at the most, the surface of water that isn't white may rise within the coming step. */
+const FASTER = 1.5;
 
 /** Solve a tridiagonal system in place (Thomas): lower a, diagonal b, upper c, right side r → solution in r. */
 function thomas(a: Float64Array, b: Float64Array, c: Float64Array, r: Float64Array, scratch: Float64Array, n: number): void {
@@ -208,7 +210,8 @@ export class BoussinesqSolver extends ShallowWaterSolver {
   private readonly nextAge: Float64Array;
   private readonly viscousX: Float64Array;
   private readonly viscousZ: Float64Array;
-  private viscosityPeak = 0;
+  /** The largest eddy viscosity of the last part, m²/s: with the water and its breaking, all that the coming step's parts hang on (`stepParts`), so a copied sea takes it over. */
+  viscosityPeak = 0;
   /** The still depth and its slopes follow the bed; recomputed when the window shifts. */
   private depthDirty = true;
   /** Each cell's onset over `kennedy.onset` where it varies over the bed (`KennedyOptions.onsetAt`). */
@@ -588,6 +591,14 @@ export class BoussinesqSolver extends ShallowWaterSolver {
     this.agePlunge(elapsed);
   }
 
+  /** The most the eddy viscosity of the last part can have been, m²/s, for a sea copied before `viscosityPeak` was: what the depth of its white water allows. */
+  mostViscosity(): number {
+    const { h, breakingStrength: strength, gravity } = this;
+    let deepest = 0;
+    for (let i = 0; i < h.length; i += 1) if (strength[i] > 0 && h[i] > deepest) deepest = h[i];
+    return MAX_EDDY * deepest * Math.sqrt(gravity * deepest);
+  }
+
   /** The CFL step, and for breaking water the explicit eddy viscosity's limit. */
   override maxStableStep(): number {
     return this.withFriction(super.maxStableStep(), this.viscosityPeak);
@@ -605,19 +616,43 @@ export class BoussinesqSolver extends ShallowWaterSolver {
    */
   override stepParts(dt: number): number {
     const flow = super.maxStableStep(), parts = cflSubsteps(dt, this.withFriction(flow, this.viscosityPeak));
-    return parts > 1 && this.frictionByCell ? cflSubsteps(dt, Math.min(flow, this.frictionStep(dt))) : parts;
+    return parts > 1 && this.frictionByCell ? Math.min(parts, cflSubsteps(dt, Math.min(flow, this.frictionStep(dt)))) : parts;
   }
 
-  /** The longest step up to `dt` that every cell's friction bears with the cell's own flow, s: never shorter than the old limit's. */
+  /**
+   * The longest step up to `dt` that every cell bears with its own flow, s, whatever its friction comes to inside it. A step works out its viscosity afresh, from its own rise, and where a front
+   * runs in, that goes from nothing to the most there is within the one step. So a cell that is white, or lies beside a white one whose breaking age it may take over, counts with that most
+   * (`MAX_EDDY`), which its depth alone sets, not with what it had (step-cure, 2026-12-31); any other cell with what its own onset gives it if its water rises `FASTER` than it does now. (White water counted by
+   * its present rise too, even half as fast again, let 57 of 129,600 steps of bores pass that this holds.)
+   */
   private frictionStep(dt: number): number {
-    const { viscosity, h, qx, qz, nx, dx, dz, dryDepth, gravity } = this, cells = viscosity.length, borne = FRICTION_LIMIT * this.finest * this.finest;
-    let step = dt, most = borne / step;
-    for (let i = 0; i < cells; i += 1) {
-      if (!(viscosity[i] > most)) continue;
-      const depth = Math.max(h[i], dryDepth), c = Math.sqrt(gravity * depth), acrossRow = dz[(i - (i % nx)) / nx];
-      const rate = (Math.abs(qx[i]) / depth + c) / dx + (Math.abs(qz[i]) / depth + c) / acrossRow + (2 * viscosity[i]) / (this.finest * this.finest);
-      step = Math.min(step, Math.max(borne / viscosity[i], RIPPLE_SUM / rate));
-      most = borne / step;
+    const { h, qx, qz, breakingStrength: strength, still, onsetFactor, kennedy, nx, nz, dx, dz, below, above, gravity } = this, unit = this.finest * this.finest;
+    if (!kennedy) return dt;
+    this.refreshStillDepth();
+    // Down to this depth the most there is stays within the old limit.
+    const shallow = Math.cbrt(((FRICTION_LIMIT * unit) / (MAX_EDDY * dt)) ** 2 / gravity), onset = kennedy.onset * this.onsetScale, mixing = kennedy.delta * kennedy.delta;
+    // Past the edges along shore: the same water, the opposite at a wall, and the other end's where they wrap.
+    const edge = this.xBoundary === PERIODIC ? 0 : this.xBoundary === WALL ? -1 : 1;
+    let step = dt;
+    const bears = (i: number, iz: number, viscosity = Infinity): void => {
+      const depth = h[i], c = Math.sqrt(gravity * depth), most = Math.min(viscosity, MAX_EDDY * depth * c);
+      const rate = (Math.abs(qx[i]) / depth + c) / dx + (Math.abs(qz[i]) / depth + c) / dz[iz] + (2 * most) / unit;
+      step = Math.min(step, Math.max((FRICTION_LIMIT * unit) / most, RIPPLE_SUM / rate));
+    };
+    for (let iz = 0, i = 0; iz < nz; iz += 1) {
+      const span = below[iz] + above[iz];
+      for (let ix = 0; ix < nx; ix += 1, i += 1) {
+        if (strength[i] > 0) {
+          for (let j = Math.max(0, iz - 1); j <= Math.min(nz - 1, iz + 1); j += 1) for (let k = Math.max(0, ix - 1); k <= Math.min(nx - 1, ix + 1); k += 1) if (h[j * nx + k] > shallow) bears(j * nx + k, j);
+          continue;
+        }
+        if (!(h[i] > shallow)) continue;
+        const west = ix > 0 ? qx[i - 1] : edge === 0 ? qx[i + nx - 1] : edge * qx[i], east = ix < nx - 1 ? qx[i + 1] : edge === 0 ? qx[i - nx + 1] : edge * qx[i];
+        const south = iz > 0 ? qz[i - nx] : -qz[i], north = iz < nz - 1 ? qz[i + nx] : -qz[i], rise = FASTER * ((west - east) / (2 * dx) + (south - north) / span);
+        if (!(rise > 0)) continue;
+        const own = onsetFactor ? onset * onsetFactor[i] : onset;
+        if (rise * rise > own * own * gravity * still[i]) bears(i, iz, mixing * h[i] * rise * (rise / (own * Math.sqrt(gravity * still[i])) - 1));
+      }
     }
     return step;
   }

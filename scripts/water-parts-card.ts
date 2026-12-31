@@ -4,7 +4,8 @@
  * step is left out (`full` runs it too: the same water to the bit, by the `hash` of the last row).
  *
  * For each second of the sea: the steps taken in two parts (`two`) and those the rule of old would have (`old`), the largest friction numbers (viscosity x step / cell^2; `Friction`), the highest
- * and the fastest water, how many cells are white, and the cells gone bad.
+ * and the fastest water, how many cells are white, and the cells gone bad. With `inside` the last row has more (`water-inside.ts`): by today's rule, by the first rule of `?waterSteps=one`
+ * (`partsBefore`) and by the sea's own, how many steps have more than one part, how many of those with one went past 0.85 and past 1 inside, and the largest sum in them.
  */
 import { surfZoneConfigFor } from '../src/game/PhysicalMode';
 import { physicalSettingsFor, type SwellSize, type TideLevel, type WindKind } from '../src/game/SurfConditions';
@@ -15,6 +16,7 @@ import { SurfZoneSimulation } from '../src/wave/SurfZoneSimulation';
 import { cflSubsteps } from '../src/wave/ShallowWaterSolver';
 import { encodeSurfZoneState } from '../src/wave/surfZoneState';
 import { apart } from './water-apart-card';
+import { begin, insideOf, partsBefore, type Begun } from './water-inside';
 
 const STEP = 1 / 60;
 export interface Sea {
@@ -25,6 +27,8 @@ export interface Sea {
   full?: boolean;
   /** Hands over the sea as it stood up to 5 s before a stretch of two parts, at most so many. */
   save?: number;
+  /** What the friction comes to inside each step, too: half as slow again. */
+  inside?: boolean;
   /** Side by side: the first so many stretches are left out. */
   skip?: number;
   /** Side by side: how long each stretch is, s (24). */
@@ -82,7 +86,8 @@ async function run(sea: Sea): Promise<void> {
   await sim.spinUp();
   out({ sea: { spot: sea.spot, size: sea.size, seed: sea.seed, tide: sea.tide, wind: sea.wind, tier: sea.tier, rule: s.frictionByCell ? 'one' : 'old' }, nx: s.nx, nz: s.nz, dx: s.dx, finest: s.finest, from: sim.seaTime, heldRows: [0, 1, 2, 3, 4, 5, 6, 8, 10].map((iz) => 1 - keptShare(s)[iz * s.nx + (s.nx >> 1)]), rowsFrom: s.zCenters[0], dz: s.dz[0] });
   let state: Uint8Array | undefined, stateAt = 0, saved = 0, last = -1e9, all = 0, twos = 0, olds = 0;
-  const began = performance.now(), kept = keptShare(s);
+  const began = performance.now(), kept = keptShare(s), inside = { today: { more: 0, over: [0, 0], most: 0 }, before: { more: 0, over: [0, 0], most: 0 }, own: { more: 0, over: [0, 0], most: 0 } };
+  let begun: Begun | undefined;
   for (let second = 0; second < sea.seconds; second += 1) {
     if (sea.save && second % 5 === 0) { state = encodeSurfZoneState(sim.exportState()); stateAt = sim.seaTime; }
     const from = sim.seaTime; let two = 0, old = 0, peak = 0;
@@ -97,8 +102,22 @@ async function run(sea: Sea): Promise<void> {
         for (const j of [0, 1]) { most.amid[j] = Math.max(most.amid[j], f.amid[j]); most.near[j] = Math.max(most.near[j], f.near[j]); }
         most.sum = Math.max(most.sum, f.sum);
       }
+      const counts = sea.inside ? { today: cflSubsteps(STEP, s.maxStableStep()), before: partsBefore(s, STEP), own: 0 } : undefined;
+      if (counts) begun = begin(s, begun);
       if (sea.full) await sim.stepAsync(STEP); else { await device.step(STEP); sim.hold?.update(s.time); }
       if (device.lastSubsteps > 1) two += 1;
+      if (counts) {
+        counts.own = device.lastSubsteps;
+        // Only a step taken in one part can be looked into: where the sea's own rule took two, what one would have come to isn't known.
+        const found = counts.own === 1 ? insideOf(s, begun!, STEP) : undefined;
+        for (const rule of ['today', 'before', 'own'] as const) {
+          const sum = inside[rule];
+          if (counts[rule] > 1) { sum.more += 1; continue; }
+          if (!found) continue;
+          for (const level of [0, 1]) if (found.over[level]) sum.over[level] += 1;
+          sum.most = Math.max(sum.most, found.most);
+        }
+      }
     }
     all += 60; twos += two; olds += old;
     if (old > 0 && sea.save && saved < sea.save && state && from - last > 12) {
@@ -115,7 +134,7 @@ async function run(sea: Sea): Promise<void> {
     out({ t: from, two, old, peak, ...most, high, fast, white, caps: s.froudeCaps, capsDeep: s.froudeCapsInWater, bad });
     if (bad) break;
   }
-  out({ end: sea.seed, steps: all, two: twos, old: olds, hash: hash([s.h, s.qx, s.qz]), msAStep: (performance.now() - began) / all });
+  out({ end: sea.seed, steps: all, two: twos, old: olds, hash: hash([s.h, s.qx, s.qz]), msAStep: (performance.now() - began) / all, ...(sea.inside ? { inside } : {}) });
   device.dispose();
 }
 

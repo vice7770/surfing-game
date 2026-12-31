@@ -1,5 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE } from './SpillingRoller';
+import type { BoussinesqSolver } from './BoussinesqSolver';
+import { cflSubsteps } from './ShallowWaterSolver';
 import { SurfZoneSimulation, type SurfZoneConfig } from './SurfZoneSimulation';
 import { decodeSurfZoneState, encodeSurfZoneState, type SurfZoneState } from './surfZoneState';
 
@@ -187,4 +189,55 @@ describe('the Canyon\'s spilling front and roller lenses in the handover (the ro
     const offset = shared.reduce((sum, lens) => sum + Math.abs(crest(wire, lens) - crest(donor, lens)), 0) / shared.length;
     expect(offset).toBeLessThanOrEqual(0.5);
   }, 240_000);
+});
+
+// Codex, 2026-12-31 (review-repairs-astra.md, finding 5): how many parts a step is taken in hangs on the friction of the last one, which no copy told. A copied sea took its first step in one part
+// where its original took two, and lay 7 mm and 0.017 m/s beside it after that one step.
+describe('a copied sea goes on as its original where a step takes two parts (step-cure)', () => {
+  // The pool's wave on cells half as wide, 6 m of shore: eight seconds in, the white water asks for two parts for a second and more.
+  const fine: SurfZoneConfig = { ...config, alongShore: 6, dx: 0.5, fineSpacing: 0.5, spinUpPeriods: 2 };
+  const asked = (sim: SurfZoneSimulation) => cflSubsteps(STEP, sim.solver.maxStableStep());
+  const water = ({ solver }: SurfZoneSimulation) => {
+    const { h, qx, qz, breakingStrength, breakingAge, viscosity } = solver as BoussinesqSolver;
+    return { h, qx, qz, breakingStrength, breakingAge, viscosity };
+  };
+
+  for (const waterSteps of [undefined, 'one'] as const) {
+    it(`over 60 steps to the last digit, ${waterSteps ? 'with ?waterSteps=one' : 'without a switch'}; an older copy still loads, with no fewer parts than its original`, () => {
+      const sea = { ...fine, ...(waterSteps ? { waterSteps } : {}) };
+      const donor = new SurfZoneSimulation(sea);
+      for (let k = 0; k < 450 || asked(donor) < 2; k += 1) { expect(k).toBeLessThan(900); donor.step(STEP); }
+      const state = donor.exportState(), copy = () => new SurfZoneSimulation({ ...sea, startSeaTime: 1000, spinUpPeriods: 0 });
+      // As the copies made before it: the water, its breaking and its age, not its friction. It takes over nothing of the sea it lands in either.
+      const old = copy(), { water: told, ...older } = state;
+      old.importState(decodeSurfZoneState(encodeSurfZoneState(older)));
+      expect(asked(old)).toBeGreaterThanOrEqual(asked(donor));
+      expect(old.solver.stepParts(STEP)).toBeGreaterThanOrEqual(donor.solver.stepParts(STEP));
+      old.step(STEP);
+      const joiner = copy();
+      joiner.importState(state);
+      let doubled = 0;
+      for (let k = 0; k < 60; k += 1) {
+        if (asked(donor) > 1) doubled += 1;
+        expect(joiner.solver.stepParts(STEP), `parts of step ${k}`).toBe(donor.solver.stepParts(STEP));
+        donor.step(STEP);
+        joiner.step(STEP);
+        const copied = water(joiner);
+        for (const [name, values] of Object.entries(water(donor))) expect(values.reduce((apart, value, i) => apart + (Object.is(value, copied[name as 'h'][i]) ? 0 : 1), 0), `cells of ${name} apart after step ${k}`).toBe(0);
+      }
+      expect(doubled).toBeGreaterThan(20);
+      // Told in a few bytes, exactly, through the wire.
+      expect(decodeSurfZoneState(encodeSurfZoneState(state)).water).toEqual(told);
+      expect(encodeSurfZoneState(state).length - encodeSurfZoneState(older).length).toBeLessThanOrEqual(96);
+    }, 240_000);
+  }
+
+  it('takes no friction over from the sea it replaces', () => {
+    const calm = new SurfZoneSimulation({ ...config, alongShore: 6, spinUpPeriods: 0 }), rough = new SurfZoneSimulation({ ...config, alongShore: 6, spinUpPeriods: 0 });
+    (rough.solver as BoussinesqSolver).viscosityPeak = 100;
+    expect(asked(rough)).toBeGreaterThan(1);
+    const { water: _told, ...older } = calm.exportState();
+    rough.importState(older);
+    expect(asked(rough)).toBe(asked(calm));
+  });
 });

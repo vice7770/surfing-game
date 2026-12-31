@@ -2692,6 +2692,10 @@ export class SurfZoneSimulation {
     return {
       nx: this.solver.nx, nz: this.solver.nz, solverTime: this.solver.time, seaTimeOffset: this.seaTimeOffset, arrays,
       counters: { lipLaunches: this.lipLaunches, lipVolume: this.lipVolume, lipJets: this.lipJets, lipRollers: this.lipRollers, onsetsArmed: this.onsetsArmed },
+      water: {
+        ...(this.solver instanceof BoussinesqSolver ? { viscosityPeak: this.solver.viscosityPeak } : {}),
+        ...(this.hold instanceof CanyonRun && this.hold.frayedAt !== undefined ? { frayedAt: this.hold.frayedAt } : {}),
+      },
       lip: this.lip.exportState(),
       ...(this.front ? { front: this.front.exportState() } : {}),
       ...(this.spilling ? { spilling: { front: this.spilling.exportState(), ...(this.roller ? { roller: this.roller.exportState() } : {}) } } : {}),
@@ -2742,12 +2746,17 @@ export class SurfZoneSimulation {
       this.markTubeColumns();
       this.curl.update(solver.time, 0, this.spilling!, this.roller, this.breaking.strength, this.tubeColumns());
     }
-    if (solver instanceof BoussinesqSolver) solver.invalidateDeviceLayout();
+    if (solver instanceof BoussinesqSolver) {
+      solver.invalidateDeviceLayout();
+      // The next step's parts hang on the last one's friction: the copy's own, not that of the sea it replaces. An older copy doesn't tell it: then the most its white water can have had.
+      solver.viscosityPeak = state.water?.viscosityPeak ?? solver.mostViscosity();
+    }
     // The library's slices come over exactly; a donor without them leaves this zone as it stands (fresh lanes).
     this.pocket?.reset();
     this.pocketBand?.reset();
     this.steep?.reset();
-    this.hold?.reset(this.solver.time);
+    if (this.hold instanceof CanyonRun) this.hold.reset(this.solver.time, state.water?.frayedAt);
+    else this.hold?.reset(this.solver.time);
     if (state.library) this.waveZone?.importState(state.library);
     if (this.poolWave) {
       this.lipImpacts.length = 0;
