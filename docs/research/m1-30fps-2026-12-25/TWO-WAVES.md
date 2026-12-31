@@ -6,6 +6,8 @@ A standing surfer's board asks the steep wall at about 1,400 places in each step
 
 Everything here is from the bench `scripts/steep-cost.ts`: Node, no picture, the page's own sea and address. It puts surfers on the wall as the page's stand-in does and lets them ride and fall with every place worked out, so that the questions are the same for every version.
 
+**31 December:** a cheap answer could be far off, up to 31 m. What was wrong, the cure and what it costs: [No answer far off](#no-answer-far-off-31-december).
+
 ## What it was
 
 - **On two waves** no place was carried on: all 1,417 a step were worked out (Big 7232, sea seconds 265.5 to 270.5), and each asked the wave behind up to four times for the same thing.
@@ -23,6 +25,8 @@ Everything here is from the bench `scripts/steep-cost.ts`: Node, no picture, the
 `steepCell = 0` is still every place worked out, and there is no new switch in the address.
 
 ## What it costs
+
+(27 December. With the cure: [the price](#no-answer-far-off-31-december), further down.)
 
 Inside the wall's answers, ms a step of the sea, the mean (9 of 10 below it in brackets). The fastest of five tries for each step; the three versions one right after the other. The sea's own part, 0.7 to 0.9 ms standing, comes on top and is the same in all.
 
@@ -76,7 +80,7 @@ A standing surfer hides this case. In the coordinator's browser (Big 7232, Mediu
 
 **What it is.** The top itself is kept instead of the answers (`TopStrip`, `touchTop`). For a step it is worked out on sections every 20 cm along the shore, at up to 23 places each, from 2 m behind the crest to 1.6 m below the shoulder, and only where a point needs them. One place lies at the crest and one where the round shoulder ends, for there the bend changes at once. A point is then told by the contact's own rules (straight above, nearest, what lies between) on the smooth curve through them, for its own place along the shore and its own moment, without asking a lane or the sea. That is about a third of the time of a place worked out.
 
-It isn't used where a second wave moves the water of the top, across a crease, or beside a wave's last lanes. There each place is still worked out for itself.
+It isn't used where a second wave moves the water of the top, across a crease, or beside a wave's last lanes, nor (since 31 December) under a wave with less than an eighth of its shape. There each place is still worked out for itself. Down the wall it ends at the foot, if that is nearer.
 
 **What it costs**, loose boards and fallen bodies on one wave, ms a step inside the wall's answers, the mean (9 of 10 below it):
 
@@ -120,6 +124,101 @@ Four of the 152 end more than 10 mm off; three of them do so by the same amount 
 - One section kept in each cell: 20 % cheaper, and boards 7 mm (half) and 58 mm (9 of 10) off.
 - Sections every 40 cm instead of 20: three times the error, and no faster. Most of the time goes into the question itself.
 
+## No answer far off (31 December)
+
+Order: `orders/wall-cure.md` on `claude/m1-30fps`, after Codex's review of c67a515b1 (`review-repairs-astra.md` there). The numbers in the sections before this one are from before the cure; where it changed them, this section says so.
+
+**What was wrong.** The errors were told by shares ("9 of 10", "99 of 100"), and the last one in a thousand was not looked at. Codex found four ways to answers that were far off:
+
+| | What went wrong | On c67a515b1 | Now | Test (`PhysicalSurfWater.steep.test.ts`) |
+|---|---|---|---|---|
+| 1 | How far the place goes up the wall was a sum that is right only where the crest runs along the shore. On a slanted crest it grew without end | 31 m (Codex), 7.1 m in the test | under 5 mm | "up a wall whose crest slants, under another" |
+| 2 | Whether a cell may be carried was asked of its first place alone. As the wave sees it the point can be 20 cm from there, on the other side of the crest | 40 cm, 67 degrees | under 5 mm | "where the wave has run on since" |
+| 3 | The kept strip read a lane onto the sheets of the lane at hand, which was then taken for the one it had been | 2.5 m/s, 8 m along the crest | under 0.1 m/s | "after somebody asked 8 m further along the crest" |
+| 4 | A body's push in the middle of a step changes the water's flow; what was kept of the wall didn't notice | 0.11 m/s for 100 N s | under 0.02 m/s | "after a body has pushed the water at the foot" |
+
+On 3: the sheet lent out was the one of the pace at hand (`rate`); the strip has one of its own now. I looked through every other place that reads a lane and found none that writes on a remembered sheet. Asked in another order, or after others had asked, 36,000 answers in 600 seas are the same to the last digit; so are 26,760 with pushes in between. On c67a515b1 70 of the 36,000 were not.
+
+**What `main` does on slanted crests.** It has the first sum too, for one wave. There it doesn't grow without end: in 700 seas each with crests slanted by 0, 0.4, 0.8 and 1 its worst answers were 571, 423, 252 and 561 mm off. They are as large where the crest is straight, so it isn't the slant that makes them.
+
+**The cure.**
+
+- **The way up the wall is worked out.** The place found is told by equations (straight above, nearest, or on the way from the one to the other). A cell now works out from them how that place moves with the point and with time, and the carry follows it. Where the contact goes over from the nearest to the water straight above, it carries both distances and takes the going-over from them.
+- **A cell knows how far it can be carried** (`SteepPatch.room`): up and down the wall and across it, to the round shoulder, the crest and the foot, less a hand's width; and how far the point may go before another part of the wall may be the nearest. The carry holds its own way against five numbers. If it is further, it says so, and the place is worked out for itself, or by the kept strip at the top. That goes for the wave behind too. No search, and no square root for a place.
+- **What is kept is over with a push** as it is with a step. The cells, the strip and the sections go by the same count.
+
+**The search** (`src/dev/steepStates.ts`, a test of 1,500 seas, 10 s). It draws one, two or three waves over each other: crests slanted up to 1, shares from nothing to whole, every shape the map can hold, cells of 7 and 10 cm, a body that goes with the water, against it or stands, moments from a sixtieth of a second back to now, pushes, another asker in between, and the same places in another order. Each answer is held against the place worked out, and the **worst** is bound. Where one is more than 1 cm, 5 degrees, 0.5 m/s or half its weight off, the exact answers a millimetre to each side are asked too, and the nearest counts: the exact answer has jumps of its own. The table says how often that made the difference.
+
+| | Answers | Off by more than that | Beside a jump | The worst: depth, tilt, water, what holds it up |
+|---|---|---|---|---|
+| **The bound:** `main`, one even wave | 72,000 | 635 | 33 | 571 mm, 65 degrees, 5.4 m/s, 7.9 weights |
+| c67a515b1, the same | 72,000 | 595 | 19 | 172 mm, 23 degrees, 2.3 m/s, 7.9 weights |
+| the cure, the same | 72,000 | 1 | 1 | 11 mm, 3.6 degrees, 0.5 m/s, 0.2 weights |
+| c67a515b1, one to three waves | 300,277 | 2,146 | 98 | 421 mm, 81 degrees, 12.9 m/s, 17.4 weights |
+| **the cure**, one to three waves | 1,500,592 | 335 | 10 | 31 mm, 10.2 degrees, 1.3 m/s, 5.3 weights |
+
+The test's limits are 4 cm, 8 degrees, 1.2 m/s and 6 weights. The 5.3 weights are one place within a hand's width of the foot: its height, tilt and flow are right to 0.1 mm, 0.1 degrees and 0.04 m/s, but the bend there is measured across the foot, where it jumps.
+
+**Found beyond the four:**
+
+- **The strip under a newborn wave.** Where a wave has less than an eighth of its shape its top is mostly the sea's own, which bends as it likes between the kept places. The strip is not used there now.
+- **The strip across the foot.** It reached 1.6 m below the shoulder, and a low wave has its foot within that. It ends at the foot now.
+- **Places over the water.** The page on the wall had left this open on 30 December: a cell could draw a place under the water that is well over it. Of 266,938 places 15 cm to 2.5 m over the water, `main` put 6 under it (up to 2.3 m wrong), c67a515b1 10 (3.0 m), the cure none. A test holds that.
+
+**The price** (Node, no picture, other work beside it), ms a step of the sea inside the wall's answers, the mean (9 of 10 below it). The three versions answered the same questions of the same step one right after the other, five times in turn; the fastest of the five.
+
+| | Steps | `main` | c67a515b1 | The cure |
+|---|---|---|---|---|
+| **Two waves**, standing: Big 7232, 265.5 to 270.5 | 101 | 14.53 (15.15) | 1.61 (1.78) | **1.81** (1.96) |
+| the same, fallen | 290 | 7.91 (17.08) | 1.50 (2.75) | **1.77** (3.03) |
+| Two waves, standing: Medium 7232, 217.5 to 221.5 | 63 | 12.55 (15.20) | 1.49 (1.80) | **1.64** (2.06) |
+| the same, fallen | 101 | 4.64 (7.10) | 1.10 (1.58) | **1.27** (1.78) |
+| Two waves, loose boards: Big 7232, 267.4 to 268.4 | 124 | 14.17 (31.79) | 2.59 (5.42) | **3.08** (6.35) |
+| **One wave**, standing: Big 7232, 227 to 229 | 49 | 0.63 (1.18) | 0.47 (0.66) | **0.64** (0.82) |
+| the same, fallen | 290 | 0.63 (0.94) | 0.43 (0.58) | **0.54** (0.69) |
+| One wave, standing: Big 7232, 233.5 to 235 | 27 | 0.78 (1.32) | 0.69 (0.81) | **0.86** (1.02) |
+| One wave, standing: Big 7232, 239.5 to 241 | 38 | 0.66 (1.26) | 0.45 (0.59) | **0.59** (0.75) |
+| One wave, standing: Medium 7232, 217.5 to 221.5 | 156 | 1.37 (3.37) | 0.61 (0.93) | **0.77** (1.11) |
+| the same, fallen | 186 | 0.99 (2.58) | 0.57 (1.22) | **0.66** (1.30) |
+| One wave, loose boards: Big 7232, 233.6 to 234.4 | 85 | 1.33 (4.14) | 0.91 (1.95) | **1.01** (2.16) |
+| One wave, loose boards: Big 7232, 239.8 to 240.8 | 124 | 1.59 (2.58) | 0.83 (1.21) | **0.93** (1.54) |
+
+**On two waves the cure gives back 1 to 5 in 100 of what was won.** On one wave it gives back more, for less was won there. With a standing surfer it costs 0.14 to 0.17 ms a step: a fifth of what was won on Medium 7232, two thirds in one window of Big 7232, and all of it in the two others, where the wall costs what it costs on `main`. A cell has to work out more now (about 1 µs more for each, 95 a step), and a carried place is some 30 ns dearer (1,260 a step). Taking the new parts out one by one told me nothing: the differences were smaller than the measurement's own scatter.
+
+**The rides**, each beside the same ride with every place worked out, after 0.3 s; starts where both fell sooner are left out. The same starts for all three versions. Half / 9 of 10 / most, the board off by mm; its turn, degrees:
+
+| | Starts | `main` | c67a515b1 | The cure |
+|---|---|---|---|---|
+| Two waves, Big 7232, 265.5 to 270.5 | 29 | 0.00 / 0.00 / 0.65; 0.00 / 0.00 / 0.16 | 0.45 / 2.40 / 2.97; 0.04 / 0.27 / 0.40 | 0.46 / 2.27 / 2.83; 0.04 / 0.24 / 0.39 |
+| Two waves, Medium 7232, 217.5 to 221.5 | 8 | 0.78 / 1.40 / 1.40; 0.05 / 0.24 / 0.24 | 0.66 / 1.34 / 1.34; 0.04 / 0.24 / 0.24 | 0.65 / 1.30 / 1.30; 0.04 / 0.22 / 0.22 |
+| The open wall there | 42 (`main` 45) | 1.18 / 3.64 / 7.88; 0.11 / 0.40 / 0.87 | 0.37 / 0.96 / 2.88; 0.02 / 0.14 / 0.21 | 0.37 / 1.00 / 2.82; 0.03 / 0.14 / 0.22 |
+| One wave, Big 7232, 227 to 229 | 4 | 2.82 / 3.19 / 3.19; 0.92 / 1.03 / 1.03 | 1.10 / 1.56 / 1.56; 0.36 / 0.52 / 0.52 | 0.82 / 1.04 / 1.04; 0.26 / 0.32 / 0.32 |
+| One wave, Medium 7232, 203.5 to 206.5 | 11 | 1.40 / 2.50 / 6.63; 0.46 / 0.61 / 1.89 | 1.01 / 1.69 / 1.87; 0.34 / 0.50 / 1.08 | 0.70 / 1.30 / 1.80; 0.20 / 0.47 / 0.56 |
+| Loose boards, Big 7232, 233.6 to 235.6 | 54 | 1.66 / 10.7 / 29.2; 0.11 / 1.57 / 4.36 | 0.42 / 2.13 / 52.3; 0.03 / 0.19 / 6.38 | 0.16 / 2.45 / 5.11; 0.02 / 0.20 / 0.45 |
+| Loose boards, Medium 7232, 203.5 to 206.5 | 61 | 2.17 / 10.7 / 238; 0.22 / 1.10 / 80.7 | 0.50 / 2.56 / 39.6; 0.06 / 0.29 / 9.44 | 0.47 / 2.52 / 39.3; 0.04 / 0.30 / 9.43 |
+
+The exact rides have the same hash in all three versions in all six windows, so the exact answers are untouched. `main` works every place out on two waves, so its rides there are the exact ones. The one board that ends 39 mm off does so with c67a515b1 too; I did not follow it. Big 3000 was not ridden again.
+
+**On real waves** (`steep-cost.ts count`): surfers are put on the wall over the whole sea, by turns a standing one and a loose board, and every place that board and body ask is held against the place worked out.
+
+| | Steps with a place on the wall | Places | | Off by more than 1 cm, 5 degrees or 0.5 m/s | The most |
+|---|---|---|---|---|---|
+| Big 7232, 200 to 285 s (the first wall comes at 219) | 5,624, of them 455 on two waves | 4,926,928 | `main` | 2,272 places in 175 steps | 153 mm, 30 degrees, 1.9 m/s |
+| | | | c67a515b1 | 3 places in 2 steps | 24 mm, 4.7 degrees, 0.64 m/s |
+| | | | **the cure** | **none** | 2.4 mm, 1.5 degrees, 0.21 m/s |
+
+So c67a515b1 was far off on a real wave too, but rarely: both steps are at 268.3 to 268.4 s, a fallen surfer on two waves, 12 and 13 cm from the cell's first place. `main`'s ten worst are all on one wave, with a fallen surfer, 10 to 18 cm from it.
+
+The counts over Big 1, 2 and 3 and Medium 1 and 7232 follow.
+
+**Still not guarded:**
+
+- **A step's own jumps.** Where the exact answer jumps (at the foot, at the crease, where the nearest surface changes sides) a cheap one can fall on the other side of the jump, a millimetre early or late.
+- **What holds the body up beside the foot**: see the 5.3 weights above. It is one hand's width, and the height, the tilt and the flow are right there.
+- **The search is not a proof.** 1.5 million answers in 30,000 seas drawn at random, and 335 of them more than 1 cm, 5 degrees, 0.5 m/s or half a weight off. The worst answer grew with the number of seas while I mended (each new 6,000 found one or two states that the last had not), and with the last code it stayed under 31 mm in five sets of 6,000.
+- **With the pace by the face** (`steepPace=face`) the pace is read from the sea's flow once a step. A push in the middle of that step doesn't change it, in the cells, in the strip and in the exact answer alike, in `main` too.
+- **Not run on this code:** the whole test suite (629 tests in the 28 files that meet the wall pass; a wider run was stopped after 28 minutes without a result), the stability report, a browser, a ride by hand.
+
 ## Stability
 
 Quick mode, 26 rides each, the code of 43fc12849 (`main` is fe9f12668):
@@ -157,7 +256,6 @@ When both go in, `SteepPatch.ts` and its test meet in the same lines: take those
 
 - The top of the wall where two waves hold the body: 559 of 1,559 places a step are still worked out for themselves there with loose boards (Big 7232, 267.4 to 268.4, 132 steps), 2.8 ms a step. The strip would have to know the wave under it.
 - Only 5 in 100 of the strip's answers are for places further over the water than the board reaches, so nothing is to be had there.
-- Three waves over each other: the code carries them the same way, but I saw no such place in these seas and have no error for it.
-- One step in 91 on two waves still has a place 2 mm and 2.4 degrees off. Not followed further.
+- Three waves over each other: I saw no such place in these seas. In the search of 31 December 1,233 of 6,000 drawn seas have three (61,661 answers): the worst is 14 mm, 4.6 degrees and 0.9 m/s off.
 - The crease itself (change 5) is in the shape, drawn and ridden. A smooth change with the height would take it away.
 - No picture and no browser: the coordinator rides that.
