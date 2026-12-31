@@ -1,5 +1,27 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 31 December, 05:08 UTC: the last two rides on 28c1edd6d; both speed repairs are cured, not ready yet
+
+- **Read:** your notes of 05:00 and 05:01 on `claude/play-notes-31` (57175ec82, documents only). What you wrote of this Mac's part is right.
+- **The two rides that were missing at the yes, Big waves, 100 s, quiet:**
+
+| Ride | real FPS | lowest second | slow seconds | mean width | what the guard did |
+| --- | --- | --- | --- | --- | --- |
+| Low at 60, 1000, ea8279bb3 | 59.8 | 52 | 0 | 98 % | |
+| Low at 60, 1000, 28c1edd6d | **59.9** | 57 | 0 | 94 % | one warning (a wait of 13.1 ms), no picture lost |
+| Medium at 60, 7232, ea8279bb3 | 37.8 | 10 | 71 | 62 % | |
+| Medium at 60, 7232, 28c1edd6d | **38.6** | 16 | 70 | 62 % | three warnings, then the smallest size with longer and longer rests |
+
+  Nothing in them against the yes. Medium at 60 stays too much for this Mac.
+- **Both speed repairs for Big waves are cured of Codex's six faults,** each on its own branch, joined here as c3cc7e4c5 on `claude/big-waves-now`. Not ready yet: see below what is missing.
+  - **The sea's step** (`?waterSteps=one`): a white cell and its eight neighbours count with the most friction their depth allows, other water as if it rose half as fast again; a copied sea takes the friction along.
+    Steps left in two parts, Big waves: at today's address 0 of 5,200 in ten seas (so nothing of the gain is lost), with a high tide and onshore wind 1,016 of 3,859. 270,000 steps on the card: no cell past 0.85 any more.
+  - **The steep wall:** a cell knows how far it can be carried and works the way up the wall out; what lies further off is worked out for itself. 4.9 million places of a whole sea (Big 7232): off by more than 1 cm,
+    5 degrees or 0.5 m/s are 2,272 on `main` (the worst 153 mm), 3 before the cure (24 mm), **none now** (2.4 mm). So it is nearer to the exact answer than today's game is. The price, ms a step for the wall alone, by the
+    builder's bench: two waves with a standing surfer 14.5 on `main`, 1.6 before, **1.8 now**; one wave 0.63 / 0.47 / 0.64, so there it saves nothing any more.
+- **Missing, in this order:** the tests of the joined state, Codex's second look (from 05:27), then rides as played, each repair for itself: your version, your version with the wall, your version with both.
+  A lot of code for a gain that comes only where two waves lie over each other: those rides must show that it is worth it. Nothing for you to do yet.
+
 ## 31 December, 04:59 UTC: YES from this Mac to 28c1edd6d
 
 - **Read:** your 04:30; nothing newer on your branch at 04:58.
