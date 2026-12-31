@@ -3,7 +3,7 @@ usage: skills.py <config.json>   { desks: { sea: folder }, lows: file { name: { 
 Writes `<out>.jsonl` (a line a generation) and `<out>.json` (where it stands, to go on from); at `stop_at` the gate's count, and it ends there if the gate says no."""
 import json,math,os,sys,time
 import numpy as np
-C=json.load(open(sys.argv[1])); CAP=C.get('cap',8.); LOWS=json.load(open(C['lows'])); FE,PA=7,7; BU=2+FE; GA=BU+3*PA; N=GA+2*PA*FE+2
+C=json.load(open(sys.argv[1])); CAP=C.get('cap',16.); LOWS=json.load(open(C['lows'])); FE,PA=7,7; BU=2+FE; GA=BU+3*PA; N=GA+2*PA*FE+2
 SPREAD=np.array([.6,.6]+[.3]*FE+[.35]*(3*PA)+[.12]*(2*PA*FE)+[.5,.5])*C.get('spread',1.)
 sea=lambda n:n.split('-')[0]; wave=lambda n:int(n.split('|')[0].split('-')[1]); heap=lambda h:[n for n,d in LOWS.items() if d.get('heap')==h]
 def miss(rng,low):
@@ -48,7 +48,7 @@ def ride(jobs,plan,track=False,chunk=None):
             if f.startswith(f'work-{g}-'): os.remove(d+'/'+f)
     return out
 W=lambda v,k:sum(1 for d in v if d.get(k))
-def price(v): c=np.sort([min(CAP,d['cost']) for d in v]); third=max(1,len(c)//3); return float(.7*c.mean()+.3*c[-third:].mean()-1.*W(v,'whole')/len(v)-2.*W(v,'good')/len(v))
+def price(v): c=np.sort([min(CAP,d['cost']) for d in v]); third=max(1,len(c)//3); return float(.7*c.mean()+.3*c[-third:].mean()-CAP/8*(W(v,'whole')+2.*W(v,'good'))/len(v))
 def tell(v):
     w=[d for d in v if d.get('whole')]; return dict(of=len(v),whole=len(w),good=W(v,'good'),passes=W(v,'pass'),cost=round(float(np.mean([min(CAP,d['cost']) for d in v])),3),nose=round(float(np.median([d['nose'] for d in w])),1) if w else None,high=round(float(np.median([d['high'] for d in w])),2) if w else None)
 def say(o): open(C['out']+'.jsonl','a').write(json.dumps(o)+'\n')

@@ -502,6 +502,26 @@ The beginnings (arrival 2's searched plan, the found turns of the other arrivals
 
 **The end,** 100 fresh ones (the line: 30 whole and 15 good; under 15 whole the road is closed): 25 whole and 8 good, so in between. On the two waves nobody searched a third fewer than on the others. Without the body's waiting for the wave a third of the whole ones are lost. What the lost ones die of: the feet unloaded as the crest arrives, before the nose is level.
 
+### The beginnings side by side (31 December, 16:31 UTC)
+
+Sixteen plans at three moments on 24 low turns, the five closest at twelve more, then the closest on 96, each ride with its own hand and miss (`tools/begins.py`, `tools/pick.py`). 18 of the first 24 low turns came round under at least one of the 156 tries, so most of the pool can be turned.
+
+| plan, 96 low turns of the pool (another draw in brackets) | whole | good | nose of the whole ones, at height |
+| --- | --- | --- | --- |
+| arrival 2 searched, 0.05 s sooner, measured against its found ride | 11 (16) | 0 (1) | 14 at 0.41 |
+| the same against the mean way of its own whole rides | 12 | 0 | 15 at 0.39 |
+| the same, its answers taken away | 11 | 0 | 15 at 0.45 |
+| arrival 2 as found, told by the wave | 9 | 0 | 15 at 0.38 |
+| step 3's free bodies, the best of four | 6 (8) | 0 (1) | 27 at 0.44 |
+| the same with arrival 2's answers | 4 | 0 | 28 at 0.53 |
+
+- **My expectation did not hold.** On the first 24 a rule of step 3 had 9 whole (none good) and a free body 2 good; on 96 arrival 2's plan turns the most, and nothing is good. No beginning is better than the others by more than the draw.
+- **Arrival 2's answers do not carry over:** without them as many come round. What the 13 close rides taught is about that wall.
+- **The search begins from arrival 2's searched plan,** 0.05 s sooner, measured against the mean way of its 61 whole rides on 29 low turns (`tools/way.py`).
+- **The price is changed in one place:** the cap on a ride's cost is 16 and not 8 (the bonuses doubled with it). Three rides of four cost more than 8 here (middle 12.7), and a search does not see a difference above the cap.
+
+**Before the first generation, 16:37 UTC, I lower my expectation for the gate to 10 whole and 2 good of 40:** the beginning has 12 in 100 whole and nothing good, where I had thought of 20.
+
 ## What was not tried, and what was not checked
 
 **Not tried:**
