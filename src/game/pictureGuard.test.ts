@@ -324,4 +324,26 @@ describe('the clock', () => {
     time = 90; done.add(4); clock.look();
     expect(clock.take()).toEqual([]);
   });
+
+  it('asks no more of a graphics context that was lost, and times the pictures of the next one', async () => {
+    let time = 0, asked = 0, deleted = 0, lost = true;
+    const gl = { fenceSync: () => ({}) as WebGLSync, getSyncParameter: () => { asked += 1; return lost ? null : 2; }, deleteSync: () => { deleted += 1; }, flush: () => undefined,
+      SYNC_GPU_COMMANDS_COMPLETE: 1, SYNC_STATUS: 1, SIGNALED: 2 } as unknown as ConstructorParameters<typeof PictureClock>[0];
+    const clock = new PictureClock(gl, () => time);
+    clock.drawn(true);
+    time = 16;
+    clock.drawn(true);
+    time = 900; clock.look();
+    expect(deleted).toBe(0);
+    time = 1001; clock.look();
+    expect(deleted).toBe(2);
+    expect(clock.take()).toEqual([]);
+    const before = asked;
+    await new Promise((done) => setTimeout(done, 20));
+    expect(asked).toBe(before);
+    lost = false;
+    clock.drawn(true); time = 1010; clock.look();
+    clock.drawn(true); time = 1022; clock.look();
+    expect(clock.take()).toEqual([12]);
+  });
 });

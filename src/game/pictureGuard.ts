@@ -110,6 +110,9 @@ export function fullTime(ms: number, scale: number): number {
   return ms / (1 - areaShare + areaShare * scale * scale);
 }
 
+/** No picture takes the card so long, ms: it is asked no more. */
+const GIVE_UP_MS = 1000;
+
 const middle = (values: readonly number[]): number => [...values].sort((a, b) => a - b)[values.length >> 1];
 
 export class PictureGuard {
@@ -393,6 +396,11 @@ export class PictureClock {
       gl.deleteSync(sync);
       if (this.before !== undefined) this.times.push(done - Math.max(from, this.before));
       this.before = done;
+    }
+    // A graphics context that was lost never answers.
+    if (fences.length && this.now() - fences[0].from > GIVE_UP_MS) {
+      for (const { sync } of fences.splice(0)) gl.deleteSync(sync);
+      this.before = undefined;
     }
     if (fences.length) this.channel.port2.postMessage(0);
   }
