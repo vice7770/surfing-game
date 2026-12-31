@@ -91,7 +91,16 @@ A found turn is a plan in time: an arrival 3 cm or 0.03 s off runs away from it.
 | not foretold of what is off 0.1 s later | 13 to 30 % | 12 to 28 % |
 | a miss grows by itself in 0.1 s, on average over all directions | 1.0 to 2.1 times | 1.1 to 1.5 times |
 
-So the upper lines are missed on both, and arrival 1 is under the lower one. The rules foretell well enough, so this does not say that no body can do it.
+So the upper lines are missed on both, and arrival 1 is under the lower one.
+
+**What it can and cannot do.** It helps with misses up to 5 cm at the start, 0.05 s in the moments and 3 degrees in the plan together: 18 and 31 of 60 such rides stay whole, 4 and 17 without it. With misses up to 10 cm, 0.1 s and 5 degrees together it does nothing: 4 and 8 of 40, 4 and 6 without it. The rules foretell well enough, so this does not say that no body can do it.
+
+**Two small runs to close it** (31 December, 04:31 UTC), both with senses that are not late, a thing no body has:
+
+- Late senses are not what stops it. Arrival 1: 8 of the 13 close rides (6 with late senses), 1 of 40 fresh ones. Arrival 8: 4 of 13 and 2 of 40, worse than with late senses and worse than not steered: the table that looked best on the training rides (24 of 60) did not hold on others.
+- One kind of miss at a time, at the large size, 40 rides each, as it stands and steered. The start alone: 4 and 28 on arrival 1, 18 and 4 on arrival 8. The moments alone: 3 and 15, 8 and 8. The plan alone: 4 and 7, 8 and 11. So on arrival 1 a wrong place is what steering mends best, and nothing holds on both arrivals.
+
+The matter is closed here (the coordinator, 31 December).
 
 **December's tries of this kind** (`../wall-turn/answers.ts`, `foresight.ts`, on the old hull and a test wall): a table made by moving everything a little to both sides held 21 of 30 arrivals that nobody held without it, but knew all without delay. New here: today's board and the real wall, the senses 0.1 s late, rules fitted from whole rides with ordinary misses instead of tiny pushes (no blow to be hidden from the body's memory), the misses in the player's moments, and the corrections given only through what the turn's rule can already tell the body.
 
@@ -100,6 +109,23 @@ So the upper lines are missed on both, and arrival 1 is under the lower one. The
 The search: 12 low turns at once, 3 on each of 4 waves, the nose no more than 35 below the crest's line as the crest is 4.5 m behind the body, each with the button as told and one of three moments 0.03 s apart. It never saw the fresh ones: 100 other low turns, on six waves.
 
 **Expected of 100 fresh low turns, button and throw as told:** the best rule 15 whole and 2 good, the free body 8 whole and 3 good, no pass or one. With the button 0.1 s sooner or later half of that. The coordinator's lines: 15 expected, under 5 not worth building.
+
+**What came out (31 December, 04:53 UTC): 9 of 100, none of them good.** On the bench, 6 waves, every count in both views. Of 100 low turns: whole / good / pass, and the noses of the whole ones as told.
+
+| setting, all found on the 12 low turns | as told | 0.1 s sooner | 0.1 s later | noses of the whole ones, deg at height |
+| --- | --- | --- | --- | --- |
+| best rule in three acts | 9 / 0 / 0 | 13 / 0 / 0 | 7 / 0 / 0 | 22 at 0.45, 18 at 0.31, 18 at 0.51, 15 at 0.21, 14 at 0.18, 13 at 0.34, 12 at 0.39, 11 at 0.30, 4 at 0.27 |
+| the middle of that search | 9 / 0 / 0 | 11 / 0 / 0 | 7 / 0 / 0 | 20 at 0.43, 18 at 0.30, 17 at 0.49, 17 at 0.48, 15 at 0.20 and lower |
+| best rule that waits for the wall | 7 / 0 / 0 | 2 / 0 / 0 | 4 / 0 / 0 | 29 at 0.48, 25 at 0.65, 25 at 0.50, 21 at 0.49, 18 at 0.60, 18 at 0.44, 0 at 0.18 |
+| free body, most whole | 8 / 0 / 0 | 14 / 0 / 0 | 8 / 0 / 0 | 28 at 0.53, 27 at 0.28, 24 at 0.56, 21 at 0.17, 20 at 0.39, 20 at 0.33, 19 at 0.34, 11 at 0.47 |
+| free body, most good | 7 / 1 / 0 | 4 / 0 / 0 | 2 / 1 / 0 | 38 at 0.58, 30 at 0.47, 25 at 0.46, 23 at 0.40, 23 at 0.45, 20 at 0.15, 13 at 0.47 |
+| free body, middle | 7 / 0 / 0 | 4 / 0 / 0 | 3 / 0 / 0 | 34 at 0.67, 31 at 0.48, 29 at 0.47, 29 at 0.45, 28 at 0.28, 28 at 0.51, 23 at 0.22 |
+
+- Fewer than expected (15 and 8), above the line of 5 for whole turns and at nothing for good ones: **one setting gives low, round turns and no top turns.** The search on the 12 had the same picture: 1.4 to 3.4 of 12 whole on average, 5 or 6 in the best single tries, good 0 to 2.
+- The rule's best by wave: 1 of 12, 2 of 12, 2 of 22, 4 of 24, 0 of 15, 0 of 15. Of the 79 that point no more than 35 below the line: 8.
+- Falls: with the best rule 97 of the 100 fall within 0.7 s of their highest nose (the bench stops a ride there), half of them within 0.23 s; the free body 90, the rule that waits 92. That is what ends the turn: 90 of the 100 never come level on loaded feet.
+- 46 of the 100 come round under at least one of the 33 tries (11 settings, three moments each). So half of them can be turned, each by another movement.
+- The first search of this step (another 12 low turns) was stopped: 4 of its 12 pointed 38 to 53 below the line and hardly ever came up.
 
 ## The found turns in the game's own running sea (written down 31 December, 02:56 UTC, before the first ride)
 
@@ -150,6 +176,48 @@ Seven files in `found/turns/` (`tools/turns.py` writes them): the sea, the start
 Every upright low turn with a wall in front (313 on six waves) and the nine arrivals of the list above, all ridden by the hand alone. Read at the first tick at which the water under the board stands at 35 degrees.
 
 **Expected:** the nose below the line separates best (the nine within 25, the middle one of the others at 26), the closing speed square to the wall next; the speed over the water, the height on the wave and the deck's roll little.
+
+**What came out (31 December, 04:55 UTC). Two reads separate best, and the nose is not one of them: how steep the water in front stands, and how fast the board runs over the water.** `tools/why.py`, `tools/tells.py`; the nine on 7 waves, the others on 6.
+
+1. **For most ordinary low turns the wall never comes under the board.** Water of 35 degrees under it: all of the nine, 9 of the search's twelve, 54 of the 100 fresh, 135 of all 305 others. The rest never stand on more than 26 (their middle). Of those 170, 103 fall within a second of the crest being 4.5 m behind, 67 go on and the steep part is not where they are.
+2. As the wall comes, middle and in brackets the range of eight in ten:
+
+| | the nine | the twelve | fresh | all others |
+| --- | --- | --- | --- | --- |
+| nose below the crest's line, deg | 7 (1 to 9) | 1 (-5 to 9) | 4 (-9 to 13) | 3 (-9 to 15) |
+| speed over the water, m/s | 6.0 (4.7 to 7.0) | 4.8 (3.9 to 5.3) | 4.9 (3.4 to 6.4) | 4.8 (3.3 to 6.3) |
+| crest closing square to the wall, m/s | 4.8 (3.6 to 6.0) | 4.9 (3.0 to 5.7) | 4.5 (3.2 to 6.2) | 4.4 (2.8 to 6.2) |
+| height on the wave, 1 the crest | 0.32 (0.28 to 0.40) | 0.36 (0.30 to 0.46) | 0.35 (0.24 to 0.56) | 0.38 (0.27 to 0.55) |
+| deck laid over to the wave against the wall, deg | 64 (51 to 76) | 61 (52 to 72) | 68 (50 to 81) | 67 (50 to 81) |
+
+3. No single read of these shuts the others out: the range of the nine holds 73 (nose), 91 (speed), 78 (closing), 83 (height) and 120 (roll) of the 135. 26 of them, on 5 waves, stand inside all five ranges at once. Of all pairs of one of the nine and one other, the nine is the faster in 77 of 100; the other four reads give 34 to 62.
+4. **Checked on the 100 fresh ones, where the outcome is known** (46 were brought round by at least one try). The steepest water in front within 0.7 s of the crest being 4.5 m behind: middle 68 degrees for those that turn, 58 for the others, the higher one is the turned one in 79 of 100 pairs. The speed over the water at that moment: 5.5 against 4.8 m/s, 67 of 100. The nose below the line, the closing speed, the deck and the load say little (38, 48, 43, 49). Both together, split at their middles:
+
+| 100 fresh low turns | faster than 5.1 m/s | slower |
+| --- | --- | --- |
+| water in front steeper than 62 degrees | 22 of 28 can be turned, 134 of 924 rides whole | 13 of 22, 47 of 726 |
+| less steep | 9 of 22, 25 of 726 | 2 of 28, 8 of 924 |
+
+Of the nine, 4 stand in the first field, 5 in the two beside it, none in the last. Of all 305 others 78 stand in the first. My expectation was wrong: I had named the nose.
+
+What this cannot say: the nine were picked by hand from rides that had looked good, and "can be turned" means by one of 33 tries, not by the best movement for that low turn.
+
+## On paper: a search that is paid for the share of the near starts (nothing ridden; the coordinator asked, 31 December)
+
+The found turns were searched for one start each; 3 to 8 of 13 close rides hold. The idea: each candidate rides all 13, the score is the share, and beside the plan stand constant gains on what the surfer feels.
+
+**Price.** A ride of a turn costs 0.55 to 0.65 s on one place (3,968 rides in 2,200 to 2,700 s, four or five side by side). A generation of 20 candidates on 13 starts is 260 rides: about 2.7 minutes on one place, 40 s on four. 100 generations are 26,000 rides, about 4.5 hours on one place or 1.2 hours on four, for one arrival. With about 130 free numbers 100 generations only mend a turn that is there; a search from nothing would take several times that.
+
+**What I expect:** 8 to 10 of the 13 it is paid for, 5 to 7 of 13 new ones as close, 2 or 3 of 10 in the running sea.
+
+**What I would do differently:**
+
+1. **New small misses in every generation, the same for all its candidates, and 40 others at the end that no search saw.** In 3b the table that was best on 60 training rides (24 whole) held 2 of 40 others. Thirteen fixed starts would be learned by heart.
+2. **Paid by the mean of the capped cost and only then by the share.** From 3 of 13 the count alone is too coarse to climb.
+3. **The misses of the running sea and not mine:** 12 to 38 cm in place, 0.35 m/s, the crest 0.02 to 0.05 s sooner, all together, as `tools/apart.py` measured them. 3 cm is not what breaks the turn there.
+4. **Fewer numbers.** The plan stays as found and moves by three wide bumps for each of the six parts and the two moments (20 numbers); the gains are constant within each act, on five things the surfer feels: where the crest is, the deck's pitch and how fast it turns, the body's lean, the load. That is about 60 more, begun from 3b's own answers, which held 28 of 40 wrong starts on arrival 1.
+5. **Moments told by the wave and not by a clock.** 0.03 s later breaks every turn. The throw would come when the deck has reached a pitch, the third part when the nose has come back so far: two numbers, and most of the misses in time are gone before any gain acts. I would ride this alone first; it costs one generation.
+6. **A gate after 40 generations** (about half an hour on four places): 7 of 13 new close rides, or stop.
 
 ## Written down before the first ride of the search (30 December, 21:14 UTC)
 

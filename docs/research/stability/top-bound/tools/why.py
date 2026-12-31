@@ -33,3 +33,14 @@ print('inside all five asked for:',len(allk),'on waves',sorted({wave(n) for n in
 # By rank: the share of (one of the nine, another) pairs in which the nine's value is the higher; 0.5 says nothing.
 for k,u in K: a=np.array([met[n][k] for n in nine]); b=np.array([met[n][k] for n in rest]); print(f'{k}: {np.mean((a[:,None]>b)+.5*(a[:,None]==b)):.2f}',end='  ')
 print()
+# One line each: the read's one-sided line that keeps eight of the nine and the fewest others; then two such lines together. Of all low turns, those without a wall under the board counted out.
+def line(k,s): v=sorted((s*met[n][k] for n in nine),reverse=True); return s*v[len(nine)-2]
+keep={}
+for k,_ in K:
+    for s in(1,-1): l=line(k,s); keep[(k,s,round(l,2))]={n for n in met if s*met[n][k]>=s*l-1e-9}
+allo=[n for n in groups[3][1] if n in A]; print(f'of the {len(allo)} others the wall comes under the board of {len(rest)}; with one more line that keeps eight of the nine:'); one=sorted((len(v&set(rest)),k) for k,v in keep.items()); print('  ',one[:5])
+two2=sorted((len(a&b&set(rest)),len(a&b&set(nine)),i,j) for (i,a),(j,b) in itertools.combinations(keep.items(),2) if len(a&b&set(nine))>=8); print('   two lines, eight of the nine:',two2[:4])
+for d,L in (('others with the wall',rest),('others without',[n for n in allo if n not in met])): f=np.array([99 if A[n]['fell'] is None else A[n]['fell']-A[n]['t'] for n in L]); print(f'{d}: fallen within 0.6 s of the crest 4.5 m behind {np.sum(f<.6)}, 0.6 to 1 s {np.sum((f>=.6)&(f<1))}, later or not {np.sum(f>=1)}; steepest water under the board, middle',f"{np.median([A[n]['foot'].get('steepest',99) for n in L]):.0f}")
+print('the wall came under the board, by wave:',{w:f"{sum(n in met for n in allo if wave(n)==w)} of {sum(wave(n)==w for n in allo)}" for w in sorted({wave(n) for n in allo})})
+print('at the crest 4.5 m behind (all of them), the middle of the nine and of the others, and the share of pairs in which the nine is higher:')
+for k,u in (('above','nose below the line'),('nose','nose for the beach'),('through','speed over the water'),('closing','crest closing'),('deck','deck'),('load','load'),('wall','steepest water in front in 0.7 s')): a=np.array([A[n][k] for n in NINE if n in A]); b=np.array([A[n][k] for n in allo]); print(f'   {u}: {np.median(a):.1f}, {np.median(b):.1f}, {np.mean((a[:,None]>b)+.5*(a[:,None]==b)):.2f}')
