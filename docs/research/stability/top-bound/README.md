@@ -16,6 +16,52 @@ Order "top-bound", 30 December 2026, by a Claude builder (Opus 5.6). Branch `cla
 6. **Why ordinary low turns don't get there:** for 170 of 305 water of 35 degrees never comes under the board. Of those that meet it the ones that can be turned have steeper water in front (68 against 58 degrees) and more speed over the water (5.5 against 4.8 m/s): with both 22 of 28 can be turned, with neither 2 of 28.
 7. **All this rode an older code in which the legs folded to Low's depth from the throw on, whatever they were told.** On today's code four of the five arrivals still pass (Big 2's no longer does), arrival 8 comes round in the running sea at the same two moments, and the turns are no firmer.
 
+## The turn that holds: a search paid for many close rides at once (31 December; second order)
+
+**The question.** The found turns stand at the last moment that still works: with button and throw 0.03 s later none of 88 close rides comes round, 0.03 s sooner 28 do. Is there a turn on today's board that stands in the middle of what works, gives a little height for it, and holds under the misses of the running sea and of a hand? A turn counts from 35 degrees of nose at half the height on, whole in both views, on loaded feet until level ("good" in these tables).
+
+**How.** The code of the owner's game of 31 December (57175ec82). Arrivals 8 (Medium 2, wave 10) and 2 (Big 1, wave 1).
+
+1. **First alone:** button and throw told by the wave instead of the clock (`tools/hold.ts`). The button comes when the crest is as many seconds away as it was in the found ride, the throw when the nose has come up as far. Both are seen 0.1 s late and the finger is told 0.07 and 0.08 s ahead, so what decides is 0.17 to 0.18 s old.
+2. **The search:** 80 numbers. The two moments, three wide bumps for each of the six parts (before, at and after the throw), and constant gains before and after the throw from five things the surfer feels 0.1 s late: how far the crest is, the nose, how fast it turns, the body's lean, the load.
+
+### Written down before the first ride (31 December, 06:12 UTC)
+
+**Point 1, of the 117 close rides of each arrival's nine plans** (whole; the clock has 47 on arrival 8 and 18 on arrival 2): the button by the crest and the throw by the nose 55 and 24. The 25 cm starts gain, the hand's own 0.03 s later stays at nothing: the wave tells the moment, but the finger is late all the same. The legs at Low's depth after the throw instead of as told: 37 and 23, as on the older code.
+
+### Point 1: button and throw told by the wave (31 December, 06:35 UTC)
+
+Bench, recorded waves, 13 close rides for each of the nine plans of an arrival; whole, and every whole one is also good (`tools/first.py`).
+
+| told by | arrival 8, of 117 | own | 3 cm | 25 cm | sooner | later | arrival 2, of 117 | own | 3 cm | 25 cm | sooner | later |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| the clock | **47** | 7 of 9 | 26 of 36 | 7 of 36 | 7 of 18 | 0 of 18 | **18** | 9 of 9 | 9 of 36 | 0 of 36 | 0 of 18 | 0 of 18 |
+| button by the crest, throw the found time after it | **43** | 7 | 21 | 8 | 7 | 0 | **35** | 9 | 11 | 15 | 0 | 0 |
+| button by the crest, throw by the nose | **41** | 7 | 21 | 6 | 7 | 0 | **32** | 9 | 10 | 13 | 0 | 0 |
+| both by the crest | **37** | 7 | 21 | 5 | 4 | 0 | **34** | 9 | 11 | 14 | 0 | 0 |
+| the clock, legs at Low's depth after the throw | **37** | 9 | 22 | 4 | 2 | 0 | **21** | 8 | 13 | 0 | 0 | 0 |
+| crest and nose, legs at Low's depth | **33** | 9 | 20 | 2 | 2 | 0 | **35** | 8 | 15 | 12 | 0 | 0 |
+
+- **It helps on arrival 2 and not on arrival 8.** On arrival 2 the starts 25 cm off come round in 15 of 36 where the clock had none. On arrival 8 the surfer stands up by the cue of the crest itself, and at the button the crest is within a centimetre of its place from most starts: there is nothing for the wave to tell. I had expected 55 and 24.
+- The firmest plan holds 7 of 13 on arrival 8 either way, and on arrival 2 8 of 13 by the crest where the clock has 4.
+- **The hand's own lateness stays deadly under every rule:** 0 of 36.
+- Checked: by the clock the new program gives all 18 plans' 13 rides of 31 December, 05:36 UTC, to the digit; told by the wave each found ride is the same as by the clock; and arrival 8 in the running sea on the joined code is this morning's ride to the last digit.
+
+### Point 2: where each search begins (31 December, 07:00 UTC)
+
+Bench, recorded waves; the nine plans of each arrival as found, 26 rides each with fresh misses (`tools/begin.py`): another start, the crest 0.02 to 0.05 s sooner, 12 to 38 cm away, 0.15 to 0.35 m/s off, button and throw up to 0.05 s sooner or later, each by itself. Of all nine plans and three moments of the button, 702 rides a cell:
+
+| told by | arrival 8, whole / good | arrival 2, whole / good |
+| --- | --- | --- |
+| the clock | 62 / 62 | 52 / 52 |
+| button by the crest, throw the found time after it | 58 / 58 | 137 / 38 |
+| button by the crest, throw by the nose | 70 / 70 | 106 / 22 |
+
+- So under these misses a found turn told by the clock comes round one time in twelve, not in three to eight of thirteen: the thirteen close rides were the kinder test.
+- **Arrival 8 begins from `pass3`, button 0.03 s sooner than found**: 5 of 26 whole, all good. **Arrival 2 from `pass5`, 0.07 s sooner**: 14 of 26 whole, but low ones (nose 24 at 0.47 of the height), 1 good. Both told by the crest, the throw the found time after it: the best price of the two rules that the wave tells.
+
+**Expected of the search (written 31 December, 07:01 UTC, before its first ride).** At the gate (40 generations, 13 new close rides, 7 whole or stop): arrival 2 passes with 8 or 9 whole and 2 or 3 good, arrival 8 stops at 5. At the end arrival 2 has 22 of 40 held-out rides whole and 8 good: it comes round, but mostly below 35 degrees.
+
 ## Step 0: the bench and the arrivals
 
 - Two rides of F3 and one of F4b (`../wall-glide/`, sections 23 and 24) ridden again: the same to the last digit. A turn of the new program (`tools/top.ts`) ridden by `flat.ts`: 234 steps, no number different. The same turn alone, among others, and ridden whole from the pop-up: the same ride.

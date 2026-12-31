@@ -4,7 +4,7 @@
  * `lows` (a list of { name, place, low, trims, watch }) instead of `place`, `low` and `name`: several low turns on the wave.
  * `do`: 'arrive' tells how the hand alone comes to the wall; 'search' looks for the turn; 'ride' rides `turns` ([{ name, free, x }]) from the pop-up on and writes them down as `flat.ts` does, for `both-views.py`.
  */
-import { appendFileSync, closeSync, existsSync, openSync, readFileSync, renameSync, writeFileSync, writeSync } from 'node:fs';
+import { appendFileSync, closeSync, existsSync, openSync, readFileSync, readdirSync, renameSync, writeFileSync, writeSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { forkOf } from '../../../../../scripts/rider-copy';
 import { withExtra } from '../../../../../scripts/stability-address';
@@ -18,16 +18,19 @@ import { settle } from '../../top-turn/tools/settings';
 import { Swimmer } from '../../top-turn/tools/swim';
 import { Cma, clamp, rng } from './cma';
 import { FORMS, handOf, KNOTS, NUMBERS, WAITS, PARTS, at, bodyAt, bodyFrom, bodyOf, formOf, waitOf, wants, type Form } from './forms';
-import { judge, type Tick, type Verdict } from './judge';
+import { COUNT, Holds, foundOf, type Found, type Miss, type Rule } from './hold';
+import { LINES, judge, type Tick, type Verdict } from './judge';
 import { M, RAW, Steer, corrected, feel, type Given } from './steer';
 import { LATE, verdicts, type Verdicts } from './late';
 
 const E = process.env, J = JSON.parse(readFileSync(E.JOB!, 'utf8')) as Any, OUT = E.OUT!, WAY = -1, info = JSON.parse(readFileSync(`${J.sea}/sea.json`, 'utf8')) as Any, address = readFileSync(E.ADDRESS!, 'utf8').trim(), began = Date.now();
-const sea = seaOf(address, info.swell, info.seed), options = optionsOf(withExtra(address, J.extra ?? 'turnForce=on&turnHold=free&snapMove=wall&wallGlide=on'), info.swell, info.seed, E.KEYS), { sim, water } = sea, sample = createWaterSample(), spot = createWaterSample();
-const tape = new Tape(sim, J.sea, J.wave), { head } = tape, SHARED = [water, sea.physical, sim, sim.solver, sea.config], say = (o: Any): void => appendFileSync(`${OUT}.jsonl`, `${JSON.stringify(o)}\n`), r3 = (x: Any): Any => (typeof x === 'number' ? Math.round(x * 1000) / 1000 : Array.isArray(x) ? x.map(r3) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, r3(v)])) : x);
+const sea = seaOf(address, info.swell, info.seed), options = optionsOf(withExtra(address, J.extra ?? 'turnForce=on&turnHold=free&snapMove=wall&wallGlide=on'), info.swell, info.seed, E.KEYS), { sim } = sea, sample = createWaterSample(), spot = createWaterSample();
+/** The water of the ride being stepped: the sea's, or for a ride with a miss the sea a little to the side (`shifted`). */
+let { water } = sea;
+const tape = new Tape(sim, J.sea, J.wave), { head } = tape, SHARED = [sea.water, sea.physical, sim, sim.solver, sea.config], say = (o: Any): void => appendFileSync(`${OUT}.jsonl`, `${JSON.stringify(o)}\n`), r3 = (x: Any): Any => (typeof x === 'number' ? Math.round(x * 1000) / 1000 : Array.isArray(x) ? x.map(r3) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, r3(v)])) : x);
 const STARTS: [number, number][] = J.starts ?? [[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]];
 
-interface Ride { /** The board's middle in front of the crest at this tick, m. */ ahead?: number; late?: Verdicts;  session: Any; gauge: Any; hand: Player; seen: number | null; round: number; trims: boolean; held: Held; stand?: number; ticks: Tick[]; more: number[][]; rows?: number[][]; would?: number; fell?: number; fellAt?: number; cause?: string; after: number; done: boolean; out: boolean; ask?: (since: number) => void; ends: number; steep?: boolean; /** What each fall test reads, every step. */ tests?: number[][] }
+interface Ride { /** Its own water. */ water?: typeof sea.water; /** Before the hand's step. */ look?: (since: number) => void; /** The board's middle in front of the crest at this tick, m. */ ahead?: number; late?: Verdicts;  session: Any; gauge: Any; hand: Player; seen: number | null; round: number; trims: boolean; held: Held; stand?: number; ticks: Tick[]; more: number[][]; rows?: number[][]; would?: number; fell?: number; fellAt?: number; cause?: string; after: number; done: boolean; out: boolean; ask?: (since: number) => void; ends: number; steep?: boolean; /** What each fall test reads, every step. */ tests?: number[][] }
 const p = new Vector3(), q0 = new Vector3(), p1 = new Vector3();
 /** How deep a point is under the water, m, square to the surface there. */
 const deep = (v: Vector3): number => { const y = water.surfaceAt(v.x, v.z), n = water.sampleAt(v.x, y, v.z, spot); return (y - v.y) * (n.normalY > 0 ? n.normalY : 1); };
@@ -38,13 +41,14 @@ function standing(f: Any, c: { x: number; z: number }): number {
   return most * DEG;
 }
 /** One step, as `flat.ts`'s `go`. */
-function step(r: Ride, t: number, pop: boolean): void {
+function step(r: Ride, t: number, pop: boolean): void { water = r.water ?? sea.water; try { go(r, t, pop); } finally { water = sea.water; } }
+function go(r: Ride, t: number, pop: boolean): void {
   const { session } = r, on = session.phase === 'standing', since = r.stand === undefined ? -1 : t - r.stand, { board, rider } = session, f = r.gauge.update(water, board.centerOfMass, board.velocity, STEP, 55);
   let held = { stick: 0, l2: 0, r2: 0, snap: 0, trim: 0, back: 0 } as Held; r.ahead = f.valid ? f.aheadOfCrest : r.ahead;
   if (on) {
     const q = board.orientation, lie = [q.x, q.y, q.z, q.w] as const, above = noseRound([{ lie }] as unknown as Row[], WAY)[0];
     r.seen = noseNext(r.seen, lie, WAY); r.round = Number.isFinite(r.round) ? r.round + wrap(above - r.round) : above;
-    held = r.hand.hold(Math.max(0, since), { seen: r.seen ?? 0, round: r.round, face: f.valid ? f.faceFraction : null, ahead: f.valid ? Math.abs(f.aheadOfCrest) : null, load: rider.contact.force.length() / (rider.mass * 9.81) } as Eyes);
+    r.look?.(since); held = r.hand.hold(Math.max(0, since), { seen: r.seen ?? 0, round: r.round, face: f.valid ? f.faceFraction : null, ahead: f.valid ? Math.abs(f.aheadOfCrest) : null, load: rider.contact.force.length() / (rider.mass * 9.81) } as Eyes);
     if (!r.trims) { if (speedThroughWater(board, water, sample) >= 4.4) r.trims = true; else held = { ...held, trim: 1 }; }
     r.ask?.(since);
   }
@@ -61,7 +65,7 @@ function step(r: Ride, t: number, pop: boolean): void {
     const flat = Math.hypot(u.normalX, u.normalZ) || 1, wx = u.normalX / flat, wz = u.normalZ / flat, comes = f.valid ? f.crestSpeed * (f.directionX * wx + f.directionZ * wz) - v.x * wx - v.z * wz : NaN, roll = (() => { const s = p1.set(1, 0, 0).applyQuaternion(q), a = s.x * u.normalX + s.y * u.normalY + s.z * u.normalZ, o = p1.set(0, 1, 0).applyQuaternion(q), b = o.x * u.normalX + o.y * u.normalY + o.z * u.normalZ; return Math.atan2(a, b) * DEG; })();
     // The crest behind the body; the deck's roll; the steepest the water is; the hand; the turn's act.
     const stands = r.steep ? standing(f, c) : NaN;
-    r.more.push([f.valid ? f.aheadOfCrest + hz - c.z : NaN, Math.atan2(2 * (q.x * q.y + q.w * q.z), 1 - 2 * (q.x * q.x + q.z * q.z)) * DEG, Math.atan(Math.hypot(wet * u.slopeX, wet * u.slopeZ)) * DEG, held.stick, held.snap, rider.wallTurn?.phase ?? 0, stands, comes, roll, f.valid ? f.faceHeight : NaN, Math.atan2(wx, wz) * DEG]);
+    r.more.push([f.valid ? f.aheadOfCrest + hz - c.z : NaN, Math.atan2(2 * (q.x * q.y + q.w * q.z), 1 - 2 * (q.x * q.x + q.z * q.z)) * DEG, Math.atan(Math.hypot(wet * u.slopeX, wet * u.slopeZ)) * DEG, held.stick, held.snap, rider.wallTurn?.phase ?? 0, stands, comes, roll, f.valid ? f.faceHeight : NaN, Math.atan2(wx, wz) * DEG, c.x, c.y, c.z, v.x, v.y, v.z]);
     if (r.tests) { const h = (rider as Any).human?.state ?? {}, d = (rider as Any); r.tests.push([h.across, h.along, h.pointAcross, h.past, h.reach, h.height, d.postureError, d.overPose ?? NaN, Math.hypot(d.sway.x, d.sway.z), d.flightTime, d.leg.extension, d.leg.rest, d.human?.frozen ? 1 : 0, r.late?.over ? 1 : 0, d.wallTurn?.phase ?? 0]); }
     if (r.rows) r.rows.push(rowOf(session, water, sim.solver.time, f, held));
   }
@@ -88,7 +92,7 @@ function seedsOf(): Seed[] {
       for (const s of swim) if (!s.gone && !Number.isNaN(s.zero)) {
         const came = s.w.step(t - s.zero); if (came === 'lost') { s.gone = true; say({ kind: 'lost', start: s.s }); continue; } if (came !== 'pop') continue;
         s.gone = true; const shared = [...SHARED, (s.w.session as Any).board.shape] as object[];
-        for (const l of LOWS) if (JSON.stringify(l.place) === JSON.stringify(s.place)) { const r = fresh(forkOf(s.w.session, shared), forkOf(s.w.gauge, shared), new Player({ name: l.name, steps: l.low, trims: l.trims !== false, ends: l.ends ?? 6 } as Any), l), seed = { of: l, start: s.s, pop: i, at: copy(r) } as Seed; seeds.push(seed); r.ends = l.watch ?? 6; r.steep = J.do !== 'plans'; if (J.do === 'plans') { settle(r.session, l.set); r.late = verdicts((r.session as Any).rider, J.arm ?? 3, () => r.ticks.length); r.tests = []; } alone.push({ r, seed }); step(r, t, true); }
+        for (const l of LOWS) if (JSON.stringify(l.place) === JSON.stringify(s.place)) { const r = fresh(forkOf(s.w.session, shared), forkOf(s.w.gauge, shared), new Player({ name: l.name, steps: l.low, trims: l.trims !== false, ends: l.ends ?? 6 } as Any), l), seed = { of: l, start: s.s, pop: i, at: copy(r) } as Seed; seeds.push(seed); r.ends = l.watch ?? 6; r.steep = J.do !== 'plans' && J.do !== 'hold'; if (J.do === 'plans') { settle(r.session, l.set); r.late = verdicts((r.session as Any).rider, J.arm ?? 3, () => r.ticks.length); r.tests = []; } alone.push({ r, seed }); step(r, t, true); }
       }
       return swim.every((s) => s.gone) && alone.every((a) => a.r.done);
     });
@@ -149,6 +153,39 @@ function run(jobs: Job[]): Done[] {
   }
   return mine.map((m) => { const r = m.r!, b = r.more.findIndex((x) => x[4] > 0.5); r.would = r.late!.at[m.j.late ?? ARM]; const e = Math.min(r.fell ?? Infinity, r.would ?? Infinity); return { steer: m.steer, by: r.would !== undefined && r.would <= (r.fell ?? Infinity) ? 'balance capture' : r.cause ?? (r.out ? 'out' : ''), ride: r, verdict: judge(r.ticks, b < 0 ? r.ticks.length : b, e), button: m.button, thrown: m.thrown, plan: m.plan }; });
 }
+/** The sea `dx` m further along and `dz` m nearer to the beach, by and by over RAMP s from `t0` on: a crest that comes sooner (dz over 0), a board that lies elsewhere on the wave. */
+const RAMP = 0.35;
+function shifted(dx: number, dz: number, t0: number): typeof sea.water {
+  const w = sea.water, f = (): number => { const x = Math.max(0, Math.min(1, (sim.solver.time - head.placed - t0) / RAMP)); return x * x * (3 - 2 * x); };
+  return { ...w, sampleAt: (x: number, y: number, z: number, o: Any) => { const k = f(); return w.sampleAt(x - k * dx, y, z - k * dz, o); }, surfaceAt: (x: number, z: number) => { const k = f(); return w.surfaceAt(x - k * dx, z - k * dz); } } as typeof sea.water;
+}
+/** A ride of `hold.ts`: the start it swims in from, the found turn, the numbers, and what is off. */
+interface Hold { seed: Seed; found: Found; y: number[]; miss: Miss & { dx?: number; dz?: number; vx?: number; vz?: number } }
+function holds(jobs: Hold[]): (Done & { hold: Holds })[] {
+  const mine = jobs.map((j) => ({ j, r: undefined as Ride | undefined, h: new Holds(j.found, j.y, j.miss, j.seed.of.low, j.seed.begins, j.seed.t45 - BEFORE), high: -1e9, highAt: 0 }));
+  for (let i = Math.min(...mine.map((m) => m.j.seed.branch)); i < head.frames.length; i += 1) {
+    tape.apply(i); const t = sim.solver.time - head.placed;
+    const over = sea.physical.withSurfaceNodeCache(() => {
+      for (const m of mine) if (i >= m.j.seed.branch && !m.r?.done) {
+        const { h, j } = m;
+        if (!m.r) {
+          m.r = copy(j.seed.ready); const { r } = m, { rider } = r.session, plan = { name: j.seed.of.name, steps: h.steps, trims: j.seed.of.trims !== false, ends: 9 }; r.steep = false; (r.hand as Any).plan = plan; r.ends = j.seed.t45 + 1.4;
+          settle(r.session, { turn: { its: j.found.form.its } }); if (j.miss.dx || j.miss.dz) r.water = shifted(j.miss.dx ?? 0, j.miss.dz ?? 0, t);
+          // Surfer and board a little faster or slower, both by the same.
+          for (const v of [r.session.board.velocity, rider.velocity]) { v.x += j.miss.vx ?? 0; v.z += j.miss.vz ?? 0; }
+          const behind = r.more.map((x) => x[0]); r.look = (since) => { while (behind.length < r.more.length) behind.push(r.more[behind.length][0]); const steps = h.look(since, r.ticks, behind); if (steps) { plan.steps = steps; if (h.decided === 2) r.ends = h.thrown + 1.8; } };
+          r.ask = (since) => { const w = h.body(since, r.ticks, behind); if (!w) return; const { hip, ...its } = w; rider.wallTurn.its = { ...rider.wallTurn.its, ...its }; rider.standingBody.hipAsk = hip ?? 0; };
+          r.late = verdicts(rider, 0, () => r.ticks.length);
+        }
+        const { r } = m; step(r, t, false);
+        if (!r.done) { const x = r.ticks[r.ticks.length - 1]; if (x.t > h.button && x.seen >= 0.35 && x.above > -30 && x.nose > m.high) { m.high = x.nose; m.highAt = x.t; } if (h.decided === 2 && x.t > h.thrown + 0.1 && x.t > m.highAt + 0.72) r.done = true; }
+      }
+      return mine.every((m) => m.r?.done);
+    });
+    if (over) break;
+  }
+  return mine.map((m) => { const r = m.r!, b = r.more.findIndex((x) => x[4] > 0.5); r.would = r.late!.at[0]; const e = Math.min(r.fell ?? Infinity, r.would ?? Infinity); return { hold: m.h, by: r.would !== undefined && r.would <= (r.fell ?? Infinity) ? 'balance capture' : r.cause ?? (r.out ? 'out' : ''), ride: r, verdict: judge(r.ticks, b < 0 ? r.ticks.length : b, e), button: m.h.button, thrown: m.h.thrown, plan: undefined }; });
+}
 const short = (v: Verdict): Any => r3({ cost: v.cost, nose: v.nose, high: v.high, at: v.at, above: v.above, level: v.toLevel, to45: v.to45, both45: v.both45, least: v.least, up: v.up, ...(v.whole ? { whole: 1 } : {}), ...(v.good ? { good: 1 } : {}), ...(v.loose ? { loose: 1 } : {}), ...(v.pass ? { pass: 1 } : {}), ...(v.dry ? { dry: 1 } : {}) });
 
 writeFileSync(`${OUT}.jsonl`, `${JSON.stringify({ kind: 'sea', swell: info.swell, seed: info.seed, address, arms: { x: J.extra ?? 'today' }, columns: COLUMNS, way: WAY, job: { ...J, low: undefined, turns: undefined } })}\n`);
@@ -192,6 +229,31 @@ if (J.do === 'serve') {
     for (let i = 0; i < jobs.length; i += 36) out.push(...run(jobs.slice(i, i + 36)).map((d) => d.verdict));
     writeFileSync(`${J.desk}/tmp-${J.id}`, JSON.stringify({ seeds: on.map((s) => [s.of.name, s.start]), v: ask.all.map((_: Any, k: number) => out.slice(k * on.length, (k + 1) * on.length).map(short)) })); renameSync(`${J.desk}/tmp-${J.id}`, `${J.desk}/tell-${g}-${J.id}.json`); g += 1; quiet = Date.now();
   }
+}
+if (J.do === 'hold') {
+  // A worker of `holds.py`: takes `ask-<n>.json` ({ found: a name in J.founds, rule, rides: [{ s: start, y, miss }], track }) by renaming it, and lays `tell-<n>.json` beside it, until it finds `stop` or `stop-<id>`.
+  if (J.lines) Object.assign(LINES, J.lines);
+  const idle = new Int32Array(new SharedArrayBuffer(4)), kept = new Map<string, Found>(), zero = new Array<number>(COUNT).fill(0), B = main.t45 - BEFORE;
+  const foundFor = (name: string, rule: Rule): Found => {
+    const key = `${name} ${JSON.stringify(rule)}`, had = kept.get(key); if (had) return had;
+    const told = (J.founds as Any[]).find((f) => f.name === name)!, form = bodyOf(told.x, told.free), button = Math.max(B + 2 * STEP, main.t45 + form.button), thrown = Math.max(button + 0.05, main.t45 + form.button + form.gap), plain = { form, rule, button, thrown, from: B, crest: 0, crestThrow: 0, pitch: 0, rises: 1, lagB: 4 * STEP, lagT: 0, s0: 0, felt: [] } as Found;
+    // The found turn by the clock, on the found start; with the legs as the rule has them.
+    const [d] = holds([{ seed: main, found: { ...plain, rule: { button: 'clock', throw: 'gap', legs: rule.legs } }, y: zero, miss: {} }]), end = Math.min(d.ride.fell ?? Infinity, d.ride.would ?? Infinity, d.ride.ticks.length), f = foundOf(form, rule, d.ride.ticks, d.ride.more.map((x) => x[0]), d.hold.button, d.hold.thrown, B, end);
+    kept.set(key, f); return f;
+  };
+  // Where each start stands as the found button comes, against the found start: m along, up, in; m/s; and its own crest.
+  const at = Math.round((J.founds?.[0] ? main.t45 + bodyOf(J.founds[0].x, J.founds[0].free).button : main.t45) / STEP), here = seeds.map((s) => { const a = s.alone.more[at], b = main.alone.more[at]; return { s: s.start, stand: r3(s.alone.stand), t45: r3(s.t45), off: a && b ? r3([11, 12, 13, 14, 15, 16].map((k) => a[k] - b[k])) : null, crest: a && b ? r3(a[0] - b[0]) : null, begins: s.begins }; });
+  writeFileSync(`${J.desk}/here-${E.ID ?? J.id ?? 0}.json`, JSON.stringify(here)); let quiet = Date.now(), served = 0;
+  for (;;) {
+    const next = readdirSync(J.desk).filter((f) => /^ask-\d+\.json$/.test(f)).map((f) => Number(f.slice(4, -5))).sort((a, b) => a - b)[0];
+    if (existsSync(`${J.desk}/stop`) || existsSync(`${J.desk}/stop-${E.ID ?? 0}`)) break;
+    if (next === undefined) { if (Date.now() - quiet > 1.8e6) break; Atomics.wait(idle, 0, 0, 60); continue; }
+    const mineNow = `${J.desk}/work-${next}-${E.ID ?? 0}.json`; try { renameSync(`${J.desk}/ask-${next}.json`, mineNow); } catch { continue; }
+    const ask = JSON.parse(readFileSync(mineNow, 'utf8')) as Any, f = foundFor(ask.found, ask.rule), out: Any[] = [], began1 = Date.now();
+    for (let i = 0; i < ask.rides.length; i += 40) for (const d of holds(ask.rides.slice(i, i + 40).map((o: Any) => ({ seed: o.s ? seeds.find((k) => k.start[0] === o.s[0] && k.start[1] === o.s[1])! : main, found: f, y: o.y ?? zero, miss: o.miss ?? {} })))) out.push({ ...short(d.verdict), by: d.by, b: r3(d.hold.button), th: r3(d.hold.thrown), ...(ask.track ? { track: d.ride.ticks.map((x, k) => r3([x.t, x.nose, x.above, x.load, x.body, d.ride.more[k][0], x.face, d.ride.more[k][13]])).slice(Math.max(0, d.ride.ticks.findIndex((x) => x.t >= d.hold.button) - 12)) } : {}) });
+    served += out.length; writeFileSync(`${J.desk}/tmp-${E.ID ?? 0}`, JSON.stringify({ v: out, seconds: (Date.now() - began1) / 1000, ...(ask.dump ? { whole: f } : {}), found: { button: f.button, thrown: f.thrown, crest: f.crest, pitch: f.pitch, lagB: f.lagB, lagT: f.lagT } })); renameSync(`${J.desk}/tmp-${E.ID ?? 0}`, `${J.desk}/tell-${next}.json`); quiet = Date.now();
+  }
+  say({ kind: 'served', rides: served });
 }
 if (J.do === 'steer') {
   // A server for `steer.py`: ask-<n>.json holds { log, table, rides: [{ s: index of the start, ticks, miss, noise }] }, all of the one turn `J.x`; the answer the verdicts and, with `log`, what was felt and given, ride after ride (`tell-<n>.f32`).
