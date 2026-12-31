@@ -442,6 +442,66 @@ The bench on recorded waves with the code of 28c1edd6d (bundle of 31 December, 0
 - **Turn 9 no longer passes as found** (0 of 10 plans, 5 before): in seven of the ten the feet go down to 0.16 to 0.31 of the weight on the way (the pass asks for 0.35), in three they keep 0.39 and lose it before the board is 45 below. Five of its 130 close rides still pass.
 - **How firm they are has not changed for the better:** whole 146 to 136, pass 76 to 55 of 572. By the kind of miss, whole of 44 plans, older / today: 3 cm along 32 / 25 and 22 / 20, 3 cm across 15 / 12 and 2 / 2, 25 cm 4 to 9 / 3 to 10, button and throw 0.03 s sooner 11 / 17, 0.07 s sooner 5 / 9, **later never, on either code**.
 
+## One body for many low turns (31 December, afternoon; third order)
+
+**The question.** Does one body that answers what it feels turn many low turns at the steep wall, and not only the one it was found on? One setting for many (step 3) made 9 of 100, felt answers for one low turn ("The turn that holds") made 20 of 40 close rides. Here both are put together.
+
+**What rides.** The code of the owner's game of 31 December, 12:00 UTC (0efd9d283 joined in), the address `../address-2026-12-31-afternoon.txt` with the Snap at the wall (`snapMove=wall`, without `snapLine`). It has the balance of that day (`deckRead=board`). **The waves in sets, which came into the game on the same evening (`seaSets=on`), are left out everywhere here:** the recorded seas are the old rows of waves, and every older count was ridden on them.
+
+### The joined tool gives the older rides (31 December, 15:00 UTC)
+
+- **The bench on the joined code, old address:** arrival 2's searched plan, its 40 stored rides at the end: 40 of 40 the same to the last digit.
+- **`tools/skill.ts` beside `tools/hold.ts`:** the same plan told through the new tool with everything it adds left at nothing: 12 of 12 rides the same to the last digit, and 6 of 6 again after the same worker had ridden another wave.
+- **The new balance alone changes arrival 2.** The same 40 rides, whole / good / pass:
+
+| | whole | good | pass | nose and height of the whole ones |
+| --- | --- | --- | --- | --- |
+| before (balance of the morning) | 23 | 18 | 2 | |
+| today, the found ride ridden again as what it steers to | 35 | 11 | 0 | 29 degrees at 0.56 |
+| today, steering to the found ride of the old balance | 22 | 18 | 5 | 39.5 at 0.72 |
+| today, as found, told by the wave | 9 | 3 | 0 | |
+| today, as found, by the clock | 6 | 5 | 1 | |
+
+Of the 23 whole ones 21 stay whole, 2 are lost, 14 are new. I had expected 12 whole and 8 good. The old address with `deckRead=board` added gives the same 40 rides as today's whole address, so nothing else in it matters here.
+
+### The low turns, and which are kept out
+
+995 low turns of the older kind on the six waves (the 313 of "Why ordinary low turns" and new ones drawn as those were), ridden by the hand alone on today's balance: 809 bring the crest to 4.5 m behind, 788 of them upright, **508 with a wall in front** (water steeper than 55 degrees within 0.7 s of that moment). These 508 are the pool:
+
+| wave | the search | looks every 10 generations | the gate | the end | the end, waves nobody searched |
+| --- | --- | --- | --- | --- | --- |
+| Big 1, wave 1 | 79 | 14 | 14 | 17 | |
+| Medium 1, wave 4 | 86 | 15 | 13 | 17 | |
+| Medium 2, wave 10 | 41 | 5 | 13 | 10 | |
+| Medium 2, wave 6 | 41 | 24 | 0 | 6 | |
+| Big 1, wave 3 | | | | | 35 |
+| Medium 1, wave 3 | | | | | 78 |
+| all | 247 | 58 | 40 | 50 | 113, of which 50 are drawn |
+| water in front, middle, deg | 64 | 63 | 63 | 65 | 67 |
+| over the water, middle, m/s | 5.2 | 5.1 | 5.5 | 5.0 | 5.5 |
+| steeper than 62 and faster than 5.1 | 91 | 22 | 17 | 10 | 61 |
+
+A low turn and its twins (the same start on the same wave with another hand) are always in one heap, except that what was left of a start cut for the gate or the end went to the looks, which no generation is paid by. Of the old list 311 of 313 come again on today's balance, none the same to the digit: the crest's moment is more than 0.02 s off in 121, the wall more than a degree in 147.
+
+### What the body feels, and what it is measured against
+
+Seven things, each 0.1 s old: how far the crest is, the nose, how fast it turns, the body's lean, the load, how steep the water in front stands, the speed over the water. Each may move seven parts (shoulders, trunk, feet, the weight along the board, legs, hips, and how far the body leans) before and after the throw: 98 gains. With three bumps for each part, the two moments, what the throw's moment answers, and how the plan's clock goes on after the throw it is 130 numbers.
+
+- **Told by the crest, not by the nose.** The plan's clock starts when the crest is a set time away, as felt. On one low turn the nose told the throw well; over many low turns it comes to the wall anywhere between 9 above and 15 below.
+- **What is felt of the crest is smoothed** by a straight line through the last 16 ticks: the raw reading goes in stairs of about 0.3 m.
+- **The hand.** The button goes down anywhere from 0.15 s before to 0.05 s after the wave's moment, the hand asks for the throw 0.25 to 0.5 s after that, drawn anew for every ride. The body may hold the throw back for the wave's moment by 0.15 s at most, while the button is down.
+- **Measured against** the middle way of the rides that came round, at the same distance of the crest: a tick a row, begun from the comparison below and not from one found ride. One found ride is the way of one low turn; plain numbers would hold only at one moment. The mean of many whole rides is what they have in common, and the search moves it by its bumps.
+
+### Written down before the first ride of the comparison (31 December, 15:47 UTC)
+
+The beginnings (arrival 2's searched plan, the found turns of the other arrivals, step 3's best rules as free bodies), each on 24 low turns of the pool with hands and misses, at three moments: the best has 5 of 24 whole and 1 good. Arrival 2's searched plan 3 of 24, its answers fit its own wall. A rule from step 3 begins better than a found turn.
+
+### Written down before the first generation
+
+**The gate,** after 40 generations, 40 low turns with a wall that no generation used (the line: 10 whole and 3 good): I expect 12 whole and 3 good. What makes me hope: with steep water and speed 22 of 28 could be turned by one of 33 tries. What makes me doubt: a single one of those tries turned 15 in 100 there.
+
+**The end,** 100 fresh ones (the line: 30 whole and 15 good; under 15 whole the road is closed): 25 whole and 8 good, so in between. On the two waves nobody searched a third fewer than on the others. Without the body's waiting for the wave a third of the whole ones are lost. What the lost ones die of: the feet unloaded as the crest arrives, before the nose is level.
+
 ## What was not tried, and what was not checked
 
 **Not tried:**
