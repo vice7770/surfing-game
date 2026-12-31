@@ -20,7 +20,7 @@ import { Cma, clamp, rng } from './cma';
 import { FORMS, handOf, KNOTS, NUMBERS, WAITS, PARTS, at, bodyAt, bodyFrom, bodyOf, formOf, waitOf, wants, type Form } from './forms';
 import { COUNT, Holds, foundOf, type Found, type Miss, type Rule } from './hold';
 import { LINES, judge, type Tick, type Verdict } from './judge';
-import { COUNT as NUMBERS7, Skill, away, type Hand, type Plan as Body7 } from './skill';
+import { COUNT as NUMBERS7, Skill, away, standing, type Hand, type Plan as Body7 } from './skill';
 import { M, RAW, Steer, corrected, feel, type Given } from './steer';
 import { LATE, verdicts, type Verdicts } from './late';
 
@@ -35,12 +35,6 @@ interface Ride { /** Its own water. */ water?: typeof sea.water; /** Before the 
 const p = new Vector3(), q0 = new Vector3(), p1 = new Vector3();
 /** How deep a point is under the water, m, square to the surface there. */
 const deep = (v: Vector3): number => { const y = water.surfaceAt(v.x, v.z), n = water.sampleAt(v.x, y, v.z, spot); return (y - v.y) * (n.normalY > 0 ? n.normalY : 1); };
-/** The steepest water across the wave from the crest beside the surfer to 4.8 m in front of it, deg, as `WallTurn.stands` looks for it. */
-function standing(f: Any, c: { x: number; z: number }): number {
-  if (!f.valid) return NaN;
-  let most = 0; for (let k = 0; k <= 12; k += 1) { const m = k * 0.4 - f.aheadOfCrest, x = c.x + f.directionX * m, z = c.z + f.directionZ * m, n = water.sampleAt(x, water.surfaceAt(x, z), z, spot); most = Math.max(most, Math.atan2(n.normalX * f.directionX + n.normalZ * f.directionZ, n.normalY)); }
-  return most * DEG;
-}
 /** One step, as `flat.ts`'s `go`. */
 function step(r: Ride, t: number, pop: boolean): void { water = r.water ?? sea.water; try { go(r, t, pop); } finally { water = sea.water; } }
 function go(r: Ride, t: number, pop: boolean): void {
@@ -65,7 +59,7 @@ function go(r: Ride, t: number, pop: boolean): void {
     // The wall under the board: which way it faces, how fast the crest comes on square to it, the deck's roll against it (+ the deck laid over to the wave), the board's own speed over the water square to it.
     const flat = Math.hypot(u.normalX, u.normalZ) || 1, wx = u.normalX / flat, wz = u.normalZ / flat, comes = f.valid ? f.crestSpeed * (f.directionX * wx + f.directionZ * wz) - v.x * wx - v.z * wz : NaN, roll = (() => { const s = p1.set(1, 0, 0).applyQuaternion(q), a = s.x * u.normalX + s.y * u.normalY + s.z * u.normalZ, o = p1.set(0, 1, 0).applyQuaternion(q), b = o.x * u.normalX + o.y * u.normalY + o.z * u.normalZ; return Math.atan2(a, b) * DEG; })();
     // The crest behind the body; the deck's roll; the steepest the water is; the hand; the turn's act.
-    const stands = r.steep ? standing(f, c) : NaN;
+    const stands = r.steep ? standing(water, f, c, spot) : NaN;
     r.more.push([f.valid ? f.aheadOfCrest + hz - c.z : NaN, Math.atan2(2 * (q.x * q.y + q.w * q.z), 1 - 2 * (q.x * q.x + q.z * q.z)) * DEG, Math.atan(Math.hypot(wet * u.slopeX, wet * u.slopeZ)) * DEG, held.stick, held.snap, rider.wallTurn?.phase ?? 0, stands, comes, roll, f.valid ? f.faceHeight : NaN, Math.atan2(wx, wz) * DEG, c.x, c.y, c.z, v.x, v.y, v.z]);
     if (r.tests) { const h = (rider as Any).human?.state ?? {}, d = (rider as Any); r.tests.push([h.across, h.along, h.pointAcross, h.past, h.reach, h.height, d.postureError, d.overPose ?? NaN, Math.hypot(d.sway.x, d.sway.z), d.flightTime, d.leg.extension, d.leg.rest, d.human?.frozen ? 1 : 0, r.late?.over ? 1 : 0, d.wallTurn?.phase ?? 0]); }
     if (r.rows) r.rows.push(rowOf(session, water, sim.solver.time, f, held));

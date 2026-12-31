@@ -31,6 +31,13 @@ export function crest(more: readonly number[][], i: number): [number, number] {
 /** Seconds until the crest is under the body, seen at tick `i` and carried on by `late` ticks. */
 export function away(more: readonly number[][], i: number, late = 0): number { const [d, c] = crest(more, Math.max(0, i)); return d / Math.max(1.5, c) - late * STEP; }
 
+/** The steepest water across the wave from the crest beside the surfer to 4.8 m in front of it, deg, as `WallTurn.stands` looks for it. `f`: the wave's gauge, `c`: the board's middle, `spot`: a sample to write into. */
+export function standing(water: Any, f: Any, c: { x: number; z: number }, spot: Any): number {
+  if (!f.valid) return NaN;
+  let most = 0; for (let k = 0; k <= 12; k += 1) { const m = k * 0.4 - f.aheadOfCrest, x = c.x + f.directionX * m, z = c.z + f.directionZ * m, n = water.sampleAt(x, water.surfaceAt(x, z), z, spot); most = Math.max(most, Math.atan2(n.normalX * f.directionX + n.normalZ * f.directionZ, n.normalY)); }
+  return most * DEG;
+}
+
 export class Skill {
   button = FAR; thrown = FAR + 1; decided = 0;
   /** When the wave's two moments came, as the surfer feels them, s after the stand; the plan's time at the throw; how long the throw was held back. */

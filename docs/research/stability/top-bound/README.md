@@ -549,6 +549,36 @@ The rides of the comparison, two draws of 96 low turns, by the nose's angle agai
 
 **Written down before its first generation (16:58 UTC):** at the gate 11 whole, 5 real and 3 good of 40; of the whole ones 10 in, 1 near or out.
 
+### The gate (31 December, 18:01 UTC): 2 whole, none real, none good. It stops there
+
+Forty generations of 22 tries on 24 low turns (21,120 rides), then 40 low turns that no generation and no look had used (one of them twice, two draws).
+
+| | whole | real | good | of these in / near / out |
+| --- | --- | --- | --- | --- |
+| **the gate, of 40** (the line: 10 whole and 3 good) | **2** | 0 | 0 | whole 2 of 27 / 0 of 6 / 0 of 7 |
+| the 40 look rides after 10 generations | 3 | 0 | 0 | 2 / 1 / 0 |
+| after 20 | 3 | 0 | 0 | 2 / 1 / 0 |
+| after 30 | 2 | 1 | 0 | 2 / 0 / 0 |
+| after 40 | 3 | 1 | 0 | 2 / 1 / 0 |
+
+I had expected 11 whole, 5 real and 3 good. The middle cost of a look fell from 9.7 to 8.7 and nothing came of it.
+
+**What breaks it** (`tools/breaks.py`: the beginning and the end of the search once on each of the 247 low turns of the search heap, each ride with its own hand and miss; and arrival 2's own low turn 40 times).
+
+1. **Not the player's hand, and not the sea's misses.** On its own low turn arrival 2's body holds under both:
+
+| arrival 2's own low turn, 40 rides | whole | real | good |
+| --- | --- | --- | --- |
+| a player's hand and the sea's misses | 28 | 28 | 16 |
+| a player's hand alone | 31 | 31 | 31 |
+| the misses alone | 29 | 29 | 28 |
+| neither (the same ride each time) | 40 | 40 | 40 |
+
+2. **The movement does not carry over to another wall.** On the 247 the same body makes 31 whole, 5 real, none good. By nearness (heading, speed over the water, closing speed, wall, nose, lean, load and deck at the crest's 4.5 m): the nearest 31 low turns 8 whole and 3 real, the next 31 3 and 1, the furthest 30 1 and none.
+3. **A third is lost before the throw.** 89 of the 247 end between the button and the throw, by the balance; 69 of these surfers stand longer when nothing is pressed. The first act (feet, weight and shoulders of arrival 2) throws them on another wall.
+4. **The search went the wrong way.** From its beginning to its end on the 247: whole 31 to 16, real 5 to 2, mean cost 11.4 to 10.8. Rides that rose to 30 degrees at half the height: 26 to 80, but they do not come round. With so few that come round the mean cost of the lost ones decides, and it is cheaper to be lost high than low.
+5. **Direction and speed together** (the beginning on the 247, whole / real): pointing 14 to 42 down with 5.6 m/s or more 10 / 3 of 54; 4.9 to 5.6 7 / 1 of 46; slower 4 / 0 of 36; pointing elsewhere 10 / 1 of 111. Both help; the best field is still 3 real of 54.
+
 ## What was not tried, and what was not checked
 
 **Not tried:**
