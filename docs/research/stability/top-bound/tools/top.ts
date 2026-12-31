@@ -246,6 +246,16 @@ if (J.do === 'skill') {
   say({ kind: 'served', rides: served, seconds: (Date.now() - began) / 1000 }); tape.close(); process.exit(0);
 }
 const seeds = seedsOf(); say({ kind: 'time', what: 'the starts', seconds: r3((Date.now() - began) / 1000) });
+if (J.do === 'night') {
+  // A wave nobody has ridden (`night.ts`): how every hand arrives, and where it comes upright, at 5.3 m/s or more over the water and 14 to 42 degrees below the crest's line, each movement of J.set J.tries times with the hand's misses alone.
+  const good = (a: Any): boolean => Math.abs(a.deck) <= 30 && Math.abs(a.body) <= 40 && (a.fell === null || a.fell === undefined || a.fell > a.t + 0.15) && a.above >= -42 && a.above < -14 && a.through >= 5.3, fit = seeds.filter((s) => good(s.arrival)), dice = rng(71), mid = (x: number[]): number => x.sort((a, b) => a - b)[x.length >> 1] ?? NaN;
+  for (const s of seeds) { const { t, above, through, nose, deck, body, wall, closing, fell } = s.arrival; say({ kind: 'low', name: s.of.name, ...r3({ t, above, through, nose, deck, body, wall, closing, fell }), ...(good(s.arrival) ? { good: 1 } : {}) }); }
+  for (const m of (J.set as Any[]).map((x) => ({ ...x, plan: { ...x.plan, form: bodyOf(x.plan.x, x.plan.free) } })) as Movement[]) for (const s of fit) {
+    const v = skills(Array.from({ length: J.tries }, () => ({ seed: s, plan: m.plan, y: [...m.y], hand: { off: r3(-0.15 + 0.2 * dice()), gap: r3(0.25 + 0.25 * dice()) }, miss: {} }))), real = v.filter((d) => d.verdict.whole && d.verdict.nose >= 20 && d.verdict.high >= 0.5);
+    say({ kind: 'turn', name: s.of.name, by: m.name, of: v.length, whole: v.filter((d) => d.verdict.whole).length, real: real.length, good: v.filter((d) => d.verdict.good).length, nose: r3(mid(real.map((d) => d.verdict.nose))), at: r3(mid(real.map((d) => d.verdict.high))), up: r3(mid(v.map((d) => d.verdict.up))) });
+  }
+  say({ kind: 'done', lows: LOWS.length, arrive: seeds.length, good: fit.length, seconds: (Date.now() - began) / 1000, memory: Math.round(process.memoryUsage().rss / 1e6) }); tape.close(); process.exit(0);
+}
 /** What the four verdicts make of one ride that went on past them: the turn as each would count it, when and by what each ended it, and how long and how deep in the water the surfer stood on after the game's own verdict. */
 function four(r: Ride, begin: number): Any[] {
   const T = r.ticks, end = r.fell ?? T.length;
