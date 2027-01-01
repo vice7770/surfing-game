@@ -1123,7 +1123,7 @@ On Medium 2/6 and Big 2/6 alone (24, 24 and 16 rides):
 
 Way d holds on Medium and not on Big, and after a turn, on a slow board, it takes 18 degrees of the turn away: so it is for the fast board alone and fades out before Big's speed. @@FADE@@
 
-**The step at the speed `throw` asks for** (28 to 29 km/h). On the same presses at 30 to 31 km/h the nose stands after 1 s at @@EDGE@@
+**The step at the speed `throw` asks for** (28 to 29 km/h). Medium 2/6, stick or arrow held 0.6 s, later and later in the ride: at 27.8 km/h through the water the plain throw brings the nose to 47 to 51 degrees after 1 s; at 29.7 km/h way d brings it to 26 to 29, where the plain throw would have brought 31 to 42. So the step is 5 to 15 degrees. After 1.5 s it is the other way round: way d 35 or 36, the plain throw -3 to 22, for its board rolls back. All of them are up after 3 s. Left as it is, not smoothed.
 
 #### An independent reader's five findings
 

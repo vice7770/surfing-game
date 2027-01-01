@@ -185,7 +185,7 @@ export class LineSnap extends SnapMove {
   /** This one is a tall surfer's on a fast board; and how much of the throw it is, 0–1. */
   private tall = false;
   private part = 1;
-  /** The press is the line's: made on it, or held onto it; until the button has been up for `heard`. And the side of the turn that left the line with it, until the push is over and the water has told the same side: up the wave, for from straight to the beach every turn goes up it. */
+  /** The press is the line's: made on it, or held onto it; until the button has been up for `heard`. And the side of the turn that left the line with it (the lean’s as long as the push still waits for its throw), until the push is over and the water has told the same side: up the wave, for from straight to the beach every turn goes up it. */
   private own = false;
   private turn = 0;
   /** The furthest the button has been down in this press, 0 once it is up, and the least since then; and for how long it has been down, or up, s. */
@@ -248,7 +248,7 @@ export class LineSnap extends SnapMove {
       this.least = Math.min(this.least, down);
       if (on && free) this.own = true;
     }
-    if (on) this.turn = this.over || (Math.abs(lean) >= LOW_TURN ? Math.sign(lean) : out > STICK_HOME ? Math.sign(steer) : 0);
+    if (on) this.turn = (this.due ? 0 : this.over) || (Math.abs(lean) >= LOW_TURN ? Math.sign(lean) : out > STICK_HOME ? Math.sign(steer) : 0);
     if (down <= 0 || !this.own || (up === this.turn && up !== this.over)) this.turn = 0;
     // The throw.
     this.left -= dt;

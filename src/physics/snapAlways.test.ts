@@ -332,16 +332,28 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
     expect(now(long, 1, -1, 20, wave)).toEqual([-1, 1, 'own', false]);
     for (const _ of during(0.3)) expect(now(long, 1, -1, -20)).toEqual([-1, 1, 'own', false]);
   });
-  it('the side of the turn that left the line is the stick’s where it is out, and the lean’s only where it isn’t', () => {
+  it('the side of the turn that left the line is the stick’s where its push has been thrown or refused, and the lean’s only where it hasn’t', () => {
     for (const side of [-1, 1]) for (const [stick, turn] of [[1, 1], [0.75, 1], [0.3, -1], [0, -1]]) {
-      // Leaning to the other side still, the press waits, and the nose leaves the line.
+      // Leaning to the other side still, refused, and the nose leaves the line.
       const move = new LineSnap(), wave = { up: 0, beach: false };
-      now(move, 1, 0, -20 * side);
-      for (const _ of during(0.2)) now(move, 1, side * stick, -20 * side);
+      now(move, 1, 0, -20 * side, { bar: 0.2 });
+      for (const _ of during(0.2)) now(move, 1, side * stick, -20 * side, { bar: 0.2 });
       now(move, 1, side * stick, -20 * side, wave); now(move, 1, 0, -5 * side, wave);
       expect(now(move, 1, -side * turn, -5 * side, wave)[0], `${side}, ${stick}`).toBe(-side * turn);
       now(move, 1, 0, -5 * side, wave);
       expect(now(move, 1, side * turn, -5 * side, wave), `${side}, ${stick}`).toEqual(NOTHING);
+    }
+  });
+  it('a press that still waits for the body to come up when the nose leaves the line is today’s throw there, to the stick’s side', () => {
+    for (const side of [-1, 1]) for (const stick of [0.5, 1]) for (const up of [-side, 0]) {
+      // Out of a turn to the other side: pressed in it before the stick goes over, or with it.
+      for (const first of [0, 0.1]) {
+        const move = new LineSnap(), name = `${side}, ${stick}, ${up}, ${first}`;
+        for (const _ of during(0.3)) now(move, 0, 0, -35 * side, { up });
+        for (const _ of during(first)) expect(now(move, 1, 0, -33 * side, { up }), name).toEqual(NOTHING);
+        for (const _ of during(0.1)) expect(now(move, 1, side * stick, -30 * side, { up }), name).toEqual(NOTHING);
+        for (const lean of [-25, -5, 20]) expect(now(move, 1, side * stick, lean * side, { up, beach: false }), name).toEqual([side, 1, 'own', false]);
+      }
     }
   });
   it('pressed off the line it is today’s Snap to the last digit, as long as the nose isn’t on the way to the beach but in one of its throws', () => {
