@@ -484,7 +484,7 @@ describe('the player\'s 30, where pictures may be left out: it stands aside', ()
     expect(told.gaps(...Array.from({ length: 1000 }, () => THIRTY))).toBeCloseTo(0, 6);
   });
 
-  it('by the screen\'s time as it reads now, where that gives the same whole number; else by the shortest, which says what screen it is', () => {
+  it('by the screen\'s time as it reads now, where two or more of its pictures make the interval; else by the shortest', () => {
     /** What a gap of 50 ms costs on a screen that read `before` once and reads `now`, ms. */
     const costs = (before: number, now: number | undefined) => {
       const told = new Told(undefined, { screen: before }).ready();
@@ -499,12 +499,14 @@ describe('the player\'s 30, where pictures may be left out: it stands aside', ()
     expect(costs(0.99 * own, 1.01 * own)).toBeCloseTo(50 - 2 * 1.01 * own, 9);
     // No reading now.
     for (const none of [0, undefined]) expect(costs(0.99 * own, none), `${none}`).toBeCloseTo(50 - 2 * 0.99 * own, 9);
-    // 1.93 and 1.91 of its pictures in the interval: to 0.08 from a whole number it is the same one.
+    // Another screen than the one it was: four pictures in the interval before, two now.
+    expect(costs(SIXTY / 2, own)).toBeCloseTo(50 - 2 * own, 9);
+    // 1.93 and 1.91 of its pictures in the interval: to 0.08 from a whole number it is one.
     expect(costs(SIXTY, THIRTY / 1.93)).toBeCloseTo(50 - 2 * THIRTY / 1.93, 9);
     expect(costs(SIXTY, THIRTY / 1.91)).toBeCloseTo(50 - THIRTY, 9);
-    // Calls 45 times a second, by a card that is behind, are no slower screen; nor is another whole number.
+    // Calls 45 times a second, by a card that is behind, are no slower screen; nor are they where each of them draws a picture.
     expect(costs(SIXTY, 1000 / 45)).toBeCloseTo(50 - THIRTY, 9);
-    expect(costs(SIXTY / 2, 1000 / 29)).toBeCloseTo(50 - THIRTY, 9);
+    for (const before of [SIXTY, SIXTY / 2]) expect(costs(before, 34.5), `${before}`).toBeCloseTo(50 - THIRTY, 9);
   });
 
   it('nothing is lost where the page\'s own work for the earlier of the two took the interval: no size helps that', () => {
@@ -649,10 +651,12 @@ describe('short gaps pay for the long ones beside them', () => {
     expect(over(THIRTY - 4, THIRTY + 4)).toBeCloseTo(0, 6);
   });
 
-  it('gaps a little too short pay for one a little too long: thirty pictures a second are thirty, however they fall', () => {
+  it('gaps a little too short pay for one a little too long, as long as half an interval holds what they save', () => {
     // 0.95 and 1.1 of the interval are 31.7 and 36.7 ms.
     expect(over(31.8, 31.8, 31.8, 37.9)).toBeCloseTo(0, 6);
     expect(over(37.9, 31.8, 31.8, 31.8), 'the long one first').toBeCloseTo(37.9 - THIRTY, 6);
+    // Half a second of short ones save 50 ms, of which 16.7 are held, and as much of long ones cost 50: thirty a second, and 2 s a minute are lost.
+    expect(over(...Array.from({ length: 30 }, (_, i) => THIRTY + (i < 15 ? -10 : 10) / 3))).toBeCloseTo(60 * (50 - THIRTY / 2), 6);
   });
 
   it('and where they don\'t pay for all of it, what is missing is what counts: 8.7 ms in every 142', () => {
@@ -836,6 +840,41 @@ describe('the hand-over', () => {
     for (const { guard } of [aside, not]) expect(guard.scale).toBe(1);
   });
 
+  it('the wait for the next pictures that are timed goes on meanwhile: at 60 they come when they would have, had it never stood aside', () => {
+    /** So many seconds after the change to a limit of 60 the first pictures are timed. */
+    const first = (stay: number, often: Partial<PictureGuardSample>) => {
+      const told = new Told(undefined, often).calls(10.5 + stay, 33.4);
+      expect(told.aside).toBe(often.held !== false);
+      const from = told.wall;
+      told.guard.reset();
+      for (let i = 0; !told.guard.timing && i < 600; i += 1) told.call(SIXTY, { interval: SIXTY });
+      return (told.wall - from) / 1000;
+    };
+    const waits = Array.from({ length: 12 }, (_, i) => 3 + 0.37 * i).map((stay) => {
+      const wait = first(stay, {});
+      expect(Math.abs(wait - first(stay, { held: false })), `${stay} s`).toBeLessThan(0.05);
+      return wait;
+    });
+    // At any moment of the second and a half, and not always at the same.
+    expect(Math.max(...waits) - Math.min(...waits)).toBeGreaterThan(1);
+  });
+
+  it('that wait goes by the callbacks, whether their pictures are drawn or left out; a pause, a hole in them and another sea are no play', () => {
+    const told = new Told().ready(), left = () => { const { askAt, played } = held(told.guard) as { askAt: number; played: number }; return 1000 * (askAt - played); };
+    /** What is off it after this, ms. */
+    const off = (then: () => void) => { const before = left(); then(); return before - left(); };
+    told.call(0);
+    // One that has just begun anew.
+    for (let i = 0; i < 100 && left() < 1400; i += 1) told.call(THIRTY);
+    expect(left()).toBeGreaterThan(1400);
+    expect(off(() => told.call(THIRTY))).toBeCloseTo(THIRTY, 9);
+    expect(off(() => told.out(50))).toBeCloseTo(50, 9);
+    expect(off(() => told.call(700))).toBeCloseTo(0, 9);
+    expect(off(() => { told.guard.frame(undefined); told.call(100); })).toBeCloseTo(0, 9);
+    expect(off(() => { told.often = { sea: 2 }; told.call(100); })).toBeCloseTo(0, 9);
+    expect(off(() => told.call(THIRTY))).toBeCloseTo(THIRTY, 9);
+  });
+
   it('is a pause in everything else: what it holds after is what it would hold after one', () => {
     for (const [own, breathing] of [[false, false], [false, true], [true, false], [true, true]]) {
       const pair = own ? [small(), small()] : [new Told(), new Told()];
@@ -847,9 +886,12 @@ describe('the hand-over', () => {
       }
       const [aside, paused] = pair;
       expect(aside.guard.scale < 1).toBe(own);
-      // The size it has given, and what it says of that, are the only difference.
+      // The size it has given, and what it says of that, are the only difference; and the wait for the next pictures it times, which goes on.
       const same = () => {
-        const [a, b] = [held(aside.guard), held(paused.guard)];
+        const [a, b] = [held(aside.guard), held(paused.guard)], wait = (a.askAt as number) - (a.played as number);
+        expect(wait).toBeGreaterThan(-0.05);
+        expect(wait).toBeLessThanOrEqual(PICTURE_GUARD.askEvery);
+        b.askAt = a.askAt;
         if (own) for (const one of [a, b]) for (const name of ['scale', 'known', 'history']) delete one[name];
         expect(a).toStrictEqual(b);
       };
@@ -864,6 +906,7 @@ describe('the hand-over', () => {
       expect(aside.aside).toBe(true);
       expect(aside.guard.breath || aside.guard.timing).toBe(false);
       if (own) continue;
+      Object.assign(paused.guard, { askAt: held(aside.guard).askAt });
       for (let i = 0; i < 3000; i += 1) {
         // The first sea again, then a place it was never at.
         const more = { held: false, card: [45], work: 5, ...(i > 1500 ? { sea: 3, place: 'elsewhere' } : {}) };

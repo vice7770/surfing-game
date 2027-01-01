@@ -223,7 +223,24 @@ describe('the player\'s 30 where pictures may be left out: the sea\'s guard alon
     }
   });
 
-  it('thirty pictures a second are thirty, however they fall: one a little late and three a little early leave the picture whole', () => {
+  it('nor does it go by the old one where the new one has a pace of its own: 58, 59 and 118 after 120 and 240', () => {
+    for (const from of [120, 240]) for (const to of [58, 59, 118]) for (const resized of [false, true]) {
+      const page = new Page(30, true, true, true), name = `${from} to ${to} Hz${resized ? ', resized' : ''}`;
+      page.play(from, 20, () => 10);
+      // A window of another size at the very moment of the move: the frame limit still reads the screen it was on.
+      if (resized) page.guard.reset();
+      page.play(to, 60, () => 10);
+      expect(page.guard.describe(), name).toBe('stands aside: the sea guard decides');
+      expect(page.width, name).toBe(1);
+      // And after a heavy spell it grows back.
+      page.play(to, 20, () => 55);
+      expect(page.width, name).toBeLessThan(0.8);
+      page.play(to, 120, () => 10);
+      expect(page.width, name).toBe(1);
+    }
+  });
+
+  it('thirty pictures a second, one a little late and three a little early, leave the picture whole', () => {
     for (const holds of [true, false]) {
       const page = new Page(30, true, holds, true);
       // Two callbacks for each picture, which are 37.9, 31.8, 31.8 and 31.8 ms apart.

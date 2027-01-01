@@ -114,8 +114,9 @@ So there one guard is enough, and the picture is sharper with it. This one **sta
    A first reading, out of eight calls, can be 2 % too short, and then it would never stand aside. But the page has counted since its first frame, through the menu and the loading card, and reads 61 calls: 8.302 to
    8.364 ms all through the record of a screen of 120, where eight read as little as 8.10.
 
-It is then as on a pause: no breath, nothing timed, and its waits and what it knows of other places stay as they are. Until it has stood aside once it is the guard it was, to the last bit. After that it goes on as after a pause: its clock has
-rested, so the next picture it times comes at another moment than it would have.
+It is then as on a pause: no breath, nothing timed, and its waits and what it knows of other places stay as they are. Until it has stood aside once it is the guard it was, to the last bit. After that it goes on as after a pause.
+Only the wait for the next pictures that it times, 1.5 s, goes on meanwhile, so that they come when they would have. Without that they came 0.78 s after every change to 60 on a page just loaded, and not at any moment: of 3,000 such
+changes with a short heavy spell 110 cost width, where it was 58 with the guard as it was.
 
 **It hands its size over.** The sea's guard goes down one step in three seconds, this one finds the size a card needs in one or two. So it works as ever for those ten seconds, and as it begins to stand aside it gives its size
 away, once: the sea's guard goes down to the step next to it (never up), and goes on from there as after a step of its own, up again after ten good seconds. This one is at full size from then on, at that place too. Without the
@@ -131,20 +132,20 @@ ten seconds and the hand-over a size that worked was thrown away, and the sea's 
 | A larger window (20 ms before) | 1 (1) | 9 (8) | 2 (1) |
 | From small waves to big ones (20 ms before) | 1 (1) | 13 (12) | 2 (1) |
 
-Each of these is one ride. Over 480 (cards of 45 to 60 ms, each row begun at ten different moments) it is 1 to 3 seconds with them, mostly 2, and 3 in seven rides; without them 5 to 19; with both guards 1 or 2.
+Each of these is one ride. Over 480 (cards of 45 to 60 ms, each row begun at ten different moments) it is 1 to 3 seconds with them, mostly 2, and 3 in eleven rides; without them 5 to 19; with both guards 1 or 2.
 
-What stays: a card that becomes twice as slow in the middle of a sea has 5 to 16 such seconds, once (both guards: 1 or 2). And `?autoThirty=on`, which is not in the page's list, was only read: where the sea's guard goes to 30 by itself
+What stays: a card that becomes twice as slow in the middle of a sea has 5 to 16 such seconds (both guards: 1 or 2), and again each time that the load comes back after the picture has grown. And `?autoThirty=on`, which is not in the page's list, was only read: where the sea's guard goes to 30 by itself
 at full size, this one would hand it the smaller size that it had found at 60.
 
 **What it tells the sea's guard** is how much later than they should the pictures come (`lost`). Every gap between two drawn pictures counts by its sign: what it has over the pace is lost, and what it has too little pays for the
 next that are too long, half an interval at most. Nothing is lost where the page's own work for the earlier of the two took 0.95 of the interval or more, for no size helps that, nor over a pause, another sea or a stall of more
-than a quarter of a second. So uneven gaps that make thirty a second lose nothing: 26.7 and 40 ms by turns on a page that was moved from a screen of 120 to one of 75 and still goes by the 120 (4), or a browser that wavers by 2 ms.
+than a quarter of a second. So uneven gaps that make thirty a second lose nothing, as long as half an interval holds what the short ones save: 26.7 and 40 ms by turns on a page that was moved
+from a screen of 120 to one of 75 and still goes by the 120 (4), or a browser that wavers by 2 ms. Fifteen of 30 ms and then fifteen of 36.7 are thirty a second too, but 2 s a minute are lost by them.
 
 The pace is the one the screen keeps: the interval, or the whole number of its own pictures in it (4) where that is a little longer. On a screen of 58 every gap is 34.5 ms, and none of them is late; against the bare interval 3.4 %
-would be lost for good, and the picture of a card that is nearly idle would go to half its width. It goes by the screen's time as it reads now, as long as that gives the same whole number, and else by the shortest. For readings
-scatter, and the shortest is a little too short: with that alone the picture of the model stayed at half its width for good after a heavy spell on a screen of 59 whose calls come unevenly.
-What stays: on a page that is moved from a screen of 120 or 240 to one of 58 or 59 the reading gives another whole number, and the pace is the bare interval there until the next new settings. At 58 the picture of a card that is nearly idle goes to half its
-width then, at 59 one that is small does not grow again.
+would be lost for good, and the picture of a card that is nearly idle would go to half its width. It goes by the screen's time as it reads now, where two or more of its pictures make the interval, and else by the shortest. For
+readings scatter, and the shortest is a little too short: with that alone the picture of the model stayed at half its width for good after a heavy spell on a screen of 59 whose calls come unevenly. And a page that is moved from a
+screen of 120 to one of 58 has the pace of the new one. One picture is no pace: a card that is behind stretches the calls until each of them draws one.
 
 There were limits at first: only a gap over 1.1 intervals counted, and only one under 0.95 paid. Gaps just inside them deceived the count both ways. 37.9 ms and three times 31.8 are thirty pictures a second, but 2 s a minute were lost
 by them, and the picture went to half its width. And on a page that was moved from a screen of 240 to one of 165 a card of 45 ms stayed at 27.5 pictures a second, nearly all gaps 36.4 ms, and nothing more was lost.

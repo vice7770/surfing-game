@@ -356,10 +356,14 @@ export class PictureGuard {
   private count({ wallMs, leftOut, interval, sea, work = 0, screen = 0 }: PictureGuardSample, row: PictureGuard['row']): PictureGuard['row'] {
     const last = { asked: wallMs, leftOut, sea };
     if (!row || sea !== row.sea || !(wallMs > row.asked) || wallMs - row.asked > PICTURE_GUARD.gapMs) return { ...last, work: 0, spare: 0 };
+    // The wait for the next pictures that are timed goes on, and begins anew when it is over, as if they were: so they come when they would have, afterwards.
+    const wait = this.askAt - this.played - (wallMs - row.asked) / 1000;
+    this.askAt = this.played + (wait > 0 ? wait : PICTURE_GUARD.askEvery);
     if (leftOut > row.leftOut) return { ...row, ...last };
     // The pace that the screen keeps: the whole number of its pictures may be a little longer than the interval. (On one of 58 every gap is 34.5 ms, and none is late.)
-    // By its time as it reads now, for the shortest reading is a little too short; but not where that is the time of calls that are late.
-    const whole = Math.round(interval / this.shortest), pace = Math.max(interval, whole * (Math.abs(interval / screen - whole) <= WHOLE ? screen : this.shortest));
+    // By its time as it reads now, where that gives two or more. One is no pace: a card that is behind stretches the calls until each of them draws a picture.
+    const whole = Math.round(interval / screen), now = whole >= 2 && Math.abs(interval / screen - whole) <= WHOLE;
+    const pace = Math.max(interval, now ? whole * screen : Math.round(interval / this.shortest) * this.shortest);
     const over = row.drawn === undefined ? 0 : row.asked - row.drawn - pace;
     let { spare } = row;
     // Where the page itself took all of the time for the one before, no size helps.
