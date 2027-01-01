@@ -56,6 +56,8 @@ export class Skill {
   tb?: number; tt?: number; waited = 0;
   /** How far the feeling was from the movement's own wall when the button went down (`apart`), and how much of the first act is done for it. */
   far = 0; does = 1;
+  /** What a practising net adds to the seven parts now, in ones of each (`practice.ts`). */
+  extra?: readonly number[];
   private at?: number;
   private due = FAR;
   /** A plan of 130 numbers goes by the first 7 feels. */
@@ -104,7 +106,7 @@ export class Skill {
     if (since - this.button < -1e-6) return undefined;
     const { plan, y } = this, thrown = since >= this.thrown - 1e-6, s = this.time(since, thrown, away(more, ticks.length - 1 - SENSES, SENSES)), w = wants(plan.form.body!, s, thrown); if (w.last === 0) return { told: w, s };
     const b = bumps(s - plan.gap), z = this.off(ticks, more, s), AT = this.at0, act = AT.gains + (thrown ? PARTS * this.feels : 0);
-    const d = Array.from({ length: PARTS }, (_, m) => { let x = 0; for (let k = 0; k < 3; k += 1) x += b[k] * y[AT.bumps + m * 3 + k]; let g = 0; for (let k = 0; k < this.feels; k += 1) g += y[act + m * this.feels + k] * z[k]; return Math.max(-8, Math.min(8, x + Math.max(-6, Math.min(6, g)))); });
+    const d = Array.from({ length: PARTS }, (_, m) => { let x = 0; for (let k = 0; k < 3; k += 1) x += b[k] * y[AT.bumps + m * 3 + k]; let g = 0; for (let k = 0; k < this.feels; k += 1) g += y[act + m * this.feels + k] * z[k]; return Math.max(-8, Math.min(8, x + Math.max(-6, Math.min(6, g)) + (this.extra?.[m] ?? 0))); });
     const { its } = plan.form, told: Any = corrected(w, d.slice(0, LOT.length), plan.form.body!), f = thrown ? 1 : this.does;
     if (f < 1) { for (const k of ['shoulders', 'trunk', 'along'] as const) told[k] = told[k].map((x: number) => f * x); told.feet = told.feet.map((x: number | undefined) => (x === undefined ? x : f * x)); told.hip = f * (told.hip ?? 0); }
     return { told: { ...told, first: f * (its.first + d[6] * LEAN), over: its.over + d[6] * LEAN, share: its.share + y[AT.share] * 0.1, after: Math.max(0, its.after + y[AT.share + 1] * 0.5) }, s };

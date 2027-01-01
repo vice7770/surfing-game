@@ -16,6 +16,7 @@ Order "top-bound", 30 December 2026, by a Claude builder (Opus 5.6). Branch `cla
 6. **Why ordinary low turns don't get there:** for 170 of 305 water of 35 degrees never comes under the board. Of those that meet it the ones that can be turned have steeper water in front (68 against 58 degrees) and more speed over the water (5.5 against 4.8 m/s): with both 22 of 28 can be turned, with neither 2 of 28.
 7. **All this rode an older code in which the legs folded to Low's depth from the throw on, whatever they were told.** On today's code four of the five arrivals still pass (Big 2's no longer does), arrival 8 comes round in the running sea at the same two moments, and the turns are no firmer.
 8. **A hand can bring the surfer to a right state more often, and no movement we have turns him from there often enough (1 January).** Crouch, full stick for a second, then a third of it kept: right in 22 of 100 starts on two waves nobody searched, real turns in 1 of 320 rides; the plain hand 19 and 13. Leaned 18 degrees or less as the button goes down the turn comes round in 29 of 100 rides, leaned more in 5. One body bred on right states alone gives 13 of 100 from upright and 9 from leaned ones, no more than the movements we had.
+9. **Most right states have a movement, and a movement told beforehand does not survive the misses (1 January, evening).** With no miss a real turn was found for 18 of 24 upright right states, two thirds of them within 20 rides, and for 6 of 8 leaned ones; with a hand's and a sea's misses the same movements hold in 31 and 17 of 100 rides. So the body has to react while it turns.
 
 ## The turn that holds: a search paid for many close rides at once (31 December; second order)
 
@@ -972,6 +973,43 @@ The real ones stand at 0.64 of the height in the middle (upright; a fifth over 0
 - **Habit or limit of the body: not answered.** 9 of 100 lies between the coordinator's 15 (habit) and 4 (limit), and a search that did not improve the upright states cannot tell it. Against a hard limit: over all generations the leaned states came round as often as the upright ones (887 and 729 of 10,560), and on Medium 2 wave 10 a quarter of the gate's leaned rides is real.
 - **The lean holds within the waves, but for one.** Rides of the movements we had from states right by rule 2 as ridden, leaned 18 degrees or less, then more: Big 1 wave 1 17 of 52 and 15 of 348, Medium 1 wave 3 51 of 134 and 4 of 163, Medium 1 wave 4 60 of 172 and 38 of 706, Medium 2 wave 6 27 of 130 and 0 of 44; Medium 2 wave 10 4 of 23 and 19 of 123. Big 1 wave 3 1 of 37 and 0 of 1. A rule with the lean in it would still need fresh states.
 
+### Does each right state have a movement? (1 January, 19:56 UTC): 75 of 100 have one, and it holds in 31 of 100 rides
+
+**The question (part C).** Two things were mixed in every search so far: does a movement exist for an arrival, and does it survive the misses of a hand and a sea. Here they are apart (`tools/exist.py`). 24 upright right states nobody had searched (rule 2, leaned 18 degrees or less as ridden), five waves, and 8 leaned ones (over 21 degrees; ten were asked for, the others were not right when ridden again).
+
+- **a) Without any miss**, the throw 0.35 s after the button: 32 of the 130 numbers searched from the better of the fit over five and the nearest movement, 16 tries a generation, until one real turn, 400 rides at most.
+- **b) With the misses:** from there 12 tries on the same 8 misses a generation, 8 generations, then 24 fresh misses.
+
+Expected (17:17 UTC): found 17 of 24 and 5 of 10, with misses 35 and 20 of 100.
+
+| | Found without a miss | Real in 100 with fresh misses | The same before search b) |
+| --- | --- | --- | --- |
+| **Upright** | **18 of 24** | **31** (good 12) | 21 |
+| Big 1 wave 1 | 5 of 5 | 51 | |
+| Medium 1 wave 3 / wave 4 | 4 of 5 / 5 of 5 | 28 / 33 | |
+| Medium 2 wave 6 / wave 10 | 2 of 5 / 2 of 4 | 21 / 18 | |
+| **Leaned** | **6 of 8** | **17** (good 10) | 15 |
+
+- The finds come early: 7 of the 18 in the first two rides, the last one after 104; nothing came in the other 300. Nose 23 to 43, at 0.50 to 0.95 of the height, middle 0.66. With misses the real ones stand at 0.64 in the middle.
+- **The lean is the movements' habit and not the body's limit:** six of eight leaned states have a movement. Eight are few.
+- With misses 5 of the 24 reach half. A movement told beforehand, even one searched for this very state, is lost to a miss two times in three: so the body has to react while it turns.
+- What tells the 18 from the 6 (chance that a found one has more of it): the crest comes faster 0.82 (4.4 and 4.1 m/s), steeper water 0.74 (53 and 49 degrees), load 0.23 (0.91 and 1.07). What tells the states that hold in a third of the rides or more: speed over the water 0.79 (5.9 and 5.2 m/s). 24 states, nine feels: a hint, no more.
+
+### A hand that waits first (1 January, 18:12 UTC): waiting does not help, the moment of letting go does
+
+Crouch, wait 0 to 1.2 s, full stick for 1.0 to 1.6 s, all let go, a player's errors, the 180 counted reef starts of six waves, 5,040 rides. Right by rule 2 and leaned 18 degrees or less, of 180:
+
+| Wait, s | 1.0 s full | 1.2 s | 1.4 s | 1.6 s |
+| --- | --- | --- | --- | --- |
+| **0** | 4 | 22 | **28** | 11 |
+| 0.2 | 10 | 23 | 15 | 0 |
+| 0.4 | 13 | 19 | 7 | 1 |
+| 0.6 | 13 | 11 | 4 | 2 |
+| 0.8 | 4 | 3 | 2 | 1 |
+| 1.0 / 1.2 | 5 / 3 | 3 / 0 | 0 / 0 | 0 / 0 |
+
+I had expected 20 of 100 for the best hand; it is 16. How far the crest is as the surfer stands (2.0 to 4.1 m) tells nothing about the best wait. What tells is how long before the button the stick is let go: with 1.2 s of full stick 68 of 256 are right when it is let go 1.2 to 1.8 s before, 9 of 192 when later, 4 of 130 when sooner. In a player's words: stick all the way at once, count a good second, let go, then wait about a second and a half for the crest before you press.
+
 ## What was not tried, and what was not checked
 
 **Not tried:**
@@ -986,8 +1024,6 @@ The real ones stand at 0.64 of the height in the middle (upright; a fifth over 0
 - A search that is paid at one moment of the button, as if the game chose it, with the sea's misses (1 January: about an hour and a half for seven low turns with three places).
 - The twelve new waves of `night.sh`: prepared for another computer, not ridden yet.
 
-- A movement of its own for a leaned right state: that would tell whether the lean is the movements' habit or the body's limit.
-- A hand that times the stick by the crest (wait, a second and a third of full stick, all let go). The seeing hands all began at once.
 - Fewer waves for one body, or a body for each kind of right state.
 - The bred body in the running sea and the 60 generations: the gate stopped them. No new waves were looked for.
 

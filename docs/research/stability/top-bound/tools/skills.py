@@ -31,8 +31,8 @@ def drawn(rng,names,n):
 def apart(rides,v): return {w:[sum(1 for q in rides if where(q['low'])==w)]+[sum(1 for q,d in zip(rides,v) if where(q['low'])==w and (real(d) if k=='real' else d.get(k))) for k in('whole','real','good')] for w in('in','near','out')}
 def next_ask(d): k=[int(f.split('-')[1].split('.')[0]) for f in os.listdir(d) if f.startswith(('ask-','tell-','work-'))]; return max(k,default=-1)+1
 LOCK=threading.Lock(); NEXT={}
-def ride(jobs,plan,track=False,chunk=None,moves=None,clock=False):
-    """jobs: [(numbers or None, ride)]; the verdicts in the same order. One ask holds rides of one wave. `moves`: a set of movements, of which a ride with `choose` takes the one that feels nearest."""
+def ride(jobs,plan,track=False,chunk=None,moves=None,clock=False,more=None):
+    """jobs: [(numbers or None, ride)]; the verdicts in the same order. One ask holds rides of one wave. `moves`: a set of movements, of which a ride with `choose` takes the one that feels nearest. `more`: what else the ask holds (the nets of `practice.py`)."""
     chunk=chunk or C.get('chunk',44); out=[None]*len(jobs); asked=[]; ways={}
     for i,(y,q) in enumerate(jobs): ways.setdefault((sea(q['low']),wave(q['low'])),[]).append(i)
     LOCK.acquire(); n={s:max(next_ask(d),NEXT.get(s,0)) for s,d in C['desks'].items()}
@@ -46,7 +46,7 @@ def ride(jobs,plan,track=False,chunk=None,moves=None,clock=False):
                     if id(y) not in keys: keys[id(y)]=len(ys); ys.append([round(float(v),5) for v in y])
                     o['y']=keys[id(y)]
                 rides.append(o)
-            d=C['desks'][s]; json.dump(dict(wave=w,plan=plan,ys=ys,rides=rides,track=track,**(dict(set=moves) if moves else {}),**(dict(clock=True) if clock else {})),open(d+'/tmp-m','w')); os.rename(d+'/tmp-m',f'{d}/ask-{n[s]}.json'); asked.append((d,n[s],part)); n[s]+=1
+            d=C['desks'][s]; json.dump(dict(wave=w,plan=plan,ys=ys,rides=rides,track=track,**(dict(set=moves) if moves else {}),**(dict(clock=True) if clock else {}),**(more or {})),open(d+'/tmp-m','w')); os.rename(d+'/tmp-m',f'{d}/ask-{n[s]}.json'); asked.append((d,n[s],part)); n[s]+=1
     NEXT.update(n); LOCK.release()
     for d,g,part in asked:
         p=f'{d}/tell-{g}.json'; t=time.time()
