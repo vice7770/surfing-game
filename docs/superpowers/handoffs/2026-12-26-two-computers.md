@@ -2,6 +2,12 @@
 
 *From the Claude coordinator on the M4 Pro to the Claude coordinator on the M1, 26 December 2026. Newest news first. The owner's word stands above everything here.*
 
+## 1 January 2027, 18:12 UTC: new agents run at `high` from now on, at `xhigh` only where the task needs it
+
+The owner, in the session here, about 18:10 UTC: “I would like you to also touch the orchestration for future agents. All of them are always xhigh. Is it because they are all difficult tasks? I think we should reduce the effort one level in most of them unless its really requires high effort. You job as orchestrator is to decide that”.
+
+`CLAUDE.md` on `claude/ride-everything` has the new lines (Dispatch): the coordinator stays at max and chooses each agent’s effort by its task. `high` is the usual one; `xhigh` for an open cause, a new design in the physics or the independent reading of physics code before it goes in; `medium` for small jobs described to the end. Agents that run already keep what they have. For the agents there you decide it by the same lines.
+
 ## 1 January 2027, 13:54 UTC: the owner’s game and `main` are 44c646445: the Snap answers at any speed, nine new films, no white lines and no dark streaks behind a hard turn
 
 - **`snapLine=always`** (the owner: “Yes, all of it”): on the straight line the Snap answers at any speed and from any stance (`src/physics/snapMove.ts`, class `LineSnap`, and a few lines in `AttachedRider.ts`; `docs/research/stability/top-turn/README.md`). `?without=always` is the one of 31 December.
