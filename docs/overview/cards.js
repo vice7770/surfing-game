@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-01T06:09:41+00:00',
+  updated: '2027-01-01T07:51:30+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -28,17 +28,17 @@ window.LINEUP = {
     { id: 'right-reading', area: 'Movement', state: 'now', agents: 2, title: 'The Snap from a straight line, and a balance that reads the board right',
       what: 'You said on 30 December that the low speed balance and stance is faulty. One measuring fault is known since 23 December: with the nose pointing up the wave, the balance reads the board as more tilted than it is.',
       now: 'The Snap from a straight line is in your game and in main since 14:13 UTC on 31 December, at your “just merge all to main”. On its film you said “this snap is the right direction”. In the first second after standing up the nose comes about 30 degrees round on Medium and 21 on Big; with the old Snap it was 7 and 6, with the stick alone 28 and 18. What the new Snap adds is a quick first half second. A short tap of the button threw the surfer off on Big: that is cured, a throw now lasts at least 0.4 seconds. To compare: ?without=line at the end of the address plays the old Snap, ?without=balance the old balance.',
-      next: 'The better rule is built and off in your game: while the board points to the beach, each push of the stick with Snap gives one throw, however late the button comes. In the last check it had also taken over the Snap out of a low turn, and there it turned more slowly than the one you have: fewer falls, but less of a Snap. So out of a low turn your Snap of today stays. That change is being built and ridden now. The price on the straight line stays: held for 0.6 seconds after a first turn, about four in ten surfers are down two seconds later. Then one question to you, with a short film.',
+      next: 'The better rule is built and off in your game: while the board points to the beach, each push of the stick with Snap gives one throw, however late the button comes. Out of a low turn your Snap of today stays. This morning 300 random hands rode it beside today’s Snap, on two waves, and found one more fault: with the button held on after a throw, the surfer threw a second Snap out of the turn just made, and about half of them fell. One half of that is mended and ridden, the other half is being mended now; then the same hands ride again. The price on the straight line stays: held for 0.6 seconds after a first turn, about four in ten surfers are down two seconds later. Then one question to you, with a short film.',
       crew: [
-        { does: 'Last rides of the better Snap rule', model: 'Opus 5.6', effort: 'xhigh' },
-        { does: 'Second independent look at its code', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Mends and rides the better Snap rule', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Second independent look at its code, with random hands', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'The top turn that the search found holds in the sea of the running game, on today’s code and balance: 49 of 52 tries come round whole and good, the nose 38 to 44 degrees up, close under the crest. It forgives a surfer who starts a few centimetres beside, and a button that comes up to five hundredths of a second early. It is one low turn on one wave so far, and the surfer still falls about half a second after the turn.',
-      next: 'At work again since 04:42 UTC on 1 January. What is known now: the turn at the top is decided in the low turn before it, and the speed is lost there, in the water the board pushes away while the stick is held on the flat water in front of the wave. Low turns made while the board is still on the slope arrive well in 19 of 31 tries, those made only on the flat in 7 of 86. Of 85 good arrivals the nine movements found so far turn 18, and faster ones more often: 6 of 16. Next: the fastest arrival a plain push of the stick can reach, and whether it is then turned.',
+      next: 'At work since 07:40 UTC on 1 January. What is known now: the turn at the top is decided in the low turn before it, and speed alone does not decide it. Of six arrivals picked by how steeply the board goes up the wave, one could be turned reliably, in 14 of 16 tries; a plain, fast low turn could too, in 15 of 16. A movement fits only its own low turn and those very close to it. What loses the turn first is the moment of the button, where five hundredths of a second are enough, then small changes of the wave. Next: a table of movements that grows from one low turn to its neighbours, tried at the end on waves nobody has searched.',
       crew: [
-        { does: 'Where the low turns lose their speed', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Grows a table of movements for the turn at the top', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'canyon-wave', area: 'Waves', state: 'next', agents: 0, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
@@ -47,7 +47,7 @@ window.LINEUP = {
     { id: 'more-films', area: 'Style', state: 'you', agents: 0, title: 'More films on the main screen',
       what: 'You asked on 29 December, about 21:33 UTC, for the nice new videos on the main screen, and for the older ones in the new light of dawn and sunset.',
       now: 'The films behind the menus show the game of 29 December: smooth suits, the pool’s old evening, turns before the new turning rule. Since 18:39 UTC on 31 December a helper makes all of them again with today’s game, the pool at sunset and dawn first.',
-      next: 'Eight films are drawn with today’s game and checked: deeper turns, rough suits, and in the pool the surfer rides twice as near to the tube. The sheet with the pictures of now beside the new ones and two of the films are in the chat. A ninth film stays out: thin white lines stand up behind the board in a hard turn. That is a fault of the game’s water and gets repaired first.',
+      next: 'Eight films are drawn with today’s game and checked: deeper turns, rough suits, and in the pool the surfer rides twice as near to the tube. The sheet with the pictures of now beside the new ones and two of the films are in the chat. A ninth film stayed out because thin white lines stood up behind the board in a hard turn. The cause is found: the smooth walls of the groove mirrored the midday sun all at once. That is repaired, goes in with the next version of your game, and the ninth film is being drawn again now.',
       need: 'Shall the eight new films go behind the menus? I recommend yes: they show today’s turns and today’s surfers. Answer “yes” or “no” in the chat; the pictures are there.' },
     { id: 'stance-names', area: 'Movement', state: 'next', agents: 0, title: 'Surf names for the stances',
       what: 'You asked on 29 December for the real surf names of the stances, and found Compress a bad name.',
