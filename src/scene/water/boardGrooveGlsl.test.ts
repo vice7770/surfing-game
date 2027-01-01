@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { type BufferGeometry, type Mesh, type MeshPhysicalMaterial, PerspectiveCamera, ShaderLib, Vector3, Vector4, type Material, type WebGLProgramParametersWithUniforms } from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { gameSearch } from '../../devTools';
 import { surfZoneConfigFor } from '../../game/PhysicalMode';
 import { physicalSettingsFor } from '../../game/SurfConditions';
 import { buildBoardShape } from '../../physics/boardShape';
@@ -876,6 +878,13 @@ describe('?grooveDark=once: the hollow behind the board is darkened once', () =>
 });
 
 describe('?grooveTrail=melts: the smooth water behind the board melts into the water beside it', () => {
+  it('is on in the page’s own list of switches, and `?without=streaks` leaves it out', () => {
+    const list = /name="breakline-switches"\s+content="([^"]*)"/.exec(readFileSync(new URL('../../../index.html', import.meta.url), 'utf8'))![1].trim().split(/\s+/).join('&');
+    expect(boardGrooveConfig('canyon', gameSearch('', list)).grooveTrail).toBe('melts');
+    expect(boardGrooveConfig('canyon', gameSearch('?without=streaks', list))).toMatchObject({ boardGroove: 'on', grooveDark: 'once' });
+    expect(boardGrooveConfig('canyon', gameSearch('?without=streaks', list)).grooveTrail).toBeUndefined();
+  });
+
   afterEach(() => { applyBoardGrooveConfig(undefined); setGrooveFoam(false); steepLook.on = false; });
   const melts = { grooveTrail: 'melts' as const };
 

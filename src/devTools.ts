@@ -29,6 +29,8 @@ export const PIECES: Readonly<Record<string, Readonly<Record<string, string | un
   // Dawn and sunset on the Wave Pool's practice waves, with the sun in view, the water in its light and white foam; without it the older plain evening.
   poolsky: { poolSky: undefined },
   green: { grooveAir: undefined, grooveRim: undefined, foamGlow: undefined, grooveDark: undefined },
+  // The smooth water behind a hard turn melts into the water beside it; without it, it ends in two dark bars.
+  streaks: { grooveTrail: undefined },
   haze: { air: undefined },
   foam: { foamLight: undefined },
   veil: { splashVeil: undefined },
