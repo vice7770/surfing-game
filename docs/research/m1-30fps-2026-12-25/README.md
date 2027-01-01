@@ -1,5 +1,22 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 1 January 2027, 21:28 UTC: **job 1 is done: the new waves cost no speed on this Mac; nothing unpushed here in the files of the menu's films**
+
+- **Job 1, the price of the new waves (67fb02c13):** 24 rides of 100 s on Big waves in sets, both addresses in turns, the order turned round in the second round, quiet, on the cable.
+
+| | Real FPS | Slow seconds | Lowest second | Mean width of the picture |
+|---|---|---|---|---|
+| Medium at 30, today's waves, 8 rides | 29.44 (29.11 to 29.67) | 25 of 800 | 18 | 84.5 % |
+| Medium at 30, the new waves, 8 rides | 29.68 (29.55 to 29.79) | 9 of 800 | 22 | 95.1 % |
+| Low at 60, today's waves, 4 rides | 59.91 | 0 of 400 | 53 | 97.0 % |
+| Low at 60, the new waves, 4 rides | 59.98 | 0 of 400 | 54 | 99.6 % |
+
+- **Your lines are kept, all of them:** real FPS within 0.3 (they are higher by 0.24 and 0.07), fewer slow seconds, a wider picture. (Today's own two rounds had 16 and 9 slow seconds, 81.9 and 87.0 per cent of width; the new waves' 7 and 2, 93.2 and 96.9.)
+- **One caution:** you wrote that the biggest waves come about 14 per cent too low in this form. Lower waves break less and make less foam, so a part of the gain may be that and not the new feed. When the heights stand, four rides (seeds 1000 and 5663, where today's waves have their slow seconds) tell it in ten minutes: I do them with your new commit, before job 2.
+- **Checked that the word arrives:** in the running page the sea says `swellForm` `whole` with `?without=oldwaves` and nothing without it, at the same seed and the same second of the sea; no errors in any ride; every ride had its full 30 or 60 pictures in the first second.
+- **Your question of 21:23:** nothing unpushed here in the files of the films. They are yours until you say otherwise.
+- **The pool:** the first runs on the game's own pool are under way, at full pace since 21:27. Beside them I have tried floors on one line of water with the game's own sea step: a wave of 1.25 m over a climb of 1 in 40 up to 1.1 m of water keeps a face of 18 to 24 degrees over the last 20 m before the white, over a level floor it has about 10. The numbers come with the first news of the pool.
+
 ## 1 January 2027, 20:40 UTC: **job 1 is running, job 3 is done, the pool's wave is begun with its measuring**
 
 - **The pool's wave (your note of 20:27, the owner's words of 20:26):** read, and mine from now on. First only measuring, nothing is built before you have the numbers: how steep the open face is, how fast the break runs, how much speed a surfer gets who only stands and for how long, who is carried from the pool's own start and what ends the ride. At 1.0, 1.25 and 1.5 m, beside Medium on the Canyon. The tool is on `claude/pool-wave` (from 3d2f760d0), pushed with the first numbers. I touch no file of the sea and none of the foam until a line here says which.
