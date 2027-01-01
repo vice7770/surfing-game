@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-01T16:04:42+00:00',
+  updated: '2027-01-01T17:17:42+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -28,9 +28,17 @@ window.LINEUP = {
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'The best top turn so far is on film, in the chat since 11:12 UTC on 1 January: on a Big wave the nose comes 49 degrees up close to the lip, and a third of a second later the board points 45 degrees down again, as steep and quick as the turns in your videos. A computer plays it, and the surfer loses the board right after. What decides is how the surfer arrives at the steep wall: the nose 18 to 30 degrees below the line of the crest, turning up, and the body upright again. With a hand that keeps some stick the surfer arrives leaned over, and the turn came round in 18 of 960 rides. With a plain hand (push fully, hold 1.4 seconds, let go) the surfer is upright, and it was 40 of 960. Both count only for a surfer who stands up at the reef: from the place where the game puts you, the wall is not there yet in the first low turn.',
-      next: 'One movement is now trained for the right arrivals alone: half of them upright, half leaned over, to see whether the lean is a limit of the body or only a habit of the movements found so far. The line is set beforehand: after the first round 45 of 100 upright tries on fresh starts must come round, or it stops. If it passes, you get a link to try it, with the start at the reef.',
+      next: 'One body bred on right arrivals did not learn: 13 of 100 upright tries came round, no better than before, so it stopped at its line. Now the helper looks at 24 good upright arrivals one by one: is there a movement that brings each of them round at all, and does it still work when hand and wave miss a little? By that answer it chooses what runs through the night: a collection of movements the game picks from, or a surfer who learns by practice to react during the turn. In the morning the line is 45 of 100 tries on waves it has never met.',
       crew: [
-        { does: 'Trains one movement for the turn at the top on right arrivals', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Looks for the movement of each good arrival, then a long run through the night', model: 'Opus 5.6', effort: 'xhigh' },
+      ] },
+    { id: 'reef-start', area: 'Movement', state: 'now', agents: 1,
+      title: 'A start at the reef, to try top turns',
+      what: 'From the place where your game puts the surfer, the steep wall comes only 9 to 13 seconds after you stand up. A second place to start, at the reef, would bring it after 2 to 4 seconds. It is a trial you open with a link, and your usual start stays as it is until you choose.',
+      now: 'Started at 17:17 UTC on 1 January. The helper counts places at the reef with your game as it is now, waves in sets included: how many waves the surfer catches there, when the wall comes, and how many fall.',
+      next: 'The best place is built as a trial that is off at first. Then you get the link, with pictures of what it looks like to wait there and how often test surfers fell.',
+      crew: [
+        { does: 'Finds and builds a trial start at the reef', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'canyon-wave', area: 'Waves', state: 'next', agents: 0, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
