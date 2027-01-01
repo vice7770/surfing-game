@@ -91,6 +91,12 @@ export function withExtra(address: string, extra: string): string {
   return `?${[...out].map(([key, value]) => `${key}=${value}`).join('&')}`;
 }
 
+/**
+ * The list without the sets (`seaSets`). They only say which waves come and when, not how one is: with them the quick time map met 5 waves in place of 11, and one
+ * climb to the highest nose in place of 18. A count of moves is compared with older ones on the same waves, so it rides its seas as they were before the sets.
+ */
+export const withoutSets = (address: string): string => (switchesOf(address).has('seaSets') ? withExtra(address, '&seaSets=') : address);
+
 /** The address in `file`, with `extra` on top. */
 export const readAddress = (file: string, extra: string): string => withExtra(readFileSync(file, 'utf8'), extra);
 
