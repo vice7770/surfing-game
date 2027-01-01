@@ -35,10 +35,10 @@ export const WHOLE = {
    */
   high: [1.2, 1.9], least: 0.82,
   /**
-   * For the sizes of `WHOLE_SHAPES`, measured on the strip: how much higher than a wave alone one must be told to come as high among its neighbours, and how many seconds before the
-   * linear sea's its crest is told at the surfer, to be there when today's is.
+   * For the sizes of `WHOLE_SHAPES`, measured on the strip: how much higher than a wave alone one must be told to come as high among its neighbours (at 0.6 of the day's height and
+   * at the whole of it), and how many seconds before the linear sea's its crest is told at the surfer, to be there when today's is.
    */
-  more: [1.2, 1.04, 1.1], ahead: [1, 1, 2],
+  more: [[1.06, 1.22], [1.04, 1.04], [1.1, 1.1]], ahead: [1, 1, 2],
   /** What a wave carries in runs out again on the way to its neighbours on either side, at most over so many times the time between two waves of a set. */
   widest: 1.6,
   /** A sea without a cycle of its own is told for so long and then comes again, s. */
@@ -217,7 +217,8 @@ export function wholeSeaOf(
   sea: SeaState, depthAt: (z: number) => number, referenceZ: number, zone: number, place: { x: number; z: number }, peakPeriod: number, day: number, inSets: boolean,
 ): WholeSea {
   const parts = seaAtPlace(sea, depthAt, referenceZ, place), cycle = inSets ? setsCycle(peakPeriod, sea.components.length) : WHOLE.round, pace = SEA_SETS.pace * peakPeriod;
-  const { from, part } = between(day), of = (list: readonly number[]) => list[from] + (list[from + 1] - list[from]) * part, more = of(WHOLE.more), ahead = of(WHOLE.ahead);
+  const { from, part } = between(day), of = (list: readonly number[]) => list[from] + (list[from + 1] - list[from]) * part, ahead = of(WHOLE.ahead);
+  const more = (height: number) => { const [low, high] = [0, 1].map((k) => of(WHOLE.more.map((m) => m[k]))); return low + (high - low) * Math.min(1, Math.max(0, (height / day - 0.6) / 0.4)); };
   const all: { crest: number; height: number }[] = [];
   for (const wave of linearWaves(parts.omega, parts.amplitude, parts.phase, 0, cycle + 2 * peakPeriod)) {
     const last = all.at(-1);
@@ -226,7 +227,7 @@ export function wholeSeaOf(
   }
   // One round of the cycle: the first wave comes again at its end.
   const round = all.filter((w) => w.crest < all[0].crest + cycle - 0.5 * WHOLE.apart * peakPeriod), heights = round.map((w) => w.height * shareOf(w.height / day)), gap = (i: number) => (round[(i + 1) % round.length].crest - round[i].crest + cycle) % cycle;
-  const shapes = heights.map((height, i) => shapeOf(more * height, day, pace, [gap((i + round.length - 1) % round.length), gap(i)]));
+  const shapes = heights.map((height, i) => shapeOf(more(height) * height, day, pace, [gap((i + round.length - 1) % round.length), gap(i)]));
   const waves = round.map(({ crest }, i): WholeWave => ({ at: crest - ahead - shapes[i].way, way: shapes[i].way, height: heights[i], speed: shapes[i].speed }));
   return new WholeSea(waves, shapes, cycle, referenceZ, sea.depth, zone);
 }
