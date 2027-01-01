@@ -287,7 +287,7 @@ export class LineSnap extends SnapMove {
     if (this.throws !== 0) this.shows = this.throws;
     else if (down <= 0 || steer * this.shows <= STICK_HOME) this.shows = 0;
     if (this.throws === 0 && (this.shows === 0 || this.over !== this.shows)) this.told = 0;
-    else this.told = this.told === 0 ? out : Math.max(out, Math.min(out / this.far, this.told + dt / line.out));
+    else this.told = this.told === 0 ? out : Math.max(out, Math.min(1, out / this.far, this.told + dt / line.out));
     // The Snap for everywhere else: it hears no press of the line on the line, and off it throws one with the stick out to the other side than that turn; until then such a press is no button at all, nor is one that has thrown, without the legs or the speed for another.
     super.step(dt, free && (on ? !this.theirs : this.gave && !(fast && this.from >= line.bent)) ? 0 : down, steer, lean, able, on ? up : this.turn || up);
     if (this.own && this.side === 0) { this.held = 0; this.climb = Infinity; }

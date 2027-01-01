@@ -193,6 +193,18 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
     for (let i = 0; i < 30; i += 1) now(eased, 1, 0.75, 20);
     for (const [stick, heard] of [[0.66, 0.88], [0.61, 0.61 / 0.75], [0.59, 0.59], [0.75, 0.75]]) { now(eased, 1, stick, 20); expect(eased.hears(stick), `${stick}`).toBeCloseTo(heard, 6); }
   });
+  it('a stick eased and pushed again within the throw is never heard as more than all the way', () => {
+    for (const side of [-1, 1]) for (const first of [0.5, 0.7, 0.9, 1]) for (const least of [0.78, 0.5, 0.3]) for (const again of [0.6, 0.8, 1]) {
+      const move = new LineSnap(), name = `${side}, ${first}, ${least}, ${again}`;
+      now(move, 1, side * first, 0);
+      for (const [stick, steps] of [[first, 3], [first * least, 2], [again, 30]]) for (let i = 0; i < steps; i += 1) {
+        now(move, 1, side * stick, 20 * side);
+        const heard = side * move.hears(side * stick);
+        expect(heard, name).toBeLessThanOrEqual(1);
+        expect(heard, name).toBeGreaterThanOrEqual(stick);
+      }
+    }
+  });
   it('the drawing is told of the Snap for as long as button and stick are held, and through the whole throw of a tap', () => {
     const shown = (button: number, stick: number): number => {
       const move = new LineSnap(); let on = 0;
