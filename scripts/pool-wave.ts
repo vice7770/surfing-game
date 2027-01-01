@@ -25,6 +25,8 @@ import { forkOf } from './rider-copy';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 const STEP = 1 / 60;
+/** A bench pool's water is stepped once in so many of the surfers' steps (`SEA`), who feel it between two of its own as it was on the way there (`setSampleTime`); the game's own seas are stepped as the game does. */
+const SEA = process.env.BENCH ? Number(process.env.SEA ?? 2) : 1;
 
 /** The sea of an address at one of the game's two places, as the game builds it, stepped on the processor. */
 export function seaOf(address: string, spot: 'pool' | 'canyon', swell: SwellSize, seed: number, over: object = {}): SurfZoneConfig & Record<string, unknown> {
@@ -53,7 +55,7 @@ function build(): { sim: SurfZoneSimulation; config: SurfZoneConfig & Record<str
 /** MODE=face: SECONDS of sea, each wave followed. */
 export function face(): void {
   const sea = build(), SECONDS = Number(process.env.SECONDS ?? 120), watch = watcher(sea), first = sea.sim.solver.time;
-  while (sea.sim.solver.time - first < SECONDS) { sea.sim.step(STEP); watch.step(); }
+  while (sea.sim.solver.time - first < SECONDS) { sea.sim.step(SEA * STEP); watch.step(); }
   watch.write(process.env.OUT!);
 }
 
@@ -63,7 +65,7 @@ function watcher({ sim, config, water, spot: SPOT, swell: SWELL, spin }: ReturnT
   const start = { x: focus.x + rideLineupAlong(config), z: focus.z - rideLineupOffset(config) };
   // The way the wave breaks along: +x on the pool's ridden arm, −x on the Canyon.
   const way = SPOT === 'pool' ? 1 : -1, DX = 2, from = SPOT === 'pool' ? 0 : start.x + 30, N = SPOT === 'pool' ? 57 : 90, xs = Array.from({ length: N }, (_, i) => from + way * i * DX);
-  const AHEAD = [0, 2, 4, 6, 8, 10, 14, 18], SECTIONS = [2, 6, 10, 18], EVERY = 6, begin = start.z - 25, end = SPOT === 'pool' ? -6 : -25;
+  const AHEAD = [0, 2, 4, 6, 8, 10, 14, 18], SECTIONS = [2, 6, 10, 18], EVERY = 6 / SEA, begin = start.z - 25, end = SPOT === 'pool' ? -6 : -25;
   interface Wave { n: number; born: number; z: Float64Array; speed: Float64Array; gone: Uint8Array; broke: Float64Array; rows: number[][]; sections: number[][]; lines: number[][] }
   const waves: Wave[] = [], done: Wave[] = [], eta = (x: number, z: number): number => s.sampleCentered(s.h, x, z) + s.sampleCentered(s.bed, x, z) - s.restLevel;
   const first = s.time, before = new Float64Array(N).fill(Number.NaN);
@@ -81,7 +83,7 @@ function watcher({ sim, config, water, spot: SPOT, swell: SWELL, spin }: ReturnT
   const step = (): void => {
     tick += 1;
     if (tick % EVERY) return;
-    const t = s.time, dt = EVERY * STEP;
+    const t = s.time, dt = EVERY * SEA * STEP;
     heightsAt.push([t, ...posts.map((p) => eta(p.x, p.z))]);
     // A new wave: a crest in the start's column passes `begin`.
     const here = eta(start.x, begin), a = eta(start.x, begin - 1), b = eta(start.x, begin + 1);
@@ -213,7 +215,9 @@ function hold(): void {
 function ride(): void {
   const E = process.env, began = Date.now(), sea = build(), { sim, config, water: physical, spot: SPOT, swell: SWELL } = sea, HOLD = Number(E.HOLD ?? 25), WHEN = (E.WHEN ?? '0-60').split(',').map((w) => w.split('-').map(Number)), SECONDS = Math.max(...WHEN.map((w) => w[1]));
   const surfer = surferOf(config), later = config.cueLater === 'on', watch = E.FACE ? watcher(sea) : undefined, way = SPOT === 'pool' ? 1 : -1, names = (E.HANDS ?? 'stand,own,line-40,line-50,line-60,trim,low-trim').split(',');
-  const water: SurfWater = { sampleAt: (x, y, z, o) => physical.sampleAt(x, y, z, o), surfaceAt: (x, z) => physical.surfaceAt(x, z), addReaction: () => {}, setSampleTime: (offset: number) => physical.setSampleTime(offset) };
+  const water: SurfWater = { sampleAt: (x, y, z, o) => physical.sampleAt(x, y, z, o), surfaceAt: (x, z) => physical.surfaceAt(x, z), addReaction: () => {}, setSampleTime: (offset: number) => physical.setSampleTime(offset + behind) };
+  /** The surfers' step within the water's (`SEA`), and how far behind the water's time it ends, s (≤ 0). */
+  let part = 0, behind = 0;
   const focus = sim.breakPoint(), startX = focus.x + rideLineupAlong(config), startZ = focus.z - rideLineupOffset(config), direction = (config.directionDegrees * Math.PI) / 180, sample = createWaterSample();
   const ALONG = (E.ALONG ?? '0').split(',').map(Number), LATE = (E.LATE ?? '0').split(',').map(Number), probeZ = startZ - 36, first = sim.solver.time;
   interface Swimmer { session: RideSession; gauge: WaveFrameGauge; along: number; sprinting: boolean; seen: boolean; cue?: number; left: number[]; out: boolean; why?: string }
@@ -224,8 +228,9 @@ function ride(): void {
   let count = 0, last = -1e9;
   const noseOf = (s: RideSession): number => { const q = s.board.orientation; return way * Math.atan2(2 * (q.x * q.z + q.w * q.y), 1 - 2 * (q.x * q.x + q.y * q.y)) * DEG; };
   while (sim.solver.time - first < SECONDS || waves.length || rides.length) {
-    sim.step(STEP); watch?.step();
-    const now = sim.solver.time;
+    if (part === 0) { sim.step(SEA * STEP); watch?.step(); }
+    part = (part + 1) % SEA; behind = part === 0 ? 0 : (part - SEA) * STEP; water.setSampleTime!(0);
+    const now = sim.solver.time + behind;
     history.push(water.surfaceAt(startX, probeZ)); if (history.length > span) history.shift();
     const n = history.length;
     if (now - first < SECONDS && n >= 3 && history[n - 2] > history[n - 3] && history[n - 2] >= history[n - 1] && history[n - 2] - Math.min(...history) >= 0.3 * config.significantHeight && now - last > 0.4 * config.peakPeriod) {

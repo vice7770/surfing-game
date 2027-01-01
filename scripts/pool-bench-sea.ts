@@ -21,6 +21,8 @@ export interface BenchPool {
   inside?: number; quiet?: number;
   /** The machine's zone; the onset; whether the break waits for the line. */
   zone?: number; onset?: number; held?: boolean;
+  /** Only the half toward +x of a pool with two arms, a wall on its axis being its mirror (true unless given false). */
+  mirror?: boolean;
   /** Where the surfer waits: so far along from the tip and so far out from the line there. */
   startX?: number; startOut?: number;
   sharp?: boolean;
@@ -33,7 +35,7 @@ export function benchSea(p: BenchPool): BenchSea {
   // The profile seaward of the line: [metres out, depth], from the line outward.
   const out: [number, number][] = [[0, last]];
   for (let i = climbs.length - 1; i >= 0; i -= 1) { const from = i ? climbs[i - 1][1] : D; out.push([out[out.length - 1][0] + (from - climbs[i][1]) * climbs[i][0], from]); }
-  const climb = out[out.length - 1][0], innerZ = -(lagoon * beach) - (p.inside ?? 20) - top, tipZ = innerZ - (p.reach - p.half) * slope, half = p.reach + 24;
+  const climb = out[out.length - 1][0], innerZ = -(lagoon * beach) - (p.inside ?? 20) - top, tipZ = innerZ - (p.reach - p.half) * slope, half = p.reach + 24, mirror = arms === 2 && p.mirror !== false;
   // The line, its corner at the tip rounded over a few metres.
   const lineZ = (x: number): number => { const u = Math.max(0, (arms === 2 ? Math.abs(x) : x) - p.half); return tipZ + slope * (Math.hypot(u, 4) - 4); };
   const profile = (ahead: number): number => {
@@ -46,7 +48,7 @@ export function benchSea(p: BenchPool): BenchSea {
     return Math.min(past > 0 ? deep : reef, -z / beach);
   };
   const edge = Math.floor(tipZ - climb - (p.quiet ?? 6)), zone = p.zone ?? 50, far = edge - zone, shore = 14;
-  const solver = new BoussinesqSolver({ nx: Math.round(2 * half), xMin: -half, dx: 1, xBoundary: 'periodic', zEdges: Float64Array.from({ length: shore - far + 1 }, (_, i) => far + i) }, depthAt,
+  const solver = new BoussinesqSolver({ ...(mirror ? { nx: Math.round(half), xMin: 0 } : { nx: Math.round(2 * half), xMin: -half, xBoundary: 'periodic' as const }), dx: 1, zEdges: Float64Array.from({ length: shore - far + 1 }, (_, i) => far + i) }, depthAt,
     { ...(p.sharp === false ? {} : { sharpCrests: true }), breaking: { onset: p.onset ?? 0.32, onsetAt: () => p.onset ?? 0.32, joinAt: () => 0 } });
   // The lasting form on this depth; what a wave carries in runs out again evenly until the next.
   let form = solitaryShape(p.H, D), rest = 0, back = 0;
