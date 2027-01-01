@@ -1,6 +1,7 @@
-# plansalways.py <m1|m2|b1|b2> [keys|mid|fade|late]: the hands of "The Snap that always answers", for Medium 1/4, Medium 2/6, Big 1/5 and Big 2/6 (which first turns come back to the beach differs from wave to wave).
+# plansalways.py <m1|m2|b1|b2> [keys|mid|fade|late|turns|back|swing]: the hands of "The Snap that always answers", for Medium 1/4, Medium 2/6, Big 1/5 and Big 2/6 (which first turns come back to the beach differs from wave to wave).
 # Straight at the beach, right after the stand and after a first turn, from each stance; there the stick to either side for 0.25, 0.6 or 1.1 s, alone and with the button; also with a hand that rides on (0.3 s after the stick is let go half a stick the other way for 0.5 s), and right after the stand with a sharp tap of the button
 # keys: an arrow key and the Snap key as the page sends them beside the full stick, from Low, Crouch and the owner's rhythm; mid: from Mid, and the ways tried there; fade: from Mid later on, Big inside the fade and Medium about the speed `throw` asks for; late: the button 0.1 to 0.8 s after the stick, and tapped twice
+# turns: out of a low turn from the straight run (A the button once its stick is home, B with the stick that goes over or up to 0.3 s after it, C held from before, 0C without it, D the same with the stick eased and pushed again, F 0.4 to 0.8 s after the turn); back: stick and button 0.06 to 0.9 s after the turn back down; swing: left, right, left, the button held, pressed anew for each, or not at all
 import json, sys
 FIRST = {'m1': [f'{s} {w} 0.75 to -60 back 0.5 straight {d}' for s in ('Low', 'Crouch', 'Mid') for d in (0.3, 1, 2) for w in ('early', 'up')],
          'm2': [f'{s} {w} to -60 back 0.5 straight {d}' for s in ('Low', 'Crouch', 'Mid') for d in (0.3, 1, 2) for w in ('early 0.75', 'up 0.75' if s == 'Mid' else 'early 1')],
@@ -14,6 +15,33 @@ def trunk(name):
         {'stick': 0, 'until': {'beach': round(float(d) - 0.2, 3), 'most': 4}}, {'until': {'t': 0.1}}, {}], trims=True, ends=99)
 def straight(name, since, **legs): return dict(name=name, steps=[{**legs, 'until': {'since': since}}, {'until': {'t': 0.1}}], trims=bool(legs), ends=99)
 SEA, KIND = sys.argv[1], (sys.argv + ['count'])[2]
+if KIND in ('turns', 'back', 'swing'):
+    P, out = [], 0.1
+    for s in ('Low', 'Crouch', 'Mid'):
+        legs = {LEGS[s]: [1, 0.1, 0.1]} if s in LEGS else {}; hand = lambda name, *steps: P.append(dict(name=name, steps=list(steps), ends=6)); home = {'stick': 0, 'snap': 0}; go = lambda side, t, over=out, **more: {'stick': [side, 0, over], **more, 'until': {'t': t}}
+        if KIND == 'turns':
+            for t in (0.4, 0.7, 1.0):
+                for d in (0.1, 0.25): hand(f'A {s} turn {t} press +{d}', {**legs, 'until': {'t': 0.6}}, go(1, t), go(0, round(d + 0.2, 2), snap=[1, d, 0.1]), go(-1, 0.6), home)
+                for d in (0, 0.15, 0.3): hand(f'B {s} turn {t} press +{d}', {**legs, 'until': {'t': 0.6}}, go(1, t), go(-1, 0.8, 0.15, snap=[1, d, 0.1]), home)
+            for t in (0.7, 1.0, 1.4, 1.8):
+                for held in (True, False): hand(('C' if held else '0C') + f' {s} turn {t}', {**legs, 'until': {'t': 0.5}}, {**({'snap': [1, 0, 0.1]} if held else {}), 'until': {'t': 0.2}}, go(1, t), go(-1, 0.7, 0.15), home if held else {'stick': 0})
+            for t in (0.4, 0.7):
+                for d in (0.4, 0.5, 0.65, 0.8): hand(f'F {s} turn {t} press +{d}', {**legs, 'until': {'t': 0.6}}, go(1, t), go(0, d), {'snap': [1, 0, 0.1], 'stick': [-1, 0.1, 0.1], 'until': {'t': 0.8}}, home)
+            for t, ease in [(t, e) for t in (0.4, 0.6, 0.9) for e in (0.45, 0.3)] if s == 'Mid' else (): hand(f'D {s} turn {t} ease {ease}', {'until': {'t': 0.5}}, {'snap': [1, 0, 0.1], 'until': {'t': 0.2}}, go(1, t, r2=[1, 0, 0.1]), go(ease, 0.2, 0.05), go(1, 0.6, 0.05), home)
+        elif KIND == 'swing':
+            for side in (1, -1):
+                for t in (0.5, 0.6, 0.7, 0.8):
+                    way = [(side * z, out if i == 0 else 0.15) for i, z in enumerate((1, -1, 1))]; name = f'H {s} side {side:+d} each {t}'
+                    hand(name + ' held', {**legs, 'until': {'t': 0.5}}, {'snap': [1, 0, 0.1], 'until': {'t': 0.2}}, *[go(z, t, o) for z, o in way], home)
+                    hand(name + ' anew', {**legs, 'until': {'t': 0.7}}, *[q for z, o in way for q in (go(z, round(t - 0.12, 2), o, snap=[1, 0, 0.1]), {'snap': [0, 0, 0.05], 'until': {'t': 0.12}})], home)
+                    hand(name + ' alone', {**legs, 'until': {'t': 0.7}}, *[go(z, t, o) for z, o in way], {'stick': 0})
+    big = SEA[0] == 'b'
+    for name in [f"{s} early {1 if big and s == 'Mid' else 0.75} to -60 back {0.75 if big else 0.5} straight 0.3" for s in ('Low', 'Crouch', 'Mid')] if KIND == 'back' else ():
+        P.append(trunk(name))
+        for side in (1, -1):
+            for i in range(1, 16): P.append(dict(name=f'{name} | side {side:+d} | after {round(0.06 * i, 2)}', **{'from': {'of': name, 'step': 3}}, steps=[{'stick': 0, 'until': {'t': round(0.06 * i, 2)}}, {'stick': [side, 0, 0.1], 'snap': [1, 0, 0.03], 'until': {'t': 1.0}}, {'stick': 0, 'snap': 0}], ends=99))
+    print(json.dumps(P))
+    sys.exit()
 if KIND != 'count':
     turns = {'m1': ['Low early 0.75 to -60 back 0.5 straight 1', 'Crouch early 0.75 to -60 back 0.5 straight 1'], 'b1': FIRST['b1'], 'b2': [f'{s} early {t} back 0.75 straight 1' for s in ('Low', 'Crouch') for t in ('0.75 to -60', '1 to -52')]}; turns['m2'] = turns['m1']
     mids = {'m1': ['Mid early 0.75 to -60 back 0.5 straight 1', 'Mid up 0.75 to -60 back 0.5 straight 0.3'], 'b1': [], 'b2': ['Mid early 1 to -60 back 0.75 straight 1', 'Mid early 0.75 to -60 back 0.5 straight 0.3']}; mids['m2'] = mids['m1']
