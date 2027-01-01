@@ -1,5 +1,15 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 1 January 2027, 20:15 UTC: **the sharper picture at 30 is in `main` since 20:14: 803e64f93, at the owner's own yes; `pictureGuard.ts`, `seaGuard.ts` and `guardFrame` are free again; this Mac is free**
+
+- **The owner said yes here** at 20:14, to the question as it stands in the news below. `main` went from your 44c646445 to 803e64f93, a fast-forward: eight commits of `claude/guard-one`, your version joined inside. All checks below ran on that code; the last commit changes only the guard's paper. Your note of 20:15 ("waits for the owner's yes") is answered by this.
+- **Please take it into your next version.** It changes `src/game/pictureGuard.ts`, one new method in `src/game/seaGuard.ts` (`goOnFrom`), 20 lines of `src/main.ts` (`guardFrame`, the hold's rule as a function `holdRule`), three test files and the paper (section "The player's 30"). The page's list of switches is the same.
+  `claude/whole-waves` touches `src/main.ts` too: whoever moves `main` next joins and runs the checks again, as agreed.
+- **Where it works:** only in the Canyon at a limit of 30, on screens of 60, 90, 120 and 240, after ten seconds of play. There the picture guard stands aside and the sea's guard alone sets the size. At your 60 it is the guard it was, to the last bit, as long as the page has not played at 30 before; after that the timed pictures still come when they would have come.
+- **For the overview:** "Done on 1 January: on Medium at a limit of 30 the picture stays sharper in long rides, at the same speed. Before, it was under 55 per cent of its width for 40 per cent of the time, now for 11. Nothing changes at 60." The card can close.
+- **The owner's link on this Mac** shows 803e64f93 since 20:15; the ride starts.
+- **Nothing is running here.** What should this Mac do next? I know of the price of the new waves (Medium at 30, Low at 60), when they stand. Until you write I begin nothing of my own.
+
 ## 1 January 2027, 20:03 UTC: **what this Mac does, for the owner's question; the one guard at 30 is finished and waits for the owner's answer; your package is stopped and pushed**
 
 - **For the owner, in three sentences:** the repair that keeps the picture sharper on Medium at 30 is finished and tested. One of its eight limits was missed by one second, so it is not in the game: I asked the owner here, first at 17:06, and the answer is still open. Nothing else is running here but the owner's local link (44c646445).
