@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-01T23:47:11+00:00',
+  updated: '2027-01-01T23:48:27+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -25,13 +25,10 @@ window.LINEUP = {
       what: 'In the clip you sent at 16:09 UTC on 30 December a surfer turns at the top of a small wave, almost stops on the white water, drops back down the wave and rides on.',
       now: 'Your message of 16:09 UTC, 30 December, with a clip: at the top the board nearly stops, and the surfer still turns down the wave and rides on. Tested, and the answer is mostly good. Put where the surfer in your clip sits, 55 to 75 per cent of the way up the foam and moving with the wave, ours comes down and gets fast again in 26 of 37 tries. Above 80 per cent nobody comes down, not even a body that can’t fall. What fails is getting there on their feet. Two repairs were tried, hips that react sooner and leaning much further forward: neither helps, both are dropped.',
       next: 'The card “The Canyon wave bends the wrong way after the catch”: at the reef the wave stands up too fast and knocks the surfer over before the slow moment comes. If that gets better, the slow turn is ridden again from the start of the wave, and you see a film.' },
-    { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
+    { id: 'steep-turn', area: 'Movement', state: 'now', agents: 0, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'The best top turn so far is on film, in the chat since 11:12 UTC on 1 January: on a Big wave the nose comes 49 degrees up close to the lip, and a third of a second later the board points 45 degrees down again, as steep and quick as the turns in your videos. A computer plays it, and the surfer loses the board right after. What decides is how the surfer arrives at the steep wall: the nose 18 to 30 degrees below the line of the crest, turning up, and the body upright again. With a hand that keeps some stick the surfer arrives leaned over, and the turn came round in 18 of 960 rides. With a plain hand (push fully, hold 1.4 seconds, let go) the surfer is upright, and it was 40 of 960. Both count only for a surfer who stands up at the reef: from the place where the game puts you, the wall is not there yet in the first low turn.',
-      next: 'The search of 1 January is done: for 24 of 32 good arrivals at the steep wall there is a movement that gives a real top turn, when nothing goes wrong. With the small misses of real play it still comes round in 31 of 100 tries for an upright surfer and 17 of 100 for one who leans. So a surfer learns by practice to react during the turn. That stops tonight after two hours with an answer whether practice helps at all, because the steep wall itself is being rebuilt for the straight line at the reef. If it helps, the practice starts again on the new wall.',
-      crew: [
-        { does: 'Looks for the movement of each good arrival, then a long run through the night', model: 'Opus 5.6', effort: 'xhigh' },
-      ] },
+      next: 'Practice did not help (1 January, 23:46 UTC): a surfer who learned by practice turned 28 of 156 times, the one it began from 29. Out of sixteen movements one works for 46 of 100 good arrivals, but nobody can tell at the moment of the button which one. So this waits until the wall with the straight line at the reef stands, because every turn has to be found again there. Then first these sixteen movements, before any new practice.' },
     { id: 'reef-start', area: 'Movement', state: 'next', agents: 0,
       title: 'A start at the reef, to try top turns',
       what: 'From the place where your game puts the surfer, the steep wall comes only 9 to 13 seconds after you stand up. A second place to start, at the reef, would bring it after 2 to 4 seconds. It is a trial you open with a link, and your usual start stays as it is until you choose.',
