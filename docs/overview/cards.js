@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-01T13:56:21+00:00',
+  updated: '2027-01-01T16:04:42+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -27,10 +27,10 @@ window.LINEUP = {
       next: 'The card “The Canyon wave bends the wrong way after the catch”: at the reef the wave stands up too fast and knocks the surfer over before the slow moment comes. If that gets better, the slow turn is ridden again from the start of the wave, and you see a film.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'The best top turn so far is on film, in the chat since 11:12 UTC on 1 January: on a Big wave the nose comes 49 degrees up close to the lip, and a third of a second later the board points 45 degrees down again. That is as steep and quick as the turns in your videos. A computer plays it, 4 of 7 starts came round, and the surfer loses the board right after. A table of ready movements is dropped: 4 of 40 low turns got one. What decides is how the surfer arrives at the steep wall. Arrived right, a movement borrowed from another wave gave a real top turn in 117 of 640 tries; arrived wrong, in 1 of 640.',
-      next: 'Only 3 in 100 low turns at random arrive right today. The helper tries hands that do better. On the four waves it practises on, a hand that picks the moment and the length of the low turn at the start, by how the wave stands, arrives right in 29 of 100 tries, with a player’s late eyes and small errors. Watching the wave and correcting on the way is worse, 9 to 18. Next: the same on two fresh waves. Lines are set beforehand: 40 of 100 starts arrive right, and later, with one movement trained for these arrivals alone, 45 of 100 tries come round.',
+      now: 'The best top turn so far is on film, in the chat since 11:12 UTC on 1 January: on a Big wave the nose comes 49 degrees up close to the lip, and a third of a second later the board points 45 degrees down again, as steep and quick as the turns in your videos. A computer plays it, and the surfer loses the board right after. What decides is how the surfer arrives at the steep wall: the nose 18 to 30 degrees below the line of the crest, turning up, and the body upright again. With a hand that keeps some stick the surfer arrives leaned over, and the turn came round in 18 of 960 rides. With a plain hand (push fully, hold 1.4 seconds, let go) the surfer is upright, and it was 40 of 960. Both count only for a surfer who stands up at the reef: from the place where the game puts you, the wall is not there yet in the first low turn.',
+      next: 'One movement is now trained for the right arrivals alone: half of them upright, half leaned over, to see whether the lean is a limit of the body or only a habit of the movements found so far. The line is set beforehand: after the first round 45 of 100 upright tries on fresh starts must come round, or it stops. If it passes, you get a link to try it, with the start at the reef.',
       crew: [
-        { does: 'Tries a hand that watches the wave before the turn at the top', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Trains one movement for the turn at the top on right arrivals', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'canyon-wave', area: 'Waves', state: 'next', agents: 0, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
