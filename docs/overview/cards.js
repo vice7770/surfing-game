@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-01T05:57:25+00:00',
+  updated: '2027-01-01T05:57:42+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -44,7 +44,7 @@ window.LINEUP = {
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
       now: 'In your game since 18:00 on 26 December, at your yes: a part of the Canyon’s reef makes the wave stand up as a steep wall. The white beside the wall flickered, because the shape of the wall reached only every second picture. That is repaired in your game and in the main version since 22:14: the white stands still and is thicker, as in the films you said yes to.',
       next: 'How fast the water climbs inside high walls can still be corrected; I ask you when those rides are back. One small fault is noted for after 29 December: on a wave without the steep wall the falling lip can show as a pale plate with a hard edge. The tube on the reef has a card of its own.' },
-    { id: 'more-films', area: 'Style', state: 'now', agents: 0, title: 'More films on the main screen',
+    { id: 'more-films', area: 'Style', state: 'you', agents: 0, title: 'More films on the main screen',
       what: 'You asked on 29 December, about 21:33 UTC, for the nice new videos on the main screen, and for the older ones in the new light of dawn and sunset.',
       now: 'The films behind the menus show the game of 29 December: smooth suits, the pool’s old evening, turns before the new turning rule. Since 18:39 UTC on 31 December a helper makes all of them again with today’s game, the pool at sunset and dawn first.',
       next: 'Eight films are drawn with today’s game and checked: deeper turns, rough suits, and in the pool the surfer rides twice as near to the tube. The sheet with the pictures of now beside the new ones and two of the films are in the chat. A ninth film stays out: thin white lines stand up behind the board in a hard turn. That is a fault of the game’s water and gets repaired first.',
@@ -87,8 +87,7 @@ window.LINEUP = {
     { id: 'play-notes', area: 'Waves', state: 'done', agents: 0, title: 'Your notes after playing on 31 December',
       what: 'You played for an hour and wrote down what bothered you: no sky, big drops in pictures a second near the foam, the old balance meter and speed back, a Snap that does nothing in a straight line, and sets of 15 big waves followed by none. These repairs go first.',
       now: 'All of them are answered in your game and in main. New since 15:49 UTC, at your yes: the sky you chose (picture A) for the Wave Pool at dawn and at sunset, with the sun in view, water in its light and white foam. Before it on the same day: the waves in sets (15:03), the Snap from a straight line (14:13), the cheaper foam with the same look (11:50), and in the morning even pictures at the big waves, the old balance meter and speed, and a sky that is asked for again when it failed to load.',
-      next: 'You play it. The better rule for the Snap, which answers at any speed, has its own card. To compare the pool: ?without=poolsky at the end of the address.',
-      need: 'Shall the evening sky go into the Wave Pool? The picture, today beside new, is in the chat. I recommend yes. Answer yes or not yet.' },
+      next: 'You play it. The better rule for the Snap, which answers at any speed, has its own card. To compare the pool: ?without=poolsky at the end of the address.' },
     { id: 'wave-sets', area: 'Waves', state: 'done', agents: 0, title: 'The waves come in sets',
       what: 'From your notes of 31 December: 15 good waves in a row and then none makes no sense.',
       now: 'In your game and in main since 15:03 UTC on 31 December, at your yes. The same waves come in another order: 4 to 7 good ones, then a rest. On Big, where the surfer waits, the longest row of good waves is 7 instead of 14. The first set comes about 15 seconds after the start. To compare: ?without=sets at the end of the address.',
