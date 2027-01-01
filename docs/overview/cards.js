@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-01T17:17:42+00:00',
+  updated: '2027-01-01T18:22:10+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -40,6 +40,19 @@ window.LINEUP = {
       crew: [
         { does: 'Finds and builds a trial start at the reef', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
+    { id: 'twin-waves', area: 'Waves', state: 'now', agents: 0,
+      title: 'Waves that come too close and run into each other',
+      what: 'You played the sets on 1 January and wrote: the sets work, but a wave comes up right behind another one and the two merge, so the wave is not real and not surfable. You think of the sea floor. Waves need space between them, and a stable, clean shape.',
+      now: 'Being measured since 18:20 UTC on 1 January: two and a half minutes of Big and of Medium waves without a surfer. Every crest is followed from the open sea to the beach, to see where a second one comes up behind it and where two run together. The suspicion is the floor in front of the Canyon: 5 m deep and flat, then a shallow shelf 165 m long. That is not proven yet.',
+      next: 'If the floor is the cause, another floor is tried on the test bench. You see it on film, and it goes into your game only at your yes.' },
+    { id: 'snap-films', area: 'Style', state: 'now', agents: 1,
+      title: 'Videos of the Snap as a sharp top turn',
+      what: 'You asked on 1 January for videos of the Snap used to do a sharp top turn.',
+      now: 'Started at 18:21 UTC on 1 January. First several hundred test rides in your game as it is, with only the buttons you have, to find the sharpest turns near the top. Then the best ones are filmed.',
+      next: 'Three or four films of whole rides, and each turn once more in slow motion.',
+      crew: [
+        { does: 'Finds the sharpest rides and films them', model: 'Opus 5.6', effort: 'high' },
+      ] },
     { id: 'canyon-wave', area: 'Waves', state: 'next', agents: 0, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
       now: 'In your game since 18:00 on 26 December, at your yes: a part of the Canyon’s reef makes the wave stand up as a steep wall. The white beside the wall flickered, because the shape of the wall reached only every second picture. That is repaired in your game and in the main version since 22:14: the white stands still and is thicker, as in the films you said yes to.',
@@ -59,7 +72,7 @@ window.LINEUP = {
     { id: 'canyon-bend', area: 'Waves', state: 'next', agents: 0, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
       now: 'The edge beside the white water is repaired in your game and main since 17:42 UTC on 29 December. The second bend is made by the reef: the seabed there climbs so steeply that the top of the wave shoots forward. A reef that climbs half as steeply was tried on the test bench on 30 December and is out: the biggest wave loses 31 centimetres of height, surfers at the corner fall just as often (59 and 60 of 100 still up after three seconds), and the turn at the top does not come round more often (4 turns against 3). The reef in your game stays as it is.',
-      next: 'What helps at the steep wall is how the board lies when the wall comes, not a slower wave: that work goes on in the card “A sharp turn at the top”. The wave in your game changes only with your yes.' },
+      next: 'You saw the bend again on 1 January, on big waves at the reef. It comes from the reef floor and partly from our steep wall. It is looked at together with the waves that run into each other, because both hang on the sea floor.' },
     { id: 'game-style', area: 'Style', state: 'now', agents: 0, title: 'The style of the game, and a menu that is there at once',
       what: 'Your order of 28 December on your M1: like Gran Turismo, but for surfing, with calm surf and beach music, films behind the menus, and buttons with a style of their own. The main menu shows at once, and its buttons wake up when the game is ready.',
       now: 'The new menus are in your game and in the main version, with the surfing films behind them. Leave a page alone for 20 seconds and the film has the whole window. In your own game since 12:55 UTC on 30 December too: the stances under their new names Mid and Low, a balance bar that falls without delay, and repairs of the menus. The button that records your ride and the Controls page with the keyboard, the pad and your Steam Controller were there before.',
@@ -90,7 +103,7 @@ window.LINEUP = {
     { id: 'right-reading', area: 'Movement', state: 'done', agents: 0, title: 'The Snap from a straight line, and a balance that reads the board right',
       what: 'You said on 30 December that the low speed balance and stance is faulty. One measuring fault is known since 23 December: with the nose pointing up the wave, the balance reads the board as more tilted than it is.',
       now: 'Since 13:54 UTC on 1 January the Snap in your game answers on a straight line at any speed and from any stance, also with an arrow key and when the button comes after the stick. Out of a low turn the Snap you knew stays. Counted with 508 random hands on two waves, 166 surfers went down, 204 with the Snap of 31 December. The balance that reads the tilt of the board right is in since 11:50 UTC that day. To compare: ?without=always at the end of the address plays the Snap of 31 December, ?without=line none on the straight line.',
-      next: 'You play it. Two weak points: on Big from Low, pressed again for every push, 20 of 48 went down against 13 before; and held for 0.6 seconds after a first turn on Medium, 59 of 72 were down three seconds later, 24 with the stick alone. So press it short: a quarter of a second in Low cost nobody in 24 tries.' },
+      next: 'Done for now: on 1 January, about 18:19 UTC, you wrote that the Snap feels really good and is good for now. Videos of it used for a sharp top turn are being made.' },
     { id: 'play-notes', area: 'Waves', state: 'done', agents: 0, title: 'Your notes after playing on 31 December',
       what: 'You played for an hour and wrote down what bothered you: no sky, big drops in pictures a second near the foam, the old balance meter and speed back, a Snap that does nothing in a straight line, and sets of 15 big waves followed by none. These repairs go first.',
       now: 'All of them are answered in your game and in main. New since 15:49 UTC, at your yes: the sky you chose (picture A) for the Wave Pool at dawn and at sunset, with the sun in view, water in its light and white foam. Before it on the same day: the waves in sets (15:03), the Snap from a straight line (14:13), the cheaper foam with the same look (11:50), and in the morning even pictures at the big waves, the old balance meter and speed, and a sky that is asked for again when it failed to load.',
