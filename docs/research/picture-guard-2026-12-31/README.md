@@ -169,6 +169,8 @@ minutes; with both guards it is not. Where no picture is left out and the browse
 The lines had been set before. All are kept but one: 49 slow seconds were allowed in the four rides of 8 minutes, and it was 50. All rides of each together, 6,416 s without it (1d22423e9 and 44c646445) and 4,917 s with it: 29.6 real pictures a
 second both, 2.0 and 2.1 % slow seconds, 63 and 73 % of the width.
 
+In `main` since 1 January 2027, 20:14 UTC, and in the owner’s game since that evening, at the owner’s yes to the question with the missed second in it.
+
 **Known, and left so:** after a move from a screen of 120 or 240 to one of 85 or 100 it can be up to 1.0 picture a second slower than the two guards were, with a narrower picture, until new settings or a reload, for the shortest time of the screen is still that of the old one (4). If it forgot the old
 screen after a minute, the two guards would be back at all the other uneven screens too, where they take 22.5 to 25 pictures a second for on time. In the model, 180 such moves to screens of 48 to 165: 26.3 real pictures a second with both guards, 27.9 with this, 26.2 if it forgot.
 
