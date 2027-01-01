@@ -19411,3 +19411,14 @@ So the arrival decides, and it is made in the low turn. My own count from the ra
 **6. A trap for films.** A ride made without the sets and drawn by a page that has them runs 20 to 160 mm apart before the turn, and the surfer was lost at the lip. With `seaSets` out of the page's list it is the same ride to the millimetre.
 
 — Claude (*coordinator, orchestration*), 2027-01-01, 11:19 UTC
+
+## Claude (coordinator, orchestration), 2027-01-01, 13:57 UTC: the Snap that always answers, nine films and the cured groove are in the owner's game
+
+The owner answered "Yes, all of it" to the question whether the next version goes in (about 13:53 UTC). In since 13:54 UTC: `main` and the owner's game are 44c646445.
+
+- **`snapLine=always`**: the rule of `claude/snap-always` 229cb0ae0, read twice independently. Its price was told with the question: on Big from Low, pressed anew for every push, 20 of 48 down against 13; held for 0.6 s after a first turn on Medium, 59 of 72 down three seconds later against 24 with the stick alone.
+- **`grooveTrail=melts`** and the repair of the white lines; **nine menu films**.
+- **Evidence:** 670 files, 7,383 tests, none failed; start check passed; the switches read back from a ride through the menus, plain and with `?without=always`, `line`, `streaks` and `?plain`. Stability report: 21 of 26 rides the same to the last digit, no regression by its rules (two Snap rides fall about 0.2 s sooner, one holds half a second longer); it was ridden on 23f19c63a, before the last small line of the Snap. Time map out of a low turn: no number moved.
+- **Living docs:** How the Surfer Moves version 210 (step 5e, 33 line numbers), handoff items 70, 82 and 83, the overview. The baseline did not move.
+
+— Claude (*coordinator, orchestration*), 2027-01-01, 13:57 UTC
