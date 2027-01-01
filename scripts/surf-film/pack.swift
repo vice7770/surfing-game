@@ -2,7 +2,7 @@
 //   swiftc -O scripts/surf-film/pack.swift -o dist/scripts/pack-film
 //   dist/scripts/pack-film <pictures folder> <out.mp4> codec=hevc|hevc10|h264 size=3840x2160 megabits=10 count=360 [fade=12] [start=0] [fps=30] [key=<pictures between whole ones>] [encoder=<id>]
 // `fade`: so many pictures of the ride's end are blended into its beginning (0: none). `start`: the file begins that many pictures into the loop and runs round to just before them.
-//   dist/scripts/pack-film <pictures folder> <out.avif> size=3840x2160 largest=350000 count=360 [fade=12] [start=0]: the film's first picture, as good as `largest` bytes allow.
+//   dist/scripts/pack-film <film.mp4> <out.png>: the film's first picture, for its sharp still (still.py).
 // The colours are written as sRGB (primaries and matrix of BT.709), so a browser shows a film's first picture exactly as it shows the still of it.
 import Accelerate
 import AVFoundation
@@ -10,7 +10,28 @@ import ImageIO
 import VideoToolbox
 
 func fail(_ why: String) -> Never { FileHandle.standardError.write((why + "\n").data(using: .utf8)!); exit(1) }
+/// The film's first picture, in the film's own colours.
+func firstPicture(_ film: String, _ png: String) {
+  let gate = DispatchSemaphore(value: 0)
+  Task {
+    let asset = AVURLAsset(url: URL(fileURLWithPath: film))
+    guard let track = try? await asset.loadTracks(withMediaType: .video).first, let reader = try? AVAssetReader(asset: asset) else { fail("no film \(film)") }
+    let out = AVAssetReaderTrackOutput(track: track, outputSettings: [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA])
+    reader.add(out)
+    guard reader.startReading(), let first = out.copyNextSampleBuffer().flatMap(CMSampleBufferGetImageBuffer) else { fail("no picture in \(film)") }
+    CVPixelBufferLockBaseAddress(first, .readOnly)
+    let drawn = CGContext(data: CVPixelBufferGetBaseAddress(first), width: CVPixelBufferGetWidth(first), height: CVPixelBufferGetHeight(first), bitsPerComponent: 8, bytesPerRow: CVPixelBufferGetBytesPerRow(first),
+      space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue)!.makeImage()!
+    let to = CGImageDestinationCreateWithURL(URL(fileURLWithPath: png) as CFURL, "public.png" as CFString, 1, nil)!
+    CGImageDestinationAddImage(to, drawn, nil)
+    guard CGImageDestinationFinalize(to) else { fail("no \(png)") }
+    gate.signal()
+  }
+  gate.wait()
+}
+
 let args = CommandLine.arguments
+if args.count == 3 && args[2].hasSuffix(".png") { firstPicture(args[1], args[2]); exit(0) }
 guard args.count > 3 else { fail("pack-film <pictures> <out.mp4> codec= size= megabits= count=") }
 let said = Dictionary(uniqueKeysWithValues: args[3...].map { word -> (String, String) in let p = word.split(separator: "=", maxSplits: 1).map(String.init); return (p[0], p.count > 1 ? p[1] : "") })
 func number(_ key: String, _ or: Double) -> Double { said[key].flatMap(Double.init) ?? or }
@@ -49,19 +70,6 @@ func frame(_ i: Int) -> [UInt8] {
 }
 
 try? FileManager.default.removeItem(at: out)
-if out.pathExtension == "avif" {
-  var first = frame(0), low = 0.1, high = 0.95, best = Data()
-  let image = CGContext(data: &first, width: W, height: H, bitsPerComponent: 8, bytesPerRow: W * 4, space: sRGB, bitmapInfo: layout)!.makeImage()!
-  for _ in 0 ..< 7 {
-    let quality = (low + high) / 2, made = NSMutableData(), to = CGImageDestinationCreateWithData(made, "public.avif" as CFString, 1, nil)!
-    CGImageDestinationAddImage(to, image, [kCGImageDestinationLossyCompressionQuality: quality] as CFDictionary)
-    guard CGImageDestinationFinalize(to) else { fail("no avif") }
-    if made.length <= Int(number("largest", 350_000)) { best = made as Data; low = quality } else { high = quality }
-  }
-  try! best.write(to: out)
-  print("\(out.lastPathComponent) \(W)x\(H) \(best.count) bytes, quality \(String(format: "%.2f", low))")
-  exit(0)
-}
 let writer = try! AVAssetWriter(outputURL: out, fileType: .mp4)
 writer.shouldOptimizeForNetworkUse = true
 var compression: [String: Any] = [

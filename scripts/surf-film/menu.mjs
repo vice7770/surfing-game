@@ -67,9 +67,14 @@ try {
   mkdirSync(join(out, 'sharp'), { recursive: true });
   film(join(out, 'sharp', `${name}.mp4`), 'hevc', `${W}x${H}`, SHARP);
   film(join(out, `${name}.mp4`), 'h264', '1920x1080', SMALL);
-  pack(join(out, 'sharp', `${name}.avif`), `size=${W}x${H}`, `largest=${job.still ?? 350000}`);
-  const still = await page.eval(`(async () => { const i = await createImageBitmap(await (await fetch('/picture/${fade + start}')).blob()), k = new OffscreenCanvas(1600, 900), x = k.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, 1600, 900);
-    let b; for (let q = 0.92; q > 0.1; q -= 0.02) { b = await k.convertToBlob({ type: 'image/webp', quality: q }); if (b.size <= 78000) break; } const u = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let j = 0; j < u.length; j += 32768) s += String.fromCharCode(...u.subarray(j, j + 32768)); return btoa(s); })()`);
+  // The sharp still is the sharp film's own first picture, so nothing changes when it starts to move.
+  const first = join(dir, 'first.png'); execFileSync('dist/scripts/pack-film', [join(out, 'sharp', `${name}.mp4`), first]);
+  console.log(execFileSync('nice', ['-n', '19', process.env.PYTHON ?? 'python3', '-I', '-B', 'scripts/surf-film/still.py', first, join(out, 'sharp', `${name}.avif`), '350000']).toString().trim());
+  // Glitter doesn't fit into 78 KB at 1600 wide: then fewer and better pixels.
+  const still = await page.eval(`(async () => { const i = await createImageBitmap(await (await fetch('/picture/${fade + start}')).blob()); let b;
+    for (const w of [1600, 1280, 1024]) { const k = new OffscreenCanvas(w, w * 9 / 16), x = k.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, k.width, k.height);
+      for (let q = 0.92; q > 0.25; q -= 0.02) { b = await k.convertToBlob({ type: 'image/webp', quality: q }); if (b.size <= 78000) break; } if (b.size <= 78000) break; }
+    const u = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let j = 0; j < u.length; j += 32768) s += String.fromCharCode(...u.subarray(j, j + 32768)); return btoa(s); })()`, true);
   writeFileSync(join(out, `${name}.webp`), Buffer.from(still, 'base64'));
   // The sheet: 12 pictures of the film.
   const picks = Array.from({ length: 12 }, (_, i) => fade + Math.round((i * (frames - fade - 1)) / 11));

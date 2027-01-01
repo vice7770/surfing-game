@@ -50,9 +50,9 @@ The first films are drawn with Big-wave light on, half speed, on Ultra, from the
 
 **How to make one:**
 
-1. Build the three tools: `node_modules/.bin/rolldown scripts/surf-film/scout.ts -o dist/scripts/scout.mjs --format esm --platform node`, the same for `camera.ts` into `camera.mjs`, and `swiftc -O scripts/surf-film/pack.swift -o dist/scripts/pack-film` (Xcode's command line tools are enough). Write `address.txt`: `?` and the page's switches from `index.html`, joined by `&`.
+1. Build the three tools: `node_modules/.bin/rolldown scripts/surf-film/scout.ts -o dist/scripts/scout.mjs --format esm --platform node`, the same for `camera.ts` into `camera.mjs`, and `swiftc -O scripts/surf-film/pack.swift -o dist/scripts/pack-film` (Xcode's command line tools are enough). The sharp stills need a Python with Pillow 11.3 or newer, which writes AVIF: name it in `PYTHON`. Apple's own AVIF encoder leaves green and violet patches in glittering water at this size. Write `address.txt`: `?` and the page's switches from `index.html`, joined by `&`.
 2. Ride many surfers without drawing them: `ADDRESS=address.txt JOB=job.json OUT=rides node dist/scripts/scout.mjs`. The job: `{spot: "canyon" or "pool", swell: "big", seed, before: 4, rides: [{name, placed, hand: {drive: "surf0.3-70-4", hold: "crouch", from: 0, until: 4}, seconds: 14, tail: 0.5}]}`. The Canyon's sea takes about four minutes to start, the pool's seconds. Try 30 hands and more on each wave, and choose by the turn, not by the length.
-3. Write the film's job: `{name, time, bigWaveLight, lead, seconds, start, camera: {distance, angle, height, fov, wide}, surfer: {body, outfit, color}, address: "address.txt", still: 450000}`. `still`: the sharp still's most bytes, without it 350000; the pool's glitter shows green blocks below 450 KB. `lead`: seconds before the surfer stands. `start`: the second of the ride at which the file begins.
+3. Write the film's job: `{name, time, bigWaveLight, lead, seconds, start, camera: {distance, angle, height, fov, wide}, surfer: {body, outfit, color}, address: "address.txt"}`. `lead`: seconds before the surfer stands. `start`: the second of the ride at which the file begins.
 4. `node scripts/surf-film/menu.mjs rides/<ride>.ride.json film.json out` draws every picture at 3840 by 2160, from a game drawn 1.5 times larger each way, and keeps them as JPEG at its best (5 MB each, 2 GB a film: delete them afterwards). Then it packs the four files and makes a sheet and three full pictures. It says `farthestApartMm`: 0, or the ride does not lie on this game's sea and must be scouted anew. With `--pack` it only packs pictures that are there. Nothing else in `src` may be edited meanwhile: the page would load itself again.
 5. Look at the film three times. It ends while both feet are on the board. Then copy `out/<name>.mp4` and `.webp` into `public/films`, `out/sharp/<name>.mp4` and `.avif` into `public/films/sharp`, and build.
 
@@ -227,13 +227,13 @@ The M1 had other work beside it, the M4 Pro nothing.
 
 ## The files
 
-Every scene has four files of one name. The first picture of both films is the still.
+Every scene has four files of one name. The still is the first picture of both films; the sharp one is taken from the sharp film itself.
 
 | | Sharp film | Small film | Sharp still | Small still |
 | --- | --- | --- | --- | --- |
 | Where | `public/films/sharp/<name>.mp4` | `public/films/<name>.mp4` | `public/films/sharp/<name>.avif` | `public/films/<name>.webp` |
-| What | 3840 by 2160, HEVC (`hvc1`), 30 pictures a second, no sound | 1920 by 1080, H.264 | 3840 by 2160 | 1600 by 900 |
-| Largest | 15 MB (10 Mbit/s) | 6 MB, 7 MB if it must be | 350 KB, the pool 450 KB | 78 KB: the first ones come with the page |
+| What | 3840 by 2160, HEVC (`hvc1`), 30 pictures a second, no sound | 1920 by 1080, H.264 | 3840 by 2160 | 1600 by 900; `canyon-midday-2`, all glitter, 1024 by 576 |
+| Largest | 15 MB (10 Mbit/s) | 6 MB, 7 MB if it must be | 350 KB | 78 KB: the first ones come with the page |
 | Who gets it | a screen of more than 1200 lines, in a browser that says it plays this smoothly and without much power (`mediaCapabilities`) | every other | a screen of more than 1200 lines | every one, first |
 
 The one list of films is `menuFilms.ts` in the root. The build names those whose files are there.
