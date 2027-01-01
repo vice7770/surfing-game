@@ -2230,8 +2230,9 @@ describe('PhysicalMode', () => {
     const room = read('../main.ts'), pinned = room.slice(room.indexOf('const overrides: Partial<SurfZoneConfig> = {'));
     expect(pinned.slice(0, pinned.indexOf('\n    };'))).toMatch(/\bsnapLine: undefined\b/);
     // In the game: the page's own list of switches has it on, and one word leaves it out.
-    expect(read('../../index.html')).toMatch(/\bsnapMove=light snapLine=throw\b/);
+    expect(read('../../index.html')).toMatch(/\bsnapMove=light snapLine=always\b/);
     expect(read('../devTools.ts')).toMatch(/\bline: \{ snapLine: undefined \}/);
+    expect(read('../devTools.ts')).toMatch(/\balways: \{ snapLine: 'throw' \}/);
   });
 
   // The `?seaSets` dev switch: the Canyon's alone; online rooms pin it off. The page's own list of switches has it on, and one word leaves it out.
