@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-01T20:26:28+00:00',
+  updated: '2027-01-01T20:27:51+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -45,6 +45,11 @@ window.LINEUP = {
       crew: [
         { does: 'Finds the cause and builds the cure', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
+    { id: 'pool-wave', area: 'Waves', state: 'now', agents: 0,
+      title: 'A Wave Pool wave you can really surf',
+      what: 'You wrote on 1 January that the pool wave has no angle and no pull, so nobody can surf it. It shall become surfable and better, and more real with the foam engine.',
+      now: 'The work is with your M1 (order of 1 January, 20:28 UTC). It first measures what is missing today: how steep the face is, how fast the wave breaks along, and how much speed it gives a surfer who only stands, beside the Canyon on Medium.',
+      next: 'Then a new floor and feed for the pool, the live foam and the light of the Canyon, all behind one switch that is off. You see a film of today beside new before anything goes into your game. It is the ordinary pool wave; the Peeling tube keeps its shape. It starts when the M1 has read the note.' },
     { id: 'snap-films', area: 'Style', state: 'now', agents: 1,
       title: 'Videos of the Snap as a sharp top turn',
       what: 'You asked on 1 January for videos of the Snap used to do a sharp top turn.',
@@ -80,7 +85,7 @@ window.LINEUP = {
     { id: 'm1-rides', area: 'Movement', state: 'now', agents: 0, title: 'Test rides on your M1',
       what: 'Your second computer rides the test waves this Mac has no room for. Nobody plays there: it works out the rides and sends the numbers back.',
       now: 'Your M1 has two jobs for tonight (1 January, 20:25 UTC). First what the new waves cost there: real pictures a second on Medium and Low, with today’s waves and the new ones in turns. Then, through the night, the whole beach with the new waves on three other seas in every size: is the small wave gone everywhere, and are the good waves as high as today?',
-      next: 'After that the help text of the Snap, which still tells of the older move. When the new waves stand, it counts where you best wait at the reef.' },
+      next: 'After that the Wave Pool’s wave, its main work from now on. The Snap’s help text and the starting place at the reef wait behind it.' },
     { id: 'first-turn', area: 'Movement', state: 'next', agents: 0, title: 'Turning right after standing, on the new waves',
       what: 'Most of the early falls come in the first turn after standing up. The new straight waves may make them more frequent.',
       now: 'The simple rule for Medium is tested, on 48 waves nobody had ridden, and it is no tip. The rule was: turn at once, push the stick all the way over for one second, then leave it alone. Far fewer surfers fall in the first five seconds, 28 fewer of 100, but they turn less and ride less far. What counts is a turn that works: the nose comes 45 degrees round and the surfer is still on the green face after five seconds. That happens in 32 of 144 rides with the rule and in 31 of 144 without it. What does count on Medium is the start: begin the turn at once. The same push begun 0.3 seconds later loses 22 of 48 surfers instead of 11. The tip for Big holds: L2 from standing up through the first turn, and leave R2 alone while you steer. In your game since 19:40 on 25 December: the new way of standing up. One weak spot stays, on Big: if you press R2 slowly from 0.6 seconds and turn between 1.0 and 1.3 seconds, 93 of 144 are down, 78 before.',
