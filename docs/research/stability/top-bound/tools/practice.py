@@ -1,5 +1,5 @@
-"""The learner of a body that reacts while it turns (README, "Practice"): a small net (two layers of 64) corrects the seven parts' targets every 0.05 s on top of the movement the fit over five gives for the state's key; every ride has a state, a hand and a miss of its own; paid step by step (`practice.ts`). Plain PPO in numpy.
-usage: practice.py <config.json>   as for `breed.py`; states: file [{ name, closing, key, test: true | false }]; waves: the order in which they are let in; rides (an iteration), iterations, look (test every so many), log_spread (of its tries at first), crew: { wave count: { sea: workers } }, job (name before the sea), bundle
+"""The learner of a body that reacts while it turns (README, "Practice"): a small net (two layers of 64) corrects the seven parts' targets every 0.05 s on top of the movement the fit over five gives for the state's key; every start has a state, a hand and a miss of its own and is ridden on `tries` times from the button on, each with other tries of the net; paid step by step (`practice.ts`). Plain PPO in numpy.
+usage: practice.py <config.json>   as for `breed.py`; states: file [{ name, closing, key, test: true | false }]; waves: the order in which they are let in; rides (an iteration), tries (rides a start), iterations, look (test every so many), log_spread (of its tries at first), crew: { wave count: { sea: workers } }, job (name before the sea), bundle
 The next wave is let in when half of the test rides of those that are in are real. Writes `<out>.jsonl` (a line an iteration) and `<out>.npz` / `<out>.json` (where it stands); begun again it goes on. It starts and ends its own workers by `work`, a command that gets <job> <bundle> <id>."""
 import json,math,os,subprocess,sys,time
 import numpy as np
@@ -46,7 +46,7 @@ class Learner:
         return dict(steps=n,kl=round(kl,4),epochs=used,explains=round(float(1-np.var(ret-val)/(np.var(ret)+1e-9)),2),spread=round(float(np.exp(s.ls).mean()),3))
 def known(q): m=q['miss']; d=B.BY[q['low']]; return np.r_[[m.get('dx',0)*3,m.get('dz',0)*3,m.get('vx',0)*3,m.get('vz',0)*3,q['hand']['off']*20,(q['hand']['gap']-.37)*8],np.clip((np.array(d['key'])-MID)/SCALE,-4,4)]
 def many(jobs,more): return S.ride(jobs,PLAN,chunk=C.get('chunk',40),more=more)
-crew={}
+crew={}; TRIES=C.get('tries',4)
 def staff(k):
     """The workers for the first k waves."""
     want={(s,i) for s,n in C['crew'][str(k)].items() for i in range(n)}
@@ -59,7 +59,7 @@ def test(net,names,who):
     r=np.random.default_rng(515); q=[B.one(r,a) for a in names for _ in range(4)]; v=many([(BASE[a['low']],dict(a,net=0) if net else a) for a in q],dict(nets=[dict(sizes=SIZES,w=flat(net))]) if net else None); n=[a['low'] for a in q]; w={x:[sum(wv(a)==x for a in n),sum(S.real(d) for a,d in zip(n,v) if wv(a)==x)] for x in sorted({wv(a) for a in n})}; h=[d['high'] for d in v if S.real(d)]
     return dict(who=who,of=len(v),real=S.W(v,'real'),good=S.W(v,'good'),whole=S.W(v,'whole'),waves=w,high=round(float(np.median(h)),2) if h else None,nose=round(float(np.median([d['nose'] for d in v if S.real(d)])),1) if h else None)
 def tests(W): a=[[d['name'] for d in B.L if d['test'] and wv(d['name'])==w] for w in W]; k=math.ceil(40/len(W)); return [n for x in a for n in x[:k]][:40 if len(W)>1 else 40]
-if __name__=='__main__':
+def main():
     out=C['out']; L=Learner(C.get('random',1)); rng=np.random.default_rng(C.get('random',1)+7); it=0; k=1; base={}
     if os.path.exists(out+'.npz'):
         Z=np.load(out+'.npz',allow_pickle=True)['z'].item(); L.p,L.v,L.ls,L.a,L.c=Z['p'],Z['v'],Z['ls'],Z['a'],Z['c']; it,k,base=Z['it'],Z['k'],Z['base']; rng=np.random.default_rng(it*1000+3)
@@ -67,7 +67,7 @@ if __name__=='__main__':
     while it<C['iterations']:
         t=time.time(); W=C['waves'][:k]
         if k not in base: base[k]=test(None,tests(W),'the fit over five'); S.say(dict(it=it,**base[k])); print(it,base[k],flush=True)
-        R=C['rides']; q=[dict(B.one(rng,str(rng.choice(pool(W[i%k])))),net=0,dice=int(rng.integers(1,2**31))) for i in range(R)]; v=many([(BASE[a['low']],a) for a in q],dict(nets=[dict(sizes=SIZES,w=flat(L.p),spread=[float(x) for x in np.exp(L.ls)])],steps=True)); t1=time.time()
+        R=C['rides']; q=[dict(B.one(rng,str(rng.choice(pool(W[i%k])))),net=0,dice=int(rng.integers(1,2**31)),dices=[int(x) for x in rng.integers(1,2**31,TRIES-1)]) for i in range(R//TRIES)]; v=many([(BASE[a['low']],a) for a in q],dict(nets=[dict(sizes=SIZES,w=flat(L.p),spread=[float(x) for x in np.exp(L.ls)])],steps=True)); t1=time.time(); q,v=zip(*[(a,x) for a,d in zip(q,v) for x in [d]+d.get('twins',[])]); R=len(v)
         got=[(np.array(d['steps']['o']),np.array(d['steps']['a']),np.array(d['steps']['r']),known(a)) for a,d in zip(q,v) if d.get('steps') and len(d['steps']['r'])]; line=L.learn(got); it+=1
         line=dict(it=it,waves=k,rides=R,real=round(100*S.W(v,'real')/R,1),good=round(100*S.W(v,'good')/R,1),whole=round(100*S.W(v,'whole')/R,1),pay=round(float(np.mean([g[2].sum() for g in got])),3),**line,seconds=round(t1-t),learns=round(time.time()-t1,1)); S.say(line)
         if it%C.get('look',15)==0:
@@ -75,3 +75,4 @@ if __name__=='__main__':
             if x['real']>=.5*x['of'] and k<len(C['waves']): k+=1; staff(k); print('the next wave is let in:',C['waves'][:k],flush=True)
         np.savez(out+'.tmp.npz',z=dict(p=L.p,v=L.v,ls=L.ls,a=L.a,c=L.c,it=it,k=k,base=base)); os.replace(out+'.tmp.npz',out+'.npz')
     for s,i in list(crew): open(f"{C['desks'][s]}/stop-{i}",'w').close()
+if __name__=='__main__': main()

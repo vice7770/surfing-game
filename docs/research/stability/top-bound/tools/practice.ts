@@ -23,6 +23,8 @@ function dice(seed: number): () => number { let a = seed >>> 0; return () => { a
 export class Practice {
   readonly saw: number[][] = []; readonly did: number[][] = []; /** The tick each of its steps began at. */ readonly at: number[] = []; private readonly places: number[][] = []; private n = 0; private readonly roll: () => number;
   constructor(readonly net: Net, seed: number) { this.roll = dice(seed); }
+  /** The same surfer's memory with other tries, before the first of them. */
+  twin(seed: number): Practice { const p = new Practice(this.net, seed); p.places.push(...this.places); return p; }
   /** Every tick before the body is told: `k` the movement, which gets the correction in `extra`. */
   look(since: number, k: Skill, ticks: readonly Tick[], more: readonly number[][], rider: Any): void {
     this.places.push(parts(rider)); if (since - k.button < -1e-6) return; this.n += 1; if ((this.n - 1) % HOLD) return;

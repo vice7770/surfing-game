@@ -1010,6 +1010,18 @@ Crouch, wait 0 to 1.2 s, full stick for 1.0 to 1.6 s, all let go, a player's err
 
 I had expected 20 of 100 for the best hand; it is 16. How far the crest is as the surfer stands (2.0 to 4.1 m) tells nothing about the best wait. What tells is how long before the button the stick is let go: with 1.2 s of full stick 68 of 256 are right when it is let go 1.2 to 1.8 s before, 9 of 192 when later, 4 of 130 when sooner. In a player's words: stick all the way at once, count a good second, let go, then wait about a second and a half for the crest before you press.
 
+### Practice: a body that reacts while it turns (written down 1 January, 20:42 UTC, before the first result)
+
+Part C's answer chose it: 75 of 100 upright right states have a movement, and a movement told beforehand holds in 31 of 100 rides. So now the body may react (`tools/practice.ts`, the learner is `tools/practice.py`).
+
+- **What it is.** The base is the movement the fit over five gives for the state. On top of it a small net (two layers of 64) corrects the seven parts' targets every 0.05 s from the button on, within the game's own limits and paces of the body.
+- **What it feels,** all 0.1 s late: the nine feels and how they change, the place and the pace of its own parts, the time since the button and since the throw. Nothing that names a place, a wave or a clock.
+- **What a ride is.** A fresh state, hand and miss, from a copy 0.4 s before the press. As the button goes down the surfer is copied again and ridden on four times with other tries: 160 of 160 such rides are the same to the last digit as rides from the beginning, at 1.7 times the speed (2.25 a second by one worker; most of the time goes into the board's own water). The order asked for a fresh state for every ride; this gives one for every fourth.
+- **What it is paid for,** step by step: the nose up to its highest (the more the higher on the wave), then the way round and down in both views on loaded feet, 2 more for a real turn, 4 more for a good one. A fall ends the pay. Real turns earn 6.0 to 10.9, lost ones 0 to 4.0.
+- **How it learns.** Plain PPO, 640 rides an iteration. On a made-up task of the same size the learner works. 280 upright right states of four waves, 90 of them kept for tests; it begins with Medium 1 wave 4 (74 to learn on, 39 for tests) and the next wave is let in when half of the test rides are real.
+- **The line:** after 30,000 rides (two hours at four a second) at least 10 of 100 more real turns than the base on the 39 test states, 4 rides each, or it stops.
+- **What I expect:** the base 30 of 100, 40 after the two hours. Nothing in the learning tells it about new waves, so those may gain less.
+
 ## What was not tried, and what was not checked
 
 **Not tried:**
