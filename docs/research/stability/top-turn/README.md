@@ -958,7 +958,7 @@ The aim: wherever the surfer rides straight at the beach, at any speed and from 
 1. **By itself the button does nothing on the line**, at any lean: no lean taken, no weight moved, no legs. Such a ride is the one without the button, to the last digit.
 2. **The button and the stick together throw** to the stick's side, whichever comes first and however late the button comes, at any speed and from any stance (but for point 11). **One throw for one push:** a second press in it does nothing. The next push begins from under a half, or on the other side.
 3. **When it begins.** With a stick on its way out, at once. A stick that stands shows for 0.05 s after the press that it isn't being let go: whoever changes from one arrow to the other presses the button with that, and was thrown to the old side. A body that leans 10 degrees or more to the other side comes up first; the press waits for it as long as button and stick are held.
-4. **The surfer is judged as they were 0.15 s before the push**, for the stick itself takes the bar down. A red bar then forbids the throw for the whole of that push, and nothing else does.
+4. **The surfer is judged as they were 0.15 s before the push**, for the stick itself takes the bar down. A red bar then forbids the throw for the whole of that push, and nothing else does. **For a push against a lean of 10 degrees or more** (`LOW_TURN`, read as the stick passes the half) **the bar is not asked.** With a full stick at 30 km/h or more it stands at 0.16 to 0.25 all through the turn: it says how near the lean is to the deepest one that speed brings up again, not that the surfer has lost the balance, and the throw to the other side takes them out of that lean. Asked there too, the button was dead where the ordinary Snap answers: none of 54 pushes right at the end of a low turn threw, and 6 of 24 with the button held through the turn. From a straight body, and to the side the body leans to, the bar decides.
 5. **The throw is one whole move of 0.4 s** (`THROW_LASTS`: the middle of the clips from the highest nose to 45 degrees below), whatever the button does: tapped, held or pressed half down it is the same throw. The stick back in the middle ends it. At no moment does the body lean deeper than the turning rule allows at that speed (`TurnForce.comesUp`).
 6. **In the light moment the body drops 0.08 m from the stance it came from** (the one of point 4; what is left of the light Snap's 0.38 m from Low). The feet carry a third of the weight until that depth or 30 degrees of lean, as in the light Snap.
 7. **Off the line a press that was down on it is spent**, but for one thing: the stick out to the other side than the turn that left the line. Then today's Snap hears the button. That turn's side is the stick's where its push has thrown or was refused, else the lean's: a press that still waits for the body (point 3) when the nose leaves the line is today's throw there and then. A press made off the line is today's Snap to the last digit, until the nose is on the line again. A throw of today's goes on over the line to its own end, and was the throw of its push.
@@ -1027,16 +1027,16 @@ A slow board lets the surfer lean no deeper than a circle of 4.5 m (`COMES_UP` o
 
 #### The second reader's cases
 
-An independent reader had found three faults of `throw` with 107 hands a wave (a low turn from the straight run, the button pressed at different moments in it). The same hands on the same four waves; "today" is the ordinary Snap:
+An independent reader had found three faults of `throw` with 107 hands a wave: a low turn from the straight run, the button pressed at different moments in it. The same hands with the last form, side by side with `throw`, Medium and Big 2/6 (the first form, on all four waves, threw 96 of 96, 42 of 45 and 180 of 180):
 
-| | today | `throw` | `always` |
-| --- | --- | --- | --- |
-| **1. Pressed 0.4 to 0.8 s after a low turn's stick has gone home**, the stick over (96) | thrown 96; up after 2 s 54 | 82; 68 | 96; 71 |
-| **2. Pressed on the straight run, held through the low turn**, the stick over at its end (48): thrown at the top | 39 of 48 | 19 of the 46 still up | 42 of the 45 still up |
-| **3. Stick eased and pushed again in the low turn, the button held** (24): thrown up the wave in mid turn; down by 3 s | 0; 0 | 7; 9 | 2; 6 |
-| Pressed as the low turn ends or up to 0.3 s after it (180) | thrown 180; up after 2 s 124 | 179; 124 | 180; 123 |
+| | `throw`: thrown; down within 2 s after the stick is over | `always` |
+| --- | --- | --- |
+| **1. Pressed 0.4 to 0.8 s after a low turn's stick has gone home**, the stick over (48) | 41; 16 | 43; 10 |
+| **2. Pressed on the straight run, held through the low turn**, the stick over at its end (24) | 10; 2 | 22; 4 |
+| **3. Stick eased and pushed again in the low turn, the button held** (12): thrown up the wave in mid turn; down by 3 s | 0; 6 | 0; 3 |
+| Pressed as the low turn ends or up to 0.3 s after it (90) | 90; 30 | 80; 3 |
 
-In case 3 the other 18 throw at once at the first push, as they should: there the surfer rides straight. The two in mid turn, on Big 1/5, are point 9 seen from its bad side: a chop had leaned the surfer 10 degrees at the first push, so the press was spent; 0.8 s later the eased stick met a straight surfer, and the press was a straight one again. Both turn 44 degrees and are up until 5.9 s after the stand, today 5.1. The six falls are all on Big 2/6: 0.7 s after the stand, from Mid, at 45 km/h, the feet reach the sole's edge (0.13 m) 0.55 s after the stick and the surfer is down just after the throw; on the other three waves none of these 18 falls within 3 s. The legs go down to Low, as the button asks, once the throw is over.
+Of the 17 that `always` doesn't throw 16 are from Mid on Big, at 37 to 43 km/h over the ground: too fast for a tall surfer (point 11). The other, on Medium from Mid, still leans the old way when the hand lets go. In the second row the 4 that fall are 4 of 22 throws, with `throw` 2 of 10.
 
 #### The Wave Pool
 
@@ -1132,9 +1132,11 @@ Read on the form of this morning, with their own hands on Medium and Big 2/6 (Lo
 | | before | now |
 | --- | --- | --- |
 | **1. From one arrow or side of the stick to the other, with the button** (first 0.15 to 0.4 s; 120 rides a wave): thrown to the old side | Medium 94, Big 102 (`throw` 28, 28) | 0, 0 |
-| down within 2 s (`throw` 25, 66; without the button 0, 53) | Medium 76, Big 74 | 0, 56 |
-| **2. A push the red bar refused**: a throw later in that push | 64 of 67 | 0 of 63 |
-| a throw from the line longer than 0.4 s | 29 of 266 | 0 of 490 |
+| down within 2 s (`throw` 25, 66; without the button 0, 53) | Medium 76, Big 74 | 0, 57 |
+| of these a pad's 60 a wave, thumb over after 0.15 to 0.4 s (`throw` 13, 29; without 0, 25) | | 0, 29 |
+| **2. A push from a body that leans less than 10 degrees against it, on a red bar**: a throw in it all the same | 64 of 67, whatever the lean | 0 of 22 |
+| a push on a red bar against a lean of 10 degrees or more (point 4): thrown | | 38 of 41, the other 3 from Mid on Big |
+| a throw from the line longer than 0.4 s | 29 of 266 | 0 of 190 |
 | **3. Pressed 0.06 to 0.9 s after the last turn's stick was let go** (180 rides): thrown from the line | 70 | 180 |
 | up after 2 s (`throw` 68, 22 of 90) | Medium 63 of 90, Big 16 | 83, 22 |
 | **4. Mid, the stick under a half within the throw**: the legs fold by | 0.20 m | 0.08 |
@@ -1162,7 +1164,7 @@ The first turn by keys comes back to the beach only now and then; rides that had
 
 #### Not checked
 
-* **The last form of the rule on Medium 1/4 and Big 1/5** but for three hands: the quick change by keys, the button 0.3 s late, the full stick from Low. The tables of the count, the second reader, the pool and the stability report were ridden before it. What keeps them: from Low, Crouch and the owner's rhythm, button and stick pressed together, the last form rides as the one of the count, to the last digit (170 of 170 rides on Medium and Big 2/6, and from Low 30 of 30 on the other two).
+* **The last form of the rule on Medium 1/4 and Big 1/5** but for three hands: the quick change by keys, the button 0.3 s late, the full stick from Low. The tables of the count, the pool and the stability report were ridden before it. What keeps them: from Low, Crouch and the owner's rhythm, button and stick pressed together, the last form rides as the one of the count, to the last digit (170 of 170 rides on Medium and Big 2/6, and from Low 30 of 30 on the other two).
 * **Why the throw 0.35 to 0.5 s after the stick throws the surfer off on Big**: seen (feet at the sole's edge, the bar at 0), not tried to cure.
 * **A real pad.** The page's pad was made up by the script.
 * The owner's own hand. Nobody has judged the feel.

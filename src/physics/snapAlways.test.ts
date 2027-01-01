@@ -43,7 +43,7 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
     for (const stick of [0, 0.3, 0.49]) for (const lean of [-50, -20, 0, 9, 20, 50]) for (const up of [-1, 0, 1]) {
       const move = turned(new LineSnap(), up);
       now(move, 0, stick, lean, { up });
-      for (const _ of during(0.4)) expect(now(move, 1, stick, lean, { up }), `${stick}, ${lean}, ${up}`).toEqual(NOTHING);
+      for (const _ of during(0.35)) expect(now(move, 1, stick, lean, { up }), `${stick}, ${lean}, ${up}`).toEqual(NOTHING);
     }
     const today = new SnapMove(), move = new LineSnap(), told = { beach: false };
     for (const m of [today, move]) now(m, 0, 0.8, 2, told);
@@ -122,7 +122,7 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
   it('a push against a lean of 10 degrees or more is not asked for the bar: on the red it throws like any other, once the body has come up', () => {
     for (const side of [-1, 1]) for (const first of [0, 0.2]) for (const [lean, throws] of [[-35, true], [-10.1, true], [-9.9, false], [0, false], [20, false]] as const) {
       const move = new LineSnap(), red = { bar: 0.16 }, name = `${side}, ${first}, ${lean}`;
-      for (const _ of during(0.3)) now(move, 0, -side, lean * side, red);
+      for (const _ of during(0.15)) now(move, 0, -side, lean * side, red);
       for (const _ of during(first)) now(move, 1, -0.3 * side, lean * side, red);
       // The lean of the very step the stick goes out counts, not a later one; until the body is up the press waits.
       now(move, 1, side, lean * side, red);
@@ -362,7 +362,7 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
   it('a press that still waits for the body to come up when the nose leaves the line is today’s throw there, to the stick’s side', () => {
     for (const side of [-1, 1]) for (const stick of [0.5, 1]) for (const up of [-side, 0]) {
       // Out of a turn to the other side: pressed in it before the stick goes over, or with it.
-      for (const first of [0, 0.1]) {
+      for (const first of [0, 0.05]) {
         const move = new LineSnap(), name = `${side}, ${stick}, ${up}, ${first}`;
         for (const _ of during(0.3)) now(move, 0, 0, -35 * side, { up });
         for (const _ of during(first)) expect(now(move, 1, 0, -33 * side, { up }), name).toEqual(NOTHING);
@@ -370,6 +370,108 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
         for (const lean of [-25, -5, 20]) expect(now(move, 1, side * stick, lean * side, { up, beach: false }), name).toEqual([side, 1, 'own', false]);
       }
     }
+  });
+  describe('a body that has leaned 10 degrees or more to one side for 0.4 s is in a turn, and that is no straight line', () => {
+    /** A turn to the side −`side`, its stick let go at its end: the lean kept for `s` s; the button at `held` in it. */
+    const bends = (moves: SnapMove[], side: number, s: number, { held = 0, up = -side, lean = 30 } = {}): void => {
+      for (const move of moves) { now(move, held, 0, 0, { up }); for (const _ of during(s)) now(move, held, -side, -lean * side, { up, bar: 0.16 }); }
+    };
+    const both = (): [LineSnap, SnapMove] => [new LineSnap(), new SnapMove(false, 'throw')];
+    const all = (move: SnapMove, ...told: [number, number, number, Told]): (number | Does)[] => { const does = now(move, ...told); move.weigh(STEP); return [does, move.held, move.lean, move.climb, move.place, move.shown]; };
+    it('with the stick in the middle or out to the other side the Snap above hears the button at once, on any bar, to the last digit and until the button is let go', () => {
+      for (const side of [-1, 1]) for (const up of [-side, 0]) for (const first of [0, 0.15]) for (const lean of [10.1, 30]) {
+        const [move, today] = both(), name = `${side}, ${up}, ${first}, ${lean}`, told = { up, bar: 0.16 };
+        bends([move, today], side, 0.4, { up, lean });
+        // The button alone, the stick over, the body up and over, the stick let go and out again, all of it straight to the beach.
+        const way: [number, number, number][] = [
+          ...during(first).map((): [number, number, number] => [1, 0, -lean * side]), ...[0.3, 0.6, 1, 1, 1].map((x): [number, number, number] => [1, x * side, -lean * side]),
+          ...[-20, -9, 0, 9, 20, 35, 35].map((x): [number, number, number] => [1, side, x * side]), [1, 0, 20 * side], [1, 0, 5 * side], [1, 0, 0], [1, side, 0], [0.5, side, 0], [0, side, 0]];
+        let threw = false;
+        for (const [held, stick, at] of way) { const does = all(move, held, stick, at, told); expect(does, name).toEqual(all(today, held, stick, at, told)); threw ||= move.side === side; expect(move.side, name).not.toBe(-side); }
+        expect(threw, name).toBe(true);
+        // The next press is the line's again.
+        for (const _ of during(0.3)) now(move, 0, 0, 0, { up });
+        expect(soon(move, 1, 0, 0, { up }), name).toEqual(NOTHING);
+        expect(now(move, 1, -side, 0, { up }), name).toEqual(thrown(-side));
+      }
+    });
+    it('a button that was down from before counts as pressed in that step; one on its way up doesn’t', () => {
+      for (const side of [-1, 1]) for (const up of [-side, 0]) for (const stick of [0, side]) {
+        const [move, today] = both(), told = { up, bar: 0.16 }, name = `${side}, ${up}, ${stick}`;
+        bends([move], side, 0.45, { held: 1, up }); bends([today], side, 0.45, { up });
+        for (const lean of [-30, -20, -5, 10]) expect(all(move, 1, stick, lean * side, told)[0], name).toEqual(all(today, 1, stick, lean * side, told)[0]);
+        // A steering key of three quarters is home before a button let go with it is up.
+        const late = new LineSnap();
+        bends([late], side, 0.6, { held: 1, up });
+        for (const [held, out] of [[0.75, 0.5], [0.5, 0.25], [0.25, 0], [0.17, 0], [0.08, 0]]) expect(now(late, held, -side * out, -30 * side, told), name).toEqual(NOTHING);
+      }
+    });
+    it('shorter than that, or with the stick still out to the side of the lean, it is the straight line as before', () => {
+      for (const side of [-1, 1]) for (const up of [-side, 0]) {
+        const short = new LineSnap(), name = `${side}, ${up}`;
+        bends([short], side, 0.35, { up });
+        // What counts is the lean as the stick goes over, not for how long the body comes up after it.
+        for (const _ of during(0.3)) expect(now(short, 1, side, -30 * side, { up, bar: 0.16 }), name).toEqual(NOTHING);
+        expect(now(short, 1, side, -5 * side, { up, bar: 0.16 }), name).toEqual(thrown(side));
+        // The body came up between two leans: each counts from its own beginning.
+        for (const between of [-9, 30]) {
+          const two = new LineSnap();
+          for (const [for_, lean] of [[0.3, -30], [STEP, between], [0.2, 30]]) for (const _ of during(for_)) now(two, 0, 0, lean * side, { up });
+          expect(now(two, 1, 0, 30 * side, { up }), name).toEqual(NOTHING);
+        }
+        // The button 0.6 s after the stick, and after that as late as you like.
+        const late = new LineSnap();
+        bends([late], side, 0.6, { up });
+        expect(soon(late, 1, -side, -30 * side, { up }), name).toEqual(thrown(-side));
+      }
+    });
+    it('a push that was refused, or thrown from the line, has no throw there either', () => {
+      for (const side of [-1, 1]) for (const bar of [0.2, 1]) {
+        const move = new LineSnap(), name = `${side}, ${bar}`;
+        for (const _ of during(0.3)) now(move, 0, 0, 0, { bar });
+        for (const _ of during(0.5)) now(move, 1, side, 0, { bar });
+        // The stick stays out, and a wave lays the surfer over to the other side.
+        for (const _ of during(0.6)) expect(now(move, 1, side, -30 * side, { bar }), name).toEqual(NOTHING);
+      }
+    });
+    it('only on the way to the beach: off it a press made on the line is spent until the stick is over, as before', () => {
+      const move = new LineSnap(), told = { up: 1, beach: false };
+      now(move, 1, 0, 0);
+      for (const _ of during(0.6)) now(move, 1, 1, 30, { up: 1 });
+      for (const _ of during(0.6)) expect(now(move, 1, 0, 30, told)).toEqual(NOTHING);
+      expect(now(move, 1, -1, 30, told)).toEqual([-1, 1, 'own', false]);
+    });
+    it('let go and pressed again within a picture or two it is a new press, and the next ride begins without the last one’s turn', () => {
+      const move = new LineSnap();
+      bends([move], 1, 0.5);
+      expect(now(move, 1, 0, -30)).not.toEqual(NOTHING);
+      for (const _ of during(0.1)) now(move, 1, 0, 0);
+      for (const held of [0.9, 0.7, 0.9, 1]) now(move, held, 0, 0);
+      expect(now(move, 1, 1, 0)).toEqual(thrown(1));
+      const next = new LineSnap();
+      bends([next], 1, 0.5); now(next, 1, 0, -30); next.clear();
+      expect(next.waits(true)).toBe(true);
+      expect(now(next, 1, 0, -30)).toEqual(NOTHING);
+    });
+    it('never to the side of the turn, whatever the water says', () => {
+      for (const side of [-1, 1]) for (const up of [-side, 0, side]) for (const held of [0, 1]) {
+        const move = new LineSnap();
+        bends([move], side, 0.5, { held, up });
+        now(move, 1, 0, -30 * side, { up });
+        for (const _ of during(0.3)) expect(now(move, 1, -side, -30 * side, { up })[0], `${side}, ${up}, ${held}`).toBe(0);
+      }
+    });
+    it('the button doesn’t wait there: what is decided before the step hears it', () => {
+      const move = new LineSnap();
+      bends([move], 1, 0.35);
+      expect(move.waits(true)).toBe(true);
+      now(move, 0, 0, -30); now(move, 0, 0, -30); now(move, 0, 0, -30);
+      expect(move.waits(true)).toBe(false);
+      now(move, 1, 0, -30); now(move, 1, 0, 0);
+      expect(move.waits(true)).toBe(false);
+      now(move, 0, 0, 0);
+      expect(move.waits(true)).toBe(true);
+    });
   });
   it('pressed off the line it is today’s Snap to the last digit, as long as the nose isn’t on the way to the beach but in one of its throws', () => {
     const after = [[-1, -8], [-0.6, -5], [-0.6, -5], [-1, -2], [-1, -12], [0.6, 0], [1, 3], [1, 30], [0, 30], [1, 30], [-1, 20]] as const;
