@@ -119,6 +119,21 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
       for (const up of [-side, side, -side]) for (const _ of during(0.1)) expect(now(move, 1, side, 1.5 * lean, { up, beach: false }), `${side}, ${lean}, ${up}`).toEqual(NOTHING);
     }
   });
+  it('a push against a lean of 10 degrees or more is not asked for the bar: on the red it throws like any other, once the body has come up', () => {
+    for (const side of [-1, 1]) for (const first of [0, 0.2]) for (const [lean, throws] of [[-35, true], [-10.1, true], [-9.9, false], [0, false], [20, false]] as const) {
+      const move = new LineSnap(), red = { bar: 0.16 }, name = `${side}, ${first}, ${lean}`;
+      for (const _ of during(0.3)) now(move, 0, -side, lean * side, red);
+      for (const _ of during(first)) now(move, 1, -0.3 * side, lean * side, red);
+      // The lean of the very step the stick goes out counts, not a later one; until the body is up the press waits.
+      now(move, 1, side, lean * side, red);
+      for (const _ of during(0.1)) expect(now(move, 1, side, -25 * side, red), name).toEqual(NOTHING);
+      expect(now(move, 1, side, -5 * side, red), name).toEqual(throws ? thrown(side) : NOTHING);
+      // Refused it stays so to the end of the push, off the line too; and the next push from a straight body is asked again.
+      if (!throws) for (const beach of [true, false]) for (const _ of during(0.2)) expect(now(move, 1, side, -25 * side, { ...red, beach }), name).toEqual(NOTHING);
+      for (const _ of during(0.3)) now(move, 0, 0, 0, red);
+      for (const _ of during(0.2)) expect(now(move, 1, side, 0, red), name).toEqual(NOTHING);
+    }
+  });
   it('a throw is one whole move of 0.4 s, tapped, held or pressed half down; the stick in the middle or the fall ends it at once', () => {
     // How long the surfer is thrown, s, the stick out from the start until `out` s, the button from the start for `press` s at `down`; and how deep the legs and the lean are asked meanwhile.
     const go = (press: number, { down = 1, out = 9, able = 9, dt = STEP } = {}): { on: number; asks: string[] } => {
@@ -334,10 +349,10 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
   });
   it('the side of the turn that left the line is the stick’s where its push has been thrown or refused, and the lean’s only where it hasn’t', () => {
     for (const side of [-1, 1]) for (const [stick, turn] of [[1, 1], [0.75, 1], [0.3, -1], [0, -1]]) {
-      // Leaning to the other side still, refused, and the nose leaves the line.
+      // Refused, the surfer rolls on to the other side, and the nose leaves the line.
       const move = new LineSnap(), wave = { up: 0, beach: false };
-      now(move, 1, 0, -20 * side, { bar: 0.2 });
-      for (const _ of during(0.2)) now(move, 1, side * stick, -20 * side, { bar: 0.2 });
+      now(move, 1, 0, -9 * side, { bar: 0.2 });
+      for (const t of during(0.2)) now(move, 1, side * stick, (t === 0 ? -9 : -20) * side, { bar: 0.2 });
       now(move, 1, side * stick, -20 * side, wave); now(move, 1, 0, -5 * side, wave);
       expect(now(move, 1, -side * turn, -5 * side, wave)[0], `${side}, ${stick}`).toBe(-side * turn);
       now(move, 1, 0, -5 * side, wave);

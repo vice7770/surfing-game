@@ -233,7 +233,14 @@ export class LineSnap extends SnapMove {
     while (this.past.length > 1 && this.past[1][0] >= line.before - 1e-9) this.past.shift();
     // The push of the stick.
     if (steer * this.over <= this.far * (1 - line.back)) this.over = 0;
-    if (half(steer) !== this.over && half(steer) !== 0 && half(steer) !== half(this.was)) { this.over = half(steer); this.far = 0; [, this.due, this.from] = this.past[0]; }
+    if (half(steer) !== this.over && half(steer) !== 0 && half(steer) !== half(this.was)) {
+      const [, good, from] = this.past[0];
+      this.over = half(steer);
+      this.far = 0;
+      // Against a lean the bar isn't asked: it is red of that turn, a full stick holds it there on a fast board, and the throw takes the surfer out of it.
+      this.due = good || lean * this.over <= -LOW_TURN;
+      this.from = from;
+    }
     if (this.over !== 0) this.far = Math.max(this.far, out);
     if (this.side !== 0 && this.side === this.over) this.due = false;
     // The press. A new one: from nothing, or up again after it had begun to fall.
