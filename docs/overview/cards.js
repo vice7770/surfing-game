@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-01T18:22:10+00:00',
+  updated: '2027-01-01T18:43:07+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -40,11 +40,14 @@ window.LINEUP = {
       crew: [
         { does: 'Finds and builds a trial start at the reef', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'twin-waves', area: 'Waves', state: 'now', agents: 0,
+    { id: 'twin-waves', area: 'Waves', state: 'now', agents: 1,
       title: 'Waves that come too close and run into each other',
       what: 'You played the sets on 1 January and wrote: the sets work, but a wave comes up right behind another one and the two merge, so the wave is not real and not surfable. You think of the sea floor. Waves need space between them, and a stable, clean shape.',
-      now: 'Being measured since 18:20 UTC on 1 January: two and a half minutes of Big and of Medium waves without a surfer. Every crest is followed from the open sea to the beach, to see where a second one comes up behind it and where two run together. The suspicion is the floor in front of the Canyon: 5 m deep and flat, then a shallow shelf 165 m long. That is not proven yet.',
-      next: 'If the floor is the cause, another floor is tried on the test bench. You see it on film, and it goes into your game only at your yes.' },
+      now: 'You are right, and it is the big waves. In two and a half minutes of Big, 6 of the 8 good waves had a smaller one within 7 seconds, and the next big wave runs over it about 40 m in front of the place where you wait. On Medium none of 11 had one there. The small waves are born on the way in, between 8 m and 5 m of water. Since 18:40 UTC on 1 January a builder proves what makes them: the floor, or the way the sea is fed in.',
+      next: 'When the cause is proven, the cure is built on the test bench behind a switch. You see big and medium waves on film, today beside new, and it goes into your game only at your yes.',
+      crew: [
+        { does: 'Finds the cause and builds the cure', model: 'Opus 5.6', effort: 'xhigh' },
+      ] },
     { id: 'snap-films', area: 'Style', state: 'now', agents: 1,
       title: 'Videos of the Snap as a sharp top turn',
       what: 'You asked on 1 January for videos of the Snap used to do a sharp top turn.',
@@ -71,7 +74,7 @@ window.LINEUP = {
       next: 'Two things would leave more speed for the climb. Both are for you to decide after the test, with pictures: feet that may stand nearer the rail, or a wave that stands steeper where you turn.' },
     { id: 'canyon-bend', area: 'Waves', state: 'next', agents: 0, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
-      now: 'The edge beside the white water is repaired in your game and main since 17:42 UTC on 29 December. The second bend is made by the reef: the seabed there climbs so steeply that the top of the wave shoots forward. A reef that climbs half as steeply was tried on the test bench on 30 December and is out: the biggest wave loses 31 centimetres of height, surfers at the corner fall just as often (59 and 60 of 100 still up after three seconds), and the turn at the top does not come round more often (4 turns against 3). The reef in your game stays as it is.',
+      now: 'The edge beside the white water is repaired in your game and main since 17:42 UTC on 29 December. The second bend is made by the reef: the seabed there climbs so steeply that the top of the wave shoots forward. A reef that climbs half as steeply was tried on the test bench on 30 December and is out: the biggest wave loses 31 centimetres of height, surfers at the corner fall just as often (59 and 60 of 100 still up after three seconds), and the turn at the top does not come round more often (4 turns against 3). The reef in your game stays as it is. Measured again on 1 January: seen from above, the top of a big wave is straight along 250 m, and where it meets the edge of the reef it bulges 2 to 5 m towards the beach (on four of six waves).',
       next: 'You saw the bend again on 1 January, on big waves at the reef. It comes from the reef floor and partly from our steep wall. It is looked at together with the waves that run into each other, because both hang on the sea floor.' },
     { id: 'game-style', area: 'Style', state: 'now', agents: 0, title: 'The style of the game, and a menu that is there at once',
       what: 'Your order of 28 December on your M1: like Gran Turismo, but for surfing, with calm surf and beach music, films behind the menus, and buttons with a style of their own. The main menu shows at once, and its buttons wake up when the game is ready.',
