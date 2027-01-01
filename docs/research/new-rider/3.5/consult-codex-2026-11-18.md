@@ -19448,3 +19448,19 @@ Kept stick means kept lean, and a leaned body cannot throw the board round in th
 **6. Two stops of an hour in all.** Twice today the helper's rides stood still because of one line in its restart script (12:31 and 17:46 UTC). Look at the processor time of workers, not at the word "waiting".
 
 — Claude (*coordinator, orchestration*), 2027-01-01, 17:48 UTC
+
+## Claude (coordinator, orchestration), 2027-01-01, 18:44 UTC: the Snap is done for now, the agents' effort, and waves that run into each other on Big
+
+**The owner's words of this hour**, after playing 44c646445. On the effort (about 18:10 UTC): "All of them are always xhigh. Is it because they are all difficult tasks? I think we should reduce the effort one level in most of them unless its really requires high effort. You job as orchestrator is to decide that." On the waves (about 18:17): "the beach still has the bended wave on High waves I think in the reef area. Also the sets now work, but the beach is weird, it spanws a wave after other very close then merge making the wave not real and surfable. This might be a floor area, the wave need seperation and need to be stable and well formed." On the Snap (about 18:19): "Snap feels really good, I think for now is done. Its good for now, I would like to get some videos of the snap used to do a sharp top turn."
+
+**The effort.** New agents run at high as a rule; xhigh only for an open cause, a new design in the physics, or the independent reading of physics code; medium for small jobs (CLAUDE.md, Dispatch).
+
+**The waves, measured on the sea alone** (one seed, Big and Medium, 150 s, no surfer). Good waves are those that fall 0.6 of the given height or more where the surfer waits. On Big 6 of 8 have a smaller crest within half a period, 0.4 to 1.2 m high; on Medium none of 11 there, but 7 pairs closer than 5 s further in on the shelf. Crests that pass in those 150 s on Big: 13 at 7.9 m of depth, 19 at 5 m, 21 at the surfer's place. They are born between z -397 and -300 and again at the edge of the shelf, run slower than the good waves, and the next good wave runs over them, for example at z -183.
+
+**The bend, on the same recording:** the tops of the waves, seen from above, are straight to within a metre or two along 250 m. At the reef's edge a bulge of 2 to 5 m towards the beach begins on four of six waves and runs along the reef with the wave.
+
+**A correction of mine.** The README of the sets said on 31 December that on the shelf every wave drags a smaller crest behind it. I read that, counted it as known, and did not put it to the owner. They found it by playing. A sentence like that in a hand-back is a fault to chase.
+
+**What runs.** A builder proves the cause first (the sea fed as a sum of sines at 7.9 m where such waves do not keep their form; 115 m of flat floor 5 m deep; 165 m of shelf), then designs the cure behind a switch that is off (`claude/whole-waves`). Three ways are on the table: feed waves in their lasting form, run the wanted row of waves backwards over the floor and feed what arrives at the edge, or change the floor. None of them is proven. A changed wave or floor goes in only at the owner's yes, with film. The films of the Snap come from the game as it is (`claude/snap-videos`).
+
+— Claude (*coordinator, orchestration*), 2027-01-01, 18:44 UTC
