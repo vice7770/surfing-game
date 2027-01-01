@@ -212,15 +212,18 @@ function playerStep(p: Player): void {
  * that keeps them level with the crest and about level with the white. Put down each time the crest at x 20, where the floor is even, passes one of `MEET.at`.
  */
 const MEET = { at: [-158, -152, -146, -140], places: [80, 74, 68, 62, 56, 50, 44, 38, 10, 0], hands: ['own', 'line'], pace: ({ small: 4.8, medium: 6, big: 6.7 } as Any)[SWELL as string], hold: 4.5, gauge: 20 };
+// MEET=run (2027-01-01): all along the reef, 3 to 26 m ahead of where the white ends by then (the middle of ten recorded waves, docs/research/reef-line-2027-01-01), the wave seen 45 m ahead of that.
+const RUN = E.MEET === 'run', endAt = (z: number): number => 50 - 1.08 * (z + 144), AHEAD = [3, 7, 11, 15, 20, 26];
+if (RUN) MEET.at = [-156, -144, -132, -120, -108, -96, -84];
 const seenAt: number[][] = MEET.at.map(() => []), lastAt = MEET.at.map(() => -Infinity), met: Any[] = [];
 let wavesMet = 0;
 function meet(): void {
   const t = s.time;
   MEET.at.forEach((z, k) => {
-    const h = seenAt[k], n = h.push(water.surfaceAt(MEET.gauge, z)); if (n > 240) h.shift();
+    const h = seenAt[k], n = h.push(water.surfaceAt(RUN ? Math.max(-96, endAt(z) - 45) : MEET.gauge, z)); if (n > 240) h.shift();
     const m = h.length; if (m < 60 || !(h[m - 2] > h[m - 3] && h[m - 2] >= h[m - 1]) || h[m - 2] - Math.min(...h) < 0.5 * config.significantHeight || t - lastAt[k] < 3) return;
     lastAt[k] = t; if (k === 0) wavesMet += 1;
-    for (const x of MEET.places) {
+    for (const x of RUN ? AHEAD.map((a) => Math.round(endAt(z) - a)) : MEET.places) {
       let top = -9, at = z; for (let q = z - 6; q <= z + 7; q += 0.25) { const y = water.surfaceAt(x, q); if (y > top) { top = y; at = q; } }
       let low = 9; for (let q = at; q <= at + 16; q += 0.25) low = Math.min(low, water.surfaceAt(x, q));
       let place = at; while (place < at + 16 && water.surfaceAt(x, place) > low + 0.55 * (top - low)) place += 0.1;

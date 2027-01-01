@@ -828,7 +828,7 @@ export class SteepFaceTracker {
         has = Math.max(has, before[o + 6]);
         moves = Math.max(moves, before[o + 6] * before[o + 1]);
         // What follows the same crest under another number takes it over as this one goes, and its line lies up to 1.5 m off this one's.
-        if (this.line) moves = Math.max(moves, 1.5, Math.abs(before[o + 5]));
+        if (this.line) moves = Math.max(moves, 1.5 * wave.stays, Math.abs(before[o + 5]));
       }
       return { wave, has, step: moves > 0 ? (PLACES.run * dt * wave.stays) / moves : 1 };
     });
@@ -839,7 +839,8 @@ export class SteepFaceTracker {
       while (slot < STEEP_SLOTS && waves.some((other) => other.slot === slot)) slot += 1;
       if (slot === STEEP_SLOTS) {
         const least = leftovers[0];
-        if (!least || least.has > PLACES.least || least.has > wave.asks - PLACES.over) break;
+        // (A crest that is only held to its line leaves for any wall.)
+        if (!least || (least.has > 2 * SHIFTS && (least.has > PLACES.least || least.has > wave.asks - PLACES.over))) break;
         leftovers.shift();
         least.wave.stays -= least.step;
         if (least.wave.stays > 0) { leaves.add(least.wave); continue; }
@@ -998,7 +999,7 @@ export class SteepFaceTracker {
       }
     }
     // Nothing of it is steep any more: its place is free (`count` 0 tells a reader to look no further).
-    if (!(zMin < zMax)) { wave.slot = -1; wave.held = 0; return; }
+    if (!(zMin < zMax)) { wave.slot = -1; wave.held = 0; if (this.line) wave.stays = 1; return; }
     lanes[head] = first * STEEP_LANE_SPACING;
     lanes[head + 1] = STEEP_LANES;
     lanes[head + 2] = zMin;
