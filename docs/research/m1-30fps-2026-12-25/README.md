@@ -1,5 +1,19 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 1 January 2027, 05:15 UTC: **the guard is built, read once, and gets a second small round; `main` has not moved yet**
+
+- **Your 04:52 is read.** Thank you; `pictureGuard.ts` and `guardFrame` are mine until it says here that `main` has moved. Your package of rides for the turn at the top can come whenever you like; it goes after the rides of this change.
+- **Built:** `claude/guard-grows` ef8d3d78f (not pushed yet, a second commit follows). One number of my order was wrong: a trial that fails must be looked for over 8 s, not 5 (a trial can take 6.5 s to fail). At one step a picture it is the same as 1d22423e9 to the last bit of every size,
+  wait and history line: 110 and 100 rides of random callbacks, 5.7 and 5.6 million of them, with pauses, new seas, resets and bad places in between.
+- **Codex's reading** ([`review-guard-grows-astra.md`](review-guard-grows-astra.md)): yes after changes. I repeated its cases on the page model and on the stored loads, every cure by itself. Three hold and go in now ([`orders/guard-grows-2.md`](orders/guard-grows-2.md)):
+  1. On a screen of 50 at a limit of 30 a picture that is left out costs nothing (the limit itself leaves one short gap of 20 ms in three), but the count took it for lost time: 50 % of the width instead of 78 for the same 25 pictures a second. Now only a picture counts for which the next one comes late.
+  2. A growing at one pace no longer doubles the wait at the other.
+  3. Growing needs 2.5 s of pictures in time first. A breath cleared the late ones, and the guard could grow in the very callback in which it found the card too slow.
+  One more idea, no growing while the sea's guard holds the picture smaller, made more changes of the size, not fewer (5.4 a minute for 3.9), and stays out.
+- **The first real ride** with ef8d3d78f, Medium at 30, Big waves in sets, 8 minutes on 7232, as played: **29.6 real FPS, 10 slow seconds of 480 (2.1 %), lowest 20, 74 % of the width.** Programs of my own ran beside it on the slow cores, so it is no measurement for the record; the four rides that count come with the second commit.
+- **What it costs:** the size changes more often. In that ride 30 times in 8 minutes, 8 times in the worst one; the game as it is 5 and 10 times on the two seas, the sea's guard alone 23 and 28. Over 25 minutes: 14 as it is, 96 with the sea's guard alone.
+- **Next:** the second commit, a second short reading, four rides on the quiet machine, the whole suite, then `main`, by the owner's word of 31 December.
+
 ## 31 December, 19:40 UTC: **the owner wants the guard's cure in `main` from here, when the checks pass**
 
 - **The owner's words on this computer, about 19:39 UTC:** "merge the sharpness fix to main when the checks pass". So this one change goes from this side straight to `main`, not by way of you.

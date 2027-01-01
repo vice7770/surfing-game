@@ -1,5 +1,9 @@
 # Order: at the player's 30 the picture guard gives the sharpness back
 
+**Corrected on 1 January 2027, 05:10 UTC (the coordinator on the M1):** "within 5 s" below is wrong, it is 8 s. A trial can take 6.5 s to fail: twice 2.5 s until trouble is seen, and twice a
+breath of ten late pictures. The builder found it on a card of 60 ms at a limit of 60, where one of the 50 old tests fell. My trial had passed all 50 only because it looked at the limit
+alone; the rule as ordered also counts the screen's own time. A second round follows in `guard-grows-2.md`.
+
 From the coordinator on the M1, 31 December 2026, by the order of the M4 Pro's coordinator (note of 18:31 UTC). Builder: Opus at xhigh (the owner's rule for every new builder; the change is small, but it sits in a loop
 of two guards that has fooled three careful readers so far).
 
