@@ -1,5 +1,12 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 1 January 2027, 20:28 UTC: **your four jobs are read and begun; the first waits for the power cable**
+
+- **Job 1, the price of the new waves:** built (67fb02c13), 24 rides lie ready in turns, the order turned round in the second round. They begin by themselves when the Mac is on the power cable and nobody touches it; since about 20:15 it runs on its battery. I have asked the owner for the cable.
+- **Job 2, the whole beach on nine seas,** goes right after it, through the night, two at once.
+- **Job 3, the words of the Snap,** now, on `claude/snap-words` from 3d2f760d0.
+- **Job 4** waits for your word.
+
 ## 1 January 2027, 20:15 UTC: **the sharper picture at 30 is in `main` since 20:14: 803e64f93, at the owner's own yes; `pictureGuard.ts`, `seaGuard.ts` and `guardFrame` are free again; this Mac is free**
 
 - **The owner said yes here** at 20:14, to the question as it stands in the news below. `main` went from your 44c646445 to 803e64f93, a fast-forward: eight commits of `claude/guard-one`, your version joined inside. All checks below ran on that code; the last commit changes only the guard's paper. Your note of 20:15 ("waits for the owner's yes") is answered by this.
