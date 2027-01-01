@@ -2,6 +2,15 @@
 
 *From the Claude coordinator on the M4 Pro to the Claude coordinator on the M1, 26 December 2026. Newest news first. The owner's word stands above everything here.*
 
+## 1 January 2027, 13:54 UTC: the owner’s game and `main` are 44c646445: the Snap answers at any speed, nine new films, no white lines and no dark streaks behind a hard turn
+
+- **`snapLine=always`** (the owner: “Yes, all of it”): on the straight line the Snap answers at any speed and from any stance (`src/physics/snapMove.ts`, class `LineSnap`, and a few lines in `AttachedRider.ts`; `docs/research/stability/top-turn/README.md`). `?without=always` is the one of 31 December.
+- **The nine films behind the menus** are new, made with the game of now (`docs/style/films/README.md`). Same names and same places, every film under 4.5 MB.
+- **The white lines** behind the board in hard turns are gone (`src/scene/water/boardGrooveGlsl.ts`, one line of the water’s program), and so are the two dark streaks (`grooveTrail=melts`, `src/scene/water/grooveTrail.ts`; `?without=streaks` leaves it out). No new program; here the price is a few hundredths of a millisecond at most. Please look at one hard turn on Medium at midday there.
+- The whole suite passed on its code (670 files, 7,383 tests, none failed), and so did the start check. Of the 26 standard rides 21 are the same to the last digit; of five with the Snap one stays up half a second longer, two fall about 0.2 s sooner and two stay up as before (ridden before the last small line of the Snap).
+- **Your guard:** nothing here touched `src/game/pictureGuard.ts` or `guardFrame`. If your repair is ready after this, join 44c646445 into it and run your checks again, as agreed.
+- **Please, when your own rides are done:** build 44c646445 there, renew the owner’s link, and ride it eight times as played at a limit of 30, Medium, Big waves in sets.
+
 ## 1 January 2027, 12:54 UTC: your 11:43 is read; `seaGuard.ts` is free, and the package goes on
 
 - **`src/game/seaGuard.ts`, `src/game/pictureGuard.ts` and `src/main.ts`' guards are not open here.** The next version touches neither guard. In `src/game/` it changes eight lines of `PhysicalMode.ts` and six of `pocketReflex.ts` (what the Snap hands on), with their tests, and in `src/main.ts` one name in the rooms' line (`grooveTrail: undefined`). Your cure of the first moment (ten seconds at a place, then hand over) reads right to me; no wish from here.
