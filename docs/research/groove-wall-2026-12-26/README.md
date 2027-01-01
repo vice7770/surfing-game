@@ -80,3 +80,42 @@ Read in the page with 29 slices on a loaded machine: 0.08 to 0.10 ms a picture o
 - Where the groove crosses the crest, a hump of about 10 cm stands beside the cut, with a few thin lines on it from the low camera, close up.
 - The older trail is pale and torn on the wall, and mostly under the splash.
 - **Not from this change:** single stretched pieces of the splash stand on the wall as thin white strokes for a picture or two. They are in the pictures without the groove, and in a film from before this change.
+
+# The white blades in the sun
+
+1 January 2027, with `?boardGroove=on` and `?grooveDark=once`. No switch of its own. Drawing only: `GROOVE_LOOK.sun` in `src/scene/water/boardGrooveGlsl.ts`.
+
+## The fault
+In a hard turn at midday, seen from the side with the sun behind the wave, two upright white strips with teeth stood in the water behind the board, about 1 m long and 10 cm wide. They kept a film for the menus back (`canyon-midday-2`, 1 to 3.5 s).
+
+## The cause
+The same half second of the same ride was drawn again with one thing left out at a time.
+
+| Left out | The strips |
+| --- | --- |
+| the groove | gone |
+| the splash, the torn veil, the bank beside the groove | as before |
+| the groove's foam, its lip, the light on its edges | as before |
+| the sky's mirror on its walls | as before, and the walls black |
+| **the sun's mirror on its walls** | **gone** |
+
+A hard turn's walls have no ripples (`calm`: left on, they stood there as a row of ticks). So nothing broke the sun's mirror up, and where a wall leaned to the sun all of it lit up at once.
+
+## The change
+A wall of the groove steeper than 0.1 to 0.3 mirrors no sun: from 0.1 on its ripples begin to be calmed. The sky's mirror, the shade and the foam stay. This is a choice of the look: real water there shows a thread of sun finer than a pixel.
+
+Looked at beside the same pictures without the change:
+
+| | In the hard turn | Behind a board that runs nearly straight |
+| --- | --- | --- |
+| The film's camera, midday | The strips are gone; the groove still reads, as two dark furrows with ripples between them | The same, but for the thin bright line on the groove's edges, which is fainter |
+| The player's own camera, midday | The light strips are gone; two dark streaks stay | Not looked at |
+| The player's own camera, dawn and sunset | Next to nothing changes: there the sun made no strips, only a few glints on the edges | Not looked at |
+
+**Left as it is:** seen from the player's own camera the two dark streaks end in hard points, and the wall right beside the board is a smooth blue plane from near. Both were there before.
+
+**Tried and dropped**
+- The glints held to the brightness the sea's own fine glints have as a sheet, by how far the ripples are calmed: the strips went from white to grey and stayed strips.
+- The sun taken off only by how hard the board turns (`grooveTurn`): bits of white came back where the turn eased off.
+
+**Cost:** one smooth step and two products a pixel of the fine patch. Not timed.

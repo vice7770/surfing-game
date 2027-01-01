@@ -858,8 +858,15 @@ describe('?grooveDark=once: the hollow behind the board is darkened once', () =>
       expect([darkSea.vertex, darkSea.fragment]).toEqual([sea.vertex, sea.fragment]);
       expect(dark.vertex).toBe(fine.vertex);
       expect(dark.key).not.toBe(fine.key);
-      const rest = (text: string) => text.split('\n').filter((line) => !/grooveCalmed|waterSlope = mix\( waterSlope, grooveCut/.test(line)).join('\n');
+      const rest = (text: string) => text.split('\n').filter((line) => !/grooveCalmed|waterSlope = mix\( waterSlope, grooveCut|directSpecular \*= 1\.0 - smoothstep/.test(line)).join('\n');
       expect(rest(dark.fragment)).toBe(rest(fine.fragment));
+      // No steep wall flashes in the sun: its light is taken off where the walls are shaded, once all of it has been added up.
+      const sun = '  reflectedLight.directSpecular *= 1.0 - smoothstep( 0.1, 0.3, length( groove.yz ) );\n';
+      expect(fine.fragment).not.toContain('directSpecular *= 1.0 - smoothstep');
+      expect(dark.fragment.split(sun)).toHaveLength(2);
+      const parts = ['#include <lights_fragment_end>', '#include <aomap_fragment>', 'reflectedLight.indirectSpecular *= grooveShade;', sun].map((line) => dark.fragment.indexOf(line));
+      expect(parts).toEqual([...parts].sort((a, b) => a - b));
+      expect(parts[0]).toBeGreaterThan(0);
       const at = ['float grooveCalmed = 0.0;', 'grooveCalmed = mix( vGrooveKept * grooveWiped', '* grooveCalmed );', 'grooveShade = mix( grooveShade, 1.0, grooveCalmed );', 'float grooveBody ='].map((line) => { expect(dark.fragment.split(line).length).toBe(2); return dark.fragment.indexOf(line); });
       expect(at).toEqual([...at].sort((a, b) => a - b));
       water.dispose();

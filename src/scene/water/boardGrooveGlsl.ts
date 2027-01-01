@@ -458,6 +458,11 @@ export const GROOVE_LOOK = {
   fresh: { from: 0.01, to: 0.05 },
   /** A wall this steep (tangent) lies in the same shade: lit in full, the far wall of a slow board's groove was a bright tube. */
   side: { from: 0.2, to: 0.8 },
+  /**
+   * With `?grooveDark=once` a wall steeper than `from` to `to` (tangent) mirrors no sun: from where its ripples begin to be calmed (`calm`), nothing breaks
+   * the mirror up. Where such a wall leaned to the sun all of it lit up at once, and two white blades with teeth stood in the water behind a hard turn.
+   */
+  sun: { from: 0.1, to: 0.3 },
   /** How much brighter the water stands at the groove's edges, in full at `raised` m and over: thin water lets the sun through. */
   edge: 1,
   raised: 0.08,
@@ -846,11 +851,12 @@ const grooveShade = /* glsl */ `
 /**
  * `?grooveDark=once`: the hollow behind the board is darkened once, not twice. The shade takes up to 35 % of its light; the ripples calmed
  * there (`calm`, `fresh`) take their glints as well, and behind a slow board the two together were a black hole. Where the ripples are calmed
- * the shade gives way by as much.
+ * the shade gives way by as much. And no steep wall flashes in the sun (`GROOVE_LOOK.sun`).
  */
 const grooveCalmOnce = `grooveCalmed = ${grooveCalms};
   waterSlope = mix( waterSlope, grooveCut, ${n(1 - GROOVE_LOOK.calm.left)} * grooveCalmed );`;
-const grooveShadeOnce = grooveShade.replace('  float grooveBody =', '  grooveShade = mix( grooveShade, 1.0, grooveCalmed );\n  float grooveBody =');
+const grooveShadeOnce = grooveShade.replace('  float grooveBody =', '  grooveShade = mix( grooveShade, 1.0, grooveCalmed );\n  float grooveBody =')
+  .replace('  reflectedLight.indirectSpecular *= grooveShade;', (line) => `${line}\n  reflectedLight.directSpecular *= 1.0 - smoothstep( ${n(GROOVE_LOOK.sun.from)}, ${n(GROOVE_LOOK.sun.to)}, length( groove.yz ) );`);
 
 export type GrooveShader = { uniforms: Record<string, { value: unknown }>; vertexShader: string; fragmentShader: string };
 
