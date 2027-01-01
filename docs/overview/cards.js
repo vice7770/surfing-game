@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-01T23:51:17+00:00',
+  updated: '2027-01-01T23:58:46+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -79,14 +79,13 @@ window.LINEUP = {
       what: 'You asked on 30 December about the bottom turn that loses its speed, so that the surfer falls into the wave instead of gliding to its top.',
       now: 'Answered on 30 December. On a Big wave your surfer stands up straight toward the beach and gets fast. At that speed the low turn pulls with only half their weight, because the feet run out of board to press on. So they run 13 to 15 metres out onto flat water and lose 17 to 24 kilometres an hour there. Then the wave comes at them by itself. The new board helps where they meet: it is no longer sucked in, and 32 of 91 are down after five seconds instead of 51.',
       next: 'Two things would leave more speed for the climb. Both are for you to decide after the test, with pictures: feet that may stand nearer the rail, or a wave that stands steeper where you turn.' },
-    { id: 'pressure-map', area: 'Riding', state: 'now', agents: 2,
+    { id: 'pressure-map', area: 'Riding', state: 'now', agents: 1,
       title: 'The pressure map: where the body presses, your clips beside our game',
       what: 'You asked on 1 January for a pressure heat map on the body, for the videos and for the game, to understand the steps of a move and to improve what the balance has to do.',
-      now: 'Being built since 23:45 UTC on 1 January. The clip you sent at 23:50 UTC is being mapped section by section and traced for it. It shows two things: how much weight stands on each foot and where on the sole, and how hard ankles, knees, hips, back and shoulders work. In the game these numbers are exact. In a video they are worked out from the position of the body, so they carry an error, which is measured on our own surfer first. A first count already says something: in the long turn back our surfer stands almost evenly on both feet all the time (46 to 62 percent on the front foot) and presses with only 1.1 to 1.2 times the body weight; sensors on real boards point to about 1.6 in hard turns.',
-      next: 'First a sheet of the long turn back: the real surfer above, ours below, at the same moments, with the heat on both. Then a view you can switch on in the game while you ride. Then the low turn, the Snap and the pump, and a short list of what the balance would have to allow. The balance itself does not change without your word.',
+      now: 'The first sheet is in the chat (23:58 UTC, 1 January): the long turn back, a real surfer above and ours below, at five moments. The real surfer presses hardest at the start of the turn (about 1.7 body weights) and moves onto the front foot as it comes round (54 to 80 percent). Ours presses little at the start (1.0), stands on the back foot in the middle (37 percent in front), and holds the turn with thighs and calves, where the real one holds it with the front hip and the lower back. The numbers of the real surfer are worked out from the position of the body: the front foot within 11 points in two of three cases. It is one clip and one ride so far. The clip you sent at 23:50 UTC is mapped (6 of 12 sections work, 4 partly, 2 missing) and traced.',
+      next: 'The map for the hardest turn of your newest clip, beside our Snap. Then the same numbers from your other clips, because one clip is one surfer. Then a view you can switch on while you ride, and a short list of what the balance would have to allow. The balance does not change without your word.',
       crew: [
         { does: 'Builds the pressure map for clips and game', model: 'Opus 5.6', effort: 'high' },
-        { does: 'Maps and traces your newest clip for it', model: 'Sonnet 5.6', effort: 'default' },
       ] },
     { id: 'roundhouse', area: 'Riding', state: 'now', agents: 2,
       title: 'The roundhouse: a long, smooth turn back to the white',
