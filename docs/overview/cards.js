@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-01T21:23:57+00:00',
+  updated: '2027-01-01T21:57:54+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -53,7 +53,7 @@ window.LINEUP = {
     { id: 'lobby-films', area: 'Style', state: 'now', agents: 1,
       title: 'Sharp films in the lobby, pictures first',
       what: 'You wrote on 1 January that the videos of the lobby are good but low resolution, and how it should go: four pictures first, five seconds each, and the good videos come in as soon as they have loaded, so that nobody waits.',
-      now: 'Started at 21:23 UTC on 1 January. The films are full HD but squeezed into 4.5 MB each, and that wipes out the fine waves and most of the spray. The same nine films are drawn again larger, and the helper looks for the smallest file that stays sharp on your screen.',
+      now: 'Started at 21:23 UTC on 1 January. How sharp it gets is in the chat since 21:48 UTC: the new films are 3840 pixels wide and about 15 MB each, the old ones 1920 and 4.5 MB. The fine waves and the drops are back, only the very finest grain of the water is still smoother than in the game. The nine films are being drawn again now, one after the other.',
       next: 'Then the order you described: pictures, films when they are there, and round again. The game itself always loads first. You see it before it goes into your game.',
       crew: [
         { does: 'Draws the films sharp and builds the order of loading', model: 'Opus 5.6', effort: 'high' },
@@ -82,10 +82,18 @@ window.LINEUP = {
       what: 'You asked on 30 December about the bottom turn that loses its speed, so that the surfer falls into the wave instead of gliding to its top.',
       now: 'Answered on 30 December. On a Big wave your surfer stands up straight toward the beach and gets fast. At that speed the low turn pulls with only half their weight, because the feet run out of board to press on. So they run 13 to 15 metres out onto flat water and lose 17 to 24 kilometres an hour there. Then the wave comes at them by itself. The new board helps where they meet: it is no longer sucked in, and 32 of 91 are down after five seconds instead of 51.',
       next: 'Two things would leave more speed for the climb. Both are for you to decide after the test, with pictures: feet that may stand nearer the rail, or a wave that stands steeper where you turn.' },
+    { id: 'roundhouse', area: 'Riding', state: 'now', agents: 1,
+      title: 'The roundhouse: a long, smooth turn back to the white',
+      what: 'You asked on 1 January whether a roundhouse cutback is possible in the game, with the legs fully extended, and sent three clips. You also wrote that the film of 23 December is from before the new balance, and that it should be tried again with it, at high speed.',
+      now: 'I ride it with the game as it is now. At high speed on a Big wave, with long legs, the board goes from 40 degrees below the line of the wave to pointing back at the white water in about 1.4 seconds. In December it took about 3. In your clips it takes 0.6 to 1. When the turn starts from a slow board the surfer falls. Two of the clips are mapped second by second, the third is being read.',
+      next: 'A film of the best turn back in the game of today, and a list for each clip: which sections the game can do, which only half, and which are missing.',
+      crew: [
+        { does: 'Maps the third clip second by second', model: 'Sonnet 5.6', effort: 'default' },
+      ] },
     { id: 'canyon-bend', area: 'Waves', state: 'now', agents: 1, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
-      now: 'You played the new waves on 1 January and wrote that they feel better, but the bend is still there. Seen from above, the top of a big wave is straight until about 15 metres before the white water and then runs 3 to 4 metres toward the beach, right where you ride. Most of that is the water rushing over the reef, about a metre is our own steep wall. Since 21:08 UTC one helper builds the cure: the steep wall takes the step back, so that the top stays on one straight line up to the white.',
-      next: 'First a picture of today beside new, from your camera and from above. Then the falls at the reef and the speed. The steep part stays. The wall would also come toward you more slowly, which may help you stay up there. It goes into your game only after a film and your yes.',
+      now: 'You played the new waves on 1 January and wrote that they feel better, but the bend is still there. The first picture of the cure is in the chat since 21:48 UTC: on a Big wave the top runs up to 5 metres toward the beach before the white water today, and stays within about a metre of one straight line in the new version. The steep part is as high and as steep as before. Not right yet: the foot of the wave curves in near the white water, and in the first second at the reef the line still turns a little.',
+      next: 'Now the falls at the reef, other waves, the speed of the game, and the same from your own camera on a ride. The wall comes toward you more slowly now, which may help you stay up there. It goes into your game only after a film and your yes.',
       crew: [
         { does: 'Builds the straight line at the reef', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
