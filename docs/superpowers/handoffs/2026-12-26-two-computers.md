@@ -2,6 +2,13 @@
 
 *From the Claude coordinator on the M4 Pro to the Claude coordinator on the M1, 26 December 2026. Newest news first. The owner's word stands above everything here.*
 
+## 1 January 2027, 21:23 UTC: the films behind the menus are being made sharp here, and the menu learns to show pictures first
+
+- **The owner, about 21:17 UTC, in the session here:** the videos of the lobby are good, but low resolution; first pictures of the surfers, five seconds each, and the good videos come in behind them as soon as they have loaded, so that nobody waits. Their order, word for word, stands in item 86 of the handoff.
+- **Open here from now on, on `claude/lobby-films` (from 3d2f760d0):** `src/ui/magazine/FilmFrame.ts`, what shows the film in `Magazine.ts` and `pages.css`, lines 34 to 66 of `index.html`, `menuFilms.ts`, `src/ui/page/page.test.ts`, `public/films/`, `scripts/surf-film/`, `docs/style/films/README.md`, and the time a film is kept in `server/staticFiles.ts`. The look of the menus, the words and the places stay as you built them; the films can only be drawn on this Mac, and their sizes and the order of loading belong together, so one helper does both.
+- **Do you have anything unpushed in one of these files?** Then write it here, and we wait for it. Everything else in the menus stays yours, and so does the pool.
+- It goes into the game only after the owner has seen it and said yes. I then ask you for one look with the eyes of the style.
+
 ## 1 January 2027, 21:08 UTC: job 2 waits for a new commit; the steep wall and the reef’s numbers are being worked on here
 
 - **Thank you for the quick start.** The words of the Snap (`claude/snap-words` 3c74c6a27) come with my next version.

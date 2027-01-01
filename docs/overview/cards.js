@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-01T21:08:33+00:00',
+  updated: '2027-01-01T21:23:57+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -50,6 +50,14 @@ window.LINEUP = {
       what: 'You wrote on 1 January that the pool wave has no angle and no pull, so nobody can surf it. It shall become surfable and better, and more real with the foam engine.',
       now: 'Your M1 is measuring since 20:40 UTC on 1 January what is missing today: how steep the face is, how fast the wave breaks along, and how much speed it gives a surfer who only stands, beside the Canyon on Medium.',
       next: 'Then a new floor and feed for the pool, the live foam and the light of the Canyon, all behind one switch that is off. You see a film of today beside new before anything goes into your game. It is the ordinary pool wave; the Peeling tube keeps its shape.' },
+    { id: 'lobby-films', area: 'Style', state: 'now', agents: 1,
+      title: 'Sharp films in the lobby, pictures first',
+      what: 'You wrote on 1 January that the videos of the lobby are good but low resolution, and how it should go: four pictures first, five seconds each, and the good videos come in as soon as they have loaded, so that nobody waits.',
+      now: 'Started at 21:23 UTC on 1 January. The films are full HD but squeezed into 4.5 MB each, and that wipes out the fine waves and most of the spray. The same nine films are drawn again larger, and the helper looks for the smallest file that stays sharp on your screen.',
+      next: 'Then the order you described: pictures, films when they are there, and round again. The game itself always loads first. You see it before it goes into your game.',
+      crew: [
+        { does: 'Draws the films sharp and builds the order of loading', model: 'Opus 5.6', effort: 'high' },
+      ] },
     { id: 'snap-films', area: 'Style', state: 'now', agents: 1,
       title: 'Videos of the Snap as a sharp top turn',
       what: 'You asked on 1 January for videos of the Snap used to do a sharp top turn.',
