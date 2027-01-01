@@ -451,14 +451,25 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
       bends([red], 1, 0.7);
       for (const _ of during(0.3)) now(red, 1, 0, -30, { bar: 0.16 });
       for (const _ of during(0.5)) expect(now(red, 1, -1, -30, { bar: 0.16 })).toEqual(NOTHING);
-      // Thrown across by the Snap above, and back before the body has leaned there for long: the line's too. Off the line it is the Snap above’s as ever.
+      // Thrown across by the Snap above, and back before the body has leaned there for long: the line's too. Off the line it is spent there, as every press of the line.
       for (const beach of [true, false]) {
         const move = new LineSnap();
         bends([move], 1, 0.7, { bar: 1 });
         for (const lean of [-30, -15, 0, 15, 20]) expect(now(move, 1, 1, lean, { up: -1 })[0]).toBe(1);
         now(move, 1, 0, 9, { up: -1, beach });
-        expect(now(move, 1, -1, 5, { up: -1, beach })).toEqual(beach ? thrown(-1) : [0, 0, 12, false]);
-        if (!beach) expect(now(move, 1, -1, 5, { up: 1, beach })).toEqual([-1, 1, 'own', false]);
+        expect(now(move, 1, -1, 5, { up: -1, beach })).toEqual(beach ? thrown(-1) : NOTHING);
+      }
+    });
+    it('made in the turn on the way to the beach and the stick out to its side once the nose has left it: the turn is the stick’s own, as without the button', () => {
+      for (const side of [-1, 1]) for (const up of [-side, 0, side]) for (const held of [0, 1]) for (const bar of [0.16, 1]) {
+        const move = new LineSnap(), name = `${side}, ${up}, ${held}, ${bar}`, told = { up, bar, beach: false };
+        bends([move], side, 0.7, { held, up, bar });
+        for (const _ of during(0.1)) now(move, 1, 0, -30 * side, { up, bar });
+        // Off the line it is the Snap above's still, until the stick is out to that side.
+        expect(now(move, 1, 0, -30 * side, told), name).toEqual([0, 0, 12, false]);
+        for (const _ of during(0.5)) expect(now(move, 1, -side, -35 * side, told), name).toEqual(NOTHING);
+        for (const _ of during(0.2)) expect(now(move, 1, 0, -35 * side, told), name).toEqual(NOTHING);
+        expect(now(move, 1, side, -35 * side, { up: -side, bar, beach: false }), name).toEqual([side, 1, 'own', false]);
       }
     });
     it('only on the way to the beach: off it a press made on the line is spent until the stick is over, as before', () => {

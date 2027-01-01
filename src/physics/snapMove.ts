@@ -172,7 +172,7 @@ export const LINE_SNAP = { lasts: THROW_LASTS, before: 0.15, heard: 0.2, back: 0
  * a tall body thrown at 40 km/h stands on the sole's edge after 0.6 s, and the board rolls back under it. Each is told once, as the throw begins.
  * **Snap held with the stick means the whole turn** (`hears`): from the throw on, and after it as long as the button is down and that push lasts, the furthest the player has it out counts as all the way. A steering key asks for three
  * quarters of the stick (`KEY_TURN`), and the turn after the throw would be weaker than without the button. A stick pushed all the way is heard as it is, to the last digit.
- * **A body that has leaned LOW_TURN or more to one side for `turn` s is in a turn, and that is no straight line** (`bends`). With the stick in the middle or out to the other side the Snap above hears the button at once there, one that was down from before too, without a wait and without the bar, and keeps it until it is let go (`theirs`); thrown is to the other side than that turn. With the stick still out to the side of the lean, or out to it again, it is the line's.
+ * **A body that has leaned LOW_TURN or more to one side for `turn` s is in a turn, and that is no straight line** (`bends`). With the stick in the middle or out to the other side the Snap above hears the button at once there, one that was down from before too, without a wait and without the bar, and keeps it until it is let go (`theirs`); thrown is to the other side than that turn. With the stick still out to the side of the lean, or out to it again, it is the line's, and off the line spent like every other of those: the button never makes the stick's own turn a weaker one.
  * Off the line a press that was down on it is spent but for one thing: the stick out to the other side than the turn that left the line (`turn`). From then on the Snap above hears the button, and it hears every press made off the line, to the last digit.
  * `held`, `side`, `fold`, `lean` and `climb` are what the surfer does: with a button that does nothing they are those of no button.
  */
@@ -265,7 +265,7 @@ export class LineSnap extends SnapMove {
       if (down > this.high) this.high = this.least = down;
       this.least = Math.min(this.least, down);
       if (on && this.bends(steer) && down > this.high - line.again) { this.own = false; this.theirs = this.turn = leans; }
-      if (this.over === this.theirs) this.theirs = 0;
+      if (this.theirs !== 0 && this.over === this.theirs) { this.theirs = 0; this.own = true; }
       if (on && free && !this.theirs) this.own = true;
     }
     if (on && !this.theirs) this.turn = (this.due ? 0 : this.over) || (Math.abs(lean) >= LOW_TURN ? Math.sign(lean) : out > STICK_HOME ? Math.sign(steer) : 0);
