@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-01T21:57:54+00:00',
+  updated: '2027-01-01T22:25:03+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -40,8 +40,8 @@ window.LINEUP = {
     { id: 'twin-waves', area: 'Waves', state: 'now', agents: 1,
       title: 'Waves that come too close and run into each other',
       what: 'You played the sets on 1 January and wrote: the sets work, but a wave comes up right behind another one and the two merge, so the wave is not real and not surfable. You think of the sea floor. Waves need space between them, and a stable, clean shape.',
-      now: 'You tried the new waves at 21:00 UTC on 1 January: “the waves fell better”. The link stays open: http://localhost:5193/?without=oldwaves plays them, http://localhost:5193/ plays your game as it is. Now the biggest waves are repaired: they come about 14 per cent lower than today. Big and Medium only; Small is not ready.',
-      next: 'Then a low hump before the first good wave, falls, the steep wall at the reef and the speed are measured, today beside new. It goes into your game only after a film and your yes. The bend at the reef has its own helper now.',
+      now: 'The new waves have their height back since 22:13 UTC on 1 January: the same waves are as high as today in the middle, two in three within a tenth. A small wave close behind a good one is left at 7 of 84 on Big, today it is 58 of 86. On your other Mac the new waves cost no speed.',
+      next: 'Your other Mac counts them on nine seas tonight. Here: surfers on the new waves beside today, then the film of both beside each other, and your yes or no.',
       crew: [
         { does: 'Finds the cause and builds the cure', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -82,18 +82,16 @@ window.LINEUP = {
       what: 'You asked on 30 December about the bottom turn that loses its speed, so that the surfer falls into the wave instead of gliding to its top.',
       now: 'Answered on 30 December. On a Big wave your surfer stands up straight toward the beach and gets fast. At that speed the low turn pulls with only half their weight, because the feet run out of board to press on. So they run 13 to 15 metres out onto flat water and lose 17 to 24 kilometres an hour there. Then the wave comes at them by itself. The new board helps where they meet: it is no longer sucked in, and 32 of 91 are down after five seconds instead of 51.',
       next: 'Two things would leave more speed for the climb. Both are for you to decide after the test, with pictures: feet that may stand nearer the rail, or a wave that stands steeper where you turn.' },
-    { id: 'roundhouse', area: 'Riding', state: 'now', agents: 1,
+    { id: 'roundhouse', area: 'Riding', state: 'you', agents: 0,
       title: 'The roundhouse: a long, smooth turn back to the white',
       what: 'You asked on 1 January whether a roundhouse cutback is possible in the game, with the legs fully extended, and sent three clips. You also wrote that the film of 23 December is from before the new balance, and that it should be tried again with it, at high speed.',
-      now: 'I ride it with the game as it is now. At high speed on a Big wave, with long legs, the board goes from 40 degrees below the line of the wave to pointing back at the white water in about 1.4 seconds. In December it took about 3. In your clips it takes 0.6 to 1. When the turn starts from a slow board the surfer falls. Two of the clips are mapped second by second, the third is being read.',
-      next: 'A film of the best turn back in the game of today, and a list for each clip: which sections the game can do, which only half, and which are missing.',
-      crew: [
-        { does: 'Maps the third clip second by second', model: 'Sonnet 5.6', effort: 'default' },
-      ] },
+      now: 'The film of it with the balance of today is in the chat since 22:19 UTC on 1 January, and both clips stand beside our game, section by section, since 22:24 UTC. The long turn back works on a fast board: from 36 km/h up, 75 of 80 tries get round to the white water, under 24 km/h 3 of 272. It takes 2 to 2.5 seconds, in your clips 0.65 to 1.15. Turning round again off the foam does not work yet: 3 of 18 tries.',
+      next: 'A tighter and deeper turn back for long legs, then meeting the foam. It would be a trial behind a switch that is off, and it starts only at your word.',
+      need: 'Shall I build a tighter and deeper turn back with long legs, as a trial link first? A yes or a no is enough. I recommend yes: on a fast board the surfer may then lean as deep as in your clips (about 55 degrees, today 44) and the board turns as tight as real boards do. Your game stays as it is until you have tried it. Turning round off the foam would come after that.' },
     { id: 'canyon-bend', area: 'Waves', state: 'now', agents: 1, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
       now: 'You played the new waves on 1 January and wrote that they feel better, but the bend is still there. The first picture of the cure is in the chat since 21:48 UTC: on a Big wave the top runs up to 5 metres toward the beach before the white water today, and stays within about a metre of one straight line in the new version. The steep part is as high and as steep as before. Not right yet: the foot of the wave curves in near the white water, and in the first second at the reef the line still turns a little.',
-      next: 'Now the falls at the reef, other waves, the speed of the game, and the same from your own camera on a ride. The wall comes toward you more slowly now, which may help you stay up there. It goes into your game only after a film and your yes.',
+      next: 'The falls at the reef are being counted, for the straight top and for a form half way, because with a straight top the middle of the wave draws back about 3 metres near the white water. Then the same from your own camera. It goes into your game only after a film and your yes.',
       crew: [
         { does: 'Builds the straight line at the reef', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
