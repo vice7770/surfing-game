@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-01T05:09:48+00:00',
+  updated: '2027-01-01T05:32:09+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -25,12 +25,13 @@ window.LINEUP = {
       what: 'In the clip you sent at 16:09 UTC on 30 December a surfer turns at the top of a small wave, almost stops on the white water, drops back down the wave and rides on.',
       now: 'Your message of 16:09 UTC, 30 December, with a clip: at the top the board nearly stops, and the surfer still turns down the wave and rides on. Tested, and the answer is mostly good. Put where the surfer in your clip sits, 55 to 75 per cent of the way up the foam and moving with the wave, ours comes down and gets fast again in 26 of 37 tries. Above 80 per cent nobody comes down, not even a body that can’t fall. What fails is getting there on their feet. Two repairs were tried, hips that react sooner and leaning much further forward: neither helps, both are dropped.',
       next: 'The card “The Canyon wave bends the wrong way after the catch”: at the reef the wave stands up too fast and knocks the surfer over before the slow moment comes. If that gets better, the slow turn is ridden again from the start of the wave, and you see a film.' },
-    { id: 'right-reading', area: 'Movement', state: 'now', agents: 1, title: 'The Snap from a straight line, and a balance that reads the board right',
+    { id: 'right-reading', area: 'Movement', state: 'now', agents: 2, title: 'The Snap from a straight line, and a balance that reads the board right',
       what: 'You said on 30 December that the low speed balance and stance is faulty. One measuring fault is known since 23 December: with the nose pointing up the wave, the balance reads the board as more tilted than it is.',
       now: 'The Snap from a straight line is in your game and in main since 14:13 UTC on 31 December, at your “just merge all to main”. On its film you said “this snap is the right direction”. In the first second after standing up the nose comes about 30 degrees round on Medium and 21 on Big; with the old Snap it was 7 and 6, with the stick alone 28 and 18. What the new Snap adds is a quick first half second. A short tap of the button threw the surfer off on Big: that is cured, a throw now lasts at least 0.4 seconds. To compare: ?without=line at the end of the address plays the old Snap, ?without=balance the old balance.',
       next: 'At work again since 04:42 UTC on 1 January. The better rule is built and off in your game: while the board points to the beach, each push of the stick with Snap gives one throw, however late the button comes. In the helper’s test rides a quick change of arrows with Snap brought nobody down on Medium in 120 tries (today’s Snap 25) and 56 on Big (today’s 66, without the button 53). The price stays: held for 0.6 seconds after a first turn, about four in ten surfers are down two seconds later. Left before the question to you: my own count, a last independent look at the code, and a short film with an arrow key.',
       crew: [
-        { does: 'Last checks of the better Snap rule', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Last rides of the better Snap rule', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Second independent look at its code', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
@@ -46,7 +47,7 @@ window.LINEUP = {
     { id: 'more-films', area: 'Style', state: 'now', agents: 1, title: 'More films on the main screen',
       what: 'You asked on 29 December, about 21:33 UTC, for the nice new videos on the main screen, and for the older ones in the new light of dawn and sunset.',
       now: 'The films behind the menus show the game of 29 December: smooth suits, the pool’s old evening, turns before the new turning rule. Since 18:39 UTC on 31 December a helper makes all of them again with today’s game, the pool at sunset and dawn first.',
-      next: 'At work again since 04:42 UTC on 1 January; no new film is finished yet. You get a sheet with the old stills beside the new ones, and nothing goes in before your yes.',
+      next: 'All nine films have been drawn with today’s game. The six of the Canyon are good: deeper turns, water flying off the tail. In the three of the pool the surfer rides too far ahead of the tube, so they are being drawn once more, nearer to it. Then you get a sheet with the pictures of now beside the new ones, and nothing goes in before your yes.',
       crew: [
         { does: 'Films behind the menus with today’s game', model: 'Sonnet 5.6', effort: 'standard' },
       ] },
