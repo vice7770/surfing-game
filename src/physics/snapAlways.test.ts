@@ -581,6 +581,14 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
       expect(now(move, 1, side, -25 * side, wave), name).toEqual([side, 1, 'own', false]);
     }
   });
+  it('how deep the surfer stood counts there as it was before the push, not as the hand asks it with the stick', () => {
+    for (const side of [-1, 1]) for (const [before, during_] of [[0.3, 0], [0, 0.3]]) {
+      const move = new LineSnap(), wave = { up: -side, beach: false, fast: true };
+      now(move, 0, 0, 0, { up: -side }); now(move, 1, -side, 0, { up: -side });
+      for (const _ of during(0.5)) now(move, 1, -side, -30 * side, { ...wave, own: before });
+      for (const lean of [-25, -10, 10]) expect(now(move, 1, side, lean * side, { ...wave, own: during_ }), `${side}, ${before}`).toEqual(before > 0 ? [side, 1, 'own', false] : NOTHING);
+    }
+  });
   it('pressed off the line it is today’s Snap to the last digit, as long as the nose isn’t on the way to the beach but in one of its throws', () => {
     const after = [[-1, -8], [-0.6, -5], [-0.6, -5], [-1, -2], [-1, -12], [0.6, 0], [1, 3], [1, 30], [0, 30], [1, 30], [-1, 20]] as const;
     let same = 0;
