@@ -606,6 +606,29 @@ The 995 low turns were ridden once each by the hand alone; 313 of them came from
 
 The early stick gives the speed (median 5.9 m/s with the stick within 0.3 s, 4.5 from 0.9 s on), the length gives the direction (34 degrees below the crest's line at 0.7 to 1.1 s, 1 at 1.7 s and more). Crouch or Low makes no difference (49 of 342, 47 of 340). The wave does: Medium 2 wave 6 gives 6 of the 6 low turns with the first hand, Medium 2 wave 10 none of 11, Big 1 wave 3 none of 5.
 
+### Where the speed goes (31 December, 19:40 UTC)
+
+The search's 247 low turns once more, ridden alone, with the speed over the water kept in a ledger, tick by tick (`top.ts`, `J.path`; read by `spent.py`). Per kilogram of surfer and board, with w the velocity of their common middle over the water at the board: the change of w²/2 is the work of the water rubbing along the hull, of the water pressing on it, of the fins and rails (the slip sideways), of the water on the body, less the height climbed, plus the height the water itself rises under the board, less what the water ahead moves otherwise. The sum closes: what is left over is 0.0 to 0.1 J a kg on the average, 4 in the worst ride. 185 of the 247 have the crest come within 4.5 m, 178 of them upright, 41 fast and well pointed. "On the flat" is where the water under the board stands at less than 6 degrees; that is from 6 to 7 m in front of the crest on.
+
+Same wave against same wave, the 41 less the other upright ones, J a kg:
+
+| | Time | Hull | Fins and rails | Height | Wave | All |
+| --- | --- | --- | --- | --- | --- | --- |
+| on the slope, stick not held | -0.29 s | +4.5 | +0.6 | -2.0 | -7.5 | -4.5 |
+| on the slope, stick held | +0.31 s | -3.9 | -0.7 | +3.1 | +9.2 | +7.8 |
+| on the flat, stick held | -0.47 s | +6.6 | +0.5 | +0.3 | +2.1 | +9.5 |
+| on the flat, stick not held | +0.23 s | -2.8 | -0.3 | -0.9 | -1.9 | -5.9 |
+| together | -0.21 s | +4.4 | +0.1 | +0.5 | +1.8 | +6.9 |
+
+- **They lose it in the turn, because they make the turn on the flat.** The others hold the stick there half a second longer. On the slope the wave and the way down give about three times what the hull takes; on the flat nothing gives.
+- **It is the hull, and there the water pressing on it.** Along a whole ride the pressing takes 29 J a kg, the rubbing 13 to 15, fins and rails 4 to 6, the climb up the wave at the end 3 to 4. The harder the feet are loaded the more it takes: 0.8 m/s² at 1.0 body weight, 1.3 at 1.2, 2.3 at 1.5. The slip sideways is under 3 degrees in 7 of 10 tenths of a second and costs little.
+- **All of them ride 2 s on the flat, the good ones too, and lose 38 J a kg there**: from 10 m/s off the slope to 5.9 m/s with the crest 4.5 m behind.
+- With the stick held on the slope for 0.6 to 0.9 s, 19 of 31 come fast and well pointed (5.8 m/s), for 0.9 s and more 4 of 6 (6.6 m/s), for less than 0.05 s 7 of 86 (4.6 m/s).
+
+### Written down before the rides (1 January, 04:42 UTC)
+
+The cross table (nine movements on the 85 fast, well pointed arrivals of the search and look heaps, one ride each): 15 of the 85 turned really by some movement, 5 that hold in half of their rides. The fastest arrival any hand can make (`top.ts`, do `freelow`: the stick at ten moments, the legs at five, the weight forward at four, searched from six places on four waves): 7.0 m/s at the best of them with the crest 4.5 m behind, and two places no better than today's best hand. The first act softer with the distance from the movement's own wall: half of the surfers lost before the throw stay up, and no real turn more.
+
 ## What was not tried, and what was not checked
 
 **Not tried:**
