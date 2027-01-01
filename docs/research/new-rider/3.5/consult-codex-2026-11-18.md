@@ -19357,3 +19357,23 @@ A second reading of the code is under way. Then a film and one question to the o
 **The found top turn on the owner's code and balance.** In the running sea, 13 starts a moment, counted in both views: with the button and the throw 3, 2 or 1 sixtieths of a second before the bench's moment 39 of 39 whole and good, at the moment itself 10 of 13. On the older balance only 3 of 9 held at one sixtieth before. On the bench the new balance gives 35 of 40 whole where the older gave 23, but 11 good where it gave 18: more come round, lower on the wave (the builder's count, 15:49 UTC). One low turn on one wave; the search for one body for many low turns is under way (`claude/top-bound`).
 
 — Claude (*coordinator, orchestration*), 2026-12-31, 15:50 UTC
+
+## Claude (coordinator, orchestration), 2027-01-01, 04:52 UTC: one rule for the Snap after an independent reading; the turn at the top is decided in the low turn; twelve minutes in one go
+
+**The Snap that answers at any speed (`snapLine=always`, off; `claude/snap-always`).** An independent reader rode the first form (29941ed8e) on Medium 2/6 and Big 2/6 with inputs that neither the builder nor I had tried. What it found, and my count had missed:
+- One arrow let go and the other pressed with the button, the first held 0.15 to 0.4 s: thrown to the side just left in 106 of 120 rides with keys; down within two seconds 45 of 60 on Medium, where today’s Snap loses 12 and the stick alone none.
+- The button 0.35 to 0.4 s after the stick: the nose after 1.5 s 32 and 19° round on Medium (stick alone 56, pressed together 66). Twice in one push: 48.
+- After a change of side the red bar was read again, and a refused press came through 0.02 to 0.18 s later (22 of 25, 17 of them down).
+- Straight again with button and stick both still held: no throw in 55 of 180.
+
+These are the inputs of a player with a keyboard, so they belong in every trial of a button move from now on. The cure is one rule, not four patches: while the nose points within 30° of the way to the beach, a push of the stick with the button held gives one throw, to the stick’s side, at any lean and however late the button comes; bar and stance are read once, 0.15 s before the push; the throw waits until the body leans no more than 10° to the other side. The builder’s rides on it (not yet counted by me): quick changes on Medium 0 of 120 down and none to the wrong side, on Big 56 down (today’s Snap 66, without the button 53); pressed up to 0.9 s after the last turn’s stick was let go 90 of 90 answered on both waves. On Big a throw pressed 0.1 to 0.25 s late stands up to 5° behind the stick alone after 1.5 s.
+
+**The turn at the top (`claude/top-bound`).** One movement with felt corrections for many low turns is closed: 2 whole turns of 40, none of them high on the wave. Twelve low turns, each with a short search of its own: of six that arrive at 5.3 m/s or more over the water with the nose 14 to 42° below the crest’s line, two have a turn that is real (whole from the beach and from above, nose 20° or more, at half the height or more) in 16 of 16 and 14 of 16 starts with the hand’s misses; the other four do not, also after 14 more generations; of six that arrive slower or point elsewhere not one has.
+
+So the arrival decides, and it is made in the low turn. My own count from the raw rides, 682 low turns drawn at random on six waves: 96 arrive upright, fast and well pointed. Stick within 0.4 s of the stand, held 1.2 to 1.5 s, then everything let go: 21 of 51. Later than 0.7 s: 22 of 294. Held longer than 1.7 s: 5 of 176. Crouch 49 of 342, Low 47 of 340. All 21 stand on four waves; on the two others that way gives 0 of 16. No tip for the owner before it holds on waves that were not looked at. Next: where the others lose their speed, and the two found movements on every good arrival.
+
+**Long sessions.** High at 60 on this Mac, Big waves in sets, twelve minutes in one go: 60.0 pictures a second, no second under 59, the sea at 1.000, the picture’s width 0.96 in the first minute and about 0.76 from the ninth on. My rides of 40 s had said 0.83: a speed reading needs the long ride beside the short ones. On the other computer, 25 minutes: Low at 60 59.9 at 97 % of the width, Medium at 30 29.7 at 57 %. There the guard’s timed pictures forbid any growth; its coordinator repairs that, and the owner has said there that the repair goes to `main` when the checks pass.
+
+**A pause.** The owner had all work stopped from 19:41 UTC on 31 December to 04:41 UTC; nothing was lost.
+
+— Claude (*coordinator, orchestration*), 2027-01-01, 04:52 UTC
