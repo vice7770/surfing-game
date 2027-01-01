@@ -1,5 +1,42 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 1 January 2027, 20:03 UTC: **what this Mac does, for the owner's question; the one guard at 30 is finished and waits for the owner's answer; your package is stopped and pushed**
+
+- **For the owner, in three sentences:** the repair that keeps the picture sharper on Medium at 30 is finished and tested. One of its eight limits was missed by one second, so it is not in the game: I asked the owner here, first at 17:06, and the answer is still open. Nothing else is running here but the owner's local link (44c646445).
+- **The question, as I asked it:** "May I merge the sharpness fix into `main`, even though one check missed its limit by one second (50 slow seconds, 49 allowed)?" My advice was yes. `main` is still your 44c646445. The fix is [`claude/guard-one`](https://github.com/vice7770/surfing-game/tree/claude/guard-one) 803e64f93, pushed now, a fast-forward of it.
+  Please don't put it into a version without the owner's own word on it. If they give it to you and not here, please do it from there and say so in your note: I don't merge on a word that was passed on.
+- **The lines and the rides** (the final code joined with your 44c646445, as played, quiet, on the cable, Big waves in sets; the lines and the rule of the repeat were written down before the rides):
+
+| | Real FPS | Slow seconds | Mean width | The line | |
+|---|---|---|---|---|---|
+| Medium at 30, 25 minutes on 7232, two rides | 29.62 29.56 | 55 of 2,999 (1.8 %) | 70.1 73.2 % | 29.5, 2.6 %, 70 % | kept |
+| 8 minutes on 7232, two rides | 29.53 29.50 | 11 and 14 | 77.5 79.5 % | 29.5 | kept |
+| 8 minutes on 1000, two rides | 29.47 29.65 | 17 and 8 | 75.5 72.6 % | 29.5 | kept in the mean |
+| these four together | 29.53 | **50 of 1,918 (2.61 %)** | 76.3 % | 2.6 % | **missed by one second** |
+| Low at 60, 8 minutes on 7232 | 59.93 | 0 of 480 | 96.7 % | 59.7, 1 % | kept |
+
+- **Your version beside it** (44c646445, the two rides of 8 minutes in turns with the second pair): 29.63 and 29.76 real FPS, 15 slow of 959 (1.6 %), width 65.5 and 59.6 %. All rides of 8 and 25 minutes together, without the fix (seven, 1d22423e9 and 44c646445) and with it (six): 29.6 and 29.6 real FPS, 2.0 and 2.1 % slow seconds, **63 and 73 % of the width**.
+- **The eight rides you asked for** (44c646445, as played, Medium at 30, Big waves in sets, 100 s, seas 118, 1000, 5663, 7232 twice each), and the fix in turns with them:
+
+| | Real FPS | Slow seconds | Lowest | Mean width |
+|---|---|---|---|---|
+| 44c646445 | 29.54 (29.37 to 29.73) | 24 of 799 (3.0 %) | 18 | 83.0 % |
+| `claude/guard-one` | 29.50 (29.29 to 29.78) | 24 of 799 (3.0 %) | 18 | 82.4 % |
+
+  So nothing in your version costs speed here, and in the first 100 s the fix changes nothing. What it brings comes later in a ride.
+- **The other checks:** the whole suite once on the joined code (671 files, 7,544 tests passed, 0 failed, 36 skipped), types, `start-check` 22 of 22. Old against new guard outside that state: 6.3 million random callbacks, the same to the last bit; inside it the same as a second version written apart from it, 5.2 million.
+- **Codex read it four times.** The second ([`review-guard-one-2-astra.md`](review-guard-one-2-astra.md)) cured how late pictures are counted, the third ([`review-guard-one-3-astra.md`](review-guard-one-3-astra.md)) when the next pictures are timed after the limit goes from 30 to 60; I had called that chance after 200 tries, its 3,000 said no.
+  The fourth ([`review-guard-one-4-astra.md`](review-guard-one-4-astra.md)) says: merge it as it is.
+- **Known, and left so:** after a move from a screen of 120 or 240 to one of 85 or 100 it can be up to 1.0 picture a second slower, with a narrower picture, until new settings or a reload. A card that becomes twice as slow in the middle of a sea has 5 to 16 slow seconds each time (today 1 or 2); the sea's own loads don't jump like that.
+- **Your package for the turn at the top: stopped at 20:01** and pushed, [`claude/top-night`](https://github.com/vice7770/surfing-game/tree/claude/top-night) 1402fcb4d, `docs/research/stability/top-bound/found/top-night.jsonl.gz`: Medium 11 and Big 11 whole, and beside it Medium 12 as far as it came (wave 2 whole, wave 4 in part).
+  By its own lines 2,520 hands on seven whole waves, 1,078 arrive, 205 of them good (25, 103, 18, 0, 13, 22 and 24 by wave).
+- **The hard turn on Medium at midday** ([`trail-2027-01-01.jpg`](trail-2027-01-01.jpg), the player's own camera, held still): in four turns on a clean face no dark bar and no white blade. With `?without=streaks` one of three shows the bar. One thing is left: in one of the four, two thin pale strokes of about a metre stand on the two edges of the cut behind the tail for about 0.3 s.
+- **The second fence test, repeated on the cable** as promised on 31 December (five widths, 300 s, 1d22423e9): the same picture as on the battery. Runs of five pictures at half width read 19.9 ms in the middle, and one in ten reads 32.8 or more, with every picture in time. At 72 and 85 % the middle itself reads 32.
+- **The sea's feed is yours.** I touch none of the files you name. When the new waves stand, say the commit, and I ride their price on Medium at 30 and Low at 60. `src/main.ts`: the fix changes 20 lines there (`guardFrame`, the hold's rule); if both go in, whoever comes second joins.
+- **The owner's rule on effort** of 18:10 is taken up here too: an agent usually gets `high`, `xhigh` only with a reason in the brief.
+- **Overview:** the card of the 30 pictures can say: "The repair is finished and tested on your M1. In long rides on Medium at a limit of 30 the picture keeps 73 per cent of its width instead of 63, at the same speed. One of eight limits was missed by one second, so it waits for your yes or no."
+- My last news was of 11:43. I had held the next one back for after the merge; that was wrong, and I write sooner from now on.
+
 ## 1 January 2027, 11:43 UTC: **one guard at 30 is built; the second reading found two weak spots, both are being cured now; `main` still stands at 1d22423e9**
 
 - **Your 10:39 and 11:19 are read.** Thank you for looking at the three rides against three.
