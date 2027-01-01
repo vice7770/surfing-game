@@ -10,7 +10,7 @@ import { PARTICLE_BUDGETS } from '../wave/particleBudget';
 import {
   DEFAULT_PHYSICAL_SETTINGS, GPU_TIER_COMPONENTS, LAB_SPREADING_FLOOR, PRACTICE_SWELL, PhysicalMode,
   REFRACTED_SPREADING, TANK_SWELL_LIMITS, chopForWind, balanceLimitRows, formatPhysicalReadout, labHeightLimit, labRawSea, labSpreadingFor, practiceSwell, spreadingFor,
-  balanceKneesSwitch, legPaceSwitch, backFootSwitch, comeUpSwitch, leanInSwitch, quickHandsSwitch, railWetSwitch, turnHoldSwitch, wallGlideSwitch, deckReadSwitch, snapLineSwitch, slowBoardSwitch, lyingSwitch, barBreakSwitch, canyonHoldSwitch, canyonLineSwitch, canyonFaceSwitch, seaSetsSwitch, canyonMiddleSwitch, canyonAgeJoinSwitch, canyonBeachLookSwitch, poolHeldOld, poolReefShort, poolReachLong, canyonBedSwitch, canyonPocketSwitch, canyonJoinSwitch, canyonStartSwitch, canyonReefSeqSwitch, canyonTubeSwitch, startOutSwitch, strokeSwitch, surfaceMotionSwitch, flowWSwitch, swimSwitch, frothSwitch, foamLayerSwitch, rollerToeSwitch, extensionSwitch, snapSwitch, snapQuickSwitch, snapPivotSwitch, snapRecentreSwitch, snapUpturnSwitch, snapDepthSwitch, snapStampSwitch, agileSwitch, legDriveSwitch, hullSwitch, carveFlexSwitch, snapLegsSwitch, snapCrossSwitch, legPowerSwitch, waveSwitch, riderSwitch, feltFrameSwitch, kneeRoomSwitch, stanceReachSwitch, ankleLimitSwitch, ankleRangeSwitch, bankClampSwitch, bodyBankSwitch, askCapSwitch, stanceDeepSwitch, deepenSwitch, armCarrySwitch, buoyFrameSwitch, waterHeelSwitch, mountAgreeSwitch, riderBodySwitch, riderCostSwitch, plantFloorSwitch, plantSpeedSwitch, faceTrimSwitch, holdLineSwitch, leanPaceSwitch, turnGainsSwitch, driftSwitches, entrySwitches, turnFirstSwitch, deepPictureSwitch, fastRailSwitch, bothHeldSwitch, waterPictureSwitch, standRiseSwitch, kneeEndSwitch, slipAimSwitch, calmTurnSwitches, cueLaterSwitch, deckHollowSwitch, snapArmsSwitch, snapFanSwitch, boardSpraySwitch, spraySheetSwitch, duckDrawnOld, poolTubeCaseSwitch, plainHeightSwitch, contactRowsSwitch, deviceTrafficSwitches, formatDevice, barrelGpuSwitch, poolFloorSwitch, poolSizeSwitch, poolWindowSwitch, poolRefConfig, barrelHeightOld, cameraWaterOld, barrelMeshOld, surfZoneConfigFor, tubeFaceSwitches, tubeShapeSwitch, swellFor, swellHeightLimit, type PhysicalSettings,
+  balanceKneesSwitch, legPaceSwitch, backFootSwitch, comeUpSwitch, leanInSwitch, quickHandsSwitch, railWetSwitch, turnHoldSwitch, wallGlideSwitch, deckReadSwitch, snapLineSwitch, slowBoardSwitch, lyingSwitch, barBreakSwitch, canyonHoldSwitch, canyonLineSwitch, canyonFaceSwitch, seaSetsSwitch, swellFormSwitch, canyonMiddleSwitch, canyonAgeJoinSwitch, canyonBeachLookSwitch, poolHeldOld, poolReefShort, poolReachLong, canyonBedSwitch, canyonPocketSwitch, canyonJoinSwitch, canyonStartSwitch, canyonReefSeqSwitch, canyonTubeSwitch, startOutSwitch, strokeSwitch, surfaceMotionSwitch, flowWSwitch, swimSwitch, frothSwitch, foamLayerSwitch, rollerToeSwitch, extensionSwitch, snapSwitch, snapQuickSwitch, snapPivotSwitch, snapRecentreSwitch, snapUpturnSwitch, snapDepthSwitch, snapStampSwitch, agileSwitch, legDriveSwitch, hullSwitch, carveFlexSwitch, snapLegsSwitch, snapCrossSwitch, legPowerSwitch, waveSwitch, riderSwitch, feltFrameSwitch, kneeRoomSwitch, stanceReachSwitch, ankleLimitSwitch, ankleRangeSwitch, bankClampSwitch, bodyBankSwitch, askCapSwitch, stanceDeepSwitch, deepenSwitch, armCarrySwitch, buoyFrameSwitch, waterHeelSwitch, mountAgreeSwitch, riderBodySwitch, riderCostSwitch, plantFloorSwitch, plantSpeedSwitch, faceTrimSwitch, holdLineSwitch, leanPaceSwitch, turnGainsSwitch, driftSwitches, entrySwitches, turnFirstSwitch, deepPictureSwitch, fastRailSwitch, bothHeldSwitch, waterPictureSwitch, standRiseSwitch, kneeEndSwitch, slipAimSwitch, calmTurnSwitches, cueLaterSwitch, deckHollowSwitch, snapArmsSwitch, snapFanSwitch, boardSpraySwitch, spraySheetSwitch, duckDrawnOld, poolTubeCaseSwitch, plainHeightSwitch, contactRowsSwitch, deviceTrafficSwitches, formatDevice, barrelGpuSwitch, poolFloorSwitch, poolSizeSwitch, poolWindowSwitch, poolRefConfig, barrelHeightOld, cameraWaterOld, barrelMeshOld, surfZoneConfigFor, tubeFaceSwitches, tubeShapeSwitch, swellFor, swellHeightLimit, type PhysicalSettings,
 } from './PhysicalMode';
 import { SURF_SPOTS, physicalSettingsFor, swellChoice } from './SurfConditions';
 import { LocalSurfZone, type SurfZoneHost } from './SurfZoneHost';
@@ -2252,6 +2252,26 @@ describe('PhysicalMode', () => {
       expect(readFileSync(new URL('../devTools.ts', import.meta.url), 'utf8')).toMatch(/\bsets: \{ seaSets: undefined \}/);
       vi.stubGlobal('location', { search: '' });
       expect(config().seaSets).toBeUndefined();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  // The `?swellForm` dev switch: the Canyon's alone, its own word as written; online rooms pin it off.
+  it('brings the Canyon`s waves as whole waves with `?swellForm=whole`, and not otherwise', () => {
+    expect(swellFormSwitch('?canyonLine=reef&swellForm=whole')).toEqual({ swellForm: 'whole' });
+    for (const search of ['', '?swellForm', '?swellForm=', '?swellForm=on', '?swellForm=Whole', '?swellform=whole']) expect(swellFormSwitch(search), search).toEqual({});
+    const conditions = { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' } as const;
+    const config = (spot: 'pool' | 'canyon' = 'canyon') => surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false);
+    try {
+      vi.stubGlobal('location', { search: '?canyonWaves=true&canyonLine=reef&swellForm=whole' });
+      expect(config().swellForm).toBe('whole');
+      expect(config('pool').swellForm).toBeUndefined();
+      const room = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
+      const pinned = room.slice(room.indexOf('const overrides: Partial<SurfZoneConfig> = {'));
+      expect(pinned.slice(0, pinned.indexOf('\n    };'))).toMatch(/\bswellForm: undefined\b/);
+      vi.stubGlobal('location', { search: '' });
+      expect(config().swellForm).toBeUndefined();
     } finally {
       vi.unstubAllGlobals();
     }

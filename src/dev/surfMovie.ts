@@ -33,7 +33,8 @@ export async function filmMovie(hooks: RecordingHooks, settings: PhysicalSetting
     const { host } = hooks.mode;
     if (!(host instanceof LocalSurfZone)) throw new Error('Film with inpage and the processor\'s water');
     const mine = JSON.parse(JSON.stringify(host.config)), other = Object.keys({ ...mine, ...ride.config }).filter((key) => JSON.stringify(mine[key]) !== JSON.stringify(ride.config[key]));
-    host.restore(Uint8Array.from(atob(kept.sea), (c) => c.charCodeAt(0)));
+    // A sea without a kept moment starts as the game starts it (a film of the waves alone, whole-waves 2027-01-01).
+    if (kept.sea) host.restore(Uint8Array.from(atob(kept.sea), (c) => c.charCodeAt(0)));
     const { runner } = host, { solver } = runner.simulation as Any, idle = { paddle: false, popUp: false, steer: 0 } as Any;
     hooks.resize(W * scale, H * scale);
     const views = Object.entries(movie.views).map(([key, shots]) => ({ key, shots, camera: new PerspectiveCamera(30, W / H, 0.1, 3000) }));

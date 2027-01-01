@@ -14,7 +14,7 @@ import { drive, driveStick } from './surfDrives';
 /** Seconds since the stand, stick (+ along the wave's open side), L2 (crouch), R2 (compress), L3 (a press of the front pump). */
 export type Key = [since: number, stick: number, crouch: number, compress: number, frontPump?: number];
 /** The hand: a `drive` with its stance held `from` s after the stand on (to `until`), or `keys`, each held to the next. */
-export interface Hand { drive?: string; hold?: 'crouch' | 'compress'; from?: number; until?: number; keys?: Key[] }
+export interface Hand { /** The surfer lies on the board and waits, whatever comes. */ waits?: boolean; drive?: string; hold?: 'crouch' | 'compress'; from?: number; until?: number; keys?: Key[] }
 export interface HandPlan { placed: number; start: { x: number; z: number }; hand: Hand }
 /** One step: second of the sea, phase (its place in `RIDER_PHASES`), board place, board turn, board speed, hips, head, stick, L2, R2, m ahead of the crest, share of the face, balance left. */
 export const ROW = ['t', 'phase', 'x', 'y', 'z', 'qx', 'qy', 'qz', 'qw', 'vx', 'vy', 'vz', 'hx', 'hy', 'hz', 'ex', 'ey', 'ez', 'stick', 'l2', 'r2', 'ahead', 'face', 'reserve'] as const;
@@ -50,7 +50,7 @@ export class SurfHand {
     const { hand } = this.plan, t = this.time, { board } = session, p = board.centerOfMass, q = board.orientation;
     const f = this.gauge.update(water, p, board.velocity, STEP, 55);
     this.frame = f;
-    if (!session.rider.attached) return { paddle: false, popUp: false, steer: 0 };
+    if (hand.waits || !session.rider.attached) return { paddle: false, popUp: false, steer: 0 };
     if (f.valid && f.aheadOfCrest > 3 && f.crestSpeed > 2) this.seen = true;
     const closing = f.crestSpeed - f.speedShoreward, toCrest = this.seen && f.valid && f.aheadOfCrest > 0 && closing > 0.5 ? f.aheadOfCrest / closing : Infinity;
     const prone = session.phase === 'prone', later = (this.runner as unknown as { config: { cueLater?: string } }).config.cueLater === 'on';

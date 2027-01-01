@@ -81,6 +81,7 @@ import type { WaterLook } from '../scene/water/waterLook';
 import { CANYON_TERRACE, createSpot, smoothstep, type BarBreakRule, type CanyonLine, type CanyonMiddle, type SpotName } from '../wave/Bathymetry';
 import { CANYON_HOLD } from '../wave/CanyonHold';
 import { FarFieldProfile } from '../wave/FarFieldProfile';
+import { FarWholeRows } from '../wave/FarWholeRows';
 import { MIXED_PEAK_FIT, skillForPeel } from '../wave/Breaking';
 import type { StormSwell } from '../wave/StormSwell';
 import type { ReadoutRow } from '../wave/SwellReadout';
@@ -88,7 +89,7 @@ import { RIDER_PHASES, RIDER_SNAPSHOT, type RideRequest, type SurfZoneStatus } f
 import { SPRAY_STRIDE, type SprayLook } from '../wave/SprayCloud';
 import { particleBudget, type ParticleLevel } from '../wave/particleBudget';
 import { RIDE_VIEWS, type RideView, type SpectatorView } from '../scene/SpectatorCamera';
-import { SEA_COMPONENTS, alongShoreOf, solverStage, surfZoneSea, sweptBarrelOn, sweptCrashOn, tankDepth, tankLayout, tubeFaceWith, withoutOldTubes, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
+import { SEA_COMPONENTS, alongShoreOf, solverStage, surfZoneSea, surfZoneWholeSea, sweptBarrelOn, sweptCrashOn, tankDepth, tankLayout, tubeFaceWith, wholeSeaOn, withoutOldTubes, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import type { TestWaveMode } from '../wave/testWave';
 import { SweptBarrel } from '../scene/barrel/SweptBarrel';
 import { LibraryZone } from '../scene/library/LibraryZone';
@@ -374,6 +375,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...(settings.spot === 'canyon' ? canyonFaceSwitch() : {}),
     // `?seaSets=on`: the Canyon's waves in sets with rests between them (wave-sets). The page's own list of switches has it on.
     ...(settings.spot === 'canyon' ? seaSetsSwitch() : {}),
+    // `?swellForm=whole`: and each of them one whole wave, without the smaller crests the sum of sines falls apart into (whole-waves).
+    ...(settings.spot === 'canyon' ? swellFormSwitch() : {}),
     // `?lipThrow=steep`: the drawn spilling lip only off a steep face, its edge level with the crest (canyon-bend); drawn only.
     ...(settings.spot === 'canyon' ? lipThrowSwitch() : {}),
     // `?canyonHold=on`: version B's outer arms' waves wait for their own white (canyon-hold), read on version B alone.
@@ -764,6 +767,11 @@ export function canyonMiddleSwitch(search?: string): { canyonMiddle?: CanyonMidd
 export function canyonLineSwitch(search?: string): { canyonLine?: CanyonLine } {
   const line = devParam('canyonLine', search)?.trim().toLowerCase();
   return line === 'straight' || line === 'reef' ? { canyonLine: line } : {};
+}
+
+/** The `?swellForm=whole` dev switch (`SurfZoneConfig.swellForm`, whole-waves, 2027-01-01): the Canyon's waves as whole waves that keep their form. Off by default; anything else, nothing. */
+export function swellFormSwitch(search?: string): { swellForm?: 'whole' } {
+  return devParam('swellForm', search) === 'whole' ? { swellForm: 'whole' } : {};
 }
 
 /** The `?seaSets=on` dev switch (`SurfZoneConfig.seaSets`, wave-sets, 2026-12-31): the Canyon's waves come in sets. Off by default; anything else, nothing. */
@@ -2977,7 +2985,8 @@ export class PhysicalMode {
       leftDepth: (z) => tankDepth(spot, offshoreDepth, leftX, z, tank) + settings.tide,
       rightDepth: (z) => tankDepth(spot, offshoreDepth, rightX, z, tank) + settings.tide,
     });
-    this.farField.setProfile(profile, hole, this.focus, { extent: FAR_EXTENT });
+    const whole = wholeSeaOn(config) ? new FarWholeRows(surfZoneWholeSea(config).whole, profile, { inner: tank.zoneInner, offshore: tank.offshore }) : undefined;
+    this.farField.setProfile(profile, hole, this.focus, { extent: FAR_EXTENT, ...(whole ? { whole } : {}) });
     this.farField.setChop(chopForWind(settings.windSpeed));
     // The edge band (the owner, 2026-10-09): past the open sides the tank's own waves, mirrored, handed over to the far
     // ocean, whose rim holds on the drawn tank offshore. None at the Wave Pool, walled in.

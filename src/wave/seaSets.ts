@@ -212,7 +212,7 @@ const FIRST_SET = {
 } as const;
 
 /** The waves of the linear sea at one place between two times, s: when their crests are there, and how high they are, m. */
-function linearWaves(omega: Float64Array, amplitude: Float64Array, phase: Float64Array, from: number, to: number): { crest: number; height: number }[] {
+export function linearWaves(omega: Float64Array, amplitude: Float64Array, phase: Float64Array, from: number, to: number): { crest: number; height: number }[] {
   const dt = 0.25, count = omega.length, out: { crest: number; height: number }[] = [];
   const re = new Float64Array(count), im = new Float64Array(count), turnRe = new Float64Array(count), turnIm = new Float64Array(count);
   for (let c = 0; c < count; c += 1) {
