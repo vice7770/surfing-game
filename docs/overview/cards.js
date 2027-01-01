@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-01T07:51:30+00:00',
+  updated: '2027-01-01T07:57:58+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -47,8 +47,8 @@ window.LINEUP = {
     { id: 'more-films', area: 'Style', state: 'you', agents: 0, title: 'More films on the main screen',
       what: 'You asked on 29 December, about 21:33 UTC, for the nice new videos on the main screen, and for the older ones in the new light of dawn and sunset.',
       now: 'The films behind the menus show the game of 29 December: smooth suits, the pool’s old evening, turns before the new turning rule. Since 18:39 UTC on 31 December a helper makes all of them again with today’s game, the pool at sunset and dawn first.',
-      next: 'Eight films are drawn with today’s game and checked: deeper turns, rough suits, and in the pool the surfer rides twice as near to the tube. The sheet with the pictures of now beside the new ones and two of the films are in the chat. A ninth film stayed out because thin white lines stood up behind the board in a hard turn. The cause is found: the smooth walls of the groove mirrored the midday sun all at once. That is repaired, goes in with the next version of your game, and the ninth film is being drawn again now.',
-      need: 'Shall the eight new films go behind the menus? I recommend yes: they show today’s turns and today’s surfers. Answer “yes” or “no” in the chat; the pictures are there.' },
+      next: 'All nine films are drawn with today’s game and checked: deeper turns, rough suits, and in the pool the surfer rides twice as near to the tube. The sheet with the pictures of now beside the new ones and three of the films are in the chat. The ninth had stayed out because thin white lines stood up behind the board in a hard turn. The cause was the smooth walls of the groove, which mirrored the midday sun all at once. That is repaired, goes in with the next version of your game, and the ninth film is drawn again with it.',
+      need: 'Shall the nine new films go behind the menus? I recommend yes: they show today’s turns and today’s surfers. Answer “yes” or “no” in the chat; the pictures are there.' },
     { id: 'stance-names', area: 'Movement', state: 'next', agents: 0, title: 'Surf names for the stances',
       what: 'You asked on 29 December for the real surf names of the stances, and found Compress a bad name.',
       now: 'Done: the names Mid and Low are in main since the night and in your own game since 12:55 UTC on 30 December. Crouch and Snap stay. Only words on the screen changed.',
