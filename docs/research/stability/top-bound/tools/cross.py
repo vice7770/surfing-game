@@ -38,12 +38,13 @@ KEEP=('nose','high','cost','up','at','th','b','by','far','does','whole','good','
 def fast(n):
     """Arrives fast and well pointed: 5.3 m/s or more over the water, the board 14 to 42 deg below the crest's line."""
     return S.where(n)=='in' and S.LOWS[n]['through']>=5.3
-def table(M,T,heaps=('search',),only=None,times=1):
+def table(M,T,heaps=('search',),only=None,times=1,save=None):
     """Fills T ({ rides, of: { name: [a verdict a ride] } }) for the movements not in it. `only`: which low turns."""
     if 'rides' not in T: rng=np.random.default_rng(247); T.update(rides=draws([n for h in heaps for n in sorted(S.heap(h)) if only is None or only(n)],times,rng),of={})
     for m in M:
         if m['name'] in T['of']: continue
         v=S.ride([(np.array(m['y'],float),q) for q in T['rides']],m['plan']); T['of'][m['name']]=[{k:o.get(k) for k in KEEP if o.get(k) is not None} for o in v]
+        if save: json.dump(T,open(save,'w'))
     return T
 def full(d): return {**dict(whole=None,high=0,at=None,th=None,by=''),**d}
 def count(M,T,theirs=False):
@@ -54,5 +55,5 @@ if __name__=='__main__':
     M=json.load(open(sys.argv[2])); T=json.load(open(sys.argv[3])) if os.path.exists(sys.argv[3]) else {}; rng=np.random.default_rng(11)
     for m in M:
         if 'own' not in m['plan']: own(m,rng); print(m['name'],'at home',m['at_home'],flush=True)
-    json.dump(M,open(sys.argv[2],'w')); table(M,T,(sys.argv[4] if len(sys.argv)>4 else 'search').split(','),fast if 'fast' in sys.argv[5:6] else None,int(sys.argv[6]) if len(sys.argv)>6 else 1); json.dump(T,open(sys.argv[3],'w')); c,ok,far=count(M,T); print(json.dumps(c))
+    json.dump(M,open(sys.argv[2],'w')); table(M,T,(sys.argv[4] if len(sys.argv)>4 else 'search').split(','),fast if 'fast' in sys.argv[5:6] else None,int(sys.argv[6]) if len(sys.argv)>6 else 1,sys.argv[3]); json.dump(T,open(sys.argv[3],'w')); c,ok,far=count(M,T); print(json.dumps(c))
     for i,m in enumerate(M): d=far[i][far[i]<90]; o=ok[i][far[i]<90]; q=np.argsort(d); print(m['name'].ljust(34),'real by nearness, 25 a step',[int(o[q[j:j+25]].sum()) for j in range(0,len(q),25)],'far',np.percentile(d,[10,50,90]).round(1))
