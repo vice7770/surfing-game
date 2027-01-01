@@ -31,8 +31,9 @@ export function fourier(re: Float64Array, im: Float64Array, back = false): void 
 
 /**
  * The water the linear sea has at `place` once it has run in from `referenceZ`, one round of `cycle` s: every beat at its own speed over the floor, and every crest faster the higher it
- * is (the Korteweg and de Vries equation told in time at each place, with the sea's own speeds). The sum of sines itself comes to the surfer otherwise than it goes in: crests steepen,
- * fall apart and run each other over, and this is that, without the tank. Returns the surface over the still water at equal times from 0.
+ * is. That is the Korteweg and de Vries equation told in time at each place, with the slope and the bed (El, Grimshaw and Kamchatnov 2007, J. Fluid Mech. 585, equation 2), here with the
+ * sea's own speeds and the tank's bed. The sum of sines itself comes to the surfer otherwise than it goes in: crests steepen, fall apart and run each other over, and this is that, without
+ * the tank. Returns the surface over the still water at equal times from 0.
  */
 export function arrivingWater(sea: SeaState, depthAt: (z: number) => number, referenceZ: number, place: { x: number; z: number }, cycle: number): Float64Array {
   let n = 1024;

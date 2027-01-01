@@ -38,7 +38,7 @@ export const WHOLE = {
    * For the sizes of `WHOLE_SHAPES` (small, medium, big), measured on the strip (README): how high a wave really comes to the surfer over what `arrivingWater` tells, which makes
    * the quick beats of a short swell steepen too much.
    */
-  told: [0.87, 0.9, 0.94],
+  told: [0.81, 0.9, 0.94],
   /**
    * How high a shape comes among its neighbours, by size, measured on the strip (README): [it comes, the shape's own height, both over the day's; how many times as high it goes in;
    * how much sooner it comes than it was told, s], straight between. A shape is one wave's alone. Among others, each in its own hollow, it comes lower, the highest most, so it goes in
@@ -124,6 +124,12 @@ export class WholeSea {
       for (let round = Math.ceil((from - this.after - wave.at) / this.cycle); wave.at + round * this.cycle <= to + this.before; round += 1) out.push([i, wave.at + round * this.cycle]);
     });
     return out;
+  }
+
+  /** The waves that are with the surfer between the sea times `from` and `to`, in the order they come: when, s, and how high, m. */
+  arriving(from: number, to: number): { crest: number; height: number }[] {
+    const came = this.between(from - 60, to).map(([i, at]) => ({ crest: at + this.waves[i].way, height: this.waves[i].height }));
+    return came.filter(({ crest }) => crest >= from && crest <= to).sort((a, b) => a.crest - b.crest);
   }
 
   /** Wave `i`'s water `since` s after its crest, added to `out`: `far` of the way from the edge to the zone's far end. */
