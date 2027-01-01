@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SteepFaceTracker, holdLine, type SteepSea } from './SteepFaceTracker';
-import { STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS, emptyLane, smooth, steepPlace } from './steepMap';
+import { STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS, SteepStack, emptyLane, smooth, steepPlace } from './steepMap';
 
 /**
  * A wave made by hand: it runs in at 6 m/s with its crest at an angle to the shore, its own face `face` m long, its white running
@@ -634,5 +634,56 @@ describe('the steep face follows the white', () => {
     tracker.reset();
     expect(tracker.live).toBe(false);
     expect(tracker.read()).toEqual([]);
+  });
+});
+
+/** The wave above, with a crest that the reef hurries on: up to `lead` m ahead of its own line from 15 m ahead of the white to 10 m behind its end, as on the Canyon's reef. */
+function hurried(lead = 3, { line = true, height = 2 } = {}) {
+  const sea = { time: 0, front: 60, whites: true, lead }, own = (x: number) => -150 + 6.5 * sea.time + 0.02 * (x - 60);
+  const over = (x: number) => { const ahead = sea.front - x; return sea.lead * smooth((ahead + 20) / 15) * smooth((17 - ahead) / 10) * smooth((sea.time - 1) / 2); };
+  const crest = (x: number) => own(x) + over(x);
+  const eta = (x: number, z: number) => { const u = z - crest(x); return u < 0 ? height * (1 - smooth(-u / 14)) : height * (1 - smooth((u / 8) ** 0.9)); };
+  const source: SteepSea = {
+    nodeZ: -300,
+    column: (x, z, into) => { for (let k = 0; k < into.length; k += 1) into[k] = eta(x, z + k); },
+    stillDepthAt: (x, z) => Math.max(0.2, 1.5 - (z - crest(x)) / 20),
+    whites: (visit) => { if (sea.whites) for (let x = 65.5; x >= sea.front; x -= 1) visit(x, crest(x) + 1); },
+  };
+  const tracker = new SteepFaceTracker(-1, { from: 40, reef: 67, to: -70 });
+  tracker.line = line;
+  const run = (seconds: number, each?: () => void) => {
+    for (let n = 0; n < Math.round(seconds * 60); n += 1) { sea.time += 1 / 60; if (sea.whites) sea.front -= 6.5 / 60; tracker.update(source, sea.time, 1 / 60); each?.(); }
+  };
+  /** How far the highest water stands off the wave's own line `ahead` m ahead of the white's end, as it is drawn; and the lane there. */
+  const lane = emptyLane(), stack = new SteepStack(), spot = { z: 0, y: 0 }, stands = (ahead: number): number => {
+    const x = Math.round(sea.front - ahead), from = crest(x);
+    stack.at(tracker.map, x);
+    tracker.map.laneAt(0, x, lane);
+    let high = -1, at = 0, near = -1;
+    for (let u = -6; u <= 6; u += 0.05) { const { z, y } = stack.put(from + u, eta(x, from + u), spot); if (y > high + 1e-6) { high = y; at = z; near = z; } else if (y > high - 1e-3) near = z; }
+    return 0.5 * (at + near) - own(x);
+  };
+  return { sea, tracker, run, stands, over, lane };
+}
+
+describe('the wave\'s own line (`line`, ?reefLine=straight)', () => {
+  it('holds the top of the wall, and the sea\'s beside it, on the straight line of its own shoulder, where the reef has hurried the crest 3 m ahead of it', () => {
+    const today = hurried(3, { line: false }), held = hurried(3);
+    for (const wave of [today, held]) wave.run(7);
+    for (const ahead of [0, 2, 4, 6, 8, 10, 12, 14]) { expect(Math.abs(held.stands(ahead)), `${ahead} m ahead`).toBeLessThan(0.6); }
+    expect(today.stands(2)).toBeGreaterThan(3.5);
+    // No corner either: nowhere turned more than 5 degrees, which today is.
+    const turn = (wave: typeof held) => Math.max(...Array.from({ length: 30 }, (_, n) => Math.abs(Math.atan((wave.stands(n + 2) - wave.stands(n - 2)) / 4)) * 180 / Math.PI));
+    expect(turn(held)).toBeLessThan(5);
+    expect(turn(today)).toBeGreaterThan(15);
+  });
+
+  it('keeps the wall as high, as steep and as whole as it is without it', () => {
+    const today = hurried(3, { line: false }), held = hurried(3);
+    for (const wave of [today, held]) wave.run(7);
+    for (const ahead of [0, 4, 8, 12]) {
+      today.stands(ahead); held.stands(ahead);
+      for (const key of ['g', 'L', 'm', 'top', 'low'] as const) expect(Math.abs(held.lane[key] - today.lane[key]), `${key} ${ahead} m ahead`).toBeLessThan(0.05);
+    }
   });
 });

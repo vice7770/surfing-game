@@ -1033,6 +1033,11 @@ export interface SurfZoneConfig {
    */
   steepPace?: 'half' | 'face';
   /**
+   * With it: the wave's top stands on one straight line, its own shoulder's, up to the white, and the steep face with it (`SteepFaceTracker.line`; the `?reefLine=straight` dev
+   * switch, off by default; docs/research/reef-line-2027-01-01/README.md). Online rooms pin it off.
+   */
+  reefLine?: 'straight';
+  /**
    * The Canyon's waves in sets, 4 to 7 good ones and then a rest of small ones (`seaInSets`, `src/wave/seaSets.ts`): the spectrum, the heights and the periods stay, only the order of
    * the waves is chosen. The `?seaSets=on` dev switch, off by default (docs/research/wave-sets-2026-12-31/README.md). Not on the test wave nor in the Wave Pool; online rooms pin it off.
    */
@@ -2396,6 +2401,7 @@ export class SurfZoneSimulation {
       this.steep = new SteepFaceTracker(way, { from: reefFrom + 15 * way, reef: reefFrom - reefFade * way, to: end + 10 * way });
       this.steep.halfPace = config.steepPace !== undefined;
       this.steep.facePace = config.steepPace === 'face';
+      this.steep.line = config.reefLine === 'straight';
       this.steepSea = solverSteepSea(this.solver, tank.offshore);
     }
     this.sea = surfZoneSea(config);

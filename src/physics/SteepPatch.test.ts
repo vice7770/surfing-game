@@ -264,6 +264,31 @@ describe('the steep face as a body feels it', () => {
     }
   });
 
+  it('with `line` also where the map takes the sea\'s own face along without a wall on it, as it does where a crest is put back on its line', () => {
+    const sea = new Sea(), dt = 1 / 60, lanes = (): Float64Array => {
+      const data = sea.lanes(0);
+      // Taken back by 1 m, and by 1.5 m more each second.
+      for (let o = STEEP_HEAD + 3 * STEEP_LANE_STRIDE; o < STEEP_HEAD + (STEEP_LANES - 3) * STEEP_LANE_STRIDE; o += STEEP_LANE_STRIDE) { data[o + 5] = -1 - 1.5 * sea.time; data[o + 6] = 1e-3; }
+      return data;
+    };
+    const off = (line: boolean): number => {
+      const patch = new SteepPatch(sea), feel = asked(sea, patch), touch = emptyTouch(), point = { z: 0, q: 0, w: 0 }, lane = emptyLane();
+      patch.line = line;
+      sea.time = 0.4 - dt; const before = lanes();
+      sea.time = 0.4; patch.set(lanes(), before, dt);
+      let most = 0;
+      for (const [x, u] of [[-3, 1], [-3, 3], [-6, 4], [-9, 2], [1, 3]]) {
+        patch.map.laneAt(0, x, lane); steepPlace(lane, u, point);
+        const y = patch.heightAt(x, point.z), [, , , flowX, flowY, flowZ] = feel(x, y, point.z);
+        expect(patch.touch(x, y, point.z, 0, touch)).toBe(true);
+        most = Math.max(most, Math.abs(flowX * touch.normalX + flowY * touch.normalY + flowZ * touch.normalZ - touch.square));
+      }
+      return most;
+    };
+    expect(off(true)).toBeLessThan(0.005);
+    expect(off(false)).toBeGreaterThan(0.2);
+  });
+
   it('gives a body no water faster than the wave, and none that jumps', () => {
     const { sea, patch } = wall({ grown: 0.9 }), at = asked(sea, patch);
     const paths: [string, (s: number) => [number, number, number]][] = [
