@@ -184,8 +184,8 @@ const LINE = {
   tau: 0.25, pace: 1,
   /** A crest is put on the line but for so much, m: from nothing to all over twice as much, so that none starts or stops at once. It comes in with the wave's wall, within `comes` s, and goes with it. */
   near: 0.1, comes: 0.8,
-  /** From `first` m before the reef to as far on it also without a wall, once a crest stands `leads` m ahead: the sea hurries the crest 15 m ahead of the white. */
-  first: 14, leads: 0.2,
+  /** From `first` m before the reef to as far on it also without a wall, as soon as a crest there would be held by more than `holds`: the sea hurries the crest 15 m ahead of the white, before any wall stands. */
+  first: 14, holds: 0.5,
   /** Behind the white's end all of it up to `whole` m, nothing from `gone` m on: there the crest under the foam comes back by itself; ahead up to the strip's own end, over `end` m. */
   whole: 3, gone: 12, end: 5,
   /** The most a crest is taken back behind the sea's own, m: behind it the water closes up by as much over `STEEP_BACK` m, and would fold at 6.7. */
@@ -948,11 +948,11 @@ export class SteepFaceTracker {
     }
   }
 
-  /** Whether a crest of a wave whose white is just coming to the reef stands `LINE.leads` m ahead of its own line: the sea hurries it there before any wall stands. */
-  private leads(wave: SteepWave): boolean {
+  /** Whether the wave's white is just coming to the reef, where its crest is held before any wall stands (`LINE.first`). */
+  private comesOn(wave: SteepWave): boolean {
     const over = (wave.front - this.run.reef) * wave.way;
     if (!this.line || Math.abs(over) > LINE.first) return false;
-    return wave.lanes.some((lane) => { const off = lane.live ? this.off(wave, lane, lane.zc + lane.tip) : 0; return off > LINE.leads && off * this.hold(wave, lane, off) > LINE.leads; });
+    return wave.lanes.some((lane) => lane.live && this.hold(wave, lane, this.off(wave, lane, lane.zc + lane.tip)) > LINE.holds);
   }
 
   /** The lanes round the white into the wave's slot; none while nothing of it is steep. */
@@ -960,10 +960,10 @@ export class SteepFaceTracker {
     const { lanes } = this;
     if (wave.slot < 0) {
       const stands = wave.lanes.some((lane) => lane.g > 0);
-      if (!stands && !this.leads(wave)) { wave.waits = false; wave.asks = 0; return; }
+      if (!stands && !this.comesOn(wave)) { wave.waits = false; wave.asks = 0; return; }
       let slot = 0;
       while (slot < STEEP_SLOTS && this.waves.some((other) => other.slot === slot)) slot += 1;
-      // A wave whose crest only leads leaves the last place to a wall.
+      // A wave without a wall leaves the last place to one that has.
       if (!stands && (slot === STEEP_SLOTS || wave.waits || this.waves.filter((other) => other.slot >= 0).length > STEEP_SLOTS - 2)) return;
       // None free, or it has waited: then its turn is told by `places`.
       if (slot === STEEP_SLOTS || wave.waits) { wave.waits = true; wave.comes = 0; return; }
@@ -978,7 +978,7 @@ export class SteepFaceTracker {
     let zMin = Infinity, zMax = -Infinity;
     const { sent, shares, crests, over, held } = this;
     // Held to its line while it has a wall, or is about to get one.
-    wave.held = limit(wave.held + (shares.some((share) => share > 0) || this.leads(wave) ? this.since : -this.since) / LINE.comes, 0, 1);
+    wave.held = limit(wave.held + (shares.some((share) => share > 0) || this.comesOn(wave) ? this.since : -this.since) / LINE.comes, 0, 1);
     for (let n = 0; n < STEEP_LANES; n += 1) {
       const lane = wave.lanes.get(first + n)!;
       sent.zc = crests[n]; sent.L = lane.L; sent.m = lane.m; sent.top = lane.top; sent.low = lane.low; sent.c = lane.c;
