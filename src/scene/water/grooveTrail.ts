@@ -1,8 +1,7 @@
 /**
  * `?grooveTrail=melts`: the smooth water behind the board melts into the water beside it. The groove closes in the middle first, and for half a second more
  * a hollow lies along each of its edges (`GROOVE.sides`). In a hard turn the light saw their walls as steep as they are, without a ripple and, in the sun,
- * without a glint: two dark straight bars on a glittering face, a bright tube where they mirrored the sky. They ended in points, because the smoothing goes
- * by how steep a wall is (`GROOVE_LOOK.calm`), and as a mark fades less and less of it is steep.
+ * without a glint: two dark straight bars on a glittering face, a bright tube where they mirrored the sky. They ended short, where the turn had begun to be hard.
  * Now the look goes by the age of the cut: the older it is, the more its walls are lit as the water beside them, and the ripples come back, sooner in one
  * place than in the next and from the edges inward. Depth, place, foam and the white along the edge are the groove's own. Drawn only; off, no program has a line of it.
  */
