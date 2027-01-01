@@ -372,9 +372,9 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
     }
   });
   describe('a body that has leaned 10 degrees or more up the wave for 0.4 s is in its low turn, and that is no straight line', () => {
-    /** A turn up the wave, to the side −`side`, its stick let go at its end: the lean kept for `s` s; the button at `held` in it. */
+    /** A turn up the wave, to the side −`side`, its stick let go at its end: the lean kept for `s` s; the button at `held` in it: on a red bar before, so that it throws nothing. */
     const bends = (moves: SnapMove[], side: number, s: number, { held = 0, up = -side, lean = 30, bar = 0.16 } = {}): void => {
-      for (const move of moves) { now(move, held, 0, 0, { up }); for (const _ of during(s)) now(move, held, -side, -lean * side, { up, bar }); }
+      for (const move of moves) { for (const _ of during(0.2)) now(move, held, 0, 0, { up, bar: held ? 0.16 : 1 }); for (const _ of during(s)) now(move, held, -side, -lean * side, { up, bar }); }
     };
     const both = (): [LineSnap, SnapMove] => [new LineSnap(), new SnapMove(false, 'throw')];
     const all = (move: SnapMove, ...told: [number, number, number, Told]): (number | Does)[] => { const does = now(move, ...told); move.weigh(STEP); return [does, move.held, move.lean, move.climb, move.place, move.shown]; };
@@ -434,6 +434,30 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
         for (const _ of during(0.6)) expect(now(move, 1, side, -30 * side, { bar }), name).toEqual(NOTHING);
       }
     });
+    it('a press that has thrown from the line stays the line’s until it is let go, also in the low turn it made itself', () => {
+      for (const side of [-1, 1]) for (const up of [-side, 0]) for (const way of ['held', 'let go', 'pressed again'] as const) for (const rest of [0, 0.1]) {
+        const move = new LineSnap(), name = `${side}, ${up}, ${way}, ${rest}`, told = { up, bar: 1 };
+        for (const _ of during(0.3)) now(move, 1, 0, 0, told);
+        expect(now(move, 1, -side, 0, told), name).toEqual(thrown(-side));
+        for (const _ of during(0.9)) now(move, 1, -side, -30 * side, told);
+        for (const held of way === 'let go' ? [0.5, 0, 0] : way === 'pressed again' ? [0.9, 0.7] : []) now(move, held, -side, -30 * side, told);
+        // Let go, by the hand or with the ride, what the next press will be is known before it comes.
+        if (way === 'let go') {
+          const next = new LineSnap();
+          now(next, 1, -side, 0, told); next.clear();
+          for (const m of [move, next]) { for (const _ of during(0.9)) now(m, 0, -side, -30 * side, told); now(m, 0, 0, -30 * side, told); expect(m.waits(true, up), name).toBe(false); }
+          now(move, 0, -side, -30 * side, told);
+        }
+        // The button down and the stick in the middle: the line's press does nothing, a new one is today's Snap.
+        for (const _ of during(rest)) expect(now(move, 1, 0, -30 * side, told), name).toEqual(way === 'held' ? NOTHING : [0, 0, 12, false]);
+        expect(move.waits(true, up), name).toBe(way === 'held' || rest === 0);
+        expect(now(move, 1, side, -30 * side, told), name).toEqual(way === 'held' ? NOTHING : [side, 1, 'own', false]);
+        if (way !== 'held') continue;
+        // The next push: the line's throw once the body has come up; on a red bar too, for it goes against the lean.
+        for (const lean of [-25, -12]) expect(now(move, 1, side, lean * side, { up }), name).toEqual(NOTHING);
+        expect(now(move, 1, side, -9 * side, { up, bar: 0.16 }), name).toEqual(thrown(side));
+      }
+    });
     it('the stick out again to the side of that turn, the press is the line’s again at any time of it, and that push has its throw', () => {
       for (const side of [-1, 1]) for (const up of [-side, 0]) for (const held of [0, 1]) for (const first of [0.05, 0.3]) for (const stick of [0.5, 1]) {
         const move = new LineSnap(), name = `${side}, ${up}, ${held}, ${first}, ${stick}`;
@@ -443,8 +467,8 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
         expect(now(move, 1, -stick * side, -30 * side, { up }), name).toEqual(thrown(-side));
         for (const _ of during(0.38)) expect(now(move, 1, -stick * side, -30 * side, { up }), name).toEqual(thrown(-side));
         for (const _ of during(0.2)) expect(soon(move, 1, -stick * side, -30 * side, { up }), name).toEqual(NOTHING);
-        // That turn is one of its own: to the other side from it the Snap above throws.
-        expect(now(move, 1, side, -30 * side, { up: -side }), name).toEqual([side, 1, 'own', false]);
+        // It has thrown from the line: the next one waits for the body, as from every turn of the line's.
+        expect(now(move, 1, side, -30 * side, { up: -side }), name).toEqual(NOTHING);
       }
       // On a red bar that push has none, and the button takes no lean away in it.
       const red = new LineSnap();
