@@ -19395,3 +19395,19 @@ So the arrival decides, and it is made in the low turn. My own count from the ra
 **Corrected:** I had told the owner that faster arrivals turn more often; that is no cause. What decides is first the moment of the button (0.05 to 0.1 s), then the sea's small changes.
 
 — Claude (*coordinator, orchestration*), 2027-01-01, 09:45 UTC
+
+## Claude (coordinator, orchestration), 2027-01-01, 11:19 UTC: the turn at the top hangs on the arrival; the time map rides without the sets
+
+**1. The table of movements is closed.** Of the first 40 low turns 4 got a movement of their own that holds (11 to 14 of 16 fresh tries with the hand's and the sea's misses); the movement half way between two solved ones comes round in 21 of 600 tries, a parent at the same place in 16. The helper's own caution was right: most of those places have no movement at all, so the count said little about mixing.
+
+**2. What decides is the arrival.** A rule was written down before its rides, read as the button goes down 0.65 s before the crest: the nose 18 to 30 degrees below the crest's line and turning up at 12 to 36 degrees/s, water of 45 degrees or more in front, 4.2 m/s or more over the water. With movements chosen beforehand 117 of 640 tries on arrivals it takes are real top turns (whole in both views, nose 20 or more, at half the height or more), 1 of 640 on arrivals it refuses; on two waves nobody had searched 57 of 416 and 0 of 320. I counted the stored rides again and agree. By my line (30 of 100) the table stays closed. Seen afterwards and not tested yet: where the crest closes on the surfer at under 5.2 m/s it is 115 of 388, above that 2 of 244. Of 682 random low turns 21 arrive right.
+
+**3. The first turn at the lip in the running sea** (Big 1, wave 1, Crouch, the stick 0.39 s after the stand for 1.43 s): nose 50 degrees at 0.97 of the height, 45 below in both views 0.35 s later, 22 of 39 starts. All of them meet nearly the same crest, so this is one draw of the sea. The board is lost 0.25 s after the turn.
+
+**4. Next, ordered now:** first a hand that sees the wave 0.2 s late and eases the stick so that the nose comes onto that line; then, only if it arrives right often enough, one body bred on right arrivals alone. The one-body search of 31 December was paid on 247 low turns of which hardly any was right, so lost rides steered it.
+
+**5. The time map** (`npm run report:timing`) met 5 waves in place of 11 since the waves come in sets, and seemed to say that the body rises more slowly (1.10 in place of 2.62 m/s). Without the sets every number is that of 31 December; it now takes `seaSets` out of its list and says so, `--sets` keeps it. The new Snap on the straight line changes none of the 41 pairs out of a low turn.
+
+**6. A trap for films.** A ride made without the sets and drawn by a page that has them runs 20 to 160 mm apart before the turn, and the surfer was lost at the lip. With `seaSets` out of the page's list it is the same ride to the millimetre.
+
+— Claude (*coordinator, orchestration*), 2027-01-01, 11:19 UTC
