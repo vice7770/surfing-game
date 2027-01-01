@@ -691,7 +691,9 @@ As expected the plain hand comes within 0.6 m/s of any hand wherever the place i
 | 30 | 48 | 19 | 13 | 8 | 1 |
 | 90 | 55 | 22 | 14 | 10 | 1 |
 
-More movements help, each time at three times the number for some 10 more in 100; which one is right is known only after the ride. One ride from the throw to its end costs 125 ms of computing for 0.43 s of ride (26 steps, 5 ms each, on a full M4 Pro, 22 rides sharing the water they look up), without reading the sea. So one processor core could try about three movements ahead in the time the turn itself takes, not thirty.
+More movements help, each time at three times the number for some 10 more in 100; which one is right is known only after the ride. One ride from the throw to its end costs 125 ms of computing for 0.43 s of ride (26 steps, 5 ms each, on a full M4 Pro, 22 rides sharing the water they look up), without reading the sea. So one processor core could try about three movements ahead in the time the turn itself takes.
+
+**Trying movements ahead inside the game is closed** (the coordinator, 1 January) with this number: three tries find a real turn on 27 of 100 arrivals, the thirty that find one on 48 would need ten cores of this computer, and on top of that they had no misses, no reading of the sea that is still to come, and no picture to draw beside them.
 
 ### Speed falls out, the way up stays (1 January, 06:20 UTC)
 
@@ -713,6 +715,41 @@ Speed and the crest's pace do not hold from one set to the other; in the trial t
 
 Picked by the arrival alone: 14 to 30 degrees below the line at the throw, rising 0.04 to 0.25 m in the 0.5 s before it, the highest of their wave by those ranks, no home low turn, two places a wave (Big 1 wave 1, Medium 1 wave 4, Medium 2 wave 6), and as a control the fastest plain hand of all, 7.8 m/s. Each rides the nine movements, then has a search of its own (`own.py`, 24 generations of 14 movements, 8 rides each with the hand's and the sea's misses). The line: real in 12 of 16 with the hand's misses alone on at least half of the six. Six low turns chosen by speed and pointing gave 2 of 6. I expect 3 of 6, and the control not.
 
+### Are arrivals on their way up turned? No: one of six holds, and the control holds too (1 January, 07:30 UTC)
+
+Real turns (the nose 20 degrees or more at half the height or more, whole in both views). "Own" is the movement the low turn's own search ended with, 16 fresh rides with the hand's misses alone and 20 with the sea's as well. "90 tries" is the share from the section on more movements. "Moment" is the same movement with the button held to its best moment within 0.02 s, 24 fresh rides each.
+
+| Low turn | Speed, below the line | 90 tries | The best of the nine, of 12 | Own, hand, of 16 | Own, with the sea, of 20 | Moment, hand, of 24 | Moment, with the sea, of 24 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Medium 2 wave 6, 45 m, after 0.4 s, 1.1 s, Low | 5.4, 33 | 0.27 | 6 | **14** | 13 | 21 | 16 |
+| Medium 1 wave 4, 45 m, 0.1, 1.4, Crouch | 6.9, 32 | 0.34 | 5 | 10 | 9 | 22 | 8 |
+| Big 1 wave 1, 40 m, 0.4, 1.4, Low | 6.6, 25 | 0.31 | 7 | 7 | 3 | 18 | 15 |
+| Big 1 wave 1, 45 m, 0, 1.8, Low | 6.2, 17 | not ridden | 5 | 7 | 2 | 22 | 4 |
+| Medium 2 wave 6, 44.2 m, 0.14, 1.41, Low | 5.9, 26 | 0.01 | 3 | 1 | 4 | 1 | 7 |
+| Medium 1 wave 4, 43.8 m, 0.36, 1.46, Crouch | 6.3, 25 | 0.00 | 0 | 0 | 1 | 0 | 0 |
+| The control: Big 1 wave 1, 41.2 m, at once, 1.6, Crouch | 7.8, 27 | not ridden | 5 | **15** (13 good) | 9 | 23 (22 good) | 6 |
+
+The line was 12 of 16 on three of the six. One holds. The expectation was wrong both ways: three were expected, and the control not. So neither speed nor the way up picks the arrivals that hold; both readings tell a little about which arrivals a movement hits by chance, and no more.
+
+- **What told it best was trying.** Eleven fast, well pointed low turns have both the 90 tries and a search of their own (six from 31 December). The five that none or one in a hundred of the tries turned got 0, 0, 0, 1 and 1 of 16 from their own search; the six with 27 in 100 or more got 4, 7, 7, 10, 14 and 16. (Two of these six are low turns the tried movements were found on.) 38 of the 85 good arrivals have no real turn among the 90.
+- **Against the hand alone most of the loss is the moment of the button** (`moment.py`, a grid of 30 hands). The time to the throw hardly matters; the moment does, within 0.05 to 0.1 s. Held to its best moment the movement holds (18 of 24) on four of the six and on the control.
+- **With the sea's misses none of the seven holds**, the best two at 16 and 15 of 24. These misses are the running sea's own (the crest 0.02 to 0.05 s sooner or later, 12 to 38 cm away, 0.15 to 0.35 m/s faster or slower).
+
+### Which hand gives an arrival on its way up (1 January, 07:35 UTC)
+
+All 498 arrivals of the 682 low turns drawn at random, ridden again with the path: rising 0.04 to 0.25 m in the 0.5 s before the throw, 14 to 30 degrees below the line then, upright. 47 have it, 29 of them at 5.3 m/s or more.
+
+| Wave | Drawn | Arrive | On its way up | And 5.3 m/s |
+| --- | --- | --- | --- | --- |
+| Big 1, wave 1 | 204 | 134 | 19 | 14 |
+| Big 1, wave 3 | 96 | 34 | 6 | 5 |
+| Medium 1, wave 3 | 48 | 47 | 3 | 2 |
+| Medium 1, wave 4 | 122 | 121 | 5 | 2 |
+| Medium 2, wave 6 | 80 | 76 | 8 | 5 |
+| Medium 2, wave 10 | 132 | 86 | 6 | 1 |
+
+The stick within 0.6 s of the stand and held 1.2 to 1.6 s gives it in 13 of 120, every other hand in 16 of 562. Since such arrivals do not hold better, this is no tip for a player.
+
 ## What was not tried, and what was not checked
 
 **Not tried:**
@@ -724,8 +761,14 @@ Picked by the arrival alone: 14 to 30 degrees below the line at the throw, risin
 - J with the 168 usual hands of the Snap: J brought nothing on the found turns.
 - Another wave, reef or hull, and arrivals from a second low turn: outside the order.
 
+- A search that is paid at one moment of the button, as if the game chose it, with the sea's misses (1 January: about an hour and a half for seven low turns with three places).
+- The twelve new waves of `night.sh`: prepared for another computer, not ridden yet.
+
 **Not checked:**
 
+- The movements of 31 December and 1 January (`found/movements-two.json`, `found/movements-own-seven.json`) in the game's own running sea; all their counts are on recorded water. No ride was picked for a film.
+- `night.sh` from end to end: its build and the riding program were tried, the four seas were not.
+- Waves in sets (`seaSets`): left out of every address here.
 - Arrivals 1, 2, 5, 6 and the two of `climb5` in the running sea on today's code: only arrival 8 rode there.
 - What the lean change for a slipping board does to the other found turns. In arrival 8 it never acts.
 - Whether a hand can do it. The keys are a computer's, the button and the throw are met to 1/60 s.
