@@ -80,3 +80,118 @@ Read in the page with 29 slices on a loaded machine: 0.08 to 0.10 ms a picture o
 - Where the groove crosses the crest, a hump of about 10 cm stands beside the cut, with a few thin lines on it from the low camera, close up.
 - The older trail is pale and torn on the wall, and mostly under the splash.
 - **Not from this change:** single stretched pieces of the splash stand on the wall as thin white strokes for a picture or two. They are in the pictures without the groove, and in a film from before this change.
+
+# The white blades in the sun
+
+1 January 2027, with `?boardGroove=on` and `?grooveDark=once`. No switch of its own. Drawing only: `GROOVE_LOOK.sun` in `src/scene/water/boardGrooveGlsl.ts`.
+
+## The fault
+In a hard turn at midday, seen from the side with the sun behind the wave, two upright white strips with teeth stood in the water behind the board, about 1 m long and 10 cm wide. They kept a film for the menus back (`canyon-midday-2`, 1 to 3.5 s).
+
+## The cause
+The same half second of the same ride was drawn again with one thing left out at a time.
+
+| Left out | The strips |
+| --- | --- |
+| the groove | gone |
+| the splash, the torn veil, the bank beside the groove | as before |
+| the groove's foam, its lip, the light on its edges | as before |
+| the sky's mirror on its walls | as before, and the walls black |
+| **the sun's mirror on its walls** | **gone** |
+
+A hard turn's walls have no ripples (`calm`: left on, they stood there as a row of ticks). So nothing broke the sun's mirror up, and where a wall leaned to the sun all of it lit up at once.
+
+## The change
+A wall of the groove steeper than 0.1 to 0.3 mirrors no sun: from 0.1 on its ripples begin to be calmed. The sky's mirror, the shade and the foam stay. This is a choice of the look: real water there shows a thread of sun finer than a pixel.
+
+Looked at beside the same pictures without the change:
+
+| | In the hard turn | Behind a board that runs nearly straight |
+| --- | --- | --- |
+| The film's camera, midday | The strips are gone; the groove still reads, as two dark furrows with ripples between them | The same, but for the thin bright line on the groove's edges, which is fainter |
+| The player's own camera, midday | The light strips are gone; two dark streaks stay | Not looked at |
+| The player's own camera, dawn and sunset | Next to nothing changes: there the sun made no strips, only a few glints on the edges | Not looked at |
+
+**Left as it is:** seen from the player's own camera the two dark streaks end in hard points, and the wall right beside the board is a smooth blue plane from near. Both were there before. The streaks are taken up in the next part, "The two dark bars".
+
+**Tried and dropped**
+- The glints held to the brightness the sea's own fine glints have as a sheet, by how far the ripples are calmed: the strips went from white to grey and stayed strips.
+- The sun taken off only by how hard the board turns (`grooveTurn`): bits of white came back where the turn eased off.
+
+**Cost:** one smooth step and two products a pixel of the fine patch. Not timed.
+
+# The two dark bars
+
+1 January 2027, `?grooveTrail=melts`, beside `?boardGroove=on`. **In the owner's game and in `main` since 1 January 2027, at the owner's word** after the picture before and after (`?without=streaks` leaves it out); off without its switch. Drawing only: `src/scene/water/grooveTrail.ts`. Depth, place, foam, splash and the white along the edge are not touched.
+
+**In short:** the bars were the two walls of the closing groove, lit as steep as they are and without a ripple. Now, as the cut gets older, its walls are lit like the water beside them and the ripples come back. From the player's camera at midday the bars are gone in every picture looked at. One dark hairline is left in one of them.
+
+## The fault
+At midday two dark straight bars with hard ends stood in the water behind a hard turn. On a steep wave the same place showed a slanting dark bar, then a broad smooth band, then a grey tube.
+
+## The cause
+Moments of two rides were held still and drawn again with one thing left out at a time: Medium at steps 612, 628, 648 and 666, and Big at 520 to 643, each from near and from the player's camera, at midday.
+
+| Left out | The bars |
+| --- | --- |
+| the groove | gone |
+| **the slope of its walls, for light and ripples** | **gone; so are the steep wave's bar, band and tube: one fault** |
+| the slope for the light only, ripples still calmed | two pale smooth streaks in place of the dark bars |
+| the calmed ripples | still dark, but broken up by ripples |
+| the shade (`GROOVE_LOOK.shade`, `side`), the lip, the light on the edges | as before |
+| the sun rule of the part above | as before, and bits of white come back |
+| the groove's height | as before |
+| the spread of the hard look to older parts (`hard.over`, 1.2 m) | as before: those parts are hard by themselves |
+
+So the dark is the walls' slope in the light, and the smoothness is the calmed ripples. The groove closes in the middle first. By its own law the two hollows at the edges stay until about 0.7 s, 10 to 15 cm wide: those are the two bars.
+
+**The hard ends** were expected to come from the calming, which goes by how steep a wall is. That was wrong: calmed by the whole width instead, or with marks that never fade, the bars end where they did.
+- At step 612 they end where the turn began to be hard. That look falls from 1 to 0.1 over 1 m of the path, and with every mark hard the bars run on.
+- At step 628 that changes nothing. There the cut itself goes from 12 to 3 cm deep over 1.3 m. This is read from the marks, not tested by itself.
+
+## The change
+| | Number | Where it comes from |
+| --- | --- | --- |
+| The walls go from the hard look to the soft one | from 0.05 to 0.3 s after the board | In clip 53 the dark hollow is still there after 0.25 s. By the calculation in `board-splash-2026-12-23/DESIGN.md`, section 1, a groove is open for about 0.3 s |
+| The ripples come back | from 0.2 to 0.55 s | By eye. No clip read so far shows how long the water stays smooth; in clip 56 no lasting track could be followed |
+| A place looks up to 0.12 s older or younger than it is | patches of 0.3 to 1.2 m | By eye, so that nothing ends along a straight line. A patch stays with its water |
+| The smooth water's side edge | 20 cm soft, wider with age | By eye |
+
+Each half alone is not enough: with only the walls changed a broad pale tongue is left, with only the ripples the dark bars are.
+
+## Looked at
+The same held moment without and with the change, whole and at twice its size.
+
+| | Before | With the change |
+| --- | --- | --- |
+| Medium, player's camera, midday (612, 628, 648, 666) | Two dark bars | No bar. At 612 a dark hairline about 1.5 m long on the cut's near edge, and a pale smooth patch in the sun's glitter |
+| The same from near | Two bars, pale strips beside them | No bar; ripples bend over the closing groove |
+| Dawn and sunset, both cameras (612, 628, 648) | A faint smooth tongue, a thin light line along the cut's edge | The tongue is gone; the light line is shorter and still there |
+| Big, steep wave, midday (520, 586, 604, 622, 643) | Two bars, slanting bar, broad band, grey tube | All gone. At 604 a short soft dark patch stays right behind the board |
+| Twelve pictures in a row (634 to 645), player's camera | | No bar, nothing seen to flicker or jump |
+| Wave Pool, one turn, both cameras | No groove is drawn there | The same to the last pixel |
+
+## Cost
+At 1920 x 1080 on a busy machine, in pairs in random order, median and the middle half of the differences, ms a picture:
+
+| | With the change, less without | Without, less without again |
+| --- | --- | --- |
+| Step 628, player's camera (71 rounds) | -0.06 (-0.41 to 0.18) | -0.08 (-0.48 to 0.23) |
+| Step 628, near (68) | -0.04 (-0.51 to 0.26) | -0.03 (-0.55 to 0.15) |
+| Step 648, player's camera (92) | 0.03 (-0.01 to 0.09) | -0.01 (-0.05 to 0.05) |
+| Step 648, near (89) | 0.11 (-0.68 to 0.86) | 0.03 (-0.59 to 0.83) |
+
+From the player's camera at most a few hundredths of a millisecond; from near it is lost in the noise. No program more: 114 in the page with the switch and 114 without, 21 of them the groove's. No texture sample and no draw call more.
+
+## Checked
+Six tests in `boardGrooveGlsl.test.ts`: the switch works beside the groove and at the Canyon only; only the fine patch's pixels change, and off is today's program to the letter; the fresh cut stays as it is; walls and smoothness are gone in time; no straight end; a patch stays with its water; the clock is told. Fourteen deliberate faults, one at a time, each fail at least one of them.
+
+## Tried and dropped
+- The soft look for the whole groove from the start: a broad smooth grey tongue with hard edges.
+- The walls melting later, from 0.15 to 0.45 s: a short dark stub stays behind the board.
+
+## Left
+- **The hairline at step 612** is the cut's real near edge, which hides the wall behind it. Of everything left out, only the groove's height took it away, and the depth is to stay.
+- **The pale patch at 612** is smooth water in the sun's glitter.
+- **The steep wave's ride** leaves the older film's after about step 636, because this build is newer.
+- **Not checked:** other hours on the steep wave, other boards, the other computer, the lower settings.

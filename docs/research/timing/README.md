@@ -7,6 +7,7 @@ How many seconds lie between the moments of a surfer's move, how fast they go up
 ```
 npm run report:timing                          today's game, one sea of Medium and one of Big, two processes
 npm run report:timing -- --mode full           three seas of each
+npm run report:timing -- --sets                the seas with their sets, as the game has them since 31 December
 npm run report:timing -- --b '&legPace=crouch' a second list of switches on the same waves (an empty value takes a switch out)
 npm run report:timing -- --against <report.json>   an older report in the place of the second list
 npm run report:timing -- --rides a.json,b.json     stored rides in the place of new ones
@@ -15,6 +16,8 @@ npm run report:timing -- --unchecked           also the clips nobody has checked
 ```
 
 It writes `report.md`, `moves.md` (every kind of move with its water, speed and force: "The water" below), `report.json`, the picture `turn.svg` and one picture a clip (`clip-NN.svg`: nose, speed, push and water on one time axis, ours beside it) into `dist/timing/<mode>` (`--out`). Today's switches come from the game's own page (`breakline-switches` in `index.html`). A switch a ride isn't built with stops the run, except the ones only the page draws with (`DRAWN` in `scripts/timing-report.ts`).
+
+**The sets** (1 January 2027). Since the Canyon's waves come in sets (`seaSets=on`) the quick run met 5 waves in place of 11, and the time map seemed to say that the surfer had become slower: quickest rise of the body 1.10 m/s in place of 2.62, one climb to the highest nose in place of 18. On the same waves nothing had changed: without the sets every number was that of 31 December. So the report takes `seaSets` out of its list by itself and says so; `--sets` leaves it in. With the sets in, give it more time (`--periods 20`) or more seas.
 
 The quick run took 8 min 42 s on 27 December with the machine full (two of nine processes). **The first table of today's game** is [today-2026-12-27.md](today-2026-12-27.md), its picture [today-2026-12-27.svg](today-2026-12-27.svg); `--against docs/research/timing/today-2026-12-27.json` holds a later run against it, ride by ride.
 

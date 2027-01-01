@@ -10,7 +10,7 @@ import { RISE_PATH, RisePath, type PathBody, type PathLeg } from './risePath';
 import { RIDER_LEG } from './legSpring';
 import { BackFootPress } from './backFootPress';
 import { LATE_FALL, QuickHands } from './quickHands';
-import { SNAP_LIGHT, SnapMove, WallTurn } from './snapMove';
+import { LineSnap, SnapMove, WallTurn } from './snapMove';
 import { TurnForce } from './turnForce';
 import { WaterPictureController } from './waterPicture';
 import { WOBBLE } from './wobbleKnobs';
@@ -2484,7 +2484,7 @@ export interface AttachedRiderOptions {
    * `'light'`: the same, and while the body goes over the board the legs fold so fast that the feet are light. Only with a planned balance (`waterPicture: 'plan' | 'face'`). Opt-in, off by default, pinned off for online rooms; the new rider only.
    */
   snapMove?: 'rhythm' | 'light' | 'wall';
-  snapLine?: 'free' | 'throw'; // `snapMove` pressed straight to the beach (`?snapLine=free|throw`, `SnapMove`): the button takes no lean from the stick; `throw`: and it throws a surfer fit for it (`fitToThrow`), and does nothing for any other. Opt-in, off in online rooms.
+  snapLine?: 'free' | 'throw' | 'always'; // `snapMove` pressed straight to the beach (`?snapLine=free|throw|always`, `SnapMove`): the button takes no lean from the stick; `throw`: and it throws a surfer fit for it (`fitToThrow`), and does nothing for any other; `always`: it throws whoever has a bar out of the red (`LineSnap`). Opt-in, off in online rooms.
   /**
    * **On a slow board the surfer stands square to the water** (`?slowBoard=square`; `docs/research/stability/slow-square/BRIEF.md`): once the board has slowed under 6 m/s through the water, with the stick centred and the last turn over, both balances
    * are asked for a lean by the water's tilt across the board and against the lean the surfer is about to have, so a small lean is answered at once instead of being left to grow (`WaterPictureController.squareUp`).
@@ -3917,7 +3917,7 @@ export class AttachedRider {
     if (planned && options.leanIn === 'quick') this.leanIn = { rest: 0 };
     if (planned && (options.quickHands === 'off' || options.quickHands === 'on' || options.quickHands === 'late')) { this.quickHands = new QuickHands(); this.quickSaid = options.quickHands; }
     if (planned && options.turnForce === 'on') { this.turnForce = new TurnForce(); this.turnForce.free = options.turnFree === true; }
-    if (planned && options.snapMove) this.snapMove = new SnapMove(options.snapMove !== 'rhythm', options.snapLine);
+    if (planned && options.snapMove) this.snapMove = options.snapLine === 'always' ? new LineSnap(options.snapMove !== 'rhythm') : new SnapMove(options.snapMove !== 'rhythm', options.snapLine);
     if (this.snapMove && options.snapMove === 'wall') this.wallTurn = new WallTurn();
     if (this.comesUp && options.backFoot === 'press') this.press = new BackFootPress();
     this.armCarry = options.armCarry === 'on' || options.armCarry === 'rest' ? options.armCarry : undefined;
@@ -4215,10 +4215,16 @@ export class AttachedRider {
 
   /**
    * `snapLine: 'throw'`: whether the surfer can take a throw from a straight line: the bar out of the red (the drawn one's own line), the legs bent as in Crouch or deeper, and the board fast enough for them to come up again from the
-   * throw's whole lean (`TurnForce.comesUp`, about 7.3 m/s through the water).
+   * throw's whole lean (`TurnForce.comesUp`, about 7.3 m/s through the water). `always` asks for the bar alone, and holds the shoulders of a surfer who stands taller than that on a board so fast.
    */
   private get fitToThrow(): boolean {
-    return !this.attached || (this.balanceReserve >= FLOW_BRACE_FROM && -this.leg.rest >= CROUCH_SHARE * CROUCH_DEPTH - ACROSS_BENT && (this.turnForce?.comesUp() ?? Infinity) >= this.snapMove!.its.lean);
+    return !this.attached || (this.balanceReserve >= FLOW_BRACE_FROM && (this.snapMove!.line === 'always' || (-this.leg.rest >= CROUCH_SHARE * CROUCH_DEPTH - ACROSS_BENT && this.fastToThrow)));
+  }
+  private get fastToThrow(): boolean { return (this.turnForce?.comesUp() ?? Infinity) >= this.snapMove!.its.lean; }
+
+  /** `snapLine: 'always'`: whether Snap held on the next step does nothing by itself (`LineSnap.waits`): then the ride is the one without the button in what is decided before that step, too. */
+  get snapWaits(): boolean {
+    return this.snapMove instanceof LineSnap && this.snapMove.waits(this.toBeach, this.upSide);
   }
 
   /**
@@ -4229,7 +4235,9 @@ export class AttachedRider {
     const move = this.snapMove;
     if (!move) { this.snap = held; return; }
     this.snap = 0;
-    move.step(dt, held, this.steer, this.bank.angle, this.phase === 'standing' && this.freeBody && (this.phaseDuration === 0 || this.phaseTime >= STAND_READY), this.upSide, this.toBeach, !move.asksFit || this.fitToThrow);
+    move.step(dt, held, this.steer, this.bank.angle, this.phase === 'standing' && this.freeBody && (this.phaseDuration === 0 || this.phaseTime >= STAND_READY), this.upSide, this.toBeach, !move.asksFit || this.fitToThrow, this.playersDepth, move.asksFit && this.fastToThrow, this.turnForce?.speed);
+    // Everything that reads the stick after this reads what the surfer hears of it (`LineSnap.hears`).
+    this.steer = move.hears(this.steer);
     if (move.side !== 0) this.trim *= 1 - move.held;
   }
 
@@ -4273,9 +4281,9 @@ export class AttachedRider {
     if (this.upFor >= UP_TIME) this.upSide = read;
   }
 
-  /** The Snap as the drawing is told of it, 0–1: with `snapMove` once the turn is thrown, for on the climb the surfer comes up long. */
+  /** The Snap as the drawing is told of it, 0–1 (`SnapMove.shown`). */
   get snapShown(): number {
-    return this.snapMove && this.upright && this.phase === 'standing' ? (this.snapMove.side === 0 ? 0 : this.snapMove.held) : this.snapping;
+    return this.snapMove && this.upright && this.phase === 'standing' ? this.snapMove.shown : this.snapping;
   }
 
   /**
@@ -4675,7 +4683,7 @@ export class AttachedRider {
       // `turnForce`: in a turn the bar says how near the lean is to the deepest one a board of that speed brings up again.
       if (this.turnForce && this.phase === 'standing') today = this.turnForce.bar(today);
       // Step 3.6z Part A2 (`flows: 'three'`, Vicente's "Yes, show it"): every test `endStep` can end a standing ride with,
-      // each scaled to 0 exactly where its test fires (`flowMargins`). The bar only: nothing in the physics reads it but `snapLine: 'throw'`.
+      // each scaled to 0 exactly where its test fires (`flowMargins`). The bar only: nothing in the physics reads it but `snapLine: 'throw' | 'always'`.
       return this.flows ? Math.min(today, this.flowMargins.posture, this.flowMargins.flight) : today;
     }
     if (this.upright) return this.balanceMargin;
@@ -5143,8 +5151,9 @@ export class AttachedRider {
     if (thrown !== 0 && this.acrossTo === 0 && thrown * this.bank.angle < COME_UPRIGHT) this.acrossTo = thrown;
     if (this.acrossTo === 0) return;
     if (this.steer * this.acrossTo <= STEER_DEADBAND || this.acrossTo * this.bank.angle >= COME_UPRIGHT) { this.endAcross(); return; }
-    this.askedPace = COME_PACE;
-    this.quickLeast = 1;
+    const given = thrown !== 0 ? this.snapMove!.given : 1;
+    this.askedPace = 1 + (COME_PACE - 1) * given;
+    this.quickLeast = given;
   }
 
   /** Whether the board is on the wave's face and runs along it or up it (ACROSS_TILT, ACROSS_DOWN). */
@@ -6093,7 +6102,7 @@ export class AttachedRider {
       this.schedRail = rail;
       this.schedTilt = this.faceTrim ? faceSense : faceTilt;
       this.heldAnkleRaw = -this.predictor.raw[0];
-      this.heldTwist = -u[1];
+      this.heldTwist = -(this.snapMove?.winds(u[1], this.twistBody) ?? u[1]);
     }
     this.controlDue -= h;
     const wanted = this.heldAnkleRaw - this.anklePlumb * roll;
@@ -7549,13 +7558,13 @@ export class AttachedRider {
 
   /**
    * `snapMove: 'light'`, after the legs' own law has moved the fold on from `fold`: while the body goes over the board the legs fold, or push, just so fast that the feet carry a share of the weight (`SnapMove.carries`), never faster than
-   * MAX_LEG_SPEED nor deeper than SNAP_LIGHT.depth. The spring under the body then gives that force and no more. Feet only push, so nothing is pulled up.
+   * MAX_LEG_SPEED nor deeper than `SnapMove.deepest`. The spring under the body then gives that force and no more. Feet only push, so nothing is pulled up.
    */
   private lightFeet(h: number, fold: number): void {
     const share = this.snapMove!.carries(this.bank.angle);
     if (share <= 0) return;
-    const { leg } = this, wanted = leg.extension + (share * this.mass * WATER.gravity - this.legLoad + this.legDamping * leg.rate) / this.legStiffness, most = MAX_LEG_SPEED * h;
-    leg.rest = Math.max(Math.min(fold, -SNAP_LIGHT.depth), Math.min(0, Math.max(fold - most, Math.min(fold + most, wanted))));
+    const { leg } = this, deepest = this.snapMove!.deepest(this.playersDepth), wanted = leg.extension + (share * this.mass * WATER.gravity - this.legLoad + this.legDamping * leg.rate) / this.legStiffness, most = MAX_LEG_SPEED * h;
+    leg.rest = Math.max(Math.min(fold, -deepest), Math.min(0, Math.max(fold - most, Math.min(fold + most, wanted))));
     this.restRate = (leg.rest - fold) / h;
     leg.force = this.legLoad - this.legStiffness * (leg.extension - leg.rest) - this.legDamping * leg.rate;
   }

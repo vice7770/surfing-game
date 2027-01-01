@@ -720,10 +720,10 @@ export interface SurfZoneConfig {
   /** `RideSessionOptions.snapMove` (`docs/research/stability/top-turn/README.md`): the Snap's button only says when, and the surfer turns with the balance they ride with otherwise. The `?snapMove` dev switch, opt-in, to ride; online rooms pin it off. */
   snapMove?: 'rhythm' | 'light' | 'wall';
   /**
-   * The Snap pressed straight to the beach takes no lean from the stick; 'throw': and it throws, unless the balance bar is red (`RideSessionOptions.snapLine`, `docs/research/stability/top-turn/README.md`).
+   * The Snap pressed straight to the beach takes no lean from the stick; 'throw': and it throws, unless the balance bar is red; 'always': at any speed and from any stance (`RideSessionOptions.snapLine`, `docs/research/stability/top-turn/README.md`).
    * The `?snapLine` dev switch, opt-in, to test; online rooms pin it off.
    */
-  snapLine?: 'free' | 'throw';
+  snapLine?: 'free' | 'throw' | 'always';
   /**
    * `RideSessionOptions.slowBoard` (`docs/research/stability/slow-square/BRIEF.md`): on a slow board, with the stick centred, the surfer stands square to the water. Only with
    * `waterPicture: 'face'`. The `?slowBoard=square` dev switch, opt-in, to test; online rooms pin it off.
@@ -1401,6 +1401,8 @@ export interface SurfZoneConfig {
   grooveRim?: 'torn';
   /** The hollow behind the board is shaded or smooth, not both (`?grooveDark=once`, `src/scene/water/boardGrooveGlsl.ts`). Drawn only. Absent: as before. */
   grooveDark?: 'once';
+  /** The smooth water behind the board melts into the water beside it as it ages (`?grooveTrail=melts`, `src/scene/water/grooveTrail.ts`). Drawn only. Absent: as before. */
+  grooveTrail?: 'melts';
   /**
    * The board's splash from the foam engine's single pieces (`?boardSplash=engine`, `src/wave/boardSplash.ts`): the hull is read after each
    * step and handed to the page as plain numbers. Only at the Canyon, and drawn only while the foam engine is. Drawn only: the ride and the

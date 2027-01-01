@@ -13,13 +13,14 @@
  *   --jobs <1-4>        processes at once (default 2)        --seeds 1,2 --sizes medium,big --periods 8 --hold 8   other seas than the mode's
  *   --clips <folder>    clips from another folder            --unchecked      count clips nobody has checked too
  *   --address <file>    another list than the game's own (default: `breakline-switches` in index.html)
+ *   --sets              ride the seas with their sets, as the game has them (default: without, so that the waves are those of the older reports)
  */
 import './stability-location';
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, openSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PAGE_ONLY, misbuilt, withExtra } from './stability-address';
+import { PAGE_ONLY, misbuilt, withExtra, withoutSets } from './stability-address';
 import { middle, readReal } from './timing-clips';
 import { HANDS } from './timing-hands';
 import { HOW_FEET, bestNose, legsOf, secondsToNext, type MoveName, type Row } from './timing-moments';
@@ -120,7 +121,7 @@ function oftenIn(rides: readonly Ridden[], moves: readonly OurMove[], list: 'a' 
 }
 
 async function main(): Promise<void> {
-  const base = option('address') ? readFileSync(option('address')!, 'utf8').trim() : todaysList(), b = option('b'), second = b === undefined ? null : b ? withExtra(base, b) : base, older = option('against'), stored = option('rides')?.split(',');
+  const own = option('address') ? readFileSync(option('address')!, 'utf8').trim() : todaysList(), base = flag('sets') ? own : withoutSets(own), b = option('b'), second = b === undefined ? null : b ? withExtra(base, b) : base, older = option('against'), stored = option('rides')?.split(',');
   if (older && second) throw new Error('--b or --against, not both');
   mkdirSync(OUT, { recursive: true });
   const rides: Ridden[] = stored ? stored.map((file) => { const { ride, rows } = readStored(file); return { list: 'a', ride: basename(file) === 'film.ride.json' ? basename(dirname(file)) : basename(file, '.json'), size: 'stored', hand: 'stored', rows, way: ride.way, stood: true, water: ride.water }; }) : readRides(await rideAll(base, second));
@@ -135,6 +136,7 @@ async function main(): Promise<void> {
   const say = (o: Often, i: number): string => `- ${o.words}: **${o.did} of ${o.of}** tries${with2 && often.b[i] ? `; the other list ${often.b[i].did} of ${often.b[i].of}` : ''}.`;
   const best = rides.filter((r) => r.list === 'a' && r.hand.startsWith('top') && r.stood).map((r) => bestNose(r.rows, r.way, 0.6)).filter((x): x is number => x !== null);
   const md: string[] = ['# The time map', '', stored ? `Ours: ${rides.length} stored rides (${rides.map((r) => r.ride).join(', ')}).` : `Ours: today's game on the Canyon, ${SIZES.join(' and ')}, ${SEEDS.length} ${SEEDS.length === 1 ? 'sea' : 'seas'} each; ${waves('a')} waves caught, ${rides.filter((r) => r.list === 'a').length} rides, every wave with the same ${Object.keys(HANDS).length} hands.`];
+  if (base !== own) md.push('Ridden without the sets (`seaSets`), which only change which waves come: these are the waves of the older reports.');
   if (second) md.push(`The other list: ${b ? `today's with \`${b}\`` : 'today\'s own again'}.`); if (older) md.push(`The other list: \`${basename(dirname(older))}/${basename(older)}\`.`);
   md.push(`Real: ${real.clips.map((c) => `clip ${c.clip} (${c.clock.factor === null ? 'no seconds: ' : ''}${c.clock.how})`).join('; ') || 'no checked clip'}.${flag('unchecked') ? ' **Some of these clips nobody has checked.**' : ''}${real.waiting.length ? ` Waiting: ${real.waiting.map((w) => `${w.file} (${w.why})`).join(', ')}.` : ''}`, '',
     'Every cell: **middle** (from the lowest to the highest; with ten or more, from the tenth to the ninetieth of a hundred; how many). ° read once from the clip, not looked at again; ² from our older notes, not read again at the source.', '');

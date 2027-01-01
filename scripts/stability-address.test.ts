@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { canyonReefConfig } from '../src/game/PhysicalMode';
 import type { SurfZoneConfig } from '../src/wave/SurfZoneSimulation';
-import { OFF_ON_REEF, misbuilt, switchesOf } from './stability-address';
+import { OFF_ON_REEF, misbuilt, switchesOf, withoutSets } from './stability-address';
 import { configOf } from './timing-ride';
 
 type Switches = Parameters<typeof misbuilt>[0];
@@ -44,6 +44,11 @@ describe('which switches of an address refuse a ride of the stability report', (
     expect(none({ railWet: 'off', canyonStart: 'here' })).toEqual([]);
     expect(none({ railWet: 'on', canyonStart: 'along' })).toEqual(['railWet', 'canyonStart']);
     expect(names({ railWet: { asked: 'off', built: 'on' }, canyonStart: { asked: 'here', built: 'along' } })).toEqual(['railWet', 'canyonStart']);
+  });
+
+  it('takes the sets out of a count of moves, and nothing else', () => {
+    expect(withoutSets('?rider=new&seaSets=on&snapMove=light')).toBe('?rider=new&snapMove=light');
+    expect(withoutSets('?rider=new&snapMove=light')).toBe('?rider=new&snapMove=light');
   });
 
   describe('the list of the page itself', () => {

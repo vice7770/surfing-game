@@ -19,6 +19,8 @@ export const PIECES: Readonly<Record<string, Readonly<Record<string, string | un
   // The new Snap leans on the new turns: with the older ones under it, it throws the surfer, so it goes with them.
   turns: { turnForce: undefined, turnHold: undefined, snapMove: undefined },
   snap: { snapMove: undefined },
+  // The Snap that answers on a straight line at any speed and from any stance; without it only from about 26 km/h, with the legs as deep as Crouch.
+  always: { snapLine: 'throw' },
   // The Snap pressed on a straight line; without it the button waits for a turn. (Its trial word, `straight`, is gone: a link with it gives the list as it is, so the Snap too.)
   line: { snapLine: undefined },
   glide: { wallGlide: undefined },
@@ -27,6 +29,8 @@ export const PIECES: Readonly<Record<string, Readonly<Record<string, string | un
   // Dawn and sunset on the Wave Pool's practice waves, with the sun in view, the water in its light and white foam; without it the older plain evening.
   poolsky: { poolSky: undefined },
   green: { grooveAir: undefined, grooveRim: undefined, foamGlow: undefined, grooveDark: undefined },
+  // The smooth water behind a hard turn melts into the water beside it; without it, it ends in two dark bars.
+  streaks: { grooveTrail: undefined },
   haze: { air: undefined },
   foam: { foamLight: undefined },
   veil: { splashVeil: undefined },

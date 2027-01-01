@@ -2210,15 +2210,17 @@ describe('PhysicalMode', () => {
     expect(read('../../index.html')).toMatch(/\bwaterPicture=face deckRead=board\b/);
     expect(read('../devTools.ts')).toMatch(/\bbalance: \{ deckRead: undefined \}/);
   });
-  // The `?snapLine` dev switch (31 December 2026): opt-in; only `free` and `throw`, as written; online rooms pin it off.
-  it('lets the Snap answer from a straight line with `?snapLine=free|throw` (an opt-in dev switch), and not otherwise', () => {
-    expect(snapLineSwitch('?rider=new&waterPicture=face&snapLine=throw')).toEqual({ snapLine: 'throw' });
-    for (const search of ['', '?snapLine', '?snapLine=', '?snapLine=Throw', '?snapLine=on', '?snapLine=off', '?snapLine=1', '?snapline=throw', '?snapLine=%20throw', '?snapLine=throw%20']) expect(snapLineSwitch(search), search).toEqual({});
+  // The `?snapLine` dev switch (31 December 2026): opt-in; only `free`, `throw` and `always`, as written; online rooms pin it off.
+  it('lets the Snap answer from a straight line with `?snapLine=free|throw|always` (an opt-in dev switch), and not otherwise', () => {
+    for (const form of ['free', 'throw', 'always']) expect(snapLineSwitch(`?rider=new&waterPicture=face&snapLine=${form}`)).toEqual({ snapLine: form });
+    for (const search of ['', '?snapLine', '?snapLine=', '?snapLine=Throw', '?snapLine=on', '?snapLine=off', '?snapLine=1', '?snapline=throw', '?snapLine=%20throw', '?snapLine=throw%20', '?snapLine=Always']) expect(snapLineSwitch(search), search).toEqual({});
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     const config = (spot: 'pool' | 'canyon' = 'canyon') => surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false);
     try {
       vi.stubGlobal('location', { search: '?rider=new&snapLine=throw' });
       for (const spot of ['pool', 'canyon'] as const) expect(config(spot).snapLine, spot).toBe('throw');
+      vi.stubGlobal('location', { search: '?rider=new&snapLine=always' });
+      expect(config().snapLine).toBe('always');
       vi.stubGlobal('location', { search: '' });
       expect(config().snapLine).toBeUndefined();
     } finally {
@@ -2228,8 +2230,9 @@ describe('PhysicalMode', () => {
     const room = read('../main.ts'), pinned = room.slice(room.indexOf('const overrides: Partial<SurfZoneConfig> = {'));
     expect(pinned.slice(0, pinned.indexOf('\n    };'))).toMatch(/\bsnapLine: undefined\b/);
     // In the game: the page's own list of switches has it on, and one word leaves it out.
-    expect(read('../../index.html')).toMatch(/\bsnapMove=light snapLine=throw\b/);
+    expect(read('../../index.html')).toMatch(/\bsnapMove=light snapLine=always\b/);
     expect(read('../devTools.ts')).toMatch(/\bline: \{ snapLine: undefined \}/);
+    expect(read('../devTools.ts')).toMatch(/\balways: \{ snapLine: 'throw' \}/);
   });
 
   // The `?seaSets` dev switch: the Canyon's alone; online rooms pin it off. The page's own list of switches has it on, and one word leaves it out.
