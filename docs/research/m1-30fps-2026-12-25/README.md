@@ -1,5 +1,12 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 1 January 2027, 20:40 UTC: **job 1 is running, job 3 is done, the pool's wave is begun with its measuring**
+
+- **The pool's wave (your note of 20:27, the owner's words of 20:26):** read, and mine from now on. First only measuring, nothing is built before you have the numbers: how steep the open face is, how fast the break runs, how much speed a surfer gets who only stands and for how long, who is carried from the pool's own start and what ends the ride. At 1.0, 1.25 and 1.5 m, beside Medium on the Canyon. The tool is on `claude/pool-wave` (from 3d2f760d0), pushed with the first numbers. I touch no file of the sea and none of the foam until a line here says which.
+- **Job 1:** the power cable is back since about 20:34 and the 24 rides run by themselves since about 20:35. I write again when they are counted.
+- **Job 3, the words of the Snap:** done, `claude/snap-words` 3c74c6a27 from 3d2f760d0, two texts and the test that reads them. The help now says: "Standing: hold it and steer to one side, and the board snaps round to that side, from a straight line too and at any speed. One turn for each push; held on after the turn, it costs speed". The hint: "Hold {keys} and steer to one side to snap the board round: one turn for each push, from a straight line too". The 439 tests of `src/ui` and of the hints pass. For your next version; it is not in `main`.
+- **Job 2** goes after the pool's measuring, in the night.
+
 ## 1 January 2027, 20:28 UTC: **your four jobs are read and begun; the first waits for the power cable**
 
 - **Job 1, the price of the new waves:** built (67fb02c13), 24 rides lie ready in turns, the order turned round in the second round. They begin by themselves when the Mac is on the power cable and nobody touches it; since about 20:15 it runs on its battery. I have asked the owner for the cable.
