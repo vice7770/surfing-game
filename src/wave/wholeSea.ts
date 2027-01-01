@@ -38,7 +38,7 @@ export const WHOLE = {
    * For the sizes of `WHOLE_SHAPES`, measured on the strip: how much higher than a wave alone one must be told to come as high among its neighbours, and how many seconds before the
    * linear sea's its crest is told at the surfer, to be there when today's is.
    */
-  more: [1.02, 1.04, 1.1], ahead: [1, 1, 2],
+  more: [1.2, 1.04, 1.1], ahead: [1, 1, 2],
   /** What a wave carries in runs out again on the way to its neighbours on either side, at most over so many times the time between two waves of a set. */
   widest: 1.6,
   /** A sea without a cycle of its own is told for so long and then comes again, s. */
