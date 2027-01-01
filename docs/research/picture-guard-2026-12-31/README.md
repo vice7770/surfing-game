@@ -65,7 +65,7 @@ has room that is always the same short time. Where the picture before isn't done
 The sign: three steps of the last thirty that waited longer than the calm ones by a fifth of an interval and by 1.25 of what those wait, here 3.7 ms. It came 1.5 and 0.9 s before
 the first lost picture of the two waves of one ride and 2.4 and 2.7 s before those of the other; over 80 s it came once for nothing. The second part is for slower cards: on an M1
 at Low a calm step waits 6.5 ms, one in ten more than 10, and with half of a calm wait in place of 1.25 its picture was drawn at 71 % of the width for a whole ride, for nothing. Only a step that is its picture's only one counts: a second one is handed over when the first is back, behind the
-picture, and waits for all of it. So at the player's 30 pictures, and where the processor steps the sea, there is no such sign; then a run of six pictures is timed every
+picture, and waits for all of it. So at the player's 30 pictures (where this guard is at work there, see "The player's 30"), and where the processor steps the sea, there is no such sign; then a run of six pictures is timed every
 1.5 s and the mean of the last five counts. Each time runs from where the one before it ended, so a late look lengthens one and shortens the next, and the mean stays.
 
 ## The guard
@@ -90,7 +90,37 @@ picture, and waits for all of it. So at the player's 30 pictures, and where the 
 further from the clock than 12 ms and doesn't drift from it.
 
 The smaller of the two guards' sizes is drawn, and this one reckons from the size really drawn. The sea's guard is told what the breaths let off, and no longer counts the
-pictures left out: this one does. Never online, never while the menu's test runs, never in the Wave Lab, slow motion or a pause. Drawing only: no ride, no wave changes.
+pictures left out: this one does. (At the player's 30 in the Canyon it is the other way round, below.) Never online, never while the menu's test runs, never in the Wave Lab, slow motion or a
+pause. Drawing only: no ride, no wave changes.
+
+## The player's 30
+
+At 30 pictures a second the two guards together made the picture smaller than either of them would alone. Rides of 25 minutes of the real game, as played, on an M1 (Medium, the Canyon, Big
+waves, seed 7232), three of each:
+
+| | Real pictures a second | Slow seconds | Width |
+| --- | --- | --- | --- |
+| Both guards, the game as it was (1d22423e9) | 29.68 29.53 29.61 | 94 of 4,498 | 57.0 68.2 59.5 % |
+| Both guards, this one growing again by trial (60162b31c, not merged) | 29.57 29.59 29.53 | 96 of 4,499 | 69.4 65.3 65.1 % |
+| The sea's guard alone, hearing of the pictures left out | 29.55 29.63 29.52 | 100 of 4,499 | 72.4 71.6 73.8 % |
+
+So there one guard is enough, and the picture is sharper with it. This one **stands aside** at every callback where
+
+1. pictures may be left out (`pictureHold.ts`: the Canyon with its live foam, not the beach) and the sea's guard is there to hear of it;
+2. the interval is over 25 ms, one and a half steps of the sea; and
+3. the screen shows a whole number of its own pictures in the interval: 60, 90, 120 or 240 a second at a limit of 30, but not 50, 75, 100 or 144, where the limit itself leaves uneven gaps. The
+   shortest time of the screen read since the last new settings counts, not the last minute's as for late pictures (2): a card that is behind for long is no other screen.
+
+It is then as on a pause: no breath, nothing timed, and its own size, what it knows of each place and its waits stay as they are. For the drawing its size is 1. When it no longer stands aside, it goes
+on as after a pause and its own size counts again. Everywhere else it is the guard it was, to the last bit.
+
+**What it tells the sea's guard** is how much later than they should the pictures come (`lost`): for each picture drawn, if it comes more than 1.1 intervals after the one drawn before it, what the gap has
+over one interval. Not where the page's own work for the earlier of the two took 0.95 of the interval or more, for no size helps that, and not over a pause, another sea or a stall of more than a quarter of a second.
+It has to be every late picture and not only those left out. In 176 stored rides at 30 on that M1 (1,030,210 pictures) 96,320 came late, and 95,780 had been left out, nearly all of them. But on another computer the
+browser itself may call the page late. Then none is left out, and the sea's guard would hear nothing: on paper 20 pictures a second for good.
+
+In the model of the page (`pictureGuardLoop.test.ts`) steady cards of 34 to 56 ms a picture hold 29.8 of 30 pictures a second on screens of 60 and 120 Hz, and after a heavy minute the picture is whole again within two
+minutes; with both guards it is not. Where no picture is left out and the browser calls late it is 29.0 to 30: the sea's guard lets up to three in a hundred go. It was not ridden yet with this code.
 
 ## Results
 

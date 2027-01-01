@@ -1324,13 +1324,14 @@ export class SurfGame implements GameHost {
     const host = this.physicalMode.host;
     const stepping = !(this.testing && autoThirtyRequested) && !this.frozen && !this.online && !this.waveLab.active && this.timeScale === 1 && !document.hidden;
     const sample = host && stepping ? { wallMs: timestamp, seaTime: host.snapshot.status.seaTime, sea: this.seaCount,
-      // The picture guard looks after pictures left out itself; and what it let the sea off is no sea falling behind.
-      ...(this.pictureGuard ? { leftOut: -this.letOff } : this.pictureHold ? { leftOut: this.pictureHold.leftOut * this.fixedStep } : {}),
+      // The picture guard looks after pictures left out itself, or says what late ones cost while it stands aside; and what it let the sea off is no sea falling behind.
+      ...(this.pictureGuard ? { leftOut: this.pictureGuard.lost - this.letOff } : this.pictureHold ? { leftOut: this.pictureHold.leftOut * this.fixedStep } : {}),
       ...(autoThirtyRequested ? { work: this.workerWork(host.snapshot.status) } : {}) } : undefined;
     const changed = this.seaGuard?.frame(sample) ?? false, drawnAt = this.renderer.getPixelRatio(), card = this.pictureClock?.take();
     const smaller = this.pictureGuard?.frame(sample && !this.testing ? { wallMs: timestamp, sea: sample.sea, leftOut: this.pictureHold?.leftOut ?? 0,
       interval: Math.max(this.frameInterval(), 1000 / 60), place: `${host!.config.spot} ${this.surfSwell}${this.beachTerrain ? ' beach' : ''}`,
-      card, screen: this.lockedCap?.displayFrame, size: drawnAt / this.ownPixelRatio, wait: this.stepWait(host!.snapshot.status), work: this.pageWork } : undefined) ?? false;
+      card, screen: this.lockedCap?.displayFrame, size: drawnAt / this.ownPixelRatio, wait: this.stepWait(host!.snapshot.status), work: this.pageWork,
+      held: this.seaGuard !== undefined && this.holdRule !== undefined } : undefined) ?? false;
     // Setting even the same size makes the canvas anew.
     if ((changed || smaller) && this.pixelRatio() !== drawnAt) this.resize();
   }
@@ -1669,6 +1670,12 @@ export class SurfGame implements GameHost {
     tags.update(entries, camera, canvas.clientWidth, canvas.clientHeight, this.showNameTags);
   }
 
+  /** The rule by which a ride's pictures may be left out now (`pictureHold.ts`); undefined: none are, as on the beach. */
+  private get holdRule(): PictureHoldRule | undefined {
+    const { host, liveFoam } = this.physicalMode;
+    return this.beachTerrain ? undefined : pictureHoldRule(pictureHoldRequested, liveFoam !== undefined && host?.config.foamEngine === 'on' && host.config.spot === 'canyon');
+  }
+
   /**
    * Draw the physical surf zone as it now stands.
    * `camera` overrides the physical mode's own for this frame (the `?record` tool's shots).
@@ -1678,8 +1685,8 @@ export class SurfGame implements GameHost {
     this.drawOnline();
     // Only a ride's own pictures may be left out: not a held still, the Wave Lab, the beach walk, an online room or a tool's shot.
     const { host } = this.physicalMode;
-    const rule = pictureHoldRule(pictureHoldRequested, this.physicalMode.liveFoam !== undefined && host?.config.foamEngine === 'on' && host.config.spot === 'canyon');
-    const hold = rule && host && simElapsed > 0 && !camera && !this.beachTerrain && !this.online && !this.waveLab.active
+    const rule = this.holdRule;
+    const hold = rule && host && simElapsed > 0 && !camera && !this.online && !this.waveLab.active
       ? this.pictureHold ??= this.makePictureHold(rule) : undefined;
     if (hold?.hold(host!.snapshot.status.seaTime, host!.outstandingSteps, this.needsRender)) {
       this.lockedCap?.held();
@@ -2307,8 +2314,8 @@ export class SurfGame implements GameHost {
   }
 
   private pixelRatio(): number {
-    // Round G7: the sea guard's render scale on the player's own; or the picture guard's, where that is smaller.
-    return Math.min(guardedPixelRatio(this.ownPixelRatio, this.seaGuard), this.ownPixelRatio * (this.pictureGuard?.scale ?? 1));
+    // Round G7: the sea guard's render scale on the player's own; or the picture guard's, where that is smaller (and counts).
+    return Math.min(guardedPixelRatio(this.ownPixelRatio, this.seaGuard), this.ownPixelRatio * (this.pictureGuard?.drawScale ?? 1));
   }
 
   /** A picture's size as the player set it, whatever the sea guard makes of it for a while (a ride's video keeps this one). */

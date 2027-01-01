@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { LockedFrameCap } from './frameLimit';
+import recorded from './frameLimit.fixture.json';
 import { StepClock } from './stepClock';
-import { PICTURE_GUARD, PictureClock, PictureGuard, fullTime, pictureGuardSwitch, scaleFor, type PictureGuardEvent } from './pictureGuard';
+import { PICTURE_GUARD, PictureClock, PictureGuard, fullTime, pictureGuardSwitch, scaleFor, type PictureGuardEvent, type PictureGuardSample } from './pictureGuard';
 
 const SIXTY = 1000 / 60;
 /** What a picture costs the card at the owner's size on High, ms: the part that doesn't depend on its size, the part that goes with its area, and a step of the sea. */
@@ -353,6 +354,367 @@ describe('another sea', () => {
     rig.run(3);
     expect(rig.guard!.scale).toBe(scale);
     expect(rig.events('up').length).toBe(ups);
+  });
+});
+
+const THIRTY = 1000 / 30;
+
+/** A guard told of callbacks one by one, at the player's 30 on a screen of 60 where pictures may be left out, unless told otherwise. */
+class Told {
+  wall = 1000;
+  leftOut = 0;
+
+  constructor(readonly guard = new PictureGuard(), public often: Partial<PictureGuardSample> = {}) {}
+
+  /** A callback `gap` ms after the one before; `once`: what is different at this one. */
+  call(gap: number, once: Partial<PictureGuardSample> = {}): boolean {
+    this.wall += gap;
+    return this.guard.frame({ wallMs: this.wall, leftOut: this.leftOut, interval: THIRTY, sea: 1, place: 'here', screen: SIXTY, held: true, ...this.often, ...once });
+  }
+
+  /** The same, and the picture of the callback before was left out. */
+  out(gap: number, once: Partial<PictureGuardSample> = {}): boolean {
+    this.leftOut += 1;
+    return this.call(gap, once);
+  }
+
+  calls(seconds: number, gap: number, once: Partial<PictureGuardSample> = {}): this {
+    for (const end = this.wall + 1000 * seconds; this.wall < end;) this.call(gap, once);
+    return this;
+  }
+
+  /** Real trouble while it doesn't stand aside: a size of its own. */
+  small(): this {
+    this.calls(3, THIRTY, { held: false }).calls(4, 2 * THIRTY, { held: false, card: [45] });
+    expect(this.guard.scale).toBeLessThan(0.8);
+    return this;
+  }
+}
+
+/** All that a guard holds, but for what it needs to stand aside. */
+const held = (guard: PictureGuard) => Object.fromEntries(Object.entries(guard).filter(([name]) => !['aside', 'shortest', 'row', 'lost'].includes(name)));
+
+describe('the player\'s 30, where pictures may be left out: it stands aside', () => {
+  it('late pictures, left out or late by themselves, make no breath, no smaller size and no timing', () => {
+    const told = new Told(), other = new Told(undefined, { held: false });
+    for (const one of [told, other]) {
+      let timed = 0;
+      for (let i = 0; i < 1800; i += 1) {
+        if (i % 3) one.call(50, { card: [45] }); else one.out(50, { card: [45] });
+        timed += Number(one.guard.timing || one.guard.breath);
+      }
+      if (one === told) {
+        expect(timed).toBe(0);
+        expect(one.guard.history).toEqual([]);
+        expect(one.guard.scale).toBe(1);
+      } else {
+        // The same without leave to stand aside: all three.
+        expect(timed).toBeGreaterThan(0);
+        expect(one.guard.history.map(({ what }) => what)).toContain('breath');
+        expect(one.guard.scale).toBeLessThan(0.8);
+      }
+    }
+    expect(told.guard.lost).toBeGreaterThan(20);
+    expect(other.guard.lost).toBe(0);
+  });
+
+  it('counts for the sea\'s guard how much later than they should the pictures come, by hand', () => {
+    const told = new Told(), { guard } = told, lost = (...gaps: number[]) => gaps.reduce((sum, gap) => sum + (gap - THIRTY) / 1000, 0);
+    told.call(0);
+    told.call(33.3);
+    told.call(33.4); // at 1066.7
+    expect(guard.lost).toBe(0);
+    told.call(50); // at 1116.7, itself late: known only when its picture is known to have been drawn
+    expect(guard.lost).toBe(0);
+    told.call(33.3); // at 1150
+    expect(guard.lost).toBe(lost(1116.7 - 1066.7));
+    told.out(16.7); // the one at 1150 was left out: the next after 1116.7 is the one at 1166.7
+    expect(guard.lost).toBe(lost(1116.7 - 1066.7));
+    told.call(33.3); // at 1200
+    expect(guard.lost).toBeCloseTo(lost(50, 50), 12);
+    // Two in the time of three, and one in the time of four, whether left out or called late.
+    const before = guard.lost;
+    told.call(66.7); told.call(133.3); told.call(33.3);
+    expect(guard.lost - before).toBeCloseTo(lost(66.7, 133.3), 12);
+  });
+
+  it('a gap counts from a tenth more than the interval on', () => {
+    for (const [gap, counts] of [[THIRTY, false], [36.6, false], [36.8, true], [37.5, true]] as const) {
+      const told = new Told();
+      told.call(0); told.call(gap); told.call(THIRTY);
+      expect(told.guard.lost, `${gap}`).toBe(counts ? (1000 + gap - 1000 - THIRTY) / 1000 : 0);
+    }
+  });
+
+  it('nothing is lost where the page\'s own work for the earlier of the two took the interval: no size helps that', () => {
+    // `work` is told at the callback after the one it was done in.
+    for (const [share, counts] of [[0.94, true], [0.95, false], [1.4, false]] as const) {
+      const told = new Told();
+      told.call(0); told.call(50, { work: share * THIRTY }); told.call(THIRTY, { work: 5 });
+      expect(told.guard.lost > 0, `${share} of the interval for the earlier`).toBe(counts);
+      const later = new Told();
+      later.call(0); later.call(50, { work: 5 }); later.call(THIRTY, { work: share * THIRTY });
+      expect(later.guard.lost, `${share} for the later`).toBeCloseTo((50 - THIRTY) / 1000, 12);
+      // One left out between the two: still the work for the picture before it.
+      const between = new Told();
+      between.call(0); between.call(THIRTY, { work: share * THIRTY }); between.out(SIXTY, { work: 5 }); between.call(THIRTY, { work: 5 });
+      expect(between.guard.lost > 0, `${share}, one left out between`).toBe(counts);
+    }
+  });
+
+  it('counts only from picture to picture of one unbroken row: what breaks it, and what doesn\'t', () => {
+    /** What is lost by the first two pictures after this; the ones before it were in time, and so are these, but for what `cut` does. */
+    const over = (cut: (told: Told) => void) => {
+      const told = new Told();
+      told.call(0); told.call(THIRTY); told.call(THIRTY);
+      cut(told);
+      told.call(THIRTY);
+      const { lost } = told.guard;
+      // From there on it counts again.
+      told.call(50); told.call(THIRTY);
+      expect(told.guard.lost - lost).toBeCloseTo((50 - THIRTY) / 1000, 12);
+      return lost;
+    };
+    expect(over((told) => { told.call(50); }), 'nothing').toBeCloseTo((50 - THIRTY) / 1000, 12);
+    expect(over((told) => { told.call(50, { size: 0.7 }); }), 'another size').toBeCloseTo((50 - THIRTY) / 1000, 12);
+    expect(over((told) => { told.call(249); }), 'a stall').toBeCloseTo((249 - THIRTY) / 1000, 12);
+    for (const [what, cut] of Object.entries<(told: Told) => void>({
+      'a pause': (told) => { told.guard.frame(undefined); told.call(50); },
+      'no time': (told) => { told.call(0, { wallMs: NaN }); told.call(50); },
+      'no interval': (told) => { told.call(0, { interval: 0 }); told.call(50); },
+      'another sea': (told) => { told.often = { sea: 2 }; told.call(50); },
+      'a gap': (told) => { told.call(251); },
+      // (Their own pictures were left out, so that the one before them would be the one before the next.)
+      'the same time again': (told) => { told.call(0); told.out(50); },
+      'a time before': (told) => { told.call(-20); told.out(70); },
+      'new settings': (told) => { told.guard.reset(); told.call(50); },
+      'a callback at which it does not stand aside': (told) => { told.call(20, { held: false }); told.call(30); },
+    })) expect(over(cut), what).toBe(0);
+  });
+
+  it('a hold that begins anew at nought has left out nothing', () => {
+    const told = new Told();
+    told.leftOut = 9;
+    told.call(0); told.call(THIRTY);
+    told.leftOut = 0;
+    told.call(50); told.call(THIRTY);
+    expect(told.guard.lost).toBeCloseTo((50 - THIRTY) / 1000, 12);
+  });
+
+  it('on screens that show a whole number of their pictures in the interval, and nowhere else', () => {
+    const aside = (often: Partial<PictureGuardSample>) => {
+      const told = new Told(undefined, often);
+      told.call(0); told.call(4 * THIRTY); told.call(THIRTY);
+      return told.guard.lost > 0;
+    };
+    for (const hz of [30, 59.94, 60, 90, 120, 240]) expect(aside({ screen: 1000 / hz }), `${hz}`).toBe(true);
+    for (const hz of [25, 50, 75, 100, 144, 165]) expect(aside({ screen: 1000 / hz }), `${hz}`).toBe(false);
+    for (const screen of [0, undefined]) expect(aside({ screen }), `${screen}`).toBe(false);
+    for (const may of [false, undefined]) expect(aside({ held: may }), `${may}`).toBe(false);
+    // One callback without a reading takes nothing away.
+    const told = new Told();
+    told.call(0); told.call(50, { screen: 0 }); told.call(THIRTY, { screen: undefined });
+    expect(told.guard.lost).toBeGreaterThan(0);
+    for (const [interval, over] of [[SIXTY, false], [25, false], [25.1, true], [50, true]] as const) expect(aside({ interval, screen: interval / 2 }), `${interval} ms`).toBe(over);
+  });
+
+  it('goes by the shortest time of the screen: calls 41.7 ms apart for minutes, by a card that is behind, are no other screen', () => {
+    const told = new Told(), cap = new LockedFrameCap(), step = SIXTY / 2;
+    const play = (seconds: number, every: number) => {
+      for (const end = told.wall + 1000 * seconds; told.wall < end;) {
+        told.wall += every * step;
+        if (cap.due(told.wall, THIRTY)) told.call(0, { screen: cap.displayFrame });
+      }
+    };
+    play(3, 1);
+    play(150, 5);
+    expect(cap.displayFrame).toBeCloseTo(5 * step, 6);
+    expect(told.guard.history.filter(({ what }) => what !== 'sea')).toEqual([]);
+    // All the way to the end: every picture came a quarter of the interval late.
+    expect(told.guard.lost).toBeGreaterThan(0.99 * 0.15 * 200);
+    // New settings forget it, and then it is taken for the screen's own.
+    const { lost } = told.guard;
+    told.guard.reset();
+    play(3, 5);
+    expect(told.guard.lost).toBe(lost);
+  });
+
+  it('on the callbacks recorded on a real screen of 120, whose times come up to 1.7 ms early, it does so from the first reading on', () => {
+    const guard = new PictureGuard(), cap = new LockedFrameCap();
+    let wall = recorded.first, aside = 0, calls = 0;
+    for (const tenths of recorded.deltas.split(',').map(Number)) {
+      wall = Math.round(wall * 10 + tenths) / 10;
+      if (!cap.due(wall, THIRTY) || !cap.displayFrame) continue;
+      calls += 1;
+      guard.frame({ wallMs: wall, leftOut: 0, interval: THIRTY, sea: 1, place: 'here', screen: cap.displayFrame, held: true });
+      aside += Number((guard as unknown as { aside: boolean }).aside);
+    }
+    expect(calls).toBeGreaterThan(290);
+    expect(aside).toBe(calls);
+  });
+
+  it('a reading of another screen is taken at every callback, also where it would not stand aside anyway', () => {
+    const told = new Told();
+    told.calls(1, SIXTY, { held: false, interval: SIXTY, screen: 1000 / 144 });
+    told.call(50); told.call(50); told.call(50);
+    expect(told.guard.lost).toBe(0);
+  });
+});
+
+describe('standing aside from a size of its own', () => {
+  it('the size that counts is 1 then and its own again after; `frame` says so at the two changes, and only there', () => {
+    const told = new Told().small(), { guard } = told, own = guard.scale;
+    expect(guard.drawScale).toBe(own);
+    expect(told.call(THIRTY)).toBe(true);
+    expect([guard.scale, guard.drawScale]).toEqual([own, 1]);
+    for (let i = 0; i < 100; i += 1) expect(told.call(i % 3 ? THIRTY : 50)).toBe(false);
+    expect([guard.scale, guard.drawScale]).toEqual([own, 1]);
+    expect(told.call(THIRTY, { held: false })).toBe(true);
+    expect([guard.scale, guard.drawScale]).toEqual([own, own]);
+    expect(told.call(THIRTY, { held: false })).toBe(false);
+    // From its full size there is nothing to say.
+    const whole = new Told();
+    expect([whole.call(0, { held: false }), whole.call(THIRTY), whole.call(THIRTY), whole.call(THIRTY, { held: false })]).toEqual([false, false, false, false]);
+  });
+
+  it('a pause and a sample that can\'t be used change nothing of it, either way: that is decided at the next callback', () => {
+    const told = new Told().small(), { guard } = told, own = guard.scale;
+    const pass = () => [guard.frame(undefined), told.call(0, { wallMs: NaN }), told.call(0, { interval: 0, held: false }), guard.frame(undefined)];
+    expect(pass()).toEqual([false, false, false, false]);
+    expect(guard.drawScale).toBe(own);
+    told.call(THIRTY);
+    expect(pass()).toEqual([false, false, false, false]);
+    expect(guard.drawScale).toBe(1);
+    expect(told.call(THIRTY)).toBe(false);
+    expect(pass()).toEqual([false, false, false, false]);
+    expect(told.call(THIRTY, { held: false })).toBe(true);
+    expect(guard.drawScale).toBe(own);
+  });
+
+  it('new settings say whether the size that counts has changed', () => {
+    const aside = new Told().small();
+    aside.call(THIRTY);
+    expect(aside.guard.reset()).toBe(false);
+    expect([aside.guard.scale, aside.guard.drawScale]).toEqual([1, 1]);
+    const not = new Told().small();
+    expect(not.guard.reset()).toBe(true);
+    expect([not.guard.scale, not.guard.drawScale]).toEqual([1, 1]);
+  });
+
+  it('is a pause in everything else: what it holds after is what it would hold after one', () => {
+    for (const breathing of [false, true]) {
+      const pair = [new Told().small(), new Told().small()];
+      for (const told of pair) {
+        // Half a minute without trouble, for its waits; and into a breath, or not.
+        told.calls(30, THIRTY, { held: false, card: [20] });
+        if (breathing) while (!told.guard.breath) told.call(2 * THIRTY, { held: false, card: [20] });
+      }
+      const [aside, paused] = pair;
+      for (let i = 0; i < 20000; i += 1) {
+        const more = { card: [45], wait: 30, work: 5, size: 0.8, ...(i > 9000 ? { sea: 2, place: 'there' } : {}) };
+        if (i % 5) aside.call(50, more); else aside.out(50, more);
+        paused.wall = aside.wall;
+        paused.leftOut = aside.leftOut;
+        paused.guard.frame(undefined);
+        if (i === 0 || i === 19999) expect(held(aside.guard)).toStrictEqual(held(paused.guard));
+      }
+      expect(aside.guard.breath || aside.guard.timing).toBe(false);
+      for (let i = 0; i < 3000; i += 1) {
+        // The first sea again, then a place it was never at.
+        const more = { held: false, card: [20], work: 5, ...(i > 1500 ? { sea: 3, place: 'elsewhere' } : {}) };
+        for (const told of pair) told.call(i % 400 > 390 ? 2 * THIRTY : THIRTY, more);
+        if (i % 50 === 0) expect(held(aside.guard)).toStrictEqual(held(paused.guard));
+      }
+      expect(aside.guard.history.length).toBeGreaterThan(3);
+    }
+  });
+});
+
+describe('everywhere else it is the guard it was', () => {
+  /**
+   * Two guards hear the same made-up page, of which each is told by `may` whether pictures may be left out: heavy stretches, pictures left out, pauses, gaps, the
+   * same time twice, times that are none, new seas and places, other sizes of the sea's guard, and new settings (made in a pause, where the page is called with every
+   * picture of the screen). At how many callbacks they differed in what they show, what they counted, and what they went through.
+   */
+  const two = (limit: number, hz: number, may: [boolean | undefined, boolean | undefined], seconds: number, seed: number) => {
+    let draw = seed;
+    const chance = (): number => (draw = (draw * 48271) % 2147483647) / 2147483647, one = <T>(list: readonly T[]): T => list[Math.floor(list.length * chance())];
+    /** Whether something that comes every so many seconds, in the mean, comes now. */
+    const every = (span: number) => chance() < 1 / (span * limit);
+    const guards = may.map(() => new PictureGuard()), [a, b] = guards, cap = new LockedFrameCap(), interval = 1000 / limit, events = new Set<string>();
+    let leftOut = 0, sea = 1, place = 'here', heavy = 0, slow = 1, pause = 0, reset = false, differ = 0, calls = 0, seaScale = 1;
+    for (let refresh = 0; refresh < seconds * hz; refresh += pause || !heavy ? 1 : 1 + Math.floor(slow * chance())) {
+      const wall = Math.round((1000 + ((refresh + (chance() < 0.2 ? -0.1 : 0.03) * chance()) * 1000) / hz) * 10) / 10;
+      if (!cap.due(wall, interval)) continue;
+      calls += 1;
+      if (pause > 0) {
+        for (const guard of guards) guard.frame(undefined);
+        pause -= 1;
+        if (reset && !pause) { reset = false; events.add('reset'); differ += Number(a.reset() !== b.reset()); }
+        continue;
+      }
+      if (heavy > 0) heavy -= 1;
+      else if (every(50)) { heavy = Math.ceil(limit * 12 * chance()); slow = one([2, 4, 8]); }
+      if (every(70)) { pause = Math.ceil(limit * chance()); events.add('pause'); }
+      else if (every(300)) { pause = Math.ceil((80 / hz) * limit); reset = true; }
+      else if (every(90)) { refresh += Math.ceil(0.3 * hz); events.add('gap'); }
+      else if (every(120)) { sea += 1; place = one(['here', 'there', 'elsewhere', place]); events.add('sea'); }
+      if (every(20)) seaScale = one([1, 1, 0.85, 0.7225]);
+      const card = a.timing ? [(heavy ? 1.3 : 0.5) * interval * (0.7 + 0.6 * chance())] : [], work = chance() < 0.02 ? 1.2 * interval : 5 + 3 * chance();
+      const wait = limit === 60 && chance() < 0.9 ? (heavy ? 9 : 3) * (0.8 + 0.4 * chance()) : undefined;
+      for (const wallMs of every(10) ? [wall, wall] : every(20) ? [NaN, wall] : [wall]) {
+        const said = guards.map((guard, i) => guard.frame({ wallMs, leftOut, interval, sea, place, card, wait, work, screen: cap.displayFrame, size: Math.min(seaScale, guard.drawScale), held: may[i] }));
+        differ += Number(said[0] !== said[1] || a.breath !== b.breath || a.timing !== b.timing || a.history.length !== b.history.length || ![a.scale, a.drawScale, b.drawScale].every((scale) => Object.is(scale, b.scale)));
+      }
+      if (heavy && chance() < 0.3) { leftOut += 1; cap.held(); }
+      // And all that they hold, now and then.
+      if (calls % 499 === 0 && !differ) expect(held(b)).toStrictEqual(held(a));
+    }
+    for (const { what } of a.history) events.add(what);
+    return { differ, lost: a.lost + b.lost, events };
+  };
+
+  it('a limit of 60 on any screen, 30 where nothing may be left out, and 30 on screens of 50, 75, 100 and 144: the same to the last bit', () => {
+    for (const { limit, may, screens } of [
+      { limit: 60, may: true, screens: [50, 60, 75, 100, 120, 144] },
+      { limit: 30, may: false, screens: [60, 120] },
+      { limit: 30, may: true, screens: [50, 75, 100, 144] },
+    ]) {
+      const seen = new Set<string>();
+      for (const hz of screens) {
+        const { differ, lost, events } = two(limit, hz, [undefined, may], 900, 2027 * hz);
+        expect({ differ, lost }, `limit ${limit}, ${hz} Hz, ${may}`).toEqual({ differ: 0, lost: 0 });
+        for (const what of events) seen.add(what);
+      }
+      for (const what of ['pause', 'reset', 'gap', 'sea', 'breath', 'freed', 'idle', 'down', 'up']) expect([...seen], `limit ${limit}, ${may}`).toContain(what);
+    }
+  });
+
+  it('(and the same check sees the difference on a screen of 60 or 120)', () => {
+    for (const hz of [60, 120]) {
+      const { differ, lost } = two(30, hz, [undefined, true], 300, 11);
+      expect(differ, `${hz} Hz`).toBeGreaterThan(100);
+      expect(lost, `${hz} Hz`).toBeGreaterThan(1);
+    }
+  });
+});
+
+describe('the page', () => {
+  const main = readFileSync('src/main.ts', 'utf8');
+
+  it('asks in one place whether a ride\'s pictures may be left out, for the hold and for this guard, and never on the beach', () => {
+    expect(main.split('pictureHoldRule(').length - 1).toBe(1);
+    const rule = main.slice(main.indexOf('private get holdRule()')).split('\n  }\n')[0];
+    expect(rule).toContain('this.beachTerrain ? undefined : pictureHoldRule(pictureHoldRequested, ');
+    expect(main).toContain('const rule = this.holdRule;');
+    expect(main).toContain('held: this.seaGuard !== undefined && this.holdRule !== undefined');
+  });
+
+  it('tells the sea\'s guard what this one has counted, less what its breaths let off, and draws at the size that counts', () => {
+    expect(main).toContain('{ leftOut: this.pictureGuard.lost - this.letOff }');
+    const ratio = main.slice(main.indexOf('private pixelRatio()')).split('\n  }\n')[0];
+    expect(ratio).toContain('this.ownPixelRatio * (this.pictureGuard?.drawScale ?? 1)');
+    expect(main).not.toMatch(/pictureGuard\??\.scale/);
   });
 });
 
