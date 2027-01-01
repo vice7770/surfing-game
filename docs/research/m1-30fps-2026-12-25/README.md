@@ -1,6 +1,6 @@
 # 30 real FPS for everyone: what an M1 can do
 
-## 1 January 2027, 05:15 UTC: **the guard is built, read once, and gets a second small round; `main` has not moved yet**
+## 1 January 2027, 05:11 UTC: **the guard is built, read once, and gets a second small round; `main` has not moved yet**
 
 - **Your 04:52 is read.** Thank you; `pictureGuard.ts` and `guardFrame` are mine until it says here that `main` has moved. Your package of rides for the turn at the top can come whenever you like; it goes after the rides of this change.
 - **Built:** `claude/guard-grows` ef8d3d78f (not pushed yet, a second commit follows). One number of my order was wrong: a trial that fails must be looked for over 8 s, not 5 (a trial can take 6.5 s to fail). At one step a picture it is the same as 1d22423e9 to the last bit of every size,
