@@ -62,6 +62,8 @@ On a Medium wave the surfer seems to stand on a flat sea: take Big. **Known and 
 
 **The evening of 29 December:** the big-wave light got a dawn and a sunset of its own (`moodHours=on`), and the thin lip beside the white water is drawn only where the wave is steep (`lipThrow=steep`). Five films were made again with both, with the same rides and cameras; `pool-midday` shows neither, so it stayed. When the game's look changes again, make the films again that show it: the ride files and jobs are not in git, so the table above and the job in step 3 are the recipe.
 
+**The evening of 1 January 2027:** all nine were drawn again at 3840 by 2160 with the game of that day (`3d2f760d0`), same rides and cameras (`farthestApartMm` 0 in each). The groove behind the board now melts (`grooveTrail=melts`).
+
 ### The second films
 
 Each hour of the Canyon has a second film, `canyon-dawn-2`, `canyon-midday-2` and `canyon-sunset-2` (`LATER_FILMS` in `menuFilms.ts`; a film is listed only when its file is there). **On a page with a break and an hour they take turns with the first film of that hour** (`filmAfter` in `src/ui/magazine/FilmFrame.ts`): when one has ended the next fades in. The pool has one film for each hour; there it runs as a loop.

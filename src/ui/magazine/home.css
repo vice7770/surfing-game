@@ -116,6 +116,10 @@
 /* What it says of the sea or of the game, the song, and what is beside the matter: each keeps its place whether the others are there or not. */
 .bl-line { display: flex; flex-wrap: wrap; grid-area: 2 / 2; align-items: center; align-content: start; gap: .5em calc(1.8 * var(--bl-u)); min-height: calc(9 * var(--bl-u)); padding: calc(2 * var(--bl-u)) var(--bl-edge) var(--bl-u) 0; }
 .bl-line > p { flex: 1000 1 calc(9.4 * var(--bl-size-small)); max-width: max-content; }
+.bl-line > .bl-caption { display: grid; align-items: center; }
+.bl-line > .bl-caption > [data-caption], .bl-line > .bl-caption::before { grid-area: 1 / 1; }
+/* The room of the longest caption. */
+.bl-line > .bl-caption::before { content: attr(data-longest); visibility: hidden; }
 .bl-line .bl-loading ~ .bl-caption { display: none; }
 [data-song] { min-width: 0; font-size: var(--bl-size-small); container-type: inline-size; }
 .bl-line [data-song] { flex: 1 0 calc(7.9 * var(--bl-size-small)); min-height: 1.6em; }

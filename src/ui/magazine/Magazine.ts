@@ -212,10 +212,13 @@ export class Magazine {
     this.fill(root, share);
   }
 
-  /** The line under the film names what is on the screen. */
+  /** The line under the film names what is on the screen. It keeps the room of the longest one, or the film would move when the break changes. */
   private caption(root: HTMLElement = this.ui): void {
-    const line = root.querySelector('.bl-home [data-caption]') ?? root.querySelector('[data-caption]'), { spot } = this.frame;
-    if (line) line.textContent = t('surf.caption', { spot: t(`spot.${spot}` as StringKey), blurb: t(`spot.${spot}.caption` as StringKey) });
+    const line = root.querySelector<HTMLElement>('[data-caption]'), { spot, spots } = this.frame;
+    if (!line) return;
+    const words = (one: string) => t('surf.caption', { spot: t(`spot.${one}` as StringKey), blurb: t(`spot.${one}.caption` as StringKey) });
+    line.textContent = words(spot);
+    if (line.parentElement) line.parentElement.dataset.longest = spots.map(words).reduce((a, b) => b.length > a.length ? b : a, '');
   }
 
   fill(root: HTMLElement, share: number): void {

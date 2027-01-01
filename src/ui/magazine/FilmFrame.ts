@@ -138,6 +138,9 @@ export class FilmFrame {
   /** The break on the screen. */
   get spot(): string { return this.on.name.split('-')[0]; }
 
+  /** The breaks of all scenes. */
+  get spots(): string[] { return [...new Set([this.on.name, ...this.stills].map((name) => name.split('-')[0]))]; }
+
   /** A film is seen, and it moves. */
   get running(): boolean {
     const film = this.film;
