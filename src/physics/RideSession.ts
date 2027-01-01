@@ -353,6 +353,8 @@ export interface RideSessionOptions {
   turnForce?: 'on';
   /** 'free': in the turn back, with the full stick, the balance's plan isn't slowed by the capture point's margin (`TurnForce.free`): the `?turnHold=free` dev switch. Nothing without `turnForce`. */
   turnHold?: 'free';
+  /** 'long': the turn back tighter and deeper, on long legs (`TurnForce.long`): the `?turnBack=long` dev switch. Nothing without `turnForce`. */
+  turnBack?: 'long';
   /** The Snap in the rhythm of the turn (`AttachedRiderOptions.snapMove`): the `?snapMove=rhythm|light|wall` dev switch. Only with a planned balance. */
   snapMove?: 'rhythm' | 'light' | 'wall';
   /** The Snap pressed straight to the beach (`AttachedRiderOptions.snapLine`): the `?snapLine=free|throw|always` dev switch. Nothing without `snapMove`. */
@@ -558,6 +560,7 @@ export class RideSession {
       ...(options.quickHands ? { quickHands: options.quickHands } : {}),
       ...(options.turnForce ? { turnForce: options.turnForce } : {}),
       ...(options.turnHold === 'free' ? { turnFree: true } : {}),
+      ...(options.turnBack === 'long' ? { turnLong: true } : {}),
       ...(options.snapMove ? { snapMove: options.snapMove } : {}),
       ...(options.snapLine ? { snapLine: options.snapLine } : {}),
       ...(options.slowBoard ? { slowBoard: options.slowBoard } : {}),

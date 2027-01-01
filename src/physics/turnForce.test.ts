@@ -375,6 +375,48 @@ describe('the turn follows the force', () => {
     }
   });
 
+  describe('the long turn back (`turnBack=long`)', () => {
+    /** A turn one way for a second and then the stick over for half a second, at `speed` m/s on water tilted by `tilt`, rad (+ its left side down); the lean asked at the end, deg, toward the stick. */
+    const asked = (long: boolean, { speed = 7, tilt = 0, stick = -1, snaps = false, its = {} as Partial<TurnForce['its']> } = {}): { lean: number; most: number; paces: number; keeps: boolean } => {
+      const t = new TurnForce();
+      t.long = long;
+      t.its = { ...t.its, ...its };
+      let lean = 0;
+      for (let k = 0; k < 90; k += 1) {
+        const to = k < 60 ? 1 : stick;
+        t.snaps = snaps && k >= 60;
+        lean = t.lean(to, speed, 0.6, k < 60 ? 0.5 : -0.5, 0.1 * to)!;
+        t.feel(tilt, k < 60 ? 0.5 : -0.5, 0, speed, 1 / 60);
+      }
+      return { lean: -lean * DEG, most: t.most! * DEG, paces: t.paces, keeps: t.keeps };
+    };
+    it('asks for a deeper lean where the water falls away to the inside, and for less where it rises there', () => {
+      const level = asked(true), down = asked(true, { tilt: -10 / DEG }), up = asked(true, { tilt: 10 / DEG });
+      expect(level.lean).toBeCloseTo(asked(false).lean, 6);
+      expect(down.most - level.most).toBeGreaterThan(5);
+      expect(level.most - up.most).toBeGreaterThan(5);
+      // Today's rule doesn't see the water there.
+      expect(asked(false, { tilt: -10 / DEG }).most).toBeCloseTo(asked(false).most, 6);
+      // With less of the stick too.
+      expect(asked(true, { tilt: 10 / DEG, stick: -0.65 }).most).toBeLessThan(asked(true, { stick: -0.65 }).most - 3);
+    });
+    it('goes over at twice the pace, and nothing else does', () => {
+      expect([asked(true).paces, asked(false).paces, asked(true, { snaps: true }).paces, asked(true, { stick: 1 }).paces]).toEqual([2, 1, 1, 1]);
+    });
+    it('leaves the low turn and the Snap as they are', () => {
+      for (const tilt of [-10 / DEG, 0, 10 / DEG]) {
+        expect(asked(true, { tilt, stick: 1 })).toEqual(asked(false, { tilt, stick: 1 }));
+        expect(asked(true, { tilt, snaps: true })).toEqual(asked(false, { tilt, snaps: true }));
+      }
+    });
+    it('keeps its word for the next ride', () => {
+      const t = new TurnForce();
+      t.long = true;
+      t.clear();
+      expect(t.long).toBe(true);
+    });
+  });
+
   it("reaches the game's own surfer through the runner, and the stability report's", () => {
     const sea: SurfZoneConfig = {
       spot: 'canyon', seed: 3, significantHeight: 1.4, peakPeriod: 9, directionDegrees: 20, spreading: 24, tide: 0,
@@ -383,9 +425,11 @@ describe('the turn follows the force', () => {
     const free = (config: SurfZoneConfig): boolean => new SurfZoneRunner(config, { rider: true }, 'warm').session!.rider.turnForce!.free;
     expect(free({ ...sea, turnHold: 'free' })).toBe(true);
     expect(free(sea)).toBe(false);
+    const long = (config: SurfZoneConfig): boolean => new SurfZoneRunner(config, { rider: true }, 'warm').session!.rider.turnForce!.long;
+    expect([long({ ...sea, turnBack: 'long' }), long(sea)]).toEqual([true, false]);
     // The report's rides on the Canyon hand their surfers the switches in RIDER_KEYS; one left out of it would ride without a word.
     const script = readFileSync(new URL('../../scripts/stability-ride.ts', import.meta.url), 'utf8'), keys = script.slice(script.indexOf('const RIDER_KEYS = ['));
-    for (const key of ['turnForce', 'turnHold']) expect(keys.slice(0, keys.indexOf('] as const')), key).toContain(`'${key}'`);
+    for (const key of ['turnForce', 'turnHold', 'turnBack']) expect(keys.slice(0, keys.indexOf('] as const')), key).toContain(`'${key}'`);
   });
 
   it('the bar in a turn is red a fifth before the lean a board of that speed can still bring up', () => {
