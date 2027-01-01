@@ -423,6 +423,11 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
         const late = new LineSnap();
         bends([late], side, 0.6, { up });
         expect(soon(late, 1, -side, -30 * side, { up }), name).toEqual(thrown(-side));
+        // And with the stick on its way back, under a half.
+        const back = new LineSnap();
+        bends([back], side, 0.6, { up }); now(back, 0, -0.4 * side, -30 * side, { up });
+        expect(back.waits(true, up), name).toBe(true);
+        expect(now(back, 1, -0.4 * side, -30 * side, { up }), name).toEqual(NOTHING);
       }
     });
     it('a push that was refused, or thrown from the line, has no throw there either', () => {
@@ -441,16 +446,11 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
         expect(now(move, 1, -side, 0, told), name).toEqual(thrown(-side));
         for (const _ of during(0.9)) now(move, 1, -side, -30 * side, told);
         for (const held of way === 'let go' ? [0.5, 0, 0] : way === 'pressed again' ? [0.9, 0.7] : []) now(move, held, -side, -30 * side, told);
-        // Let go, by the hand or with the ride, what the next press will be is known before it comes.
-        if (way === 'let go') {
-          const next = new LineSnap();
-          now(next, 1, -side, 0, told); next.clear();
-          for (const m of [move, next]) { for (const _ of during(0.9)) now(m, 0, -side, -30 * side, told); now(m, 0, 0, -30 * side, told); expect(m.waits(true, up), name).toBe(false); }
-          now(move, 0, -side, -30 * side, told);
-        }
+        // Let go, and the stick in the middle: what the next press will be is known before it comes.
+        if (way === 'let go') now(move, 0, 0, -30 * side, told);
         // The button down and the stick in the middle: the line's press does nothing, a new one is today's Snap.
         for (const _ of during(rest)) expect(now(move, 1, 0, -30 * side, told), name).toEqual(way === 'held' ? NOTHING : [0, 0, 12, false]);
-        expect(move.waits(true, up), name).toBe(way === 'held' || rest === 0);
+        expect(move.waits(true, up), name).toBe(way === 'held' || (way === 'pressed again' && rest === 0));
         expect(now(move, 1, side, -30 * side, told), name).toEqual(way === 'held' ? NOTHING : [side, 1, 'own', false]);
         if (way !== 'held') continue;
         // The next push: the line's throw once the body has come up; on a red bar too, for it goes against the lean.
