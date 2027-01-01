@@ -8,7 +8,7 @@ const chance = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f
 const view = new DataView(new ArrayBuffer(8)), bits = (x) => { if (typeof x !== 'number') return String(x); view.setFloat64(0, x); return view.getBigUint64(0); };
 const seen = { callbacks: 0, aside: 0, turned: 0, handed: 0, taken: 0, lost: 0, pauses: 0, resets: 0, seas: 0, places: 0, small: 0, down: 0, up: 0 }; let differ = 0, first;
 for (let seed = 1; seed <= SEEDS; seed += 1) {
-  const r = chance(seed * 7919 + SALT * 104729 + 15485863), pick = (list) => list[Math.floor(r() * list.length)], SCREENS = [60, 60, 59.94, 90, 120, 120, 240, 50, 75, 100, 144, 48, 165];
+  const r = chance(seed * 7919 + SALT * 104729 + 15485863), pick = (list) => list[Math.floor(r() * list.length)], SCREENS = [60, 60, 59.94, 90, 120, 120, 240, 50, 75, 100, 144, 48, 165, 58, 59, 118, 61];
   const pair = [A, B].map((V) => ({ p: new V.PictureGuard(), s: new V.SeaGuard(false) })), [a] = pair;
   let hz = pick(SCREENS), limit = r() < 0.85 ? 1000 / 30 : 1000 / 60, heldNow = !NEVER && r() < 0.85, wall = 1000 * r(), sea = 1, place = 'canyon big', leftOut = 0, wave = 0, base = 8 + 18 * r(), debt = 0, seaTime = 0, clock = 100 * r(), lag = 0, slow = 0, letOff = 0, was;
   const told = r() < 0.5, jitter = pick([0.1, 0.1, 2, 5]), calls = Math.floor(15000 + 30000 * r());

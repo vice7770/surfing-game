@@ -12,12 +12,17 @@ Codex read 69fc3c452 ([the reading](../review-guard-one-2-astra.md)). I repeated
 
 ## The rule
 
-- `over` = the gap less the **pace**. The pace is the interval, or the whole number of the screen's pictures in it where that is longer: `Math.max(interval, Math.round(interval / shortest) * shortest)`.
+- `over` = the gap less the **pace**. The pace is the interval, or the whole number of the screen's pictures in it where that is longer: `whole = Math.round(interval / shortest)`, pace = `Math.max(interval, whole * time)`.
+- `time` is the screen's time **as it reads now** (the sample's `screen`) as long as that still gives the same whole number within `WHOLE` (0.08); else `shortest`. (Amended 13:07 UTC; see below.)
 - Unless `over` is above 0 and the page's own work for the picture before took 0.95 of the interval (as now): `lost` grows by what `over` has more than `spare`, and `spare` becomes `spare - over`, between 0 and half an interval.
 - `late` and `short` go out of `PICTURE_GUARD.aside`. Every gap counts, by its sign.
 
 **Why the screen's pace and not the bare interval:** Codex proposed the net alone. On a screen of 58 pictures a second every gap is 34.5 ms; with the bare interval that is 3.4 % lost for good, and the picture of an idle card goes to half its width. On 59 and 118 it is 1.7 %, and the picture never grows again
 (`good` of the sea's guard is 0.995). With the screen's own pace all of them stay whole.
+
+**Why the reading of now and not `shortest` alone** (found after the order went out): readings scatter. On screens of 58, 59 and 118 whose calls come unevenly the shortest reading is up to 0.8 % too short, so up to 12 ms a second count as lost for good, and after a heavy spell of 20 s the picture stays at 50 or 52 %
+in 8 of the 16 cases in which one guard decides (58, 59, 118, 238 a second; five kinds of calls). With the reading of now it is whole again in all 16, and an idle card is charged 4.2 ms a second at most. A card that is too slow can't hide in it: its calls come whole refreshes late, and those the reading leaves out,
+or they give another whole number.
 
 **What it does on real rides:** in 134 stored rides at 30 on this M1 (856,377 pictures) 657.3 s are lost as it is and 656.1 s by the net, in no two seconds more than 4.7 ms apart, and the sea's guard would call the same pictures behind, every one of them.
 
@@ -35,6 +40,8 @@ Codex read 69fc3c452 ([the reading](../review-guard-one-2-astra.md)). I repeated
 - The gaps of 2.: what is counted is what is missing (8.7 ms in 142), to within 2 % over a minute. In the page's loop a card of 45 ms moved from 240 to 165 comes back to over 29 pictures a second (mine: 29.2 at 61 %).
 - Screens of 58, 59, 59.94 and 118 with a card of 10 ms, two minutes in the page's loop: whole, and under 0.2 s lost (the bare interval fails this).
 - A steady gap of 35 ms on a screen of 60 counts 1.67 each time.
+- A screen of 59 whose calls come unevenly (all off by up to 2 ms by chance, a fixed seed): after 20 s of a card of 55 ms and 120 s of one of 10 the picture is whole again. With `shortest` alone it stays at half.
+- A reading that no longer gives the whole number (60 a second before, the calls at 45 now) does not become the pace.
 - The tests that held `late` and `short` change with the rule. The page's own work, a pause, another sea, a stall: as now.
 
 ## What I check, and what you report
