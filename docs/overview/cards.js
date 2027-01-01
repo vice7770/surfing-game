@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-01T08:28:08+00:00',
+  updated: '2027-01-01T08:30:58+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -25,13 +25,12 @@ window.LINEUP = {
       what: 'In the clip you sent at 16:09 UTC on 30 December a surfer turns at the top of a small wave, almost stops on the white water, drops back down the wave and rides on.',
       now: 'Your message of 16:09 UTC, 30 December, with a clip: at the top the board nearly stops, and the surfer still turns down the wave and rides on. Tested, and the answer is mostly good. Put where the surfer in your clip sits, 55 to 75 per cent of the way up the foam and moving with the wave, ours comes down and gets fast again in 26 of 37 tries. Above 80 per cent nobody comes down, not even a body that can’t fall. What fails is getting there on their feet. Two repairs were tried, hips that react sooner and leaning much further forward: neither helps, both are dropped.',
       next: 'The card “The Canyon wave bends the wrong way after the catch”: at the reef the wave stands up too fast and knocks the surfer over before the slow moment comes. If that gets better, the slow turn is ridden again from the start of the wave, and you see a film.' },
-    { id: 'right-reading', area: 'Movement', state: 'now', agents: 2, title: 'The Snap from a straight line, and a balance that reads the board right',
+    { id: 'right-reading', area: 'Movement', state: 'now', agents: 1, title: 'The Snap from a straight line, and a balance that reads the board right',
       what: 'You said on 30 December that the low speed balance and stance is faulty. One measuring fault is known since 23 December: with the nose pointing up the wave, the balance reads the board as more tilted than it is.',
       now: 'The Snap from a straight line is in your game and in main since 14:13 UTC on 31 December, at your “just merge all to main”. On its film you said “this snap is the right direction”. In the first second after standing up the nose comes about 30 degrees round on Medium and 21 on Big; with the old Snap it was 7 and 6, with the stick alone 28 and 18. What the new Snap adds is a quick first half second. A short tap of the button threw the surfer off on Big: that is cured, a throw now lasts at least 0.4 seconds. To compare: ?without=line at the end of the address plays the old Snap, ?without=balance the old balance.',
       next: 'The better rule is finished, and off in your game: while the board points to the beach, each push of the stick with Snap gives one throw, at any speed, from any stance and however late the button comes. Out of a low turn your Snap of today stays. On 1 January 508 rides with random button presses were counted on two waves: 166 surfers went down with the new Snap, 204 with today’s. Standing in Crouch gains most; from Mid and Low the two are about equal. Weak spot: on Big, from Low, with the button pressed again for every push, 20 of 48 went down, with today’s Snap 13. The price on the straight line stays: held for 0.6 seconds after a first turn, about four in ten surfers are down two seconds later. Now the whole version with it is tested; then one question to you, with a short film.',
       crew: [
-        { does: 'Mends and rides the better Snap rule', model: 'Opus 5.6', effort: 'xhigh' },
-        { does: 'Second independent look at its code, with random hands', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Writes down the rides of the better Snap rule', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
@@ -170,6 +169,13 @@ window.LINEUP = {
       what: 'The new water, foam and light are only in your own version. The main version stands where you last changed it, on 23 December.',
       now: 'The main version is the same as your game again (22:07 UTC on 28 December). New in both: the six films behind the menus, and a camera that stands at your surfer at once when you press R after a fall. The project’s notes and working rules are in the main version now too, at your word “merge all to main”. Left out, because it is not finished or waits for your choice: the M1’s two larger savings for Big waves (I compare them on 29 December), the start nearer to the reef, the cheaper foam, the wet look, the turn at the top. The main version gets every new version of your game by itself (“Yes, always”).',
       next: '' },
+    { id: 'dark-streaks', area: 'Waves', state: 'now', agents: 1, title: 'Dark streaks behind a hard turn',
+      what: 'At midday two dark, straight bars with hard ends stand in the water behind a hard turn. They come from the groove that the board cuts. You asked for no lines on the wave, and for a board that digs into the water: so the groove stays and the bars must melt into the water.',
+      now: 'Since 08:30 UTC on 1 January a helper looks for the cause. The white lines beside them are repaired already and go into your game with the next version.',
+      next: 'Pictures before and after at midday, dawn and sunset, from near and through your own camera.',
+      crew: [
+        { does: 'Finds what makes the dark streaks and cures them', model: 'Opus 5.6', effort: 'xhigh' },
+      ] },
     { id: 'snap-splash', area: 'Movement', state: 'done', agents: 0,
       title: 'The splash of the snap',
       what: 'In your videos a wall of water stands up behind the board in a snap. Ours throws hardly any at that moment.',
