@@ -838,7 +838,7 @@ By wave: Big 1 wave 1 2 of 15, Medium 1 wave 4 2 of 16, Medium 2 wave 6 0 of 8, 
 
 ### Can movements be mixed? No (1 January, 10:34 UTC)
 
-Written down before (09:09 UTC): the movement half way between two entries 0.3 to 0.6 apart, on the arrival nearest to their middle, 20 rides each with the hand's and the sea's misses. The coordinator's line: real in at least half as many rides as the parents on their own arrivals, and in clearly more than the parents on that arrival. I expected 3 of 20 mixed, 2 of 20 the parents there, 12 of 20 at home.
+Written down before (09:06 UTC): the movement half way between two entries 0.3 to 0.6 apart, on the arrival nearest to their middle, 20 rides each with the hand's and the sea's misses. The coordinator's line: real in at least half as many rides as the parents on their own arrivals, and in clearly more than the parents on that arrival. I expected 3 of 20 mixed, 2 of 20 the parents there, 12 of 20 at home.
 
 Four solved entries give five such pairs, so the six that came to 8 or 9 of 16 are parents too: ten movements, 30 pairs (`tools/mix.py`).
 
