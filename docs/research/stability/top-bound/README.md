@@ -750,6 +750,41 @@ All 498 arrivals of the 682 low turns drawn at random, ridden again with the pat
 
 The stick within 0.6 s of the stand and held 1.2 to 1.6 s gives it in 13 of 120, every other hand in 16 of 562. Since such arrivals do not hold better, this is no tip for a player.
 
+### Written down before the rides: the running sea, and a table (1 January, 07:41 and 07:45 UTC)
+
+The order: the seven own movements in the game's own running sea; then a table, a movement for the state at the press, grown outward from the movements that hold.
+
+The running sea: 13 starts each, the button 0.125, 0.075 and 0.025 s before the wave's moment and 0.025 s after it, the throw 0.41, 0.28, 0.47 and 0.34 s after the button. I expect the control (the plain hand on Big 1, wave 1) 20 of 52 real, 16 of them at the two middle moments; Medium 2 wave 6 after 0.4 s 35 of 52; Medium 1 wave 4 at 45 m and Big 1 wave 1 at 40 m 15 to 20; the two that had none on the bench, none.
+
+The table: the press by the crest's distance (within 0.05 s), the throw 0.25 to 0.5 s after it, the sea's misses. Ten movements of one family as roots. Three ways of waiting: as now (0.15 s), a long wait (0.9 s), and a press that waits for the crest's clock. I expect real turns as now only from a press at 3 to 3.7 m, the long wait half as many from 4.5 m on, the waiting press the same count from 3.7 m on. Line 1 (16 of the first 40 entries solved; under 10 stop): I expect 18, 8 of them by a neighbour's movement without a search. Line 2 (10 real of 40 on the two waves nobody searched; under 6 stop): I expect 7 with the nearest entry and 6 with a blend; the game's throw and the wall rule 0 to 1.
+
+### The plain hand in the game's own running sea (1 January, 08:01 UTC): 49 of 52 are real
+
+Big 1, wave 1, 41.2 m: the stick at once, held 1.6 s, Crouch. `running.ts` with the movement of its own (`ownturns.py` writes its files), today's code, no waves in sets. Real: whole in both views, the nose 20 degrees or more at half the height or more.
+
+| The button, and the throw after it | Real, of 13 starts | Good (35 degrees) | Nose | At this part of the wave's height | The board on its way up after the press |
+| --- | --- | --- | --- | --- | --- |
+| 0.125 s before the wave's moment, 0.41 s | 12 | 0 | 26 (25 to 28) | 0.63 (0.59 to 0.64) | 0.37 s |
+| 0.075 s before, 0.28 s | 13 | 0 | 32 (30 to 35) | 0.61 (0.59 to 0.64) | 0.30 s |
+| 0.025 s before, 0.47 s | 13 | 12 | 36 (34 to 39) | 0.74 (0.68 to 0.78) | 0.35 s |
+| 0.025 s after, 0.34 s | 11 | 11 | 38 (36 to 42) | 0.75 (0.70 to 0.78) | 0.32 s |
+
+Down to 45 in both views after 0.23 to 0.28 s. Every ride ends about half a second after the turn. My expectation of 20 was far too low, and the bench had said 9 of 20 with the sea's misses: on this wave the crest's moment differs by one step (0.017 s) from start to start, where the bench's misses, measured on another wave, always move it by 0.02 to 0.05 s. So a movement that holds with the bench's misses is safe, and one that does not may still hold in the game.
+
+For a film: `found/turns/plain-hand-b1-1.film.json` (the nose at 42 degrees at 0.78 of the height). The file has the sea, the start, the hand's keys and what the body is told at every step, which `running.ts` writes with TOLD=1. Seconds after the stand: low turn 0.05, button 2.67, throw 3.03, highest nose 3.17, down in both views 3.42, board lost 3.48; the stand is at sea second 52.97.
+
+### A press that waits for the wave (1 January, 07:59 UTC)
+
+Ten movements on their own low turns, twelve rides a cell with the hand's and the sea's misses, the press by the crest's distance; real turns of 120:
+
+| The button's wait | Press at 3 m | 3.7 m | 4.5 m | 5.5 m | 6.5 m |
+| --- | --- | --- | --- | --- | --- |
+| As now, 0.15 s at most | 12 | 18 | 6 | 0 | 0 |
+| 0.9 s at most | 12 | 18 | 6 | 1 | 0 |
+| The press waits, the button goes down by the crest's clock | 11 | 20 | 26 | 24 | 24 |
+
+As expected, and the waiting press brings more than the press at the right distance, since it takes the hand's miss away. So in the table the player says "now, when it comes", from 4 m on at any moment, and the crest gives the button. The key of an entry is what is felt as the button goes down.
+
 ## What was not tried, and what was not checked
 
 **Not tried:**
@@ -766,7 +801,7 @@ The stick within 0.6 s of the stand and held 1.2 to 1.6 s gives it in 13 of 120,
 
 **Not checked:**
 
-- The movements of 31 December and 1 January (`found/movements-two.json`, `found/movements-own-seven.json`) in the game's own running sea; all their counts are on recorded water. No ride was picked for a film.
+- The movements of 31 December and 1 January (`found/movements-two.json`, `found/movements-own-seven.json`) in the game's own running sea, but for the plain hand on Big 1, wave 1; all other counts are on recorded water.
 - `night.sh` from end to end: its build and the riding program were tried, the four seas were not.
 - Waves in sets (`seaSets`): left out of every address here.
 - Arrivals 1, 2, 5, 6 and the two of `climb5` in the running sea on today's code: only arrival 8 rode there.
