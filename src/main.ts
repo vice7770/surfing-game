@@ -2317,8 +2317,8 @@ export class SurfGame implements GameHost {
   }
 
   private pixelRatio(): number {
-    // Round G7: the sea guard's render scale on the player's own; or the picture guard's, where that is smaller (and counts).
-    return Math.min(guardedPixelRatio(this.ownPixelRatio, this.seaGuard), this.ownPixelRatio * (this.pictureGuard?.drawScale ?? 1));
+    // Round G7: the sea guard's render scale on the player's own; or the picture guard's, where that is smaller.
+    return Math.min(guardedPixelRatio(this.ownPixelRatio, this.seaGuard), this.ownPixelRatio * (this.pictureGuard?.scale ?? 1));
   }
 
   /** A picture's size as the player set it, whatever the sea guard makes of it for a while (a ride's video keeps this one). */

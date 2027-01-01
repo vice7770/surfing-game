@@ -40,7 +40,7 @@ class Page {
     this.clock = new PictureClock(gl as never, () => this.now);
   }
 
-  get width(): number { return Math.min(guardedPixelRatio(1, this.sea), this.guard.drawScale); }
+  get width(): number { return Math.min(guardedPixelRatio(1, this.sea), this.guard.scale); }
   private get interval(): number { return guardedFrameInterval(this.limit ? 1000 / this.limit : 0, this.sea); }
 
   /** One call of the page at `at`, ms; `full`: what a whole picture and its step of the sea take the card then. Whether it drew. */

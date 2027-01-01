@@ -168,7 +168,7 @@ const middle = (values: readonly number[]): number => [...values].sort((a, b) =>
 const mean = (values: readonly number[]): number => values.reduce((sum, one) => sum + one, 0) / values.length;
 
 export class PictureGuard {
-  /** The render scale on the player's own: this guard's, whether it counts now (`drawScale`) or not. */
+  /** The render scale on the player's own. */
   scale = 1;
   /** Whether it stood aside at the last callback it could use. A pause leaves that as it is until the next one. */
   private aside = false;
@@ -248,14 +248,9 @@ export class PictureGuard {
     return this.breathLeft > 0 || this.askLeft > 0;
   }
 
-  /** The scale that counts for the drawing. */
-  get drawScale(): number {
-    return this.aside ? 1 : this.scale;
-  }
-
-  /** The player's settings, or a window of another size: from their own size again. Returns whether the scale that counts changed. */
+  /** The player's settings, or a window of another size: from their own size again. Returns whether the scale changed. */
   reset(wallMs = this.asked ?? 0): boolean {
-    const was = this.drawScale;
+    const was = this.scale;
     this.aside = false;
     this.seenFrom = this.played;
     this.shortest = Infinity;
@@ -282,9 +277,9 @@ export class PictureGuard {
     this.waitsFrom = -Infinity;
   }
 
-  /** A callback that is to draw a picture, before it is drawn; undefined where the sea does not run at its own pace. Returns whether the scale that counts changed. */
+  /** A callback that is to draw a picture, before it is drawn; undefined where the sea does not run at its own pace. Returns whether the scale changed. */
   frame(sample: PictureGuardSample | undefined): boolean {
-    const was = this.drawScale, { row } = this;
+    const was = this.scale, { row } = this;
     // Broken, unless it stands aside at this one and goes on with it.
     this.row = undefined;
     if (!sample) {
@@ -304,7 +299,7 @@ export class PictureGuard {
     if (this.aside) {
       if (!before) this.stepAside(wallMs);
       this.row = this.count(sample, row);
-      return this.drawScale !== was;
+      return this.scale !== was;
     }
     // No picture can come sooner than the screen's own.
     const screen = this.learn(wallMs, sample.screen ?? 0), interval = Math.max(sample.interval, screen), late = lateAfter(sample.interval, screen);

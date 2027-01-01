@@ -130,7 +130,8 @@ ten seconds and the hand-over a size that worked was thrown away, and the sea's 
 
 Each of these is one ride. Over 480 (cards of 45 to 60 ms, each row begun at ten different moments) it is 1 to 3 seconds with them, mostly 2, and 3 in seven rides; without them 5 to 19; with both guards 1 or 2.
 
-What stays: a card that becomes twice as slow in the middle of a sea has 5 to 16 such seconds, once (both guards: 1 or 2).
+What stays: a card that becomes twice as slow in the middle of a sea has 5 to 16 such seconds, once (both guards: 1 or 2). And `?autoThirty=on`, which is not in the page's list, was only read: where the sea's guard goes to 30 by itself
+at full size, this one would hand it the smaller size that it had found at 60.
 
 **What it tells the sea's guard** is how much later than they should the pictures come (`lost`): for each picture drawn, if it comes more than 1.1 intervals after the one drawn before it, what the gap has
 over one interval. **Short gaps pay for the long ones beside them**: what a gap under 0.95 of the interval has too little is taken off the next long ones, half an interval at most. For a page that was opened on a screen of 120

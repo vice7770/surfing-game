@@ -712,7 +712,7 @@ describe('the hand-over', () => {
     const told = small(), { guard } = told, own = guard.scale;
     expect(guard.handOver()).toBeUndefined();
     expect(told.call(THIRTY)).toBe(true);
-    expect([guard.scale, guard.drawScale]).toEqual([1, 1]);
+    expect(guard.scale).toBe(1);
     expect(guard.history.at(-1)).toEqual({ wallMs: told.wall, what: 'given', scale: 1 });
     expect(guard.handOver()).toBe(own);
     expect(guard.handOver()).toBeUndefined();
@@ -723,7 +723,7 @@ describe('the hand-over', () => {
     }
     // And where it goes on by itself: nothing comes back, and nothing is given again.
     expect([told.call(THIRTY, { held: false }), told.call(THIRTY)]).toEqual([false, false]);
-    expect([guard.scale, guard.drawScale, guard.handOver(), guard.history.length]).toEqual([1, 1, undefined, events]);
+    expect([guard.scale, guard.handOver(), guard.history.length]).toEqual([1, undefined, events]);
   });
 
   it('at full size there is nothing to give', () => {
@@ -743,7 +743,7 @@ describe('the hand-over', () => {
     expect([told.aside, guard.scale, guard.handOver()]).toEqual([true, 1, own]);
     pool(3);
     expect(told.call(THIRTY)).toBe(true);
-    expect([told.aside, guard.scale, guard.drawScale, guard.handOver()]).toEqual([false, own, own, undefined]);
+    expect([told.aside, guard.scale, guard.handOver()]).toEqual([false, own, undefined]);
     canyon(4);
     expect(told.call(THIRTY)).toBe(true);
     expect([told.aside, guard.scale]).toEqual([false, 1]);
@@ -772,13 +772,13 @@ describe('the hand-over', () => {
     expect(forget).toHaveBeenCalledTimes(1);
   });
 
-  it('new settings say whether the size that counts has changed', () => {
+  it('new settings say whether the size has changed', () => {
     const aside = small();
     aside.call(THIRTY);
     expect(aside.guard.reset()).toBe(false);
     const not = small();
     expect(not.guard.reset()).toBe(true);
-    for (const { guard } of [aside, not]) expect([guard.scale, guard.drawScale]).toEqual([1, 1]);
+    for (const { guard } of [aside, not]) expect(guard.scale).toBe(1);
   });
 
   it('is a pause in everything else: what it holds after is what it would hold after one', () => {
@@ -854,8 +854,8 @@ describe('everywhere else it is the guard it was', () => {
       const card = a.timing ? [(heavy ? 1.3 : 0.5) * interval * (0.7 + 0.6 * chance())] : [], work = chance() < 0.02 ? 1.2 * interval : 5 + 3 * chance();
       const wait = limit === 60 && chance() < 0.9 ? (heavy ? 9 : 3) * (0.8 + 0.4 * chance()) : undefined;
       for (const wallMs of every(10) ? [wall, wall] : every(20) ? [NaN, wall] : [wall]) {
-        const said = guards.map((guard, i) => guard.frame({ wallMs, leftOut, interval, sea, place, card, wait, work, screen: cap.displayFrame, size: Math.min(seaScale, guard.drawScale), held: may[i] }));
-        differ += Number(said[0] !== said[1] || a.breath !== b.breath || a.timing !== b.timing || a.history.length !== b.history.length || ![a.scale, a.drawScale, b.drawScale].every((scale) => Object.is(scale, b.scale)));
+        const said = guards.map((guard, i) => guard.frame({ wallMs, leftOut, interval, sea, place, card, wait, work, screen: cap.displayFrame, size: Math.min(seaScale, guard.scale), held: may[i] }));
+        differ += Number(said[0] !== said[1] || a.breath !== b.breath || a.timing !== b.timing || a.history.length !== b.history.length || !Object.is(a.scale, b.scale));
       }
       if (heavy && chance() < 0.3) { leftOut += 1; cap.held(); }
       // And all that they hold, now and then.
@@ -901,11 +901,10 @@ describe('the page', () => {
     expect(main).toContain('held: this.seaGuard !== undefined && this.holdRule !== undefined');
   });
 
-  it('tells the sea\'s guard what this one has counted, less what its breaths let off, and draws at the size that counts', () => {
+  it('tells the sea\'s guard what this one has counted, less what its breaths let off, and draws at the smaller size of the two', () => {
     expect(main).toContain('{ leftOut: this.pictureGuard.lost - this.letOff }');
     const ratio = main.slice(main.indexOf('private pixelRatio()')).split('\n  }\n')[0];
-    expect(ratio).toContain('this.ownPixelRatio * (this.pictureGuard?.drawScale ?? 1)');
-    expect(main).not.toMatch(/pictureGuard\??\.scale/);
+    expect(ratio).toContain('Math.min(guardedPixelRatio(this.ownPixelRatio, this.seaGuard), this.ownPixelRatio * (this.pictureGuard?.scale ?? 1))');
   });
 
   it('passes the size that is handed over on to the sea\'s guard, after both were asked and before the canvas is made anew', () => {
