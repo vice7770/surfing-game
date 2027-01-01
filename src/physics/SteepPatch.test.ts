@@ -264,6 +264,23 @@ describe('the steep face as a body feels it', () => {
     }
   });
 
+  it('with `line` comes at the pace its crest has where it stands, not at the one the sea hurries it in with', () => {
+    const sea = new Sea(), dt = 1 / 60, touch = emptyTouch(), put = (time: number): Float64Array => {
+      sea.time = time;
+      const data = sea.lanes(1);
+      for (let o = STEEP_HEAD + 3 * STEEP_LANE_STRIDE; o < STEEP_HEAD + (STEEP_LANES - 3) * STEEP_LANE_STRIDE; o += STEEP_LANE_STRIDE) data[o + 5] -= 1.5 * time;
+      return data;
+    };
+    for (const [line, pace] of [[false, C], [true, C - 1.5]] as const) for (const half of [false, true]) {
+      const patch = new SteepPatch(sea), before = put(0.4 - dt), now = put(0.4);
+      patch.line = line; patch.halfPace = half;
+      patch.set(now, before, dt);
+      const z = sea.crest(-3) + now[STEEP_HEAD + 8 * STEEP_LANE_STRIDE + 5] + 1.5;
+      expect(patch.touch(-3, patch.heightAt(-3, z), z, 0, touch)).toBe(true);
+      expect(touch.pace, `line ${line}, half ${half}`).toBeCloseTo(pace, 1);
+    }
+  });
+
   it('with `line` also where the map takes the sea\'s own face along without a wall on it, as it does where a crest is put back on its line', () => {
     const sea = new Sea(), dt = 1 / 60, lanes = (): Float64Array => {
       const data = sea.lanes(0);

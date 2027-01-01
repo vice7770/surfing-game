@@ -2923,6 +2923,8 @@ describe('PhysicalMode', () => {
       expect(surfZoneConfigFor(canyon, 5, false, { canyonBed: 'reef', canyonLine: undefined, canyonFace: undefined, reefLine: undefined }).reefLine).toBeUndefined();
       vi.stubGlobal('location', { search: '?canyonFace=steep&reefLine=straight' });
       expect('reefLine' in surfZoneConfigFor(canyon, 5, false)).toBe(false);
+      // main.ts's room overrides name it, and they win over the address.
+      expect(readFileSync(new URL('../main.ts', import.meta.url), 'utf8')).toMatch(/steepPace: undefined, reefLine: undefined,/);
       vi.stubGlobal('location', { search: '?canyonLine=reef&canyonFace=steep&canyonPocket=on' });
       const both = surfZoneConfigFor(canyon, 5, false);
       expect([both.canyonFace, 'canyonPocket' in both]).toEqual(['steep', false]);
