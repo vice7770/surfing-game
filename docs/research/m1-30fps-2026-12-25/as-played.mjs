@@ -10,6 +10,7 @@
 // `--widths=1,0.85,0.72,0.61,0.5 --block=3`: the width isn't the guards' but changes every 3 s, in a new order each round: what a width does to the same waves. The picture guard still gives its breaths.
 // `--fence`: a fence behind every picture, looked at between the page's tasks: when the card is through with it, ms after the page's last command (column 1), and when that was (column 10).
 // `--try='{"free":true}'`: `window.TRY` for a trial build that reads it.
+// `--screen=100`: the page is called as on a screen of that many pictures a second, by a clock of its own (the browser can't slow it down then, as it does where the card is far behind). For the loop's sake, not for speeds.
 // `--beside`: no measurement but a search for a fault: beside whatever else works, without the machine's turn.
 // Real FPS of a second = pictures drawn in it times the sea's speed (at most 1). It is slow under 85 % of the limit. `seconds.mjs` reads the file it writes.
 import { execFileSync } from 'node:child_process';
@@ -57,6 +58,13 @@ const HOOK = `(() => { const L = window.__played = { rows: [], begun: 0, errors:
     L.rows.push([Math.round(time), 0, +(performance.now() - from).toFixed(1), Math.round(info.triangles / 1000), info.calls, +s.seaTime.toFixed(3), +(s.pipelineMs?.total ?? 0).toFixed(1), +(s.pipelineMs?.deviceMap ?? 0).toFixed(1), Math.round(100 * R.domElement.width / (L.full ??= R.domElement.width)), s.ride?.phase === 'standing' ? 1 : 0]);
     if (L.fence) fence(L.rows.at(-1));
   }); })();`;
+/** A screen of another rate (`--screen`): the page's callbacks at even times of it, in place of the browser's own. */
+const screenOf = (hz) => `(() => { const P = 1000 / ${hz}, channel = new MessageChannel(); let waiting = [], next = 0, id = 0, asked = false;
+  const later = () => { if (asked) return; asked = true; const left = next - performance.now(); if (left > 3) setTimeout(() => channel.port2.postMessage(0), left - 2.5); else channel.port2.postMessage(0); };
+  channel.port1.onmessage = () => { asked = false; const now = performance.now(); if (now < next) { later(); return; } const at = next + P * Math.floor((now - next) / P); next = at + P; const list = waiting; waiting = []; for (const w of list) if (!w.off) w.callback(at); if (waiting.length) later(); };
+  window.requestAnimationFrame = (callback) => { if (!next) next = performance.now() + P; waiting.push({ id: ++id, callback }); later(); return id; };
+  window.cancelAnimationFrame = (n) => { for (const w of waiting) if (w.id === n) w.off = true; };
+})();`;
 /** `--hang=10`: the workers put into an endless loop at that second, to see that a sea that stops is told (never a measurement). */
 async function hang(page) {
   page.on('Target.attachedToTarget', ({ sessionId }) => page.socket.send(JSON.stringify({ id: ++page.id, method: 'Runtime.evaluate', params: { expression: 'setTimeout(function stuck() { for (;;) {} })' }, sessionId })));
@@ -103,6 +111,7 @@ const page = await launch({ url: `${server.origin}build.json`, width, height, po
 const screen = (name) => page.waitFor(`document.querySelector('#app')?.dataset.screen === ${JSON.stringify(name)}`, 120000), press = (what) => page.eval(`(() => { const b = ${what}; b.click(); return true; })()`);
 const words = (text) => `[...document.querySelectorAll('#ui button')].find((b) => b.textContent.includes(${JSON.stringify(text)}))`;
 try {
+  if (flags.screen) await page.send('Page.addScriptToEvaluateOnNewDocument', { source: screenOf(Number(flags.screen)) });
   await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `${CHANCE}\n${HOOK}` });
   if (flags.try) await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.TRY = ${flags.try};` });
   const saved = settingsOf({ preset: PRESET, graphics: { frameLimit: limit } });
