@@ -91,7 +91,8 @@ function arrivalOf(r: Ride): Any {
   for (let i = k; i < e - k; i += 1) if (m[i - 1][0] > 4.5 && m[i][0] <= 4.5 && cl(i) > 0.3) i45 = i;
   if (i45 < 0) return { none: true, fell: r.fell === undefined ? null : T[r.fell].t, cause: r.cause };
   const steep = Math.max(...m.slice(i45, Math.min(e, i45 + 60)).map((x) => x[2])), wall = m.slice(i45, Math.min(m.length, i45 + 40)).map((x) => x[6]).filter(Number.isFinite);
-  return { wall: Math.max(0, ...wall), wall3: m[Math.min(m.length - 1, i45 + 18)][6], t: T[i45].t, closing: cl(i45), deck: m[i45][1], body: T[i45].body, steep, load: T[i45].load, nose: T[i45].nose, above: T[i45].above, through: T[i45].pace, fell: r.fell === undefined ? null : T[r.fell].t, highest: Math.max(...T.slice(i45, e).map((x) => x.nose)) };
+  let slope = 0, turn = 0; for (let i = 0; i <= i45; i += 1) if (m[i][2] >= 6) { slope += STEP; if (m[i][3] > 0.3) turn += STEP; }
+  return { /** Seconds on water of 6 deg or more before that, and with the stick held there. */ slope, turn, wall: Math.max(0, ...wall), wall3: m[Math.min(m.length - 1, i45 + 18)][6], t: T[i45].t, closing: cl(i45), deck: m[i45][1], body: T[i45].body, steep, load: T[i45].load, nose: T[i45].nose, above: T[i45].above, through: T[i45].pace, fell: r.fell === undefined ? null : T[r.fell].t, highest: Math.max(...T.slice(i45, e).map((x) => x.nose)) };
 }
 /** Upright, at 5.3 m/s or more over the water and 14 to 42 degrees below the crest's line. */
 const arrivesUp = (a: Any): boolean => a.t !== undefined && Math.abs(a.deck) <= 30 && Math.abs(a.body) <= 40 && (a.fell === null || a.fell > a.t + 0.15), arrivesWell = (a: Any): boolean => arrivesUp(a) && a.above >= -42 && a.above < -14 && a.through >= 5.3;
@@ -199,8 +200,8 @@ function holds(jobs: Hold[]): (Done & { hold: Holds })[] {
 }
 /** A ride of `skill.ts`: a low turn, the one body, its numbers, the hand's draw and what is off. */
 interface One { /** A set of movements in place of the one: the feeling picks. */ set?: Movement[]; seed: Seed; plan: Body7; y: number[]; hand: Hand; miss: { dx?: number; dz?: number; vx?: number; vz?: number } }
-function skills(jobs: One[]): (Done & { skill: Skill; picked?: { chosen: number; fars: number[] }; /** The plan's time, a number a tick from tick `from` on. */ when: number[]; from: number })[] {
-  const mine = jobs.map((j) => ({ j, r: undefined as Ride | undefined, k: new Skill(j.plan, j.y, j.hand, j.seed.of.low, j.seed.begins, j.seed.t45 - BEFORE, j.seed.t45 + 0.8), c: j.set ? new Choice(j.set, j.hand, j.seed.of.low, j.seed.begins, j.seed.t45 - BEFORE, j.seed.t45 + 0.8) : undefined, when: [] as number[], high: -1e9, highAt: 0 }));
+function skills(jobs: One[]): (Done & { skill: Skill; picked?: { chosen: number; fars: number[] }; /** The plan's time, a number a tick from tick `from` on. */ when: number[]; from: number; /** What its steps from the throw on took to compute, ms (the sea's replay not in it), and how many. */ ms: number; steps: number })[] {
+  const mine = jobs.map((j) => ({ j, r: undefined as Ride | undefined, k: new Skill(j.plan, j.y, j.hand, j.seed.of.low, j.seed.begins, j.seed.t45 - BEFORE, j.seed.t45 + 0.8), c: j.set ? new Choice(j.set, j.hand, j.seed.of.low, j.seed.begins, j.seed.t45 - BEFORE, j.seed.t45 + 0.8) : undefined, when: [] as number[], high: -1e9, highAt: 0, ms: 0, steps: 0 }));
   for (let i = Math.min(...mine.map((m) => m.j.seed.branch)); i < head.frames.length; i += 1) {
     tape.apply(i); const t = sim.solver.time - head.placed;
     const over = sea.physical.withSurfaceNodeCache(() => {
@@ -214,14 +215,14 @@ function skills(jobs: One[]): (Done & { skill: Skill; picked?: { chosen: number;
           r.ask = (since) => { const w = m.k.body(since, r.ticks, r.more); m.when.push(w ? w.s : NaN); if (!w) return; const { hip, ...its } = w.told; rider.wallTurn.its = { ...rider.wallTurn.its, ...its }; rider.standingBody.hipAsk = hip ?? 0; };
           r.late = verdicts(rider, 0, () => r.ticks.length);
         }
-        const { r } = m; step(r, t, false); k = m.k;
+        const { r } = m, late = m.k.decided === 2, t0 = late ? performance.now() : 0; step(r, t, false); if (late) { m.ms += performance.now() - t0; m.steps += 1; } k = m.k;
         if (!r.done) { const x = r.ticks[r.ticks.length - 1]; if (x.t > k.button && x.seen >= 0.35 && x.above > -30 && x.nose > m.high) { m.high = x.nose; m.highAt = x.t; } if (k.decided === 2 && x.t > k.thrown + 0.1 && x.t > m.highAt + 0.72) r.done = true; }
       }
       return mine.every((m) => m.r?.done);
     });
     if (over) break;
   }
-  return mine.map((m) => { const r = m.r!, b = r.more.findIndex((x) => x[4] > 0.5); r.would = r.late!.at[0]; const e = Math.min(r.fell ?? Infinity, r.would ?? Infinity); return { skill: m.k, picked: m.c ? { chosen: m.c.chosen, fars: m.c.fars } : undefined, when: m.when, from: m.j.seed.ready.ticks.length, by: r.would !== undefined && r.would <= (r.fell ?? Infinity) ? 'balance capture' : r.cause ?? (r.out ? 'out' : ''), ride: r, verdict: judge(r.ticks, b < 0 ? r.ticks.length : b, e), button: m.k.button, thrown: m.k.thrown, plan: undefined }; });
+  return mine.map((m) => { const r = m.r!, b = r.more.findIndex((x) => x[4] > 0.5); r.would = r.late!.at[0]; const e = Math.min(r.fell ?? Infinity, r.would ?? Infinity); return { skill: m.k, picked: m.c ? { chosen: m.c.chosen, fars: m.c.fars } : undefined, when: m.when, ms: m.ms, steps: m.steps, from: m.j.seed.ready.ticks.length, by: r.would !== undefined && r.would <= (r.fell ?? Infinity) ? 'balance capture' : r.cause ?? (r.out ? 'out' : ''), ride: r, verdict: judge(r.ticks, b < 0 ? r.ticks.length : b, e), button: m.k.button, thrown: m.k.thrown, plan: undefined }; });
 }
 const short = (v: Verdict): Any => r3({ cost: v.cost, nose: v.nose, high: v.high, at: v.at, above: v.above, level: v.toLevel, to45: v.to45, both45: v.both45, least: v.least, up: v.up, ...(v.whole ? { whole: 1 } : {}), ...(v.good ? { good: 1 } : {}), ...(v.loose ? { loose: 1 } : {}), ...(v.pass ? { pass: 1 } : {}), ...(v.dry ? { dry: 1 } : {}) });
 
@@ -243,42 +244,68 @@ if (J.do === 'skill') {
     const ask = JSON.parse(readFileSync(mineNow, 'utf8')) as Any, plan = { ...ask.plan, form: bodyOf(ask.plan.x, ask.plan.free) } as Body7, zero = new Array<number>(NUMBERS7).fill(0), out: Any[] = [], began1 = Date.now(), set = (ask.set as Any[] | undefined)?.map((x) => ({ ...x, plan: { ...x.plan, form: bodyOf(x.plan.x, x.plan.free) } })) as Movement[] | undefined; turnTo(ask.wave);
     for (let i = 0; i < ask.rides.length; i += 40) for (const d of skills(ask.rides.slice(i, i + 40).map((o: Any) => ({ seed: all.get(o.low)!, set: o.choose ? set : undefined, plan, y: o.y === undefined ? zero : ask.ys[o.y], hand: o.hand ?? {}, miss: o.miss ?? {} })))) {
       const { ride: g, skill: k } = d, T = g.ticks, first = T.findIndex((x) => x.t >= k.button - 1e-6), from = Math.max(0, first - 24), n = Math.min(g.fell ?? Infinity, g.would ?? Infinity, T.length), b0 = d.from;
-      out.push({ ...short(d.verdict), by: d.by, b: r3(k.button), th: r3(k.thrown), tb: r3(k.tb ?? null), tt: r3(k.tt ?? null), held: r3(k.waited), far: r3(k.far), does: r3(k.does), ...(d.picked ? { chosen: d.picked.chosen, fars: r3(d.picked.fars) } : {}), ...(ask.exact ? { cost6: d.verdict.cost } : {}), end: n < T.length ? r3(T[n].t) : null, ...(ask.track ? { from, first, n, track: T.map((x, i) => i < from ? undefined : r3([x.t, d.when[i - b0] ?? null, ...Skill.felt(T, g.more, i, plan.rule.raw), x.above, x.face])).filter(Boolean) } : {}) });
+      out.push({ ...short(d.verdict), by: d.by, b: r3(k.button), th: r3(k.thrown), tb: r3(k.tb ?? null), tt: r3(k.tt ?? null), held: r3(k.waited), far: r3(k.far), does: r3(k.does), ...(d.picked ? { chosen: d.picked.chosen, fars: r3(d.picked.fars) } : {}), ...(ask.exact ? { cost6: d.verdict.cost } : {}), ...(ask.clock ? { ms: r3(d.ms), steps: d.steps } : {}), end: n < T.length ? r3(T[n].t) : null, ...(ask.track ? { from, first, n, track: T.map((x, i) => i < from ? undefined : r3([x.t, d.when[i - b0] ?? null, ...Skill.felt(T, g.more, i, plan.rule.raw), x.above, x.face])).filter(Boolean) } : {}) });
     }
     served += out.length; writeFileSync(`${J.desk}/tmp-${id}`, JSON.stringify({ v: out, seconds: (Date.now() - began1) / 1000 })); renameSync(`${J.desk}/tmp-${id}`, `${J.desk}/tell-${next}.json`); quiet = Date.now();
   }
   say({ kind: 'served', rides: served, seconds: (Date.now() - began) / 1000 }); tape.close(); process.exit(0);
 }
-if (J.do === 'freelow') {
-  // The fastest a surfer can come to the wall by any hand: from each of J.lows' places (the hands there do not count) a search over the stick at ten moments, the legs at five and the weight forward at four, for the speed over the water with the crest 4.5 m behind, upright, 14 to 42 deg below the crest's line, before a wall.
+if (J.do === 'freelow' || J.do === 'stand') {
+  // The fastest a surfer can come to the wall by any hand (`freelow`), from each of J.lows' places (the hands there do not count): first J.plain, one push of the stick let go once with the legs held as long, then a search over the stick at ten moments, the legs at five and the weight forward at four, for the speed over the water with the crest 4.5 m behind, upright, 20 to 42 deg below the crest's line, before a wall.
+  // `stand`: J.plain alone, by surfers who press for the stand J.delays s after the cue (the prompt the player sees; the game takes the press before it as well).
   const AT = [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2.05, 2.4], LEGS = [0, 0.45, 0.9, 1.4, 2], FORE = [0, 0.5, 1, 1.6], dice = rng(J.seed ?? 5);
   const handOfX = (x: number[]): Any[] => { const v = x.map((k) => Math.max(0, Math.min(1, k))), when = [...new Set([...AT, ...LEGS, ...FORE])].sort((a, b) => a - b), last = (list: number[], t: number, o: number): number => v[o + list.reduce((n, a, i) => (a <= t + 1e-9 ? i : n), 0)]; return when.map((t, i) => { const legs = 2 * last(LEGS, t, AT.length) - 1; return { stick: [2 * last(AT, t, 0) - 1, 0, 0.15], l2: [Math.max(0, -legs), 0, 0.15], r2: [Math.max(0, legs), 0, 0.15], trim: Math.max(0, 2 * last(FORE, t, AT.length + LEGS.length) - 1), ...(i + 1 < when.length ? { until: { since: when[i + 1] } } : {}) }; }); };
-  const costOf = (a: Any): number => (a.t === undefined ? 24 : (arrivesUp(a) ? 0 : 6 + Math.max(0, Math.abs(a.deck) - 30) / 10 + Math.max(0, Math.abs(a.body) - 40) / 10) + 10 - a.through + Math.max(0, a.above + 14, -42 - a.above) / 6 + Math.max(0, 55 - a.wall) / 10);
-  const swims = LOWS.map((l) => ({ l, w: new Swimmer({ ...sea, startX: sea.startX + WAY * l.place[0], startZ: sea.startZ + l.place[1] }, options, false), zero: NaN, pop: -1, at: undefined as Ride | undefined }));
-  for (let i = 0; i < head.frames.length && swims.some((s) => s.pop < 0); i += 1) { tape.apply(i); const t = sim.solver.time - head.placed; sea.physical.withSurfaceNodeCache(() => { for (const s of swims) if (s.pop < 0) { if (Number.isNaN(s.zero) && t >= s.l.place[2] - 1e-6) { s.w.place(); s.zero = t; } if (Number.isNaN(s.zero)) continue; const came = s.w.step(t - s.zero); if (came === 'lost') throw new Error(`${s.l.name}: the wave went by`); if (came !== 'pop') continue; const shared = [...SHARED, (s.w.session as Any).board.shape] as object[]; s.pop = i; s.at = fresh(forkOf(s.w.session, shared), forkOf(s.w.gauge, shared), new Player({ name: 'x', steps: [{}], trims: false, ends: 6 } as Any), { name: 'x', place: s.l.place, low: [], trims: false }); } }); }
-  const begin = [...AT.map((t) => (t < 1.4 ? 0.95 : 0.5)), ...LEGS.map((t) => (t < 1.4 ? 0.95 : 0.5)), ...FORE.map(() => 0.4)], find = swims.map(() => new Cma(begin.slice(), 0.25, J.lambda ?? 40, dice)), best = swims.map(() => ({ cost: Infinity, a: undefined as Any, x: [] as number[] }));
-  for (let g = 0; g < (J.gens ?? 24); g += 1) {
-    const xs = find.map((c) => (g === 0 ? [begin, ...c.ask().slice(1)] : c.ask())), rides = xs.flatMap((list, k) => list.map((x) => { const r = copy(swims[k].at!); r.hand = new Player({ name: 'free', steps: handOfX(x), trims: false, ends: 6 } as Any); r.ends = J.watch ?? 4.4; r.steep = true; return { k, x, r, pop: swims[k].pop }; }));
-    for (let i = Math.min(...swims.map((s) => s.pop)); i < head.frames.length && rides.some((q) => !q.r.done); i += 1) { tape.apply(i); const t = sim.solver.time - head.placed; if (sea.physical.withSurfaceNodeCache(() => { for (const q of rides) if (i >= q.pop && !q.r.done) { step(q.r, t, i === q.pop); const m = q.r.more, n = m.length; if (n > 60 && m[n - 46]?.[0] <= 4.5 && m[n - 1][0] < 4.5) q.r.done = true; } return rides.every((q) => q.r.done); })) break; }
-    find.forEach((c, k) => {
-      const own = rides.filter((q) => q.k === k), as = own.map((q) => arrivalOf(q.r)), out = own.map((q) => q.x.reduce((n, v) => n + Math.max(0, -v, v - 1) ** 2, 0)), costs = as.map((a, i) => costOf(a) + 4 * out[i]); c.tell(own.map((q) => q.x), costs);
-      as.forEach((a, i) => { if (costOf(a) < best[k].cost) best[k] = { cost: costOf(a), a, x: own[i].x }; }); const up = as.filter(arrivesWell);
-      say({ kind: 'gen', of: swims[k].l.name, g, sigma: r3(c.sigma), well: up.length, rides: own.length, middle: r3(costs.slice().sort((a, b) => a - b)[costs.length >> 1]), best: r3({ cost: best[k].cost, ...best[k].a }), seconds: Math.round((Date.now() - began) / 1000) });
-    });
+  const plainOf = (b: number, d: number, st: string): Any[] => { const legs = { l2: st === 'Crouch' ? 1 : 0, r2: st === 'Low' ? 1 : 0 }; return [...(b ? [{ ...legs, stick: 0, until: { t: b } }] : []), { ...legs, stick: [1, 0, 0.1], until: { t: d } }, { stick: [0, 0, 0.1], l2: 0, r2: 0 }]; };
+  const off = (a: Any): number => Math.max(0, a.above + 20, -42 - a.above), well = (a: Any): boolean => arrivesUp(a) && off(a) === 0;
+  const costOf = (a: Any): number => (a.t === undefined ? 30 : (arrivesUp(a) ? 0 : 6 + Math.max(0, Math.abs(a.deck) - 30) / 10 + Math.max(0, Math.abs(a.body) - 40) / 10) + 10 - a.through + (off(a) > 0 ? 1 + off(a) / 3 : 0) + Math.max(0, 55 - a.wall) / 10);
+  interface Start { l: Low; delay: number; w: Swimmer; zero: number; pop: number; at?: Ride }
+  const delays: number[] = J.delays ?? [0], cue = new Map<Low, number>(), swimOf = (l: Low, delay: number): Start => ({ l, delay, w: new Swimmer({ ...sea, startX: sea.startX + WAY * l.place[0], startZ: sea.startZ + l.place[1] }, options, false), zero: NaN, pop: -1 });
+  const swimIn = (list: Start[]): Start[] => {
+    for (let i = 0; i < head.frames.length && list.some((s) => s.pop === -1); i += 1) { tape.apply(i); const t = sim.solver.time - head.placed; sea.physical.withSurfaceNodeCache(() => { for (const s of list) if (s.pop === -1) {
+      if (Number.isNaN(s.zero) && t >= s.l.place[2] - 1e-6) { s.w.place(); s.zero = t; } if (Number.isNaN(s.zero)) continue;
+      const due = cue.get(s.l), goal = due === undefined ? Infinity : due + Math.round(s.delay / STEP); let came = false;
+      if (i >= goal) came = true; else if (due !== undefined && i >= due) s.w.session.step(STEP, water, { paddle: true, sprint: true, popUp: false, steer: 0 } as Any); else { const k = s.w.step(t - s.zero); if (k === 'lost') { s.pop = -2; say({ kind: 'lost', of: s.l.name, delay: s.delay }); continue; } came = k === 'pop'; }
+      if (!came) continue; const shared = [...SHARED, (s.w.session as Any).board.shape] as object[]; s.pop = i; s.at = fresh(forkOf(s.w.session, shared), forkOf(s.w.gauge, shared), new Player({ name: 'x', steps: [{}], trims: false, ends: 6 } as Any), { name: 'x', place: s.l.place, low: [], trims: false });
+    } }); }
+    return list.filter((s) => s.pop >= 0);
+  };
+  const first = swimIn(LOWS.map((l) => swimOf(l, 0))); for (const s of first) cue.set(s.l, s.pop); const later = delays.some((d) => d !== 0) ? swimIn(first.flatMap((s) => delays.filter((d) => d !== 0).map((d) => swimOf(s.l, d)))) : [], starts = [...(delays.includes(0) ? first : []), ...later];
+  /** Rides from the stand on, all at once, each to 0.75 s after the crest is 4.5 m behind the body. */
+  const race = (list: { s: Start; steps: Any[] }[]): Ride[] => {
+    const rides = list.map((q) => { const r = copy(q.s.at!); r.hand = new Player({ name: 'free', steps: q.steps, trims: false, ends: 6 } as Any); r.ends = J.watch ?? 4.6; r.steep = true; return { r, pop: q.s.pop }; });
+    for (let i = Math.min(...rides.map((q) => q.pop)); i < head.frames.length && rides.some((q) => !q.r.done); i += 1) { tape.apply(i); const t = sim.solver.time - head.placed; sea.physical.withSurfaceNodeCache(() => { for (const q of rides) if (i >= q.pop && !q.r.done) { step(q.r, t, i === q.pop); const m = q.r.more, n = m.length; if ((n > 60 && m[n - 46]?.[0] <= 4.5 && m[n - 1][0] < 4.5) || (q.r.stand === undefined && i > q.pop + 180)) q.r.done = true; } }); }
+    return rides.map((q) => q.r);
+  };
+  const plain = ((J.plain ?? []) as [number, number, string][]).flatMap(([b, d, st]) => starts.map((s) => ({ s, b, d, st, steps: plainOf(b, d, st) })));
+  for (let i = 0; i < plain.length; i += 140) { const part = plain.slice(i, i + 140); race(part).forEach((r, k) => { const { s, b, d, st } = part[k], a = arrivalOf(r), T = r.ticks; say({ kind: 'plain', of: s.l.name, delay: s.delay, b, d, st, ...r3(a), stood: r.stand === undefined ? null : r3(r.stand - s.zero), pace: r3(T[2]?.pace ?? null), cost: r3(costOf(a)), ...(well(a) ? { well: 1 } : {}) }); }); }
+  if (J.do === 'freelow') {
+    const begin = (J.begin as number[]) ?? [...AT.map((t) => (t < 1.4 ? 0.95 : 0.5)), ...LEGS.map((t) => (t < 1.4 ? 0.95 : 0.5)), ...FORE.map(() => 0.4)], find = starts.map(() => new Cma(begin.slice(), 0.25, J.lambda ?? 40, dice)), best = starts.map(() => ({ cost: Infinity, a: {} as Any, x: [] as number[] }));
+    for (let g = 0; g < (J.gens ?? 24); g += 1) {
+      const xs = find.map((c) => (g === 0 ? [begin, ...c.ask().slice(1)] : c.ask())), list = xs.flatMap((v, k) => v.map((x) => ({ k, x, s: starts[k], steps: handOfX(x) }))), all = race(list).map(arrivalOf);
+      find.forEach((c, k) => {
+        const at = list.flatMap((q, i) => (q.k === k ? [i] : [])), costs = at.map((i) => costOf(all[i]) + 4 * list[i].x.reduce((n, v) => n + Math.max(0, -v, v - 1) ** 2, 0)); c.tell(at.map((i) => list[i].x), costs);
+        for (const i of at) if (costOf(all[i]) < best[k].cost) best[k] = { cost: costOf(all[i]), a: all[i], x: list[i].x };
+        say({ kind: 'gen', of: starts[k].l.name, g, sigma: r3(c.sigma), well: at.filter((i) => well(all[i])).length, rides: at.length, middle: r3(costs.slice().sort((a, b) => a - b)[costs.length >> 1]), best: r3({ cost: best[k].cost, ...best[k].a }), x: r3(best[k].x), seconds: Math.round((Date.now() - began) / 1000) });
+      });
+    }
+    best.forEach((b, k) => say({ kind: 'best', of: starts[k].l.name, place: starts[k].l.place, ...r3(b.a), cost: r3(b.cost), x: r3(b.x), low: r3(handOfX(b.x)) }));
   }
-  best.forEach((b, k) => say({ kind: 'best', of: swims[k].l.name, place: swims[k].l.place, ...r3(b.a), cost: r3(b.cost), x: r3(b.x), low: r3(handOfX(b.x)) })); say({ kind: 'done', seconds: (Date.now() - began) / 1000 }); tape.close(); process.exit(0);
+  say({ kind: 'done', seconds: (Date.now() - began) / 1000, memory: Math.round(process.memoryUsage().rss / 1e6) }); tape.close(); process.exit(0);
+}
+if (J.do === 'night') {
+  // A wave nobody has ridden (`night.ts`), place by place: how every hand arrives, and where it comes upright, at 5.3 m/s or more over the water and 14 to 42 degrees below the crest's line, each movement of J.set J.tries times with the hand's misses alone.
+  const dice = rng(71), mid = (x: number[]): number => x.sort((a, b) => a - b)[x.length >> 1] ?? NaN, set = (J.set as Any[]).map((x) => ({ ...x, plan: { ...x.plan, form: bodyOf(x.plan.x, x.plan.free) } })) as Movement[]; let arrive = 0, well = 0;
+  for (const place of new Set(LOWS.map((l) => JSON.stringify(l.place)))) {
+    const seeds = seedsOf(LOWS.filter((l) => JSON.stringify(l.place) === place)), fit = seeds.filter((s) => arrivesWell(s.arrival)); arrive += seeds.length; well += fit.length;
+    for (const s of seeds) { const { t, above, through, slope, turn, nose, deck, body, wall, closing, fell } = s.arrival; say({ kind: 'low', name: s.of.name, ...r3({ t, above, through, slope, turn, nose, deck, body, wall, closing, fell }), ...(arrivesWell(s.arrival) ? { good: 1 } : {}) }); }
+    for (const m of set) for (const s of fit) {
+      const v = skills(Array.from({ length: J.tries }, () => ({ seed: s, plan: m.plan, y: [...m.y], hand: { off: r3(-0.15 + 0.2 * dice()), gap: r3(0.25 + 0.25 * dice()) }, miss: {} }))), real = v.filter((d) => d.verdict.whole && d.verdict.nose >= 20 && d.verdict.high >= 0.5);
+      say({ kind: 'turn', name: s.of.name, by: m.name, of: v.length, whole: v.filter((d) => d.verdict.whole).length, real: real.length, good: v.filter((d) => d.verdict.good).length, nose: r3(mid(real.map((d) => d.verdict.nose))), at: r3(mid(real.map((d) => d.verdict.high))), up: r3(mid(v.map((d) => d.verdict.up))) });
+    }
+  }
+  say({ kind: 'done', lows: LOWS.length, arrive, good: well, seconds: (Date.now() - began) / 1000, memory: Math.round(process.memoryUsage().rss / 1e6) }); tape.close(); process.exit(0);
 }
 const seeds = seedsOf(); say({ kind: 'time', what: 'the starts', seconds: r3((Date.now() - began) / 1000) });
-if (J.do === 'night') {
-  // A wave nobody has ridden (`night.ts`): how every hand arrives, and where it comes upright, at 5.3 m/s or more over the water and 14 to 42 degrees below the crest's line, each movement of J.set J.tries times with the hand's misses alone.
-  const good = arrivesWell, fit = seeds.filter((s) => good(s.arrival)), dice = rng(71), mid = (x: number[]): number => x.sort((a, b) => a - b)[x.length >> 1] ?? NaN;
-  for (const s of seeds) { const { t, above, through, nose, deck, body, wall, closing, fell } = s.arrival; say({ kind: 'low', name: s.of.name, ...r3({ t, above, through, nose, deck, body, wall, closing, fell }), ...(good(s.arrival) ? { good: 1 } : {}) }); }
-  for (const m of (J.set as Any[]).map((x) => ({ ...x, plan: { ...x.plan, form: bodyOf(x.plan.x, x.plan.free) } })) as Movement[]) for (const s of fit) {
-    const v = skills(Array.from({ length: J.tries }, () => ({ seed: s, plan: m.plan, y: [...m.y], hand: { off: r3(-0.15 + 0.2 * dice()), gap: r3(0.25 + 0.25 * dice()) }, miss: {} }))), real = v.filter((d) => d.verdict.whole && d.verdict.nose >= 20 && d.verdict.high >= 0.5);
-    say({ kind: 'turn', name: s.of.name, by: m.name, of: v.length, whole: v.filter((d) => d.verdict.whole).length, real: real.length, good: v.filter((d) => d.verdict.good).length, nose: r3(mid(real.map((d) => d.verdict.nose))), at: r3(mid(real.map((d) => d.verdict.high))), up: r3(mid(v.map((d) => d.verdict.up))) });
-  }
-  say({ kind: 'done', lows: LOWS.length, arrive: seeds.length, good: fit.length, seconds: (Date.now() - began) / 1000, memory: Math.round(process.memoryUsage().rss / 1e6) }); tape.close(); process.exit(0);
-}
 /** What the four verdicts make of one ride that went on past them: the turn as each would count it, when and by what each ended it, and how long and how deep in the water the surfer stood on after the game's own verdict. */
 function four(r: Ride, begin: number): Any[] {
   const T = r.ticks, end = r.fell ?? T.length;

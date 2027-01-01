@@ -1,6 +1,12 @@
 #!/bin/zsh
-# night.sh [seas at a time, 4] [folder outside the repository] [bundle only: "build"]: twelve waves nobody has ridden (Medium 11 and 12, Big 11 and 12, the first three of each at the reef), 120 hands from three places on each (`night.ts`).
-# From the repository's root, with node_modules there. A sea is one process at a time of up to 3 GB, some 3 GB of tape on the disk that goes away with it. What it says: <folder>/<sea>.jsonl; the reading: night.py <folder>.
-setopt err_exit; R=${0:A:h:h}; ROOT=${R:h:h:h:h}; cd $ROOT; AT=${1:-4}; O=${2:-${TMPDIR:-/tmp}/top-night}; mkdir -p $O
-node_modules/.bin/rolldown $R/tools/night.ts -o $O/night.mjs --format esm --platform node --inlineDynamicImports > $O/build.log 2>&1; [[ $3 == build ]] && exit 0
-print -l medium:11 big:11 medium:12 big:12 | xargs -P $AT -I{} zsh -c 'x={}; s=${x%%:*}; n=${x##*:}; f='$O'/$s$n.jsonl; tail -1 $f 2>/dev/null | grep -q done && exit 0; ADDRESS='$R'/found/address-1231.txt SET='$R'/found/movements-two.json KEYS='$ROOT'/scripts/stability-ride.ts SWELL=$s SEED=$n OUT=$f nice -n 10 node '$O'/night.mjs; echo "$s $n ended $(date -u +%H:%M) UTC: $(tail -1 $f | cut -c1-160)"'
+# night.sh <folder> [seas at a time, 2]: twelve waves nobody has ridden (the first three of Medium 11 and 12 and of Big 11 and 12, at the reef), 120 hands from three places on each (`night.ts`, README "New waves, for another computer").
+# It writes only into <folder>, a new one outside the repository. A sea is one process at a time, under 3 GB, and up to 4 GB on the disk while it runs. Stop it: Ctrl-C, or `touch <folder>/stop` (then no further sea begins). Begin again: the same command; what was done stays done.
+# What comes back: <folder>/top-night.jsonl.gz, written when all four seas are through.
+[[ -n $1 ]] || { echo "night.sh <folder> [seas at a time, 2]"; exit 1 }
+R=${0:A:h:h}; ROOT=${R:h:h:h:h}; mkdir -p $1 || exit 1; O=${1:A}; AT=${2:-2}; [[ $O == $ROOT* ]] && { echo "a folder outside the repository, please"; exit 1 }
+cd $ROOT; node_modules/.bin/rolldown $R/tools/night.ts -o $O/night.mjs --format esm --platform node --inlineDynamicImports > $O/build.log 2>&1 || { tail -5 $O/build.log; exit 1 }; [[ $3 == build ]] && exit 0
+trap 'pkill -TERM -f "$O/night.mjs"; exit 1' INT TERM; rm -f $O/stop
+one() { [[ -f $O/stop ]] && return; local s=$1 n=$2 f=$O/$1$2.jsonl; [[ -f $f ]] || ADDRESS=$R/found/address-1231.txt SET=$R/found/movements-two.json KEYS=$ROOT/scripts/stability-ride.ts SWELL=$s SEED=$n OUT=$f nice -n 10 node $O/night.mjs; [[ -f $f ]] && echo "$(date +%H:%M) $s $n is through" || echo "$(date +%H:%M) $s $n stopped: $(head -1 $f.work/stopped.txt 2>/dev/null)" }
+lane() { local x; for x in $@; do one ${x%%:*} ${x##*:}; done }
+seas=(medium:11 big:11 medium:12 big:12); for k in {1..$AT}; do lane $(for i in {1..4}; do (( (i-1) % AT == k-1 )) && echo $seas[$i]; done) & done; wait
+set -- $O/{medium,big}{11,12}.jsonl; for f in $@; do [[ -f $f ]] || { echo "not all through yet; the same command goes on"; exit 2 }; done; cat $@ | gzip -9 > $O/top-night.jsonl.gz; echo "done: $O/top-night.jsonl.gz"

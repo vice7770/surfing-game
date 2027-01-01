@@ -1,19 +1,21 @@
 """What the new waves say (README, "New waves"): how each hand arrives and what the movements do there.
-usage: night.py <folder of night.sh>"""
-import collections,glob,json,os,re,sys
+usage: night.py <top-night.jsonl.gz, or the folder of night.sh>"""
+import collections,glob,gzip,json,os,sys
 import numpy as np
-L=[]; TURN=[]; none=0
-for f in sorted(glob.glob(os.path.join(sys.argv[1],'*.jsonl'))):
-    sea=os.path.basename(f)[:-6]; last=None; D=[json.loads(x) for x in open(f) if x.strip()]
+L=[]; TURN=[]
+F=[sys.argv[1]] if sys.argv[1].endswith('.gz') else sorted(glob.glob(os.path.join(sys.argv[1],'*.jsonl')))
+for f in F:
+    D=[json.loads(x) for x in (gzip.open(f,'rt') if f.endswith('.gz') else open(f)) if x.strip()]; sea='?'
     for d in D:
+        if d['kind']=='sea': sea=f"{d['swell']}{d['seed']}"
+        if d['kind'] in('part','waves','end'): print(sea,{k:v for k,v in d.items() if k!='kind'})
         if d['kind'] in('low','never'):
             w,at,b,st,dur,push=d['name'].split('|'); L.append(dict(d,sea=sea,wave=w,at=at,b=float(b[1:]),st=st,dur=float(dur),push=float(push),here=d['kind']=='low'))
         if d['kind']=='turn': TURN.append(dict(d,sea=sea,wave=d['name'].split('|')[0]))
-    print(sea,'the last line:',{k:v for k,v in D[-1].items() if k!='said'})
 up=lambda r: r['here'] and abs(r['deck'])<=30 and abs(r['body'])<=40 and (r.get('fell') is None or r['fell']>r['t']+.15)
 def row(nm,S):
     u=[r for r in S if up(r)]; g=[r for r in S if r.get('good')]
-    print(f"{nm:34s} {len(S):5d} | upright {len(u):4d} | pointed 14 to 42 below {sum(-42<=r['above']<-14 for r in u):4d} | 5.3 m/s or more {sum(r['through']>=5.3 for r in u):4d} | both {len(g):4d} = {100*len(g)/max(1,len(S)):3.0f} of 100 | speed {np.median([r['through'] for r in u]) if u else float('nan'):.1f}")
+    print(f"{nm:34s} {len(S):5d} | upright {len(u):4d} | pointed 14 to 42 below {sum(-42<=r['above']<-14 for r in u):4d} | 5.3 m/s or more {sum(r['through']>=5.3 for r in u):4d} | both {len(g):4d} = {100*len(g)/max(1,len(S)):3.0f} of 100 | speed {np.median([r['through'] for r in u]) if u else float('nan'):.1f} | on the slope {np.median([r['slope'] for r in u]) if u else float('nan'):.2f} s, with the stick {np.median([r['turn'] for r in u]) if u else float('nan'):.2f}")
 row('all',L)
 for k,nm in(('wave','wave'),('at','place'),('st','legs'),('push','stick'),('b','stick, s after the stand'),('dur','held, s')):
     print()
