@@ -31,14 +31,20 @@ After the wave films, on 29 December 2026:
 
 ## The surfing films
 
-| Name | The ride | Length | Big-wave light |
-| --- | --- | --- | --- |
-| `canyon-midday` | Canyon, Big, sea 2, the surfer placed at 121 s | 12 s | on |
-| `canyon-dawn` | Canyon, Big, sea 2, placed at 134 s | 10 s | on |
-| `canyon-sunset` | the ride and the camera of `canyon-midday` | 12 s | on |
-| `pool-dawn`, `pool-midday`, `pool-sunset` | the Peeling tube, one ride for all three | 9 s | on |
+**Drawn again on 1 January 2027**, with the game of 31 December (the sea in sets, the new turning rule, the light on the surfer). New rides: an old ride file does not lie on the new sea.
 
-Six surfers' looks, women and men. Everything at half speed, on Ultra, from the game's own rides: nobody is placed or moved by hand, only the camera is planned.
+| Name | The ride (seed, second the surfer is placed, hand) | Surfer | Length | File begins |
+| --- | --- | --- | --- | --- |
+| `canyon-midday` | Canyon, Big, 1, 136, `s3d70n4` | `surfer1`, spring suit, coral | 12 s | 5.8 s |
+| `canyon-dawn` | Canyon, Big, 1, 148, `s3d70n4` (`lead: -0.2`) | `surfer3`, full suit, teal | 10 s | 4.2 s |
+| `canyon-sunset` | Canyon, Big, 2, 144, `s3d70n4` | `surfer4`, spring suit, teal | 12 s | 5.8 s |
+| `pool-dawn` | the Peeling tube, 1, 41.25, `s100d55`, 1 m along; about 3.3 m from the lip (29 December: 6.9 m) | `surfer2`, full suit, coral | 9 s | 4.7 s |
+| `pool-midday` | the same ride, about 3.3 m from the lip (29 December: 6.9 m) | `surfer4`, spring suit, sand | 9 s | 4.7 s |
+| `pool-sunset` | the same ride, about 3.3 m from the lip (29 December: 6.9 m) | `surfer5`, board shorts, coral | 9 s | 4.7 s |
+
+The first films are drawn with Big-wave light on, half speed, on Ultra, from the game's own rides: nobody is placed or moved by hand, only the camera is planned (cameras as on 29 December). A hand `s3d70n4` is `{"drive": "surf0.3-70-4", "hold": "crouch", "from": 0, "until": 4}`; `s3d55n4` the same with 55, `s5d70n2` is `surf0.05-70-2`, `s100d55` is `surf1.0-55-2` held in Crouch from the stand. "1 m along": the surfer is put 1 m further along the wave, toward the lip, than the game does (`along: 1` in the scout's job).
+
+**In the pool, keep near the tube.** The distance is along the wave, from the board to the place where the lip is just thrown, as a middle over the second to the fourth second after the stand. At 6.5 to 7 m the lip is cut off by the right edge of the picture in the low turn; at 3 to 4 m the whole mouth stands beside the surfer. It is counted from the ride's rows: `-5.5 * (t - period * (n + 0.5) + dx / 5.5 - 1.1)`, with `dx` the board's x from the sea's focus and `n` the number of the pulse (`PoolWave.ts`).
 
 **A film begins in the low turn, not at the start of the ride** (`start` in the job). The still is the film's first picture, so a page opens with surfing. The blend from the ride's end to its beginning lies inside the film.
 
@@ -52,29 +58,29 @@ Six surfers' looks, women and men. Everything at half speed, on Ultra, from the 
 
 On a Medium wave the surfer seems to stand on a flat sea: take Big. **Known and left:** in the pool the surfer rides in front of the tube and is never covered; two faint surfers show for 0.4 s; at sunset the pale board is hard to see on the bright water.
 
-**The night of 29 December:** all six were drawn again with the soft glitter (`glintEdge=soft`) and the still foam (`foamWake=lies`), same rides and cameras. `pool-midday` starts at 8.4 s like the other two of the pool.
+**The night of 29 December** (the films before these): all six were drawn again with the soft glitter (`glintEdge=soft`) and the still foam (`foamWake=lies`), same rides and cameras. `pool-midday` starts at 8.4 s like the other two of the pool.
 
 **The evening of 29 December:** the big-wave light got a dawn and a sunset of its own (`moodHours=on`), and the thin lip beside the white water is drawn only where the wave is steep (`lipThrow=steep`). Five films were made again with both, with the same rides and cameras; `pool-midday` shows neither, so it stayed. When the game's look changes again, make the films again that show it: the ride files and jobs are not in git, so the table above and the job in step 3 are the recipe.
 
 ### The second films
 
-Since the night of 29 December 2026 two more films lie in `public/films`, `canyon-dawn-2` and `canyon-sunset-2`, after the ones the owner liked in the reports. A third, `canyon-midday-2`, is drawn and waits on `claude/more-films` (865f003db; written without the blend on `claude/films-in` 6c4713861): for a second and a half pale green patches with straight edges stand on the water behind the board, a fault of the game itself. Its name is in `LATER_FILMS` already, and a film is listed only when its file is there: copied into `public/films` it takes its turns. All three show one ride (Canyon, Big, sea 2, placed at 121 s), Big-wave light on. **They take turns with the first film of their hour** (`LATER_FILMS` in `menuFilms.ts`, `filmAfter` in `src/ui/magazine/FilmFrame.ts`): when one has ended the next fades in. The Canyon’s midday and the pool have one film for each hour; a film alone in its hour runs as a loop.
+Each hour of the Canyon has a second film, `canyon-dawn-2`, `canyon-midday-2` and `canyon-sunset-2` (`LATER_FILMS` in `menuFilms.ts`; a film is listed only when its file is there). **They take turns with the first film of their hour** (`filmAfter` in `src/ui/magazine/FilmFrame.ts`): when one has ended the next fades in. The pool has one film for each hour; a film alone in its hour runs as a loop.
 
-| Name | Light | Camera | From the ride | Length |
-| --- | --- | --- | --- | --- |
-| `canyon-dawn-2` | Dawn | the player's own (`"view": "play"`) | 1.35 s after the stand (`lead: -1.35`), `warm: 8` | 13 s |
-| `canyon-sunset-2` | Sunset | the player's own | the same | 13 s |
-| `canyon-midday-2` (waits) | Midday | planned, high and to the side: `{distance: 22, angle: 55, height: 9, fov: 26, wide: 30}`, `"close": false` | 0.8 s after the stand (`lead: -0.8`) | 12 s |
+| Name | Light | Camera | The ride (Canyon, Big) | Surfer | Length |
+| --- | --- | --- | --- | --- | --- |
+| `canyon-dawn-2` | Dawn | the player's own (`"view": "play"`), `lead: -1.35`, `warm: 8` | 1, 148, `s3d55n4` | `surfer1`, spring suit, teal | 13.4 s |
+| `canyon-sunset-2` | Sunset | the same | the same ride | `surfer2`, spring suit, coral | 13.4 s |
+| `canyon-midday-2` | Midday | planned, high and to the side: `{distance: 22, angle: 55, height: 9, fov: 26, wide: 30}`, `"close": false`, `lead: -0.8` | 1, 148, `s3d55n4` (the ride of `canyon-dawn-2`) | `surfer5`, spring suit, coral | 12.4 s |
 
-They have no still of their own: the hour's still is the one of its first film, and nothing asks for another.
+They have no still of their own: the hour's still is the one of its first film.
 
-In these three the surfer is small, about a tenth of the height: that is the wide view the owner liked, and rule 3's sizes are not met. Each begins at its own first picture. They are written **without the blend** of the end into the beginning, because they never run twice in a row: 13.4 s and 12.4 s long, every picture of the ride in them.
+In these three the surfer is small, about a tenth of the height: that is the wide view the owner liked, and rule 3's sizes are not met. Each begins at its own first picture. They are written **without the blend** (`"fade": 0`), because they never run twice in a row.
 
-**The blend shows two faint surfers for 0.4 s** in the six loops: at 2.6 s (`canyon-dawn`), 6.6 s (`canyon-midday`, `canyon-sunset`) and 0.2 s (the pool).
+**The blend shows two faint surfers for 0.4 s** in the six loops: at 5.4 s (`canyon-dawn`), 5.8 s (`canyon-midday`, `canyon-sunset`) and 3.9 s (the pool, where the palms also stand double).
 
-**Seen in the water, the game's own and not mended:** pale straight-edged patches behind the board after the top turn (`canyon-dawn-2`, `canyon-sunset-2`, about 4 to 5 s of the film; `canyon-midday-2`, about 5 to 6.5 s), a dark trough with a hard white edge at the tail (`canyon-midday`, about 2 to 3 s), and a dark upright smear on the wave behind the surfer (`canyon-dawn-2` and `canyon-sunset-2` about 9.4 s, `canyon-midday-2` at the start).
+**Seen in these films, the game's own and not mended:** in `canyon-midday-2` thin white blades and then a curved white line behind the board (about 1 to 3.5 s), then a dark straight trough (about 4 to 6.5 s); in the pool the tail of the board goes under the water in the low turn; in `canyon-dawn-2` and `canyon-sunset-2` a ribbon of white with a sawtooth edge behind the board (about 2 s) and dark straight streaks after it (about 3.5 s); in `canyon-dawn` small white dots that float in the sky; at sunset the pale board is hard to see on the bright water. The pale straight-edged patches of 29 December were not seen in the new films.
 
-The job of every film also names the surfer's look. The address for all of them is the page's whole list of switches (82 on 29 December, with `glintEdge=soft` and `foamWake=lies`).
+The job of every film also names the surfer's look. The address for all of them is the page's whole list of switches (109 on 31 December).
 
 ## The six wave films of 28 December
 
