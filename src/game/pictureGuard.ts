@@ -94,10 +94,10 @@ export const PICTURE_GUARD = {
   /** The screen's own time is the shortest read in this span and in the one before it, ms: another screen, or a browser that begins to save power, is known after that. */
   screenMs: 30000,
   /**
-   * It stands aside only where the interval is over this, ms (one and a half steps of the sea), and after so long at a place, s of play. There a gap of more than so
-   * many intervals between two pictures is time lost (`late`), but for what the gaps under so many (`short`) before it have saved, so many intervals at most (`spare`).
+   * It stands aside only where the interval is over this, ms (one and a half steps of the sea), and after so long at a place, s of play. What a gap between two
+   * pictures has too much there is time lost, but for what the gaps before it had too little, so many intervals at most (`spare`).
    */
-  aside: { over: 1500 / 60, after: 10, late: 1.1, short: 0.95, spare: 0.5 },
+  aside: { over: 1500 / 60, after: 10, spare: 0.5 },
 } as const;
 
 /** `?pictureGuard=on`; anything else: off. */
@@ -349,18 +349,23 @@ export class PictureGuard {
     return given;
   }
 
-  /** Goes on with the row, or begins a new one: the time lost before the picture of the callback before this one, if that was drawn and there is one before it. */
-  private count({ wallMs, leftOut, interval, sea, work = 0 }: PictureGuardSample, row: PictureGuard['row']): PictureGuard['row'] {
-    const { late, short, spare: most } = PICTURE_GUARD.aside, last = { asked: wallMs, leftOut, sea };
+  /**
+   * Goes on with the row, or begins a new one. What counts is the gap before the picture of the callback before this one, if that was drawn and there is one before
+   * it: every gap, by its sign.
+   */
+  private count({ wallMs, leftOut, interval, sea, work = 0, screen = 0 }: PictureGuardSample, row: PictureGuard['row']): PictureGuard['row'] {
+    const last = { asked: wallMs, leftOut, sea };
     if (!row || sea !== row.sea || !(wallMs > row.asked) || wallMs - row.asked > PICTURE_GUARD.gapMs) return { ...last, work: 0, spare: 0 };
     if (leftOut > row.leftOut) return { ...row, ...last };
-    const gap = row.drawn === undefined ? interval : row.asked - row.drawn, over = gap - interval;
+    // The pace that the screen keeps: the whole number of its pictures may be a little longer than the interval. (On one of 58 every gap is 34.5 ms, and none is late.)
+    // By its time as it reads now, for the shortest reading is a little too short; but not where that is the time of calls that are late.
+    const whole = Math.round(interval / this.shortest), pace = Math.max(interval, whole * (Math.abs(interval / screen - whole) <= WHOLE ? screen : this.shortest));
+    const over = row.drawn === undefined ? 0 : row.asked - row.drawn - pace;
     let { spare } = row;
-    if (gap < short * interval) spare = Math.min(most * interval, spare - over);
     // Where the page itself took all of the time for the one before, no size helps.
-    else if (gap > late * interval && row.work < PICTURE_GUARD.idle * interval) {
+    if (over <= 0 || row.work < PICTURE_GUARD.idle * interval) {
       this.lost += Math.max(0, over - spare) / 1000;
-      spare = Math.max(0, spare - over);
+      spare = Math.min(PICTURE_GUARD.aside.spare * interval, Math.max(0, spare - over));
     }
     return { ...last, drawn: row.asked, work, spare };
   }

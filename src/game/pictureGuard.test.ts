@@ -444,27 +444,67 @@ describe('the player\'s 30, where pictures may be left out: it stands aside', ()
     const call = (gap: number, out = false) => { if (out) told.out(gap); else told.call(gap); at.push(told.wall); };
     const lost = (...gaps: number[]) => gaps.reduce((sum, gap) => sum + (gap - THIRTY) / 1000, 0);
     call(0);
-    call(33.3);
-    call(33.4);
-    expect(guard.lost).toBe(0);
+    call(THIRTY);
+    call(THIRTY);
+    expect(guard.lost).toBeCloseTo(0, 9);
     call(50); // itself late: known only when its picture is known to have been drawn
-    expect(guard.lost).toBe(0);
-    call(33.3);
-    expect(guard.lost).toBe(lost(at[3] - at[2]));
-    call(16.7, true); // the one before this was left out: the next after the late one is this one
-    expect(guard.lost).toBe(lost(at[3] - at[2]));
-    call(33.3);
-    expect(guard.lost).toBe(lost(at[3] - at[2], at[5] - at[3]));
+    expect(guard.lost).toBeCloseTo(0, 9);
+    call(THIRTY);
+    expect(guard.lost).toBeCloseTo(lost(at[3] - at[2]), 9);
+    call(SIXTY, true); // the one before this was left out: the next after the late one is this one
+    expect(guard.lost).toBeCloseTo(lost(at[3] - at[2]), 9);
+    call(THIRTY);
+    expect(guard.lost).toBeCloseTo(lost(at[3] - at[2], at[5] - at[3]), 9);
     // Two in the time of three, and one in the time of four, whether left out or called late.
     expect(told.gaps(66.7, 133.3)).toBeCloseTo(1000 * lost(66.7, 133.3), 9);
   });
 
-  it('a gap counts from a tenth more than the interval on', () => {
-    for (const [gap, counts] of [[THIRTY, false], [36.6, false], [36.8, true], [37.5, true]] as const) {
+  it('every gap counts for what it has over the pace, however little: 35 ms on a screen of 60 1.67 each time', () => {
+    for (const gap of [THIRTY, 33.4, 35, 36.6, 36.8, 50]) {
       const told = new Told().ready();
       told.call(0);
-      expect(told.gaps(gap), `${gap}`).toBeCloseTo(counts ? gap - THIRTY : 0, 9);
+      expect(told.gaps(gap), `${gap}`).toBeCloseTo(gap - THIRTY, 9);
     }
+    const told = new Told().ready();
+    told.call(0);
+    for (let i = 1; i <= 100; i += 1) { told.call(35); if (i > 1) expect(1000 * told.guard.lost).toBeCloseTo((i - 1) * 5 / 3, 6); }
+  });
+
+  it('the pace is the one the screen keeps, where its own pictures make the interval a little longer, and never a shorter one', () => {
+    for (const [hz, pictures] of [[29, 1], [58, 2], [59, 2], [59.94, 2], [118, 4]]) {
+      const pace = 1000 * pictures / hz, screen = () => { const told = new Told(undefined, { screen: 1000 / hz }).ready(); told.call(0); return told; };
+      expect(screen().aside, `${hz}`).toBe(true);
+      expect(screen().gaps(...Array.from({ length: 1000 }, () => pace)), `${hz}`).toBeCloseTo(0, 6);
+      expect(screen().gaps(50), `${hz}`).toBeCloseTo(50 - pace, 9);
+    }
+    // Two of a screen of 61 are 32.8 ms: a page that is called every 33.3 is not late.
+    const told = new Told(undefined, { screen: 1000 / 61 }).ready();
+    told.call(0);
+    expect(told.aside).toBe(true);
+    expect(told.gaps(...Array.from({ length: 1000 }, () => THIRTY))).toBeCloseTo(0, 6);
+  });
+
+  it('by the screen\'s time as it reads now, where that gives the same whole number; else by the shortest, which says what screen it is', () => {
+    /** What a gap of 50 ms costs on a screen that read `before` once and reads `now`, ms. */
+    const costs = (before: number, now: number | undefined) => {
+      const told = new Told(undefined, { screen: before }).ready();
+      told.often = { screen: now };
+      told.call(0);
+      expect(told.aside).toBe(true);
+      return told.gaps(50);
+    };
+    const own = 1000 / 59;
+    // Readings scatter: one that was a little too short once is not the pace for good.
+    expect(costs(0.99 * own, own)).toBeCloseTo(50 - 2 * own, 9);
+    expect(costs(0.99 * own, 1.01 * own)).toBeCloseTo(50 - 2 * 1.01 * own, 9);
+    // No reading now.
+    for (const none of [0, undefined]) expect(costs(0.99 * own, none), `${none}`).toBeCloseTo(50 - 2 * 0.99 * own, 9);
+    // 1.93 and 1.91 of its pictures in the interval: to 0.08 from a whole number it is the same one.
+    expect(costs(SIXTY, THIRTY / 1.93)).toBeCloseTo(50 - 2 * THIRTY / 1.93, 9);
+    expect(costs(SIXTY, THIRTY / 1.91)).toBeCloseTo(50 - THIRTY, 9);
+    // Calls 45 times a second, by a card that is behind, are no slower screen; nor is another whole number.
+    expect(costs(SIXTY, 1000 / 45)).toBeCloseTo(50 - THIRTY, 9);
+    expect(costs(SIXTY / 2, 1000 / 29)).toBeCloseTo(50 - THIRTY, 9);
   });
 
   it('nothing is lost where the page\'s own work for the earlier of the two took the interval: no size helps that', () => {
@@ -472,14 +512,14 @@ describe('the player\'s 30, where pictures may be left out: it stands aside', ()
     for (const [share, counts] of [[0.94, true], [0.95, false], [1.4, false]] as const) {
       const told = new Told().ready();
       told.call(0); told.call(50, { work: share * THIRTY }); told.call(THIRTY, { work: 5 });
-      expect(told.guard.lost > 0, `${share} of the interval for the earlier`).toBe(counts);
+      expect(told.guard.lost, `${share} of the interval for the earlier`).toBeCloseTo(counts ? (50 - THIRTY) / 1000 : 0, 12);
       const later = new Told().ready();
       later.call(0); later.call(50, { work: 5 }); later.call(THIRTY, { work: share * THIRTY });
       expect(later.guard.lost, `${share} for the later`).toBeCloseTo((50 - THIRTY) / 1000, 12);
       // One left out between the two: still the work for the picture before it.
       const between = new Told().ready();
       between.call(0); between.call(THIRTY, { work: share * THIRTY }); between.out(SIXTY, { work: 5 }); between.call(THIRTY, { work: 5 });
-      expect(between.guard.lost > 0, `${share}, one left out between`).toBe(counts);
+      expect(between.guard.lost, `${share}, one left out between`).toBeCloseTo(counts ? SIXTY / 1000 : 0, 12);
     }
   });
 
@@ -508,7 +548,7 @@ describe('the player\'s 30, where pictures may be left out: it stands aside', ()
       'the same time again': (told) => { told.call(0); told.out(50); },
       'a time before': (told) => { told.call(-20); told.out(70); },
       'a callback at which it does not stand aside': (told) => { told.call(20, { held: false }); told.call(30); },
-    })) expect(over(cut), what).toBe(0);
+    })) expect(over(cut), what).toBeCloseTo(0, 9);
   });
 
   it('a hold that begins anew at nought has left out nothing', () => {
@@ -581,17 +621,18 @@ describe('the player\'s 30, where pictures may be left out: it stands aside', ()
     told.calls(1, SIXTY, { held: false, interval: SIXTY, screen: 1000 / 144 });
     told.call(50); told.call(50); told.call(50);
     expect(told.aside).toBe(false);
-    expect(told.guard.lost).toBe(0);
+    expect(told.guard.lost).toBeCloseTo(0, 9);
   });
 });
 
 describe('short gaps pay for the long ones beside them', () => {
-  /** What is lost over many such gaps, ms. */
-  const over = (...some: number[]) => {
-    const told = new Told().ready();
+  /** What is lost over a minute of such gaps, ms, and how often they came. */
+  const minute = (...some: number[]) => {
+    const told = new Told().ready(), rounds = Math.round(60000 / some.reduce((sum, gap) => sum + gap, 0));
     told.call(0);
-    return told.gaps(...Array.from({ length: 300 }, (_, i) => some[i % some.length]));
+    return { rounds, lost: told.gaps(...Array.from({ length: rounds }, () => some).flat()) };
   };
+  const over = (...some: number[]) => minute(...some).lost;
 
   it('a screen of 75, 100 or 50 that is taken for one of 60 or 120 loses nothing by its uneven gaps, but for a first long one', () => {
     const late = 40 - THIRTY;
@@ -608,12 +649,23 @@ describe('short gaps pay for the long ones beside them', () => {
     expect(over(THIRTY - 4, THIRTY + 4)).toBeCloseTo(0, 6);
   });
 
+  it('gaps a little too short pay for one a little too long: thirty pictures a second are thirty, however they fall', () => {
+    // 0.95 and 1.1 of the interval are 31.7 and 36.7 ms.
+    expect(over(31.8, 31.8, 31.8, 37.9)).toBeCloseTo(0, 6);
+    expect(over(37.9, 31.8, 31.8, 31.8), 'the long one first').toBeCloseTo(37.9 - THIRTY, 6);
+  });
+
+  it('and where they don\'t pay for all of it, what is missing is what counts: 8.7 ms in every 142', () => {
+    const { lost, rounds } = minute(30, 36, 36, 40);
+    expect(lost / (rounds * (142 - 4 * THIRTY))).toBeCloseTo(1, 2);
+  });
+
   it('what is really late counts as before: one picture left out among even ones, and 41.7 ms all the time', () => {
     const told = new Told().ready();
     for (let i = 0; i < 300; i += 1) { told.call(THIRTY); if (i % 30 === 29) told.out(SIXTY); }
     told.call(THIRTY);
     expect(1000 * told.guard.lost).toBeCloseTo(10 * (50 - THIRTY), 6);
-    expect(over(125 / 3)).toBeCloseTo(300 * (125 / 3 - THIRTY), 6);
+    expect(over(125 / 3)).toBeCloseTo(1440 * (125 / 3 - THIRTY), 6);
   });
 
   it('they pay for half an interval at most, and only once', () => {
@@ -623,19 +675,16 @@ describe('short gaps pay for the long ones beside them', () => {
     expect(told.gaps(20, 20, 20, 20, 2 * THIRTY)).toBeCloseTo(THIRTY / 2, 9);
     expect(told.gaps(50)).toBeCloseTo(50 - THIRTY, 9);
     // And what one leaves, the next takes: 16.7 less 10 for the first, and 6.7 of the 16.7 of the second.
-    expect(told.gaps(20, 20, THIRTY + 10)).toBe(0);
+    expect(told.gaps(20, 20, THIRTY + 10)).toBeCloseTo(0, 9);
     expect(told.gaps(50)).toBeCloseTo(10, 9);
   });
 
-  it('a gap is short under 0.95 of the interval, and from there to 1.1 it neither pays nor costs', () => {
-    for (const [gap, pays] of [[31.6, THIRTY - 31.6], [31.7, 0], [36.6, 0]]) {
+  it('a gap pays for what it has too little, however little', () => {
+    for (const gap of [30, 31.6, 31.7, 33]) {
       const told = new Told().ready();
       told.call(0);
-      expect(told.gaps(gap, 50), `${gap}`).toBeCloseTo(50 - THIRTY - pays, 9);
+      expect(told.gaps(gap, 50), `${gap}`).toBeCloseTo(50 - THIRTY - (THIRTY - gap), 9);
     }
-    const told = new Told().ready();
-    told.call(0);
-    expect(told.gaps(30, 36.6, 50)).toBeCloseTo(50 - THIRTY - (THIRTY - 30), 9);
   });
 
   it('they pay for nothing after a row that broke', () => {
@@ -647,10 +696,16 @@ describe('short gaps pay for the long ones beside them', () => {
     expect(told.gaps(50)).toBeCloseTo(50 - THIRTY, 9);
   });
 
+  it('they pay also where the page itself took its time: only a long gap is its own doing', () => {
+    const told = new Told().ready();
+    told.call(0); told.call(20, { work: THIRTY }); told.call(50, { work: 5 }); told.call(THIRTY, { work: 5 });
+    expect(1000 * told.guard.lost).toBeCloseTo(50 - THIRTY - (THIRTY - 20), 9);
+  });
+
   it('nor for a long gap that is the page\'s own doing, which costs nothing: what they have stays for the next', () => {
     const told = new Told().ready();
     told.call(0); told.call(20); told.call(50, { work: THIRTY }); told.call(50, { work: 5 });
-    expect(told.guard.lost).toBe(0);
+    expect(told.guard.lost).toBeCloseTo(0, 9);
     told.call(THIRTY, { work: 5 });
     expect(1000 * told.guard.lost).toBeCloseTo(50 - THIRTY - (THIRTY - 20), 9);
   });

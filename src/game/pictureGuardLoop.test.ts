@@ -107,12 +107,12 @@ class Page {
     return this;
   }
 
-  /** `seconds` on a screen of `hz`; the page is called again on the first refresh by which the card is nearly done with the picture before. */
-  play(hz: number, seconds: number, full: (t: number) => number, look?: (t: number) => void): { pictures: number; sea: number; slow: number } {
+  /** `seconds` on a screen of `hz`, whose nth call is so much `off` its time, ms; the page is called again on the first refresh by which the card is nearly done with the picture before. */
+  play(hz: number, seconds: number, full: (t: number) => number, look?: (t: number) => void, off = (_n: number) => 0): { pictures: number; sea: number; slow: number } {
     const refresh = 1000 / hz, from = this.now || 1000, took = this.taken, each = Array.from({ length: Math.ceil(seconds) }, () => 0);
     let pictures = 0;
     for (let n = 1; n * refresh <= seconds * 1000; n += 1) {
-      const at = from + n * refresh, t = (at - from) / 1000;
+      const at = from + n * refresh + off(n), t = n * refresh / 1000;
       look?.(t);
       if (this.cardFree > at + 0.5 * refresh) continue;
       if (!this.call(Math.round(at * 10) / 10, full(t))) continue;
@@ -221,6 +221,50 @@ describe('the player\'s 30 where pictures may be left out: the sea\'s guard alon
       expect(page.width, `${to} Hz`).toBe(1);
       expect(pictures, `${to} Hz`).toBeGreaterThan(29.8);
     }
+  });
+
+  it('thirty pictures a second are thirty, however they fall: one a little late and three a little early leave the picture whole', () => {
+    for (const holds of [true, false]) {
+      const page = new Page(30, true, holds, true);
+      // Two callbacks for each picture, which are 37.9, 31.8, 31.8 and 31.8 ms apart.
+      const off = [0, -0.8, 1.5, 3.8, 3, 2.3, 1.5, 0.7], { pictures } = page.play(60, 120, () => 10, undefined, (n) => off[n % 8]);
+      expect(page.guard.describe()).toBe('stands aside: the sea guard decides');
+      expect(page.width).toBe(1);
+      expect(pictures).toBeGreaterThan(29.9);
+      expect(page.guard.lost).toBeLessThan(0.01);
+    }
+  });
+
+  it('a screen of 58, 59, 59.94 or 118 has a pace of its own just under 30 a second: nothing is late there', () => {
+    for (const hz of [58, 59, 59.94, 118]) for (const holds of [true, false]) {
+      const page = new Page(30, true, holds, true);
+      page.play(hz, 120, () => 10);
+      expect(page.guard.describe()).toBe('stands aside: the sea guard decides');
+      expect(page.width, `${hz} Hz`).toBe(1);
+      expect(page.guard.lost, `${hz} Hz`).toBeLessThan(0.2);
+    }
+  });
+
+  it('and where its calls come unevenly, off by up to 2 ms, the picture is whole again after a heavy spell there too', () => {
+    for (const [hz, most] of [[59, 2], [118, 1]]) for (const holds of [true, false]) for (const seed of [1, 2, 3, 4, 5]) {
+      let draw = seed * 7919;
+      const off = () => most * (2 * ((draw = (draw * 48271) % 2147483647) / 2147483647) - 1), page = new Page(30, true, holds, true);
+      page.play(hz, 15, () => 10, undefined, off);
+      page.play(hz, 20, () => 55, undefined, off);
+      expect(page.width).toBeLessThan(0.8);
+      page.play(hz, 120, () => 10, undefined, off);
+      expect(page.width, `${hz} Hz, ${seed}`).toBe(1);
+    }
+  });
+
+  it('pictures that are all a little late are seen: a page moved from a screen of 240 to one of 165 with a card of 45 ms does not stay at 27 a second', () => {
+    const page = new Page(30, true, true, true);
+    page.play(240, 20, () => 10);
+    page.play(165, 60, () => 45);
+    const { pictures } = page.play(165, 60, () => 45);
+    expect(page.guard.describe()).toBe('stands aside: the sea guard decides');
+    expect(pictures).toBeGreaterThan(29);
+    expect(page.width).toBeGreaterThan(0.5);
   });
 
   it('a card too slow for the smallest picture has the sea at its pace all the same', () => {
