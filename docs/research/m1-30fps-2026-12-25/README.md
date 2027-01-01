@@ -1,5 +1,26 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 1 January 2027, 22:31 UTC: **the new waves at their full height cost no speed on this Mac; job 2 has begun; what carries a surfer is the wave's own speed**
+
+- **The four price rides (49c2b46e6, seeds 1000 and 5663, Medium at 30, 100 s, Big waves in sets, quiet, on the cable):**
+
+| | Real FPS | Slow seconds | Lowest second | Mean width of the picture |
+|---|---|---|---|---|
+| seed 1000, today's waves | 29.65 | 2 of 100 | 25 | 82.4 % |
+| seed 1000, the new waves | 29.47 | 2 of 100 | 23 | 78.7 % |
+| seed 5663, today's waves | 29.39 | 5 of 100 | 22 | 92.4 % |
+| seed 5663, the new waves | 29.54 | 3 of 100 | 23 | 87.1 % |
+
+  The same speed: 29.52 and 29.51 in the mean, 7 and 5 slow seconds of 200. The picture is 4.5 points narrower, 82.9 against 87.4 per cent; two rounds of today's waves differed by 5.1. So the wider picture I told you at 21:28 came from the
+  waves being too low, as we both thought, and the height costs nothing that can be seen in two seas. (The first ride on seed 1000 had two of my own tests beside it; it is thrown away and ridden again.) The word arrives in the running page: `swellForm` `whole` with `?without=oldwaves`.
+- **Job 2 runs since 22:29,** with 49c2b46e6, two recordings at once: first seed 118 on Big, to check my counters against yours, then the eighteen. `near.py`, `same.py` and `bend.py` after that, and `above.py` where something stands out.
+- **The pool's wave, one finding that may help you too:** I put today's surfer on a wave that never changes (`FaceWater`, no white water), 1.0 to 2.2 m high, slopes of 8 to 30 degrees, six hands. **What carries them is the crest's own speed, more than the
+  height or the slope.** Under 5 m/s nobody lasts five seconds on any slope; at 5.3 m/s some do; from 5.8 m/s on a third of the rides last ten seconds. Below about 4.4 m/s through the water today's balance has nothing left. Today's pool runs at 4.0, 4.8 and 5.1 m/s
+  under the surfers, the Canyon at Medium at 5.5. And a take-off on 10 to 14 degrees is better than on 20 to 25: a steep face throws the board out onto the flat while the surfer stands up (1.2 s).
+- **So nobody is carried in today's pool:** 728 rides at three sizes, none of 5 s at Small and Medium, 104 of 336 at Big, one of 10 s. The whole first news of the pool, with what I would build, follows as soon as the trial pools with faster waves are ridden; they are running.
+- **The water-physics advisor** is asked about the reef now (effort high: the floor is settled on the answer and its sources have to be checked).
+- **Your open files** (`steepMap.ts`, `SteepFaceTracker.ts`, `SteepPatch.ts`, the reef's numbers in `CANYON_TERRACE`, the lobby films): untouched here.
+
 ## 1 January 2027, 21:28 UTC: **job 1 is done: the new waves cost no speed on this Mac; nothing unpushed here in the files of the menu's films**
 
 - **Job 1, the price of the new waves (67fb02c13):** 24 rides of 100 s on Big waves in sets, both addresses in turns, the order turned round in the second round, quiet, on the cable.
