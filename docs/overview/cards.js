@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-01T23:27:15+00:00',
+  updated: '2027-01-01T23:47:11+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -82,19 +82,27 @@ window.LINEUP = {
       what: 'You asked on 30 December about the bottom turn that loses its speed, so that the surfer falls into the wave instead of gliding to its top.',
       now: 'Answered on 30 December. On a Big wave your surfer stands up straight toward the beach and gets fast. At that speed the low turn pulls with only half their weight, because the feet run out of board to press on. So they run 13 to 15 metres out onto flat water and lose 17 to 24 kilometres an hour there. Then the wave comes at them by itself. The new board helps where they meet: it is no longer sucked in, and 32 of 91 are down after five seconds instead of 51.',
       next: 'Two things would leave more speed for the climb. Both are for you to decide after the test, with pictures: feet that may stand nearer the rail, or a wave that stands steeper where you turn.' },
+    { id: 'pressure-map', area: 'Riding', state: 'now', agents: 1,
+      title: 'The pressure map: where the body presses, your clips beside our game',
+      what: 'You asked on 1 January for a pressure heat map on the body, for the videos and for the game, to understand the steps of a move and to improve what the balance has to do.',
+      now: 'Being built since 23:45 UTC on 1 January. It shows two things: how much weight stands on each foot and where on the sole, and how hard ankles, knees, hips, back and shoulders work. In the game these numbers are exact. In a video they are worked out from the position of the body, so they carry an error, which is measured on our own surfer first. A first count already says something: in the long turn back our surfer stands almost evenly on both feet all the time (46 to 62 percent on the front foot) and presses with only 1.1 to 1.2 times the body weight; sensors on real boards point to about 1.6 in hard turns.',
+      next: 'First a sheet of the long turn back: the real surfer above, ours below, at the same moments, with the heat on both. Then a view you can switch on in the game while you ride. Then the low turn, the Snap and the pump, and a short list of what the balance would have to allow. The balance itself does not change without your word.',
+      crew: [
+        { does: 'Builds the pressure map for clips and game', model: 'Opus 5.6', effort: 'high' },
+      ] },
     { id: 'roundhouse', area: 'Riding', state: 'now', agents: 2,
       title: 'The roundhouse: a long, smooth turn back to the white',
       what: 'You asked on 1 January whether a roundhouse cutback is possible in the game, with the legs fully extended, and sent three clips. You also wrote that the film of 23 December is from before the new balance, and that it should be tried again with it, at high speed.',
       now: 'Two pieces are being built since your yes of 22:30 UTC on 1 January. The turn itself: round in about 1.3 seconds (today 2 to 2.5, your clips 0.65 to 1.15), 50 to 60 degrees of lean on long legs. And the body, after your note of 23:17 UTC (arms long with the motion, our surfer does not stretch and looks scared): with no button held the surfer was drawn with only 45 percent of the turn, and the arms went home as soon as the stick was let go. The real arms, legs and the line of the body are traced from your three clips, 66 pictures, and go onto our surfer now.',
-      next: 'First a strip of pictures with the stretched body, then a film of the new turn beside the one of today, then one link for you to try. It is off in your game until you have tried it and said yes. Turning round off the foam comes after it.',
+      next: 'You have the first pictures of the stretched body (the turn with the back to the wave is close to your clip, the first half of the other one is not yet). Next a film of the new turn beside the one of today, then one link for you to try. It is off in your game until you have tried it and said yes. Turning round off the foam comes after it.',
       crew: [
         { does: 'Builds the tighter, deeper turn back on long legs', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws the stretched body: long arms, one line', model: 'Opus 5.6', effort: 'high' },
       ] },
     { id: 'canyon-bend', area: 'Waves', state: 'now', agents: 1, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
-      now: 'You played the new waves on 1 January and wrote that they feel better, but the bend is still there. The cure is in the chat, now also from your own camera (22:36 UTC): today the top of the wave sinks in a bow before the white water, in the new form it runs straight to it. The steep part is as high and as steep as today. It is not in your game.',
-      next: 'The falls at the reef are being counted, today beside the straight form, because with a straight top the middle of the wave draws back about 3 metres near the white water. Then a film of a ride beside it. It goes into your game only after that film and your yes.',
+      now: 'You played the new waves on 1 January and wrote that they feel better, but the bend is still there. The cure is in the chat as a film of 15 seconds (23:46 UTC), today above and straight below: today the top of the wave sinks in a bow before the white water, in the new form it runs straight to it. The steep part is as high, as steep and as long as today. It is not in your game and not ready: of 72 test surfers who stand up right at the reef, 33 are down after two seconds, today 21; after five seconds it is the same, 60 and 59.',
+      next: 'What decides is the count from the place where the game puts you, which runs now: how many are still up at the steep wall and how long they ride beside it. Then a film of a ride beside it. It goes into your game only after that film and your yes.',
       crew: [
         { does: 'Builds the straight line at the reef', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
