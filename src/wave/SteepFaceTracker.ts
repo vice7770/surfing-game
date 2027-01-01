@@ -272,9 +272,11 @@ interface Lane extends SteepLane {
   given: number;
   /** How far its highest water lies ahead of `zc`, the half-way place less the half-way distance, m, smoothed: on a long low face up to a metre behind it. */
   tip: number;
-  /** How far its top stood ahead of the wave's line as it was last sent, m, and in which step. */
-  drawn: number;
-  drawnAt: number;
+  /** How far its top stood ahead of the wave's line, m, how much of it the line would take back, how much it did, and in which step. */
+  ahead: number;
+  whole: number;
+  back: number;
+  heldAt: number;
 }
 
 /** A wave's lanes by their number (x in lane spacings): a plain row, for they are asked for a thousand times a step. */
@@ -710,7 +712,7 @@ export class SteepFaceTracker {
     const { way } = wave;
     const x = index * STEEP_LANE_SPACING;
     let lane = wave.lanes.get(index);
-    if (!lane) wave.lanes.set(index, lane = { x, live: false, zc: guess, L: 9, m: 4, top: 0, low: 0, d: 0, g: 0, c: 5.5, half: 0, miss: 0, length: 9, middle: 4, sink: 0, stretch: 0, rise: 0, stand: 0, high: 0, climb: 0, rested: 0, most: 0, sent: 0, sentAt: -1, behind: 0, terrace: 0, given: 0, tip: 0, drawn: 0, drawnAt: -1 });
+    if (!lane) wave.lanes.set(index, lane = { x, live: false, zc: guess, L: 9, m: 4, top: 0, low: 0, d: 0, g: 0, c: 5.5, half: 0, miss: 0, length: 9, middle: 4, sink: 0, stretch: 0, rise: 0, stand: 0, high: 0, climb: 0, rested: 0, most: 0, sent: 0, sentAt: -1, behind: 0, terrace: 0, given: 0, tip: 0, ahead: 0, whole: 0, back: 0, heldAt: -1 });
     let fresh = !lane.live;
     const before = (at: number): boolean => (this.run.reef - at) * way > RESTS.before;
     const rests = before(wave.front) || (before(x) && index !== wave.nearest && index !== wave.middle);
@@ -998,10 +1000,16 @@ export class SteepFaceTracker {
         sent.c += this.line * held[k] * (wave.linePace - sent.c);
         const ahead = off + sent.d, { d } = sent;
         putOnLine(sent, off, this.line * held[k]);
-        late[k] = limit((lane.drawnAt === this.steps - 1 ? lane.drawn : ahead) - LINE.slower * this.since - (off + sent.d), 0, Math.max(0, d - sent.d));
+        // No more of it than the top has run on since the last step, and the little by which it may be slower than the line; nothing yet where none was taken back.
+        // Where the line lets go again, what is taken back falls in the same measure.
+        const whole = Math.max(0, d - sent.d), seen = lane.heldAt === this.steps - 1, more = (seen ? Math.max(0, ahead - lane.ahead) : 0) + LINE.slower * this.since;
+        const back = Math.min(whole, (seen ? (whole < lane.whole ? (lane.back * whole) / lane.whole : lane.back) : 0) + more);
+        late[k] = whole - back;
         sent.d += late[k];
-        lane.drawn = off + sent.d;
-        lane.drawnAt = this.steps;
+        lane.ahead = ahead;
+        lane.whole = whole;
+        lane.back = back;
+        lane.heldAt = this.steps;
       }
       writeLane(lanes, head + STEEP_HEAD + n * STEEP_LANE_STRIDE, sent);
       if (sent.g > 0) {
