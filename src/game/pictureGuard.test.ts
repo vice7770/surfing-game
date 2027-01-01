@@ -567,10 +567,13 @@ describe('standing aside from a size of its own', () => {
     expect(guard.drawScale).toBe(own);
     expect(told.call(THIRTY)).toBe(true);
     expect([guard.scale, guard.drawScale]).toEqual([own, 1]);
+    // The telemetry names no size that doesn't count.
+    expect(guard.describe()).toBe('stands aside: the sea guard decides');
     for (let i = 0; i < 100; i += 1) expect(told.call(i % 3 ? THIRTY : 50)).toBe(false);
     expect([guard.scale, guard.drawScale]).toEqual([own, 1]);
     expect(told.call(THIRTY, { held: false })).toBe(true);
     expect([guard.scale, guard.drawScale]).toEqual([own, own]);
+    expect(guard.describe()).toContain(`scale ${own.toFixed(2)}`);
     expect(told.call(THIRTY, { held: false })).toBe(false);
     // From its full size there is nothing to say.
     const whole = new Told();

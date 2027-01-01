@@ -559,6 +559,7 @@ export class PictureGuard {
 
   /** The telemetry's line. */
   describe(): string {
+    if (this.aside) return 'stands aside: the sea guard decides';
     const { calm, waits } = this;
     return `scale ${this.scale.toFixed(2)}${calm === undefined ? '' : ` · steps wait ${waits.at(-1)!.toFixed(1)} ms (calm ${calm.toFixed(1)})`}${this.breath ? ' · breath' : ''}`;
   }
