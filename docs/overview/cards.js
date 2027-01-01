@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-01T19:56:34+00:00',
+  updated: '2027-01-01T20:13:17+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -115,10 +115,11 @@ window.LINEUP = {
       what: 'From your notes of 31 December: 15 good waves in a row and then none makes no sense.',
       now: 'In your game and in main since 15:03 UTC on 31 December, at your yes. The same waves come in another order: 4 to 7 good ones, then a rest. On Big, where the surfer waits, the longest row of good waves is 7 instead of 14. The first set comes about 15 seconds after the start. To compare: ?without=sets at the end of the address.',
       next: 'You play it. The wait between two sets is about a minute. If that feels too long or too short, say so: how many waves a set has and how long the rest lasts are numbers in one place. On Low and Medium graphics the same order begins again after 6 to 10 minutes.' },
-    { id: 'weak-computers', area: 'Waves', state: 'now', agents: 0, title: 'The game on weaker computers: a steady 30 pictures a second',
+    { id: 'weak-computers', area: 'Waves', state: 'you', agents: 0, title: 'The game on weaker computers: a steady 30 pictures a second',
       what: 'Your order of 25 December on your other computer: the game should run at 30 pictures a second on Medium and Low, all the time, so that everybody can play.',
-      now: 'In your game and in main since 11:50 UTC on 31 December. The game asked the steep wave the same thing up to four times, now it asks once, and the water stays the same to the last digit. Measured on your M1 with the form before this one (Medium with a limit of 30, Big waves, 40 rides): 29.4 real pictures a second instead of 28.7, the seconds that are too slow go from 10 in 100 to 3 in 100, and the longest slow stretch from 11 seconds to 4.',
-      next: 'Your older Mac played 25 minutes in one go in Big waves without a stop: Low 59.9 real pictures a second, Medium at a limit of 30 29.7. The waves in sets cost no speed there. One fault came out: on Medium the picture shrinks to about half its width from the fifth minute on and never grows again, so it looks blurry. The other computer tried two cures in nine long rides: the better one keeps about 73 per cent of the width instead of 62, at the same speed. It is being built there, and goes into main from there when its checks pass. On this Mac 12 minutes on High stayed at 60.0; the picture settles at about three quarters of its width there.' },
+      now: 'A sharper picture on Medium for weaker Macs is finished and tested on your M1 (1 January, 17:06 UTC). In long rides at a limit of 30 the picture keeps 73 per cent of its width instead of 63, at the same speed: 29.6 real pictures a second both ways. At its blurriest, under 55 per cent, it is 11 per cent of the time instead of 40.',
+      next: 'It waits for your yes, because one of its eight checks missed its limit by a single second: 50 seconds that were too slow in 32 minutes, and 49 were allowed. In all long rides together such seconds are as rare as today, 2 in 100. Without a limit of 30 nothing changes, so you will not see it on this Mac at 60. In your game since 11:50 UTC on 31 December: the steep wave costs less, 29.4 real pictures a second on the M1 instead of 28.7.',
+      need: 'Shall the sharper picture on Medium for your M1 go into your game? Answer “yes” or “not yet”. I recommend yes. The picture with both is in the chat of 1 January, 20:15 UTC.' },
     { id: 'rider-light', area: 'Surfer', state: 'done', agents: 0, title: 'The light and the wet shine on the surfer',
       what: 'You wrote at about 18:24 UTC on 30 December that the surfer looks less reflective than what is around them, and asked what the snowboarding game and WebGPU offer for that.',
       now: 'In your game and in main since 11:50 UTC on 31 December, at your “Yes, put it in”. The surfer and the board take the light of the wave, the white water and the sand beside them, and suits and tops are rough and wet like real ones instead of smooth like rubber. On High a picture costs about 0.2 thousandths of a second more.',
