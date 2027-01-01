@@ -638,6 +638,26 @@ Nine movements on the 85 fast, well pointed arrivals of the search and look heap
 - Counted with the home low turns it is 33 whole, 18 real and 12 good of 85.
 - **The first act softer with the distance from the movement's own wall** saves surfers before the throw (lost 19, 13 and 25 of 85 with three movements; 12, 10 and 12 when it is all there at the nearest tenth and gone at twice the middle distance) and adds no real turn (4, 7, 5; then 0, 5, 4). Without a first act at all nearly as many fall (20, 17, 26) and none turns. It is not built in.
 
+### Written down before the rides of the faster arrivals (1 January, 05:12 UTC)
+
+- **Plain hands**, one push of the stick, 252 each from six places: the fastest well pointed one (20 to 42 degrees below the crest's line, upright) at 7.0 m/s in the middle of the six. **Any hand**: 0.5 m/s more at the most.
+- **The moment of standing up**, 0.3 and 0.15 s before the game's cue, at it, 0.15 and 0.3 s after: each 0.15 s later costs 0.1 s on the slope and 0.2 m/s; before the cue a third of the surfers do not get up or fall at once.
+- **Is a faster arrival turned?** Of those at 6.5 m/s and more 2 in 6 hold again (real in 12 of 16 with the hand's misses alone), no more: speed alone is not the door.
+
+### The moment of standing up (1 January, 05:30 UTC)
+
+180 rides: the six waves, three starts each, the stick at once after the stand and held 1.3 s, in Crouch and in Low (`top.ts`, `do: 'stand'`). The game takes the press before its cue as well, and nobody failed to get up. At the wall, where the crest is 4.5 m behind, the middle of those who are upright:
+
+| The press, against the cue | Seconds on the slope | Speed there | Board below the crest's line | Upright there | Fell within 1 s of the stand | 20 to 42 below, of these 5.3 m/s, 6.5 m/s |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0.30 s before | 0.95 | 6.45 m/s | 47 deg | 20 of 36 | 2 | 8, 7, 4 |
+| 0.15 s before | 0.85 | 6.25 | 43 | 23 | 3 | 9, 7, 4 |
+| at the cue | 0.69 | 5.64 | 39 | 26 | 2 | 12, 10, 4 |
+| 0.15 s after | 0.55 | 5.31 | 37 | 28 | 2 | 14, 9, 3 |
+| 0.30 s after | 0.43 | 5.37 | 32 | 31 | 0 | 18, 12, 2 |
+
+The same place and legs beside each other, both upright: 0.3 s before the cue gives 0.54 m/s and 0.28 s of slope more and points the board 8 degrees further down; 0.3 s after it takes 0.58 m/s and 0.25 s away and points it 6 degrees further up. So the moment of the stand is worth about half a metre a second either way, as much as expected after the cue, and the expectation before the cue was wrong: they all get up. But with the same hand the board of an early stand points too far down and fewer come upright; an early stand needs a longer push.
+
 ## What was not tried, and what was not checked
 
 **Not tried:**
