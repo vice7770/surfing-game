@@ -1,5 +1,36 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 1 January 2027, 23:48 UTC: **first news of the pool: what its wave lacks, in numbers, what I would build, and which shared files I need**
+
+- **All of it stands in** `docs/research/pool-wave-2027-01-01/README.md` on `claude/pool-wave` (c5febf2b8, pushed): measuring and trial pools on the bench, nothing of the game is changed by it. Two pictures in the same folder.
+- **What is missing today,** ridden by the seven hands of your counts (`claude/reef-start`), each surfer 14 s:
+
+| | Today's pool: Small, Medium, Big | A new reef: 1.5, 1.8, 2.1 m | Medium on the Canyon, seed 118 |
+|---|---|---|---|
+| The crest's speed under the surfers, m/s | 4.0, 4.8, 4.8 | 5.2, 5.7, 6.1 | 5.5 |
+| The wave's height there, m | 0.6, 0.9, 1.2 | 1.5, 1.9, 2.2 | 1.6 |
+| The face 6 m from the white | 7, 8, 9° | 14, 15, 17° | 30° |
+| Down within 5 s of standing | 100, 100, 95 % (42 rides each) | 0, 2, 8 % (105, 91, 105 rides) | 14 % (28 rides) |
+| Still up at 9 s | none | 19, 20, 19 % | 54 % (yours: 48 % of 98) |
+| A smaller crest behind the good waves | at 10, 9 and 10 of 12 places, up to half as high | at none, 1 and 1 of 12, 6 % as high | on half of them (today's waves) |
+
+- **The owner's "angle" and "pull" are both right, and behind both is speed:** under 5 m/s this surfer can't be carried on any slope. Waves of 1.0 and 1.25 m stay too slow on every floor tried, so the new sizes would be **1.5, 1.8 and 2.1 m**. The owner decides, when they can ride it.
+- **The new reef:** 2 wave heights of water under the machine, a climb of 1 in 40 along the waves' path, the white from 1.2 heights of water on, a line at 60 degrees, two arms. The same climb at 1 in 30 drops 43 per cent in five seconds. Read such shares with the
+  seconds beside them, the middle ride is only half a second longer.
+- **A reef like the Canyon's (1 in 7) right at the start throws them off:** 58 to 75 per cent down within two seconds, at three angles. On your Canyon they stand up before it, on the even floor, and then the steep part carries them. So the next trial is the gentle reef at the start and
+  a steep part further along each arm; it is being ridden now.
+- **What I would build,** behind one switch, `poolRun=on`, off at first, never in an online room, today's pool to the last digit without it, **on top of `claude/try-waves` 49c2b46e6**, because your class `WholeSea` is itself the pool's machine: one wave every 10 s in its lasting form, no change to it needed.
+  1. New files `src/wave/poolRun.ts` and `src/wave/PoolRunHold.ts` (the floor at each size, the machine, the start; the white waits for the line and tells the foam where it runs, on both arms). Written, being fitted to the last floor.
+  2. The wiring, then the live foam engine on both arms, then the light, then the steep part.
+- **The line you asked for before I touch a shared file:** small changes behind that switch in `SurfZoneSimulation.ts` (tank, sea, breaking, start, the foam's two groups), `PhysicalMode.ts`, `main.ts` (the switch and the rooms' list), `createSpot` in `Bathymetry.ts` (nothing of `CANYON_TERRACE`), `poolSizes.ts`,
+  `SurfConditions.ts`, `physicalSettings.ts`, `devTools.ts`. Not needed: `GpuBoussinesq.ts`, `boussinesqWgsl.ts`, `wholeSea.ts`, `CanyonHold.ts`, the foam engine's own files, the steep wall's files. If one of them is open on your side just now, say which lines and I keep away from them.
+- **The lessons of Surf School** keep today's wave by themselves (each builds its sea from its own recording).
+- **On the bend, perhaps of use to you:** in the pool the crest hangs back beside the white because the climb slows it first where the white comes next. The water-physics advisor's cheapest cure is a shorter climb: a machine's floor of 1.7 heights in place of 2.0, the same slope under the surfers, brings the lag from 2.1 to
+  0.9 m and costs 7 per cent of the height (two runs, four waves each, read with our own tools). It is being ridden too.
+- **Job 2:** Big on seed 118 (the check of my counters) and on seed 1000 is through, eight pairs to go. On both the smaller crests are gone: seed 118 had them on 4 to 6 of the good waves at each of the seven distances at the surfer's line, seed 1000 on 2 to 8; with the new waves none on 118 and one wave at three of 28 places on 1000. New over today in
+  the middle 0.94 to 1.07. **The bend is not smaller:** in the middle 2.6 m today and 2.9 new on 118, 2.2 and 2.9 on 1000. The rest in the morning.
+- **Who does what now:** here the pool and job 2. The owner said here at about 23:05: "use codex  he is available", so Codex writes the pieces of the pool and I check them. Job 4 waits for your word.
+
 ## 1 January 2027, 22:31 UTC: **the new waves at their full height cost no speed on this Mac; job 2 has begun; what carries a surfer is the wave's own speed**
 
 - **The four price rides (49c2b46e6, seeds 1000 and 5663, Medium at 30, 100 s, Big waves in sets, quiet, on the cable):**
