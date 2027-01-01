@@ -2905,9 +2905,10 @@ describe('PhysicalMode', () => {
     expect(canyonFaceSwitch('?canyonFace=steep&steepPace=crest')).toEqual({ canyonFace: 'steep' });
     expect(canyonFaceSwitch('?canyonFace=steep&steepPace=face')).toEqual({ canyonFace: 'steep', steepPace: 'face' });
     for (const pace of ['half', 'face']) expect(canyonFaceSwitch(`?steepPace=${pace}`)).toEqual({});
-    // Its line straight up to the white: with the steep face alone, and by the one word.
-    expect(canyonFaceSwitch('?canyonFace=steep&reefLine=straight')).toEqual({ canyonFace: 'steep', reefLine: 'straight' });
-    for (const search of ['?canyonFace=steep&reefLine=on', '?canyonFace=steep&reefLine']) expect(canyonFaceSwitch(search), search).toEqual({ canyonFace: 'steep' });
+    // Its line straight up to the white: with the steep face alone, by the one word or by the share of the lead that is taken back.
+    expect(canyonFaceSwitch('?canyonFace=steep&reefLine=straight')).toEqual({ canyonFace: 'steep', reefLine: 1 });
+    expect(canyonFaceSwitch('?canyonFace=steep&reefLine=0.5')).toEqual({ canyonFace: 'steep', reefLine: 0.5 });
+    for (const search of ['?canyonFace=steep&reefLine=on', '?canyonFace=steep&reefLine', '?canyonFace=steep&reefLine=0', '?canyonFace=steep&reefLine=1.5', '?canyonFace=steep&reefLine=-1']) expect(canyonFaceSwitch(search), search).toEqual({ canyonFace: 'steep' });
     expect(canyonFaceSwitch('?reefLine=straight')).toEqual({});
     for (const search of ['', '?canyonFace', '?canyonFace=on', '?canyonface=steep']) expect(canyonFaceSwitch(search), search).toEqual({});
     const canyon = physicalSettingsFor('canyon', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
@@ -2918,7 +2919,7 @@ describe('PhysicalMode', () => {
       expect('canyonFace' in surfZoneConfigFor(pool, 5, false)).toBe(false);
       expect(surfZoneConfigFor(canyon, 5, false, { canyonBed: 'reef', canyonLine: undefined, canyonFace: undefined }).canyonFace).toBeUndefined();
       vi.stubGlobal('location', { search: '?canyonLine=reef&canyonFace=steep&reefLine=straight' });
-      expect(surfZoneConfigFor(canyon, 5, false).reefLine).toBe('straight');
+      expect(surfZoneConfigFor(canyon, 5, false).reefLine).toBe(1);
       expect('reefLine' in surfZoneConfigFor(pool, 5, false)).toBe(false);
       expect(surfZoneConfigFor(canyon, 5, false, { canyonBed: 'reef', canyonLine: undefined, canyonFace: undefined, reefLine: undefined }).reefLine).toBeUndefined();
       vi.stubGlobal('location', { search: '?canyonFace=steep&reefLine=straight' });

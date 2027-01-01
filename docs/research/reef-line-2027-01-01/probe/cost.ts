@@ -2,7 +2,7 @@
 import { SteepFaceTracker } from '../../../../src/wave/SteepFaceTracker';
 import { RecordedSea } from './sea';
 
-const sea = new RecordedSea(process.env.REC!), both = [false, true].map((line) => { const tracker = new SteepFaceTracker(-1, { from: 40, reef: 67, to: -70 }); tracker.line = line; return tracker; });
+const sea = new RecordedSea(process.env.REC!), both = [0, 1].map((line) => { const tracker = new SteepFaceTracker(-1, { from: 40, reef: 67, to: -70 }); tracker.line = line; return tracker; });
 const took: number[][] = [[], []];
 let last = Number.NaN;
 for (let n = 0; n < sea.count; n += 1) {

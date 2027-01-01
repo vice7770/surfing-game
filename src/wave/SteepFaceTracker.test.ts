@@ -638,7 +638,7 @@ describe('the steep face follows the white', () => {
 });
 
 /** The wave above, with a crest that the reef hurries on: up to `lead` m ahead of its own line from 15 m ahead of the white to 10 m behind its end, as on the Canyon's reef. */
-function hurried(lead = 3, { line = true, height = 2 } = {}) {
+function hurried(lead = 3, { line = 1, height = 2 } = {}) {
   const sea = { time: 0, front: 60, whites: true, lead }, own = (x: number) => -150 + 6.5 * sea.time + 0.02 * (x - 60);
   const over = (x: number) => { const ahead = sea.front - x; return sea.lead * smooth((ahead + 20) / 15) * smooth((17 - ahead) / 10) * smooth((sea.time - 1) / 2); };
   const crest = (x: number) => own(x) + over(x);
@@ -668,7 +668,7 @@ function hurried(lead = 3, { line = true, height = 2 } = {}) {
 
 describe('the wave\'s own line (`line`, ?reefLine=straight)', () => {
   it('holds the top of the wall, and the sea\'s beside it, on the straight line of its own shoulder, where the reef has hurried the crest 3 m ahead of it', () => {
-    const today = hurried(3, { line: false }), held = hurried(3);
+    const today = hurried(3, { line: 0 }), held = hurried(3);
     for (const wave of [today, held]) wave.run(7);
     for (const ahead of [0, 2, 4, 6, 8, 10, 12, 14]) { expect(Math.abs(held.stands(ahead)), `${ahead} m ahead`).toBeLessThan(0.6); }
     expect(today.stands(2)).toBeGreaterThan(3.5);
@@ -678,8 +678,14 @@ describe('the wave\'s own line (`line`, ?reefLine=straight)', () => {
     expect(turn(today)).toBeGreaterThan(15);
   });
 
+  it('takes back the share of the lead it is told to: a half puts the top in the middle between the two', () => {
+    const today = hurried(3, { line: 0 }), half = hurried(3, { line: 0.5 }), held = hurried(3);
+    for (const wave of [today, half, held]) wave.run(7);
+    for (const ahead of [0, 2, 4, 6, 8, 10, 12, 14]) expect(half.stands(ahead), `${ahead} m ahead`).toBeCloseTo(0.5 * (today.stands(ahead) + held.stands(ahead)), 0.7);
+  });
+
   it('keeps the wall as high, as steep and as whole as it is without it', () => {
-    const today = hurried(3, { line: false }), held = hurried(3);
+    const today = hurried(3, { line: 0 }), held = hurried(3);
     for (const wave of [today, held]) wave.run(7);
     for (const ahead of [0, 4, 8, 12]) {
       today.stands(ahead); held.stands(ahead);

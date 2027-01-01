@@ -271,7 +271,7 @@ describe('the steep face as a body feels it', () => {
       for (let o = STEEP_HEAD + 3 * STEEP_LANE_STRIDE; o < STEEP_HEAD + (STEEP_LANES - 3) * STEEP_LANE_STRIDE; o += STEEP_LANE_STRIDE) data[o + 5] -= 1.5 * time;
       return data;
     };
-    for (const [line, pace] of [[false, C], [true, C - 1.5]] as const) for (const half of [false, true]) {
+    for (const [line, pace] of [[0, C], [0.5, C - 0.75], [1, C - 1.5]] as const) for (const half of [false, true]) {
       const patch = new SteepPatch(sea), before = put(0.4 - dt), now = put(0.4);
       patch.line = line; patch.halfPace = half;
       patch.set(now, before, dt);
@@ -288,7 +288,7 @@ describe('the steep face as a body feels it', () => {
       for (let o = STEEP_HEAD + 3 * STEEP_LANE_STRIDE; o < STEEP_HEAD + (STEEP_LANES - 3) * STEEP_LANE_STRIDE; o += STEEP_LANE_STRIDE) { data[o + 5] = -1 - 1.5 * sea.time; data[o + 6] = 1e-3; }
       return data;
     };
-    const off = (line: boolean): number => {
+    const off = (line: number): number => {
       const patch = new SteepPatch(sea), feel = asked(sea, patch), touch = emptyTouch(), point = { z: 0, q: 0, w: 0 }, lane = emptyLane();
       patch.line = line;
       sea.time = 0.4 - dt; const before = lanes();
@@ -302,8 +302,8 @@ describe('the steep face as a body feels it', () => {
       }
       return most;
     };
-    expect(off(true)).toBeLessThan(0.005);
-    expect(off(false)).toBeGreaterThan(0.2);
+    expect(off(1)).toBeLessThan(0.005);
+    expect(off(0)).toBeGreaterThan(0.2);
   });
 
   it('gives a body no water faster than the wave, and none that jumps', () => {

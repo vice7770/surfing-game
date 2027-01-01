@@ -445,8 +445,8 @@ export class SteepFaceTracker {
   halfPace = false;
   /** With it, `SteepPatch.facePace`. */
   facePace = false;
-  /** `?reefLine=straight`: the wall's crest, and the sea's beside it, stand on the wave's own line (`LINE`), and the whole face with it. */
-  line = false;
+  /** `?reefLine=straight`: the wall's crest, and the sea's beside it, stand on the wave's own line (`LINE`), and the whole face with it. How much of their lead is taken back: 0 (none, as without it) to 1 (all). */
+  line = 0;
   /** With it, by slot and lane: how far the sea's own top stands ahead of it, m, and how much the lane is held to it, 0 to 1. */
   private readonly over = new Float64Array(STEEP_SLOTS * STEEP_LANES);
   private readonly held = new Float64Array(STEEP_SLOTS * STEEP_LANES);
@@ -989,8 +989,8 @@ export class SteepFaceTracker {
         const k = wave.slot * STEEP_LANES + n, off = this.off(wave, lane, crests[n] + (lane.tip < 0 ? lane.tip : lane.tip * (1 - smooth(shares[n] / LANE_HEIGHT_FROM))));
         over[k] = off;
         held[k] = wave.stays * smooth(wave.held) * this.hold(wave, lane, off + sent.d);
-        sent.c += held[k] * (wave.linePace - sent.c);
-        putOnLine(sent, off, held[k]);
+        sent.c += this.line * held[k] * (wave.linePace - sent.c);
+        putOnLine(sent, off, this.line * held[k]);
       }
       writeLane(lanes, head + STEEP_HEAD + n * STEEP_LANE_STRIDE, sent);
       if (sent.g > 0) {
@@ -1042,7 +1042,7 @@ export class SteepFaceTracker {
       readLane(lanes, o, sent);
       sent.g *= left[n];
       sent.d = steepForward(sent, KEEP);
-      if (this.line) { putOnLine(sent, over[n], held[n]); sent.d *= alone[n]; }
+      if (this.line) { putOnLine(sent, over[n], this.line * held[n]); sent.d *= alone[n]; }
       writeLane(lanes, o, sent);
     }
   }

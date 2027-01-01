@@ -14,7 +14,7 @@ import { RecordedSea } from './sea';
 const E = process.env, sea = new RecordedSea(E.REC!), MODE = E.MODE ?? 'today', EVERY = Number(E.EVERY ?? 6), { x0, w, d, z0 } = sea.head;
 const tracker = new SteepFaceTracker(-1, { from: 40, reef: 67, to: -70 });
 tracker.halfPace = true;
-tracker.line = MODE === 'line';
+tracker.line = MODE === 'line' ? 1 : Number(MODE) || 0;
 const stack = new SteepStack(), spot: SteepSpot = { z: 0, y: 0 }, r = (v: number, n = 2) => (Number.isFinite(v) ? Number(v.toFixed(n)) : null);
 /** One column's front as drawn, from the sea's crest at zc: its top, its half height, its foot (a tenth), the steepest place, and how far its places fold. */
 function front(x: number, zc: number, wall: boolean) {

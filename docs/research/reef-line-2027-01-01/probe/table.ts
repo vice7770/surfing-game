@@ -9,7 +9,7 @@ import { RecordedSea } from './sea';
 const E = process.env, way = -1 as const, DEG = 180 / Math.PI, lane = emptyLane(), point = { z: 0, q: 0, w: 0 };
 const PLACES = [0, 2, 4, 8], steep = Number(E.STEEP ?? 65);
 const med = (v: number[]) => { const s = [...v].sort((a, b) => a - b); return s.length ? s[s.length >> 1] : Number.NaN; }, f = (v: number, n = 1) => (v === v ? v.toFixed(n) : '-');
-for (const line of [false, true]) {
+for (const line of [0, Number(E.LINE ?? 1)]) {
   const sea = new RecordedSea(E.REC!), tracker = new SteepFaceTracker(way, { from: 40, reef: 67, to: -70 }), { map } = tracker;
   tracker.line = line;
   const angle = (slot: number, x: number): { H: number; g: number; top: number; foot: number } | undefined => {
