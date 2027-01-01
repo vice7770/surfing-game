@@ -658,6 +658,14 @@ Nine movements on the 85 fast, well pointed arrivals of the search and look heap
 
 The same place and legs beside each other, both upright: 0.3 s before the cue gives 0.54 m/s and 0.28 s of slope more and points the board 8 degrees further down; 0.3 s after it takes 0.58 m/s and 0.25 s away and points it 6 degrees further up. So the moment of the stand is worth about half a metre a second either way, as much as expected after the cue, and the expectation before the cue was wrong: they all get up. But with the same hand the board of an early stand points too far down and fewer come upright; an early stand needs a longer push.
 
+### New waves, for another computer (1 January, 05:50 UTC)
+
+`zsh docs/research/stability/top-bound/tools/night.sh <folder outside the repository>` from a checkout of this branch with its `node_modules`. Twelve waves nobody has ridden: the first three of Medium 11 and 12 and of Big 11 and 12, at the reef as it is, without sets. Two seas at a time, each about 1 GB of memory and up to 4 GB of disk while it runs. It writes only into the folder; Ctrl-C stops it, the same command goes on with what is missing. One file comes back, `<folder>/top-night.jsonl.gz`; `night.py` reads it.
+
+On each wave three places (42, 48 and 54 m along, 50 m further in than the game's start) and 120 hands, by the time since the stand as a player has them: the stick 0, 0.15, 0.3, 0.45 and 0.6 s after it, held 0.9, 1.2, 1.5 and 1.8 s, in Mid, Crouch and Low, whole and at 0.75. Beside every ride: whether the crest comes and when, the speed, the heading, the wall, the seconds on the slope. Where a surfer comes upright, at 5.3 m/s or more and 14 to 42 degrees below the crest's line, two movements ride on, 8 times each with the hand's misses alone.
+
+The trial on a wave that was known (Big 1, wave 1, 45 m along, 16 rides a movement; stopped in the middle and begun again): 81 of 120 hands come upright, 40 of them fast and well pointed. The two movements give a real turn at least once on 26 of the 40 and on none in half of the rides; the better of the two in 27 of 100 rides at 5.3 to 5.8 m/s, 13 at 5.8 to 6.5 and 7 above that. One wave, one place, and movements that were bred on slower arrivals: no answer yet to the question below.
+
 ## What was not tried, and what was not checked
 
 **Not tried:**
