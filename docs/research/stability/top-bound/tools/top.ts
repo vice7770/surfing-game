@@ -245,14 +245,16 @@ if (J.do === 'skill') {
   for (;;) {
     if (existsSync(`${J.desk}/stop`) || existsSync(`${J.desk}/stop-${id}`)) break;
     const next = readdirSync(J.desk).filter((f) => /^ask-\d+\.json$/.test(f)).map((f) => Number(f.slice(4, -5))).sort((a, b) => a - b)[0];
-    if (next === undefined) { if (J.once || Date.now() - quiet > 1.8e6) break; Atomics.wait(idle, 0, 0, 60); continue; }
+    if (next === undefined) { if (J.once || Date.now() - quiet > 1.44e7) break; Atomics.wait(idle, 0, 0, 60); continue; }
     const mineNow = `${J.desk}/work-${next}-${id}.json`; try { renameSync(`${J.desk}/ask-${next}.json`, mineNow); } catch { continue; }
     const ask = JSON.parse(readFileSync(mineNow, 'utf8')) as Any, plans = ((ask.plans ?? [ask.plan]) as Any[]).map((x) => ({ ...x, form: bodyOf(x.x, x.free) }) as Body7), plan = plans[0], zero = new Array<number>(NUMBERS7).fill(0), out: Any[] = [], began1 = Date.now(), set = (ask.set as Any[] | undefined)?.map((x) => ({ ...x, plan: { ...x.plan, form: bodyOf(x.plan.x, x.plan.free) } })) as Movement[] | undefined; turnTo(ask.wave);
-    for (let i = 0; i < ask.rides.length; i += 40) for (const d of skills(ask.rides.slice(i, i + 40).map((o: Any) => ({ seed: all.get(o.low)!, set: o.choose ? set : undefined, plan: plans[o.p ?? 0], only: ask.only, plain: ask.plain, y: o.y === undefined ? zero : ask.ys[o.y], hand: o.hand ?? {}, miss: o.miss ?? {} })))) {
+    // A low turn that never came to its press has no ride: its verdict says so, and the rest is ridden.
+    const there = (ask.rides as Any[]).filter((o) => all.has(o.low)), none = { cost: 16, nose: -90, high: 0, by: 'no arrival', b: null, th: null };
+    for (let i = 0; i < there.length; i += 40) for (const d of skills(there.slice(i, i + 40).map((o: Any) => ({ seed: all.get(o.low)!, set: o.choose ? set : undefined, plan: plans[o.p ?? 0], only: ask.only, plain: ask.plain, y: o.y === undefined ? zero : ask.ys[o.y], hand: o.hand ?? {}, miss: o.miss ?? {} })))) {
       const { ride: g, skill: k } = d, T = g.ticks, first = T.findIndex((x) => x.t >= k.button - 1e-6), from = Math.max(0, first - 24), n = Math.min(g.fell ?? Infinity, g.would ?? Infinity, T.length), b0 = d.from;
       out.push({ ...short(d.verdict), by: d.by, b: r3(k.button), th: r3(k.thrown), tb: r3(k.tb ?? null), tt: r3(k.tt ?? null), held: r3(k.waited), far: r3(k.far), does: r3(k.does), ...(k.key ? { pr: r3(k.pressed), key: r3(k.key), ...(k.key0 ? { key0: r3(k.key0) } : {}) } : {}), ...(d.picked ? { chosen: d.picked.chosen, fars: r3(d.picked.fars) } : {}), ...(ask.exact ? { cost6: d.verdict.cost } : {}), ...(ask.clock ? { ms: r3(d.ms), steps: d.steps } : {}), end: n < T.length ? r3(T[n].t) : null, ...(ask.track ? { from, first, n, track: T.map((x, i) => i < from ? undefined : r3([x.t, d.when[i - b0] ?? null, ...Skill.felt(T, g.more, i, plan.rule.raw), x.above, x.face])).filter(Boolean) } : {}) });
     }
-    served += out.length; writeFileSync(`${J.desk}/tmp-${id}`, JSON.stringify({ v: out, seconds: (Date.now() - began1) / 1000 })); renameSync(`${J.desk}/tmp-${id}`, `${J.desk}/tell-${next}.json`); quiet = Date.now();
+    served += out.length; let at = 0; const v = (ask.rides as Any[]).map((o) => (all.has(o.low) ? out[at++] : none)); writeFileSync(`${J.desk}/tmp-${id}`, JSON.stringify({ v, seconds: (Date.now() - began1) / 1000 })); renameSync(`${J.desk}/tmp-${id}`, `${J.desk}/tell-${next}.json`); quiet = Date.now();
   }
   say({ kind: 'served', rides: served, seconds: (Date.now() - began) / 1000 }); tape.close(); process.exit(0);
 }
@@ -371,7 +373,7 @@ if (J.do === 'hold') {
   for (;;) {
     const next = readdirSync(J.desk).filter((f) => /^ask-\d+\.json$/.test(f)).map((f) => Number(f.slice(4, -5))).sort((a, b) => a - b)[0];
     if (existsSync(`${J.desk}/stop`) || existsSync(`${J.desk}/stop-${E.ID ?? 0}`)) break;
-    if (next === undefined) { if (J.once || Date.now() - quiet > 1.8e6) break; Atomics.wait(idle, 0, 0, 60); continue; }
+    if (next === undefined) { if (J.once || Date.now() - quiet > 1.44e7) break; Atomics.wait(idle, 0, 0, 60); continue; }
     const mineNow = `${J.desk}/work-${next}-${E.ID ?? 0}.json`; try { renameSync(`${J.desk}/ask-${next}.json`, mineNow); } catch { continue; }
     const ask = JSON.parse(readFileSync(mineNow, 'utf8')) as Any, f = foundFor(ask.found, ask.rule), out: Any[] = [], began1 = Date.now();
     for (let i = 0; i < ask.rides.length; i += 40) for (const d of holds(ask.rides.slice(i, i + 40).map((o: Any) => ({ seed: o.s ? seeds.find((k) => k.start[0] === o.s[0] && k.start[1] === o.s[1])! : main, found: f, y: o.y ?? zero, miss: o.miss ?? {} })))) out.push({ ...short(d.verdict), by: d.by, b: r3(d.hold.button), th: r3(d.hold.thrown), ...(ask.exact ? { exact: [d.hold.button, d.hold.thrown], cost6: d.verdict.cost } : {}), ...(ask.track ? { track: d.ride.ticks.map((x, k) => r3([x.t, x.nose, x.above, x.load, x.body, d.ride.more[k][0], x.face, d.ride.more[k][13]])).slice(Math.max(0, d.ride.ticks.findIndex((x) => x.t >= d.hold.button) - 12)) } : {}) });

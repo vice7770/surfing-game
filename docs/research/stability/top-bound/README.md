@@ -769,7 +769,17 @@ Big 1, wave 1, 41.2 m: the stick at once, held 1.6 s, Crouch. `running.ts` with 
 | 0.025 s before, 0.47 s | 13 | 12 | 36 (34 to 39) | 0.74 (0.68 to 0.78) | 0.35 s |
 | 0.025 s after, 0.34 s | 11 | 11 | 38 (36 to 42) | 0.75 (0.70 to 0.78) | 0.32 s |
 
-Down to 45 in both views after 0.23 to 0.28 s. Every ride ends about half a second after the turn. My expectation of 20 was far too low, and the bench had said 9 of 20 with the sea's misses: on this wave the crest's moment differs by one step (0.017 s) from start to start, where the bench's misses, measured on another wave, always move it by 0.02 to 0.05 s. So a movement that holds with the bench's misses is safe, and one that does not may still hold in the game.
+Down to 45 in both views after 0.23 to 0.28 s. Every ride ends about half a second after the turn. My expectation of 20 was far too low; the bench had said 9 of 20 with the sea's misses.
+
+The next two of the seven hold as well, each at the same four moments of the button:
+
+| Low turn | Real in the running sea | Good | On the bench with the sea's misses | Nose | At this part of the height | The crest against the recorded sea |
+| --- | --- | --- | --- | --- | --- | --- |
+| Big 1 wave 1, 41.2 m, at once, 1.6 s, Crouch (the plain hand) | 49 of 52 | 23 | 9 of 20 | 25 to 42 | 0.59 to 0.78 | 0 to 0.017 s later |
+| Medium 2 wave 6, 45 m, after 0.4 s, 1.1 s, Low | 52 of 52 | 0 | 13 of 20 | 30 to 34 | 0.52 to 0.77 | 0.034 s sooner |
+| Medium 1 wave 4, 45 m, after 0.1 s, 1.4 s, Crouch (11 starts so far) | 39 of 44 | 7 | 9 of 20 | 31 to 41 | 0.57 to 0.70 | 0 to 0.033 s sooner |
+
+**Read it with care.** The 13 starts of one low turn all meet nearly the same crest, so they are one draw of the sea's miss and not thirteen. The bench draws that miss anew for every ride, to either side, 0.02 to 0.05 s and 12 to 38 cm each time. What holds there bears most seas; what holds in 9 of 20 there may hold in the game's one sea, as these three do, and would be lost in another.
 
 For a film: `found/turns/plain-hand-b1-1.film.json` (the nose at 42 degrees at 0.78 of the height). The file has the sea, the start, the hand's keys and what the body is told at every step, which `running.ts` writes with TOLD=1. Seconds after the stand: low turn 0.05, button 2.67, throw 3.03, highest nose 3.17, down in both views 3.42, board lost 3.48; the stand is at sea second 52.97.
 
@@ -784,6 +794,20 @@ Ten movements on their own low turns, twelve rides a cell with the hand's and th
 | The press waits, the button goes down by the crest's clock | 11 | 20 | 26 | 24 | 24 |
 
 As expected, and the waiting press brings more than the press at the right distance, since it takes the hand's miss away. So in the table the player says "now, when it comes", from 4 m on at any moment, and the crest gives the button. The key of an entry is what is felt as the button goes down.
+
+### What may differ from a movement's own state (1 January, 08:51 UTC)
+
+Eight movements of the family, each on 60 arrivals drawn from Big 1 wave 1 and Medium 1 wave 4, two rides each with the hand's and the sea's misses and the waiting press: 20 of 960 are real. Together with the rides at home, how much one thing that is felt as the button goes down may be off for the same loss (a logistic fit on the squared distance, `table.py`'s scale): the crest's distance 1.2 m, its closing 4.6 m/s, the nose against the crest's line 14 degrees, its turning 30 degrees/s, the speed 0.9 m/s, the height 0.27, the water in front 14 degrees, the lean 7.6 degrees, the load 0.22. The distance of two states is the middle of the nine in these units.
+
+| Distance from the movement's own state | Real |
+| --- | --- |
+| under 0.25 (its own low turn, other presses) | 92 of 198 |
+| 0.25 to 0.5 | 12 of 196 |
+| 0.5 to 1 | 13 of 419 |
+| 1 to 1.5 | 3 of 419 |
+| more | 1 of 195 |
+
+So a movement holds close by and almost nowhere else. From an arrival of one wave to the nearest of 196 on the other wave it is 0.45 (the middle), to the nearest of 40 drawn at random 0.57. A table of forty such movements would therefore give about 2 real turns of 40 on a wave it does not know; it can only reach ten if the movements the table finds hold over a wider distance than these eight.
 
 ## What was not tried, and what was not checked
 
@@ -801,7 +825,7 @@ As expected, and the waiting press brings more than the press at the right dista
 
 **Not checked:**
 
-- The movements of 31 December and 1 January (`found/movements-two.json`, `found/movements-own-seven.json`) in the game's own running sea, but for the plain hand on Big 1, wave 1; all other counts are on recorded water.
+- The movements of 31 December and 1 January (`found/movements-two.json`, `found/movements-own-seven.json`) in the game's own running sea, but for three of the seven own ones; all other counts are on recorded water.
 - `night.sh` from end to end: its build and the riding program were tried, the four seas were not.
 - Waves in sets (`seaSets`): left out of every address here.
 - Arrivals 1, 2, 5, 6 and the two of `climb5` in the running sea on today's code: only arrival 8 rode there.
