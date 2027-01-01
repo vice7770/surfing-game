@@ -809,6 +809,49 @@ Eight movements of the family, each on 60 arrivals drawn from Big 1 wave 1 and M
 
 So a movement holds close by and almost nowhere else. From an arrival of one wave to the nearest of 196 on the other wave it is 0.45 (the middle), to the nearest of 40 drawn at random 0.57. A table of forty such movements would therefore give about 2 real turns of 40 on a wave it does not know; it can only reach ten if the movements the table finds hold over a wider distance than these eight.
 
+### The table: 4 of the first 40 entries are solved. It stops there (1 January, 10:21 UTC)
+
+`tools/table.py`. An entry is an arrival and a press; its key is the nine things felt as the button goes down. 1,012 entries of the four searched waves, of which 556 on 411 arrivals feel different from each other. The roots were eight movements of one family; none of them reached 10 of 16 again (8, 6, 6, 5, 5, 4, 3, 1), they lent their movement all the same. Each entry first rides the movements of its four nearest lenders, 8 rides each; no entry was taken that way. Then a search over 32 of the 130 numbers, 12 movements of 8 rides a generation, nine generations at most, ended after four when two of them bring under 12 in 100. Every ride with the hand's and the sea's misses. 22,752 rides, 77 minutes on three places, 570 rides an entry.
+
+| Solved | Press | Real (good) of 16 fresh | Nose, at this part of the height | Searched from, this far away | Rides |
+| --- | --- | --- | --- | --- | --- |
+| Big 1 wave 1, 41.2 m, after 0.39 s, 1.43 s, Crouch | 4.5 m | 13 (11) | 37, 0.68 | Big 1, 45 m, 0 / 1.8 s, 0.59 | 400 |
+| Medium 1 wave 4, 47.7 m, 0.1, 1.39, Crouch | 5.4 m | 13 (3) | 31, 0.60 | Medium 1, 45 m, 0.1 s, 0.61 | 272 |
+| Big 1 wave 1, 41.2 m, 0.25, 1.24, Low | 4.3 m | 14 (0) | 29, 0.60 | the first of these, 0.31 | 384 |
+| Medium 1 wave 4, 50.9 m, 0.64, 1.41, Low | 4.4 m | 11 (2) | 31, 0.57 | Medium 2 wave 6, 45 m, 0.4 s, 0.31 | 1,008 |
+
+By wave: Big 1 wave 1 2 of 15, Medium 1 wave 4 2 of 16, Medium 2 wave 6 0 of 8, Medium 2 wave 10 0 of 1. By the crest's distance at the press: 3 to 4 m 0 of 12, 4 to 5 m 3 of 18, 5 to 6.5 m 1 of 10; with the waiting press the button goes down 0.65 s before the crest all the same (the middle). I had expected 18. The movements are in `found/movements-table.json`.
+
+**Why, in numbers.** Where the nose points as the button goes down tells it best of the nine things (rank 0.55 with the best generation; one thing in 40 entries reaches 0.31 by chance, the best of nine about 0.43):
+
+| The nose against the crest's line, 0.65 s before the crest | Tried | Solved | Half of a generation real | No generation with a tenth real |
+| --- | --- | --- | --- | --- |
+| 30 degrees or more below it | 17 | 0 | 1 | 13 |
+| 18 to 30 below | 20 | 4 | 9 | 4 |
+| less than 18 below | 3 | 0 | 0 | 1 |
+
+- **Too steep down the line: too late for the turn.** Of the rides on the 18 entries that never reached a tenth, 46 in 100 end with the nose under 20 degrees, 24 up there and not round, 17 under half the height, 12 whole and too flat or too low. So 18 of 40 have no movement that this search finds.
+- **Ten entries came to half of a generation and four of them passed.** The others stand at 6 to 9 of 16. There the surfer is up and does not come round (35 in 100 of the rides).
+- **The sea's miss decides, not the movement.** The twelve movements of a generation ride the same eight misses. In 114 generations that were neither lost nor won, 57 parts of 100 of what differs lie between the eight misses (8 by chance) and 7 between the twelve movements (12 by chance). Of 792 misses 49 in 100 were lost by ten or more of the twelve and 23 in 100 held by ten or more. And these misses move the state by only 0.19 of the table's units (the middle), to either side; no single thing that is felt tells within an entry which miss is lost. So what holds and what does not lie closer together than a table can look up.
+- **Speed, the crest's pace and its distance do not separate them** (rank 0.21, -0.03, -0.06), as on the 85.
+- Of the solved ones the button goes down with the nose 22 to 26 degrees below the line and turning up at 15 to 20 degrees/s, the water in front at 56 degrees, the crest 2.8 to 3.0 m behind. Of the 411 arrivals 38 point 18 to 30 below and turn up at 12 degrees/s or more then.
+
+### Can movements be mixed? No (1 January, 10:34 UTC)
+
+Written down before (09:09 UTC): the movement half way between two entries 0.3 to 0.6 apart, on the arrival nearest to their middle, 20 rides each with the hand's and the sea's misses. The coordinator's line: real in at least half as many rides as the parents on their own arrivals, and in clearly more than the parents on that arrival. I expected 3 of 20 mixed, 2 of 20 the parents there, 12 of 20 at home.
+
+Four solved entries give five such pairs, so the six that came to 8 or 9 of 16 are parents too: ten movements, 30 pairs (`tools/mix.py`).
+
+| | Real of 600 | The five pairs of solved ones, of 100 |
+| --- | --- | --- |
+| The parents on their own arrivals | 322 | 65 |
+| The movement half way between, on the arrival nearest to the middle | 21 | 0 |
+| The parents as they are, on that arrival (the middle of the two) | 16 | 0 |
+| A straight-line fit over the five nearest entries, there | 29 | 0 |
+| The nearest entry as it is, there | 22 | 0 |
+
+Half of the parents at home would be 161. The mixture is no better than a parent: it beats both in 3 pairs and is beaten in 5. **So no fitted answer carries from arrival to arrival, and the table is closed.** One thing limits the test: the arrival nearest to a middle lies 0.45 away from it (the middle of the 30), since 556 states are thin in nine dimensions.
+
 ## What was not tried, and what was not checked
 
 **Not tried:**
