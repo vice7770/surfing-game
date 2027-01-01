@@ -608,7 +608,7 @@ The early stick gives the speed (median 5.9 m/s with the stick within 0.3 s, 4.5
 
 ### Where the speed goes (31 December, 19:40 UTC)
 
-The search's 247 low turns once more, ridden alone, with the speed over the water kept in a ledger, tick by tick (`top.ts`, `J.path`; read by `spent.py`). Per kilogram of surfer and board, with w the velocity of their common middle over the water at the board: the change of w²/2 is the work of the water rubbing along the hull, of the water pressing on it, of the fins and rails (the slip sideways), of the water on the body, less the height climbed, plus the height the water itself rises under the board, less what the water ahead moves otherwise. The sum closes: what is left over is 0.0 to 0.1 J a kg on the average, 4 in the worst ride. 185 of the 247 have the crest come within 4.5 m, 178 of them upright, 41 fast and well pointed. "On the flat" is where the water under the board stands at less than 6 degrees; that is from 6 to 7 m in front of the crest on.
+247 of the 682 low turns drawn at random (37 to 44 on each of the six waves; not the search's heap, which happens to be as large), ridden alone by the hand, with the speed over the water kept in a ledger, tick by tick (`top.ts`, `J.path`; read by `spent.py`). Per kilogram of surfer and board, with w the velocity of their common middle over the water at the board: the change of w²/2 is the work of the water rubbing along the hull, of the water pressing on it, of the fins and rails (the slip sideways), of the water on the body, less the height climbed, plus the height the water itself rises under the board, less what the water ahead moves otherwise. The sum closes: what is left over is 0.0 to 0.1 J a kg on the average, 4 in the worst ride. 185 of the 247 have the crest come within 4.5 m, 178 of them upright, 41 fast and well pointed. "On the flat" is where the water under the board stands at less than 6 degrees; that is from 6 to 7 m in front of the crest on.
 
 Same wave against same wave, the 41 less the other upright ones, J a kg:
 
@@ -628,6 +628,13 @@ Same wave against same wave, the 41 less the other upright ones, J a kg:
 ### Written down before the rides (1 January, 04:42 UTC)
 
 The cross table (nine movements on the 85 fast, well pointed arrivals of the search and look heaps, one ride each): 15 of the 85 turned really by some movement, 5 that hold in half of their rides. The fastest arrival any hand can make (`top.ts`, do `freelow`: the stick at ten moments, the legs at five, the weight forward at four, searched from six places on four waves): 7.0 m/s at the best of them with the crest 4.5 m behind, and two places no better than today's best hand. The first act softer with the distance from the movement's own wall: half of the surfers lost before the throw stay up, and no real turn more.
+
+### The cross table (1 January, 04:58 UTC)
+
+Nine movements on the 85 fast, well pointed arrivals of the search and look heaps (38 on Big 1 wave 1, 33 on Medium 1 wave 4, 12 and 2 on Medium 2 waves 6 and 10), one ride each with the hand's and the sea's misses; a movement does not count on its own low turn. Some movement brings 32 of the 85 round whole and 17 in a real turn. Ridden again 12 times with the hand's misses alone, each by its best one or two movements, **3 of the 85 hold in half of the rides** (11, 8 and 7 of 12; all on Big 1 wave 1), beside the two low turns the movements were found on. Picking the movement whose own wall feels nearest turns 4 of the 17. Expected were 15 real and 5 that hold.
+
+- From 6.5 m/s on 6 of 16 are turned, below 11 of 69. 0 of the 9 that point 14 to 21 degrees below the crest's line. The crest's closing speed and the wall's steepness do not tell the turned from the others (54 and 49 of 100 pairs).
+- **The first act softer with the distance from the movement's own wall** saves surfers before the throw (lost 19, 13 and 25 of 85 with three movements; 12, 10 and 12 when it is all there at the nearest tenth and gone at twice the middle distance) and adds no real turn (4, 7, 5; then 0, 5, 4). Without a first act at all nearly as many fall (20, 17, 26) and none turns. It is not built in.
 
 ## What was not tried, and what was not checked
 
