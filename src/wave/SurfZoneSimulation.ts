@@ -1401,6 +1401,8 @@ export interface SurfZoneConfig {
   grooveRim?: 'torn';
   /** The hollow behind the board is shaded or smooth, not both (`?grooveDark=once`, `src/scene/water/boardGrooveGlsl.ts`). Drawn only. Absent: as before. */
   grooveDark?: 'once';
+  /** The smooth water behind the board melts into the water beside it as it ages (`?grooveTrail=melts`, `src/scene/water/grooveTrail.ts`). Drawn only. Absent: as before. */
+  grooveTrail?: 'melts';
   /**
    * The board's splash from the foam engine's single pieces (`?boardSplash=engine`, `src/wave/boardSplash.ts`): the hull is read after each
    * step and handed to the page as plain numbers. Only at the Canyon, and drawn only while the foam engine is. Drawn only: the ride and the
