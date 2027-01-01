@@ -951,7 +951,7 @@ Quick set, address of 30 December (evening): the six rides that press Snap (Mid,
 
 ### The Snap that always answers: `?snapLine=always` (31 December, third round)
 
-The aim: wherever the surfer rides straight at the beach, at any speed and from any stance, Snap with the stick gives the throw the owner praised in the film; only a red balance bar forbids it; and off the straight line the button is the ordinary Snap again. Landing it is no condition: the falls are counted beside the turning. **It is off by itself.** `throw`, `free` and no switch ride as before, to the last digit. The code: `LineSnap` in `snapMove.ts`; its tests: `snapAlways.test.ts`.
+The aim: wherever the surfer rides straight at the beach, at any speed and from any stance, Snap with the stick gives the throw the owner praised in the film; only a red balance bar forbids it; and off the straight line the button is the ordinary Snap again. Landing it is no condition: the falls are counted beside the turning. **In the owner's game and in `main` since 1 January 2027, at the owner's word** (`index.html`; `?without=always` plays `throw`, the Snap of 31 December, and `?without=line` none on the straight line). Without its switch the code rides as before: `throw`, `free` and no switch, to the last digit. The code: `LineSnap` in `snapMove.ts`; its tests: `snapAlways.test.ts`.
 
 **The line** = the nose within 30 degrees of the way the wave travels, whatever the body leans, unless the surfer is in a turn (point 12). **A push** = the stick from a half on, until it has come back by a fifth of the furthest it was. **The bar** = red under 0.3.
 

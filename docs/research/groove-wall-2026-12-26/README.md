@@ -122,7 +122,7 @@ Looked at beside the same pictures without the change:
 
 # The two dark bars
 
-1 January 2027, `?grooveTrail=melts`, beside `?boardGroove=on`. Off by default, because it changes the look. Drawing only: `src/scene/water/grooveTrail.ts`. Depth, place, foam, splash and the white along the edge are not touched.
+1 January 2027, `?grooveTrail=melts`, beside `?boardGroove=on`. **In the owner's game and in `main` since 1 January 2027, at the owner's word** after the picture before and after (`?without=streaks` leaves it out); off without its switch. Drawing only: `src/scene/water/grooveTrail.ts`. Depth, place, foam, splash and the white along the edge are not touched.
 
 **In short:** the bars were the two walls of the closing groove, lit as steep as they are and without a ripple. Now, as the cut gets older, its walls are lit like the water beside them and the ripples come back. From the player's camera at midday the bars are gone in every picture looked at. One dark hairline is left in one of them.
 

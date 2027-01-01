@@ -31,7 +31,7 @@ After the wave films, on 29 December 2026:
 
 ## The surfing films
 
-**Drawn again on 1 January 2027**, with the game of 31 December (the sea in sets, the new turning rule, the light on the surfer). New rides: an old ride file does not lie on the new sea.
+**Drawn again on 1 January 2027** (in the owner's game and in `main` since that day, at the owner's word), with the game of 31 December (the sea in sets, the new turning rule, the light on the surfer). New rides: an old ride file does not lie on the new sea.
 
 | Name | The ride (seed, second the surfer is placed, hand) | Surfer | Length | File begins |
 | --- | --- | --- | --- | --- |
