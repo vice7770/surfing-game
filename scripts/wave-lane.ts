@@ -272,8 +272,8 @@ export function runLane(c: LaneCase, address: string): { summary: Record<string,
     extra = { linear: linearHere(sea, { x: 0, z: -rideStartOut(config) }, offset + spinUp, seconds_), place: -rideStartOut(config) };
   } else if (feed === 'whole') {
     const place = { x: 0, z: -rideStartOut(config) };
-    offset = planFirstSet(solver, sea, place, tank.zoneInner, config.peakPeriod, spinUp).warmStartSeaTime;
     let whole = wholeSeaOf(sea, (z) => depthAt(0, z), tank.zoneInner, tank.zoneInner - tank.offshore, place, config.peakPeriod, config.significantHeight, config.seaSets === 'on');
+    offset = planFirstSet(solver, sea, place, tank.zoneInner, config.peakPeriod, spinUp, (from, to) => whole.arriving(from, to)).warmStartSeaTime;
     if (c.list) {
       offset = 0;
       const list = c.list, shapes = list.map(([at, h, much = 1], i) => shapeOf(h, config.significantHeight, SEA_SETS.pace * config.peakPeriod, [at - (list[i - 1]?.[0] ?? -1e3), (list[i + 1]?.[0] ?? 1e3) - at], much));

@@ -2401,11 +2401,11 @@ export class SurfZoneSimulation {
     this.sea = surfZoneSea(config);
     if (this.solver instanceof BoussinesqSolver) this.solver.onsetScale = windOnsetScale(config.windSpeed ?? 0, this.breakerDepth());
     const spinUp = (config.spinUpPeriods ?? 2) * config.peakPeriod;
+    const whole = wholeSeaOn(config) ? surfZoneWholeSea(config, this.sea) : undefined;
     if (config.seaSets === 'on' && config.spot === 'canyon' && !config.testWave && config.lead === undefined) {
-      this.plan = planFirstSet(this.solver, this.sea, waitingPlace(config, this.breakPoint()), tank.zoneInner, config.peakPeriod, spinUp);
+      this.plan = planFirstSet(this.solver, this.sea, waitingPlace(config, this.breakPoint()), tank.zoneInner, config.peakPeriod, spinUp, whole && ((from, to) => whole.whole.arriving(from, to)));
     } else this.plan = planSetRun(this.sea, 0, tank.zoneInner, 0, config.lead ?? 25, spinUp);
     this.seaTimeOffset = config.startSeaTime !== undefined ? config.startSeaTime - spinUp : this.plan.warmStartSeaTime;
-    const whole = wholeSeaOn(config) ? surfZoneWholeSea(config, this.sea) : undefined;
     if (whole) whole.whole.fill(this.solver, this.sea, this.seaTimeOffset, whole.depthAt);
     else warmStart(this.solver, this.sea, { referenceZ: tank.zoneInner, seaTime: this.seaTimeOffset });
     this.boundary = new SeaStateBoundary(
