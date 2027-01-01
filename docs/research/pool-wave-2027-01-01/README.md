@@ -172,3 +172,41 @@ water level; waves of 1.0 and 1.25 m (too slow); surfers who wait 20 m and more 
 
 - So waves for turns are 1.6 to 2.25 m high in the real pools read here, and the one whose speed is published runs at 6.7 m/s and comes as a single wave in its lasting form. Ours are 1.0 to 1.5 m, run at 4.0 to 5.1 m/s under
   the surfers, and come as one endless sine.
+
+## What is missing today, in one table
+
+| | Today's pool (Small, Medium, Big) | The long reef (1.5, 1.8, 2.1 m) | Medium on the Canyon |
+|---|---|---|---|
+| The crest's speed under the surfers, m/s | 4.0, 4.8, 4.8 | 5.2, 5.7, 6.1 | 5.5 |
+| The face 6 m from the white | 7, 8, 9° | 14, 15, 17° | 30° (seed 118; 23 to 30° over the runs) |
+| The wave's height under the surfers, m | 0.6, 0.9, 1.2 | 1.5, 1.9, 2.2 | 1.6 |
+| Counted hands still up at 9 s | none | 19, 20, 19 % | 54 % (28 rides; 48 % of the M4's 98) |
+| Smaller crests behind the good waves | at 10, 9 and 10 of 12 places | at none, 1 and 1 of 12, 6 % as high | on half of the good waves (today's waves) |
+| The crest from above, most ahead and behind | 5 to 6 m, 6 to 8 m | 2 m, 2 m | 2 to 3 m, 2 to 3 m |
+
+![The crest from above, once a second: today's pool at Big, and the long reef at 1.5 and 1.8 m](pictures/lines.jpg)
+
+![The wave's section 2 m from the white, height and length at one scale](pictures/faces.jpg)
+
+## What I would build
+
+One switch, `poolRun=on`, off at first; today's pool stays to the last digit without it, and it never goes into an online room. On top of `claude/try-waves`, because the pool's machine is the M4's own class `WholeSea` with a single wave.
+
+1. **The reef, the machine and the start** in two new files, `src/wave/poolRun.ts` (the floor at each size, the line, the tank, the machine, the waiting place) and `src/wave/PoolRunHold.ts` (the white waits for the line and tells the foam where
+   it runs, on both arms). The reef grows with the wave: everything is counted in wave heights, so one drawing serves all sizes.
+2. **The sizes 1.5, 1.8 and 2.1 m** in place of 1.0, 1.25 and 1.5: under 1.5 m the wave is too slow for the surfer on any floor tried. The real pools read in section 4 make their waves for turns 1.7 to 2.25 m high. The owner decides.
+3. **The wiring,** small changes behind the switch: `SurfZoneSimulation.ts` (the tank, the sea, the breaking, the start, the foam's two groups), `PhysicalMode.ts` and `main.ts` (the switch, the rooms' list, the deck), `Bathymetry.ts` (`createSpot`
+   only), `poolSizes.ts`, `SurfConditions.ts` and `physicalSettings.ts` (the sizes as the menus show them), `devTools.ts`. Not touched: `GpuBoussinesq.ts`, `CanyonHold.ts`, the foam engine's own files, the steep wall's.
+4. **The live foam engine** on both arms, as on the Canyon, with the advisor's numbers for how the white spreads (`advisor.md`).
+5. **The light** of the Canyon's water where it suits the pool.
+6. **Then the steep part:** see "Open".
+
+Surf School's lessons keep today's wave by themselves: each lesson builds its sea from its own recording.
+
+## Open
+
+- **A steeper wall after the start.** What the Canyon has and the trials lack. Being ridden: the long reef for the first 30 m from the middle, a step as the Canyon's from there on.
+- **A shallower floor at the machine** (1.7 H): the advisor's way to a crest that lags about half as far beside the white. It costs 7 % of the height and 2 % of the speed. Being ridden.
+- **The game's own steep wall** (`SteepFaceTracker`) on the pool: needs one for each arm, and the files are open on the M4 (`claude/reef-line`).
+- Every ride here is a bench ride: seven fixed hands, no pumping, no turning back. How it feels is the owner's to say.
+

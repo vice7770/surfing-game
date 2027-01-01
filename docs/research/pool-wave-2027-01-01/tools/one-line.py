@@ -11,6 +11,7 @@ skip = float(next((a.split('=')[1] for a in sys.argv if a.startswith('skip=')), 
 print(f"{'':16s} waves  height 2m   6m  slope(mid) 2m  6m 10m | s over 14° at 6 m, metres | V   crest  angle | lead  lag")
 for f in [a for a in sys.argv[1:] if not a.startswith('skip=')]:
     path = f if f.endswith('.json') else os.path.join(S, 'out', f + '.face.json')
+    if not os.path.exists(path) and not f.endswith('.json'): path = os.path.join(S, 'out', f + '.json')
     if not os.path.exists(path): print(f"{f:16s} not there yet"); continue
     d = json.load(open(path)); sea = d['sea']; way = sea['way']; A = sea['ahead']; x0 = sea['start']['x']; xs = sea['xs']; col = {a: 3 + 5 * A.index(a) for a in (2, 6, 10)}
     H2, H6, M2, M6, M10, secs, metres, V, C, leads, lags = ([] for _ in range(11)); n = 0

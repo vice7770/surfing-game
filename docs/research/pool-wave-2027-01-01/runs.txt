@@ -1,0 +1,23 @@
+c-canyon-118|MODE=ride SPOT=canyon SWELL=medium SEED=118 WHEN=0-110 HANDS=counted HOLD=14 LATE=0
+c-pool-big|MODE=ride SPOT=pool SWELL=big WHEN=0-60 ALONG=0 HANDS=counted HOLD=14 LATE=0
+c-pool-medium|MODE=ride SPOT=pool SWELL=medium WHEN=0-60 ALONG=0 HANDS=counted HOLD=14 LATE=0
+c-pool-small|MODE=ride SPOT=pool SWELL=small WHEN=0-60 ALONG=0 HANDS=counted HOLD=14 LATE=0
+c10-q|MODE=ride SPOT=pool SWELL=medium BENCH={"H":1.0,"T":10,"floor":[2.0,[40,0.88]],"lineDepth":1.2,"angle":62,"half":8,"reach":90} WHEN=20-70 PLACES=4:11,7:13,10:16 HEADING=25 HANDS=counted HOLD=14 LATE=0
+c125-k|MODE=ride SPOT=pool SWELL=medium BENCH={"H":1.25,"T":10,"floor":[2.5,[30,1.375]],"angle":60,"half":8,"reach":90,"lagoon":1.78,"onset":0.35} WHEN=20-70 PLACES=4:12,4:16,8:15 HEADING=25 HANDS=counted HOLD=14 LATE=0
+c125-q|MODE=ride SPOT=pool SWELL=medium BENCH={"H":1.25,"T":10,"floor":[2.5,[40,1.1]],"lineDepth":1.5,"angle":62,"half":8,"reach":90} WHEN=20-70 PLACES=4:13,7:15,10:18 HEADING=25 HANDS=counted HOLD=14 LATE=0
+c15-k11|MODE=ride SPOT=pool SWELL=medium BENCH={"H":1.5,"T":10,"floor":[3.0,[30,1.65]],"angle":60,"half":8,"reach":90,"lagoon":2.05,"onset":0.35} WHEN=20-70 PLACES=4:14,7:17,10:21 HEADING=25 HANDS=counted HOLD=14 LATE=0
+c15-k12|MODE=ride SPOT=pool SWELL=medium BENCH={"H":1.5,"T":10,"floor":[3.0,[30,1.8]],"angle":60,"half":8,"reach":90,"lagoon":2.2,"onset":0.35} WHEN=20-70 PLACES=4:14,7:17,10:21 HEADING=25 HANDS=counted HOLD=14 LATE=0
+c15-k62|MODE=ride SPOT=pool SWELL=medium BENCH={"H":1.5,"T":10,"floor":[3.0,[30,1.65]],"angle":62,"half":8,"reach":90,"lagoon":2.05,"onset":0.35} WHEN=20-70 PLACES=4:14,7:17,10:21 HEADING=25 HANDS=counted HOLD=14 LATE=0
+c15-k|MODE=ride SPOT=pool SWELL=medium BENCH={"H":1.5,"T":10,"floor":[3.0,[30,1.65]],"angle":60,"half":8,"reach":90,"lagoon":2.05,"onset":0.35} WHEN=20-70 PLACES=4:13,4:17,9:16 HEADING=25 HANDS=counted HOLD=14 LATE=0
+c15-q30|MODE=ride SPOT=pool SWELL=medium BENCH={"H":1.5,"T":10,"floor":[3.0,[30,1.32]],"lineDepth":1.8,"angle":62,"half":8,"reach":90} WHEN=20-70 PLACES=4:14,7:17,10:21 HEADING=25 HANDS=counted HOLD=14 LATE=0
+c15-q60|MODE=ride SPOT=pool SWELL=medium BENCH={"H":1.5,"T":10,"floor":[3.0,[40,1.32]],"lineDepth":1.8,"angle":60,"half":8,"reach":90} WHEN=20-70 PLACES=4:14,7:17,10:21 HEADING=25 HANDS=counted HOLD=14 LATE=0
+c15-q|MODE=ride SPOT=pool SWELL=medium BENCH={"H":1.5,"T":10,"floor":[3.0,[40,1.32]],"lineDepth":1.8,"angle":62,"half":8,"reach":90} WHEN=20-70 PLACES=4:14,7:17,10:21 HEADING=25 HANDS=counted HOLD=14 LATE=0
+c18-k12|MODE=ride SPOT=pool SWELL=medium BENCH={"H":1.8,"T":10,"floor":[3.6,[30,2.16]],"angle":60,"half":8,"reach":90,"lagoon":2.56,"onset":0.35} WHEN=20-70 PLACES=4:14,7:17,10:21 HEADING=25 HANDS=counted HOLD=14 LATE=0
+c18-k|MODE=ride SPOT=pool SWELL=medium BENCH={"H":1.8,"T":10,"floor":[3.6,[30,1.98]],"angle":60,"half":8,"reach":90,"lagoon":2.38,"onset":0.35} WHEN=20-70 PLACES=4:14,4:18,10:17 HEADING=25 HANDS=counted HOLD=14 LATE=0
+c18-q|MODE=ride SPOT=pool SWELL=medium BENCH={"H":1.8,"T":10,"floor":[3.6,[40,1.58]],"lineDepth":2.15,"angle":62,"half":8,"reach":90} WHEN=20-70 PLACES=4:14,7:17,10:21 HEADING=25 HANDS=counted HOLD=14 LATE=0
+c21-k62|MODE=ride SPOT=pool SWELL=medium BENCH={"H":2.1,"T":10,"floor":[4.2,[30,2.31]],"angle":62,"half":8,"reach":90,"lagoon":2.71,"onset":0.35} WHEN=20-70 PLACES=4:14,7:17,10:21 HEADING=25 HANDS=counted HOLD=14 LATE=0
+c21-k|MODE=ride SPOT=pool SWELL=medium BENCH={"H":2.1,"T":10,"floor":[4.2,[30,2.31]],"angle":60,"half":8,"reach":90,"lagoon":2.71,"onset":0.35} WHEN=20-70 PLACES=4:15,4:19,10:18 HEADING=25 HANDS=counted HOLD=14 LATE=0
+c21-q|MODE=ride SPOT=pool SWELL=medium BENCH={"H":2.1,"T":10,"floor":[4.2,[40,1.85]],"lineDepth":2.5,"angle":62,"half":8,"reach":90} WHEN=20-70 PLACES=4:14,7:17,10:21 HEADING=25 HANDS=counted HOLD=14 LATE=0
+s18-45|MODE=ride SPOT=pool SWELL=medium BENCH={"H":1.8,"T":10,"floor":[3.6,[30,2.7],[7,1.44],[1000,1.436]],"angle":45,"half":8,"reach":90,"lagoon":1.94,"onset":0.35} WHEN=20-70 PLACES=4:14,7:17,10:21 HEADING=25 HANDS=counted HOLD=14 LATE=0
+s18-50|MODE=ride SPOT=pool SWELL=medium BENCH={"H":1.8,"T":10,"floor":[3.6,[30,2.7],[7,1.44],[1000,1.436]],"angle":50,"half":8,"reach":90,"lagoon":1.94,"onset":0.35} WHEN=20-70 PLACES=4:14,7:17,10:21 HEADING=25 HANDS=counted HOLD=14 LATE=0
+s18-60|MODE=ride SPOT=pool SWELL=medium BENCH={"H":1.8,"T":10,"floor":[3.6,[30,2.7],[7,1.44],[1000,1.436]],"angle":60,"half":8,"reach":90,"lagoon":1.94,"onset":0.35} WHEN=20-70 PLACES=4:14,7:17,10:21 HEADING=25 HANDS=counted HOLD=14 LATE=0

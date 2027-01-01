@@ -60,3 +60,45 @@ white from 10 m past the tip on (20 degrees or more; under 18 move the line to 1
   the quoted words, 3 to 8 min between waves, the wave about 2 m high, the break running along the pool at 7.4 m/s. Derakhti 2019, p. 13: the three limits. Pick & Feddersen 2026: eqs 3.3, 3.4 and 3.6 (3.6 only for spilling and plunging).
   Yasuda 1990: a crest under about 0.9 of the step's depth does not break on it, between 0.78 and 0.9 it splits. All as the advisor says. Otta 1992, Yasuda 1992, Martins 2018 and the theory paper were not opened by me.
 - **The floor itself was ridden** (`adv15` below): the crest is straight (it lags 0.1 m), but the shoulder has only 10 to 11 degrees, and **no surfer of nine was lifted.** The pocket is softer than hoped, 16 to 19 degrees on one line of water.
+
+---
+
+# The second look, at the long reef
+
+Asked at 23:33 UTC (effort high: the chosen floor differs from the advisor's first one, and the look of the break hangs on it), answered at 23:39. The advisor's text, shortened where it repeats tables of ours.
+
+**Verdict:** go, with one change to test first (a machine floor of 1.7 H) and three cheap trims. The long floor beats the advisor's first one.
+
+**A caution on the count.** At 1.5 m, 1 % down by five seconds against 46 % overstates the gain: on the short floor the hands that hold a line fall at 4.5 to 4.9 s, on the long one at 5.2 to 5.7. Still up at 10 s, long against short: 1.5 m
+14 against 4 of 105; 1.8 m 15 of 91 against 17 of 105; 2.1 m 20 of 105 against 4 of 84.
+
+**1. The break**
+- The water sinks 0.29 to 0.47 m between waves, so the wave is about 1.0 of the real depth at the line, not 0.83 [O].
+- [Pick & Feddersen](https://falk.ucsd.edu/pdf/Pick2026JFM_ScalingWaveOverturning.pdf), eq. 3.6, at 1:40: a vertical face at 1.23 [S]. That is 7 to 14 m behind the line, 1 to 2 s later [O].
+- A real wave would steepen at the line, then pour a short, thin lip: (3.7) gives a curl about 1.0 m long and 0.3 m high at 1.5 m [O], no tube anybody could ride.
+- **Draw** a crumble at the line, a short lip, a roller at once, no hollow (provisional).
+- **Foam [O]:** the mean thickness stays 0.3 of the local height (about 0.45 to 0.6 m), the front 25 and then 18 degrees. The wedge grows more slowly: the top third at the white's end, the whole face after about 2 s, which is 13 m along
+  the line but only 6 to 7 m along the crest (the "8 to 10 m" of the first answer was along the line). Take the height from the solver, not "half by 20 m": this floor keeps it up longer.
+
+**2. The floor**
+- **The climb behind the line:** leave it.
+- **The tip:** halve the straight part (`half` 4): today 16 m go white at once. Move the surfers' places with it.
+- **The lagoon:** in wave heights too, 1.2 H (1.8, 2.15, 2.5 m). As it is, it is level with the top at 1.8 and 2.1 m, so there the white runs to the beach, and at 1.5 m it fades [O].
+- **The arms' ends:** past 90 m the break is held until 1 m of water, so a whole wave reaches the beach of 1:12 and would plunge there [O]. Let it go at 1.2 H and draw no lip. Keep the deep gap: it drains the lagoon.
+
+**3. The straight crest: a shallower machine floor with the same 1:40.** It cuts the climb before the line from 48 to 30 m and leaves the surfers' floor alone ("I was wrong to rule this out"). Two runs without surfers, 1.5 m, four waves each:
+
+| Machine floor | The crest lags at the white | 8 m along | Most behind | Height | Crest |
+|---|---|---|---|---|---|
+| 3.0 m | 2.1 m | 1.3 m | 1.5 m | 1.40 m | 5.5 m/s |
+| 2.55 m | 0.9 m | 0.4 m | 1.0 m | 1.30 m | 5.4 m/s |
+
+Cost: 7 % of the height, 2 % of the speed; that matters most at 1.5 m. Sending 1.6 m over 2.55 m should bring it back (untested; 0.70 of the sunk depth, under the limit of 0.78). Before settling: the seven hands on 1.7 H at 1.5 m; if the
+10 s rides drop below 14 of 105, try 1.85 H, else keep 2.0. Bending the machine's wave against it would not help: the bend travels with the white [O]. Least sure: the rides on 1.7 H, and the wedge's 2 s.
+
+## Checked afterwards (the coordinator, 23:46 UTC)
+
+- The water between two waves rests 0.287, 0.377 and 0.473 m low at 1.5, 1.8 and 2.1 m (the bench's machine): as the advisor says.
+- Eq. 3.6 reckoned again at 1:40: 1.24 at a height over depth of 0.5, 1.23 at 0.55.
+- The advisor's two runs read with our own tools: lag at the white 2.1 and 0.9 m, 8 m along 1.3 and 0.4, most behind 1.5 and 1.0; the face 2, 6 and 10 m from the white 16, 14 and 12 degrees in both.
+- The caution on the count is right and stands in the README: read the shares with the seconds beside them.
