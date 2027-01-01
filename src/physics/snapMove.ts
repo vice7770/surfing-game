@@ -239,6 +239,8 @@ export class LineSnap extends SnapMove {
     for (const step of this.past) step[0] += dt;
     this.past.push([0, fit, stance, steer]);
     while (this.past.length > 1 && this.past[1][0] >= line.before - 1e-9) this.past.shift();
+    const leans = Math.abs(lean) >= LOW_TURN ? Math.sign(lean) : 0;
+    this.leant = leans * (Math.max(0, leans * this.leant) + (this.over === -leans ? 0 : dt));
     // The push of the stick.
     if (steer * this.over <= this.far * (1 - line.back)) this.over = 0;
     if (half(steer) !== this.over && half(steer) !== 0 && half(steer) !== half(this.was)) {
@@ -251,8 +253,6 @@ export class LineSnap extends SnapMove {
     }
     if (this.over !== 0) this.far = Math.max(this.far, out);
     if (this.side !== 0 && this.side === this.over) this.due = false;
-    const leans = Math.abs(lean) >= LOW_TURN ? Math.sign(lean) : 0;
-    this.leant = leans * (Math.max(0, leans * this.leant) + (this.over === -leans ? 0 : dt));
     // The press. A new one: from nothing, or up again after it had begun to fall.
     this.since += dt;
     if (down <= 0) {

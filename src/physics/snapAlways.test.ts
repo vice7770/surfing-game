@@ -494,6 +494,15 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
         for (const _ of during(0.3)) expect(now(move, 1, -side, -30 * side, { up, bar: 0.16 }), `${side}, ${up}, ${held}`).toEqual(NOTHING);
       }
     });
+    it('the step in which the stick passes the half is the last that counts: 24 steps of 1/60 s are a turn, 23 are not', () => {
+      for (const side of [-1, 1]) for (const steps of [23, 24]) for (const first of [0, 0.15]) {
+        const move = new LineSnap(), name = `${side}, ${steps}, ${first}`;
+        for (let i = 1; i < steps; i++) now(move, 0, -side, -30 * side);
+        now(move, first ? 0 : 1, side, -30 * side);
+        for (const _ of during(first)) now(move, 0, side, -25 * side);
+        expect(now(move, 1, side, -20 * side), name).toEqual(steps === 24 ? [side, 1, 'own', false] : NOTHING);
+      }
+    });
     it('the button doesn’t wait there: what is decided before the step hears it', () => {
       const move = new LineSnap();
       bends([move], 1, 0.35);
