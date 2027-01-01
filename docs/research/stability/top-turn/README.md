@@ -964,7 +964,7 @@ The aim: wherever the surfer rides straight at the beach, at any speed and from 
 7. **Off the line a press that was down on it is spent**, but for one thing: the stick out to the other side than the turn that left the line. Then today's Snap hears the button. That turn's side is the stick's where its push has thrown or was refused, else the lean's: a press that still waits for the body (point 3) when the nose leaves the line is today's throw there and then. **A press that has thrown from the line throws again out there only with a surfer bent as in Crouch or deeper** (as read for this push) **on a board fast enough for `throw`**; the bar is not asked, for the push goes against the lean. Else it is no button until it is let go. Before this clause such throws from Mid or on a slower board lost 19 of 22 riders within 2 s (`throw` at the same moments 3 of 21). Fast enough is asked as `throw` asks it: of the speed the board will have in half a second (`COMES_UP_AHEAD`), and at every step, so a throw can begin in the middle of a push. A press made off the line is today's Snap to the last digit, until the nose is on the line again. A throw of today's goes on over the line to its own end, and was the throw of its push.
 8. **A press is heard for 0.2 s after the button is up**: what follows sooner than a hand answers what it sees was meant as one movement (`../../timing/README.md`).
 9. **A press is new** when the button comes up again by a fifth of its way after it had gone down by as much (a key let go for 0.04 s).
-10. **Snap held with the stick means the whole turn** (`LineSnap.hears`). From the throw on, and after it as long as the button is down and the push lasts, the furthest the player has the stick out counts as all the way. An arrow key asks for three quarters of it (`KEY_TURN`), and the turn after the throw would be weaker than without the button. The way there takes a key's own 0.2 s at most; a stick that is eased is heard as eased, by as much; one pushed all the way is heard as it is, to the last digit.
+10. **Snap held with the stick means the whole turn** (`LineSnap.hears`). From the throw on, and after it as long as the button is down and the push lasts, the furthest the player has the stick out counts as all the way. An arrow key asks for three quarters of it (`KEY_TURN`), and the turn after the throw would be weaker than without the button. The way there takes a key's own 0.2 s at most; a stick that is eased is heard as eased, by as much; never more than all the way; one pushed all the way is heard as it is, to the last digit.
 11. **A tall surfer on a fast board** (less bent than Crouch, as fast as `throw` asks for, about 28 km/h) is thrown with the shoulders held to 30 degrees against the hips. From 38 to 42 km/h through the water less and less of that throw is given, in proportion, and from there on only point 10. The tall body leans at its own pace, while the lean the turn asks for grows with the square of the speed. On the recorded sea Medium runs at 31 to 38 km/h through the water right after the stand and Big at 42 to 47; over the ground that is 33 to 37 and 37 to 45.
 12. **A body that has leaned 10 degrees or more up the wave for 0.4 s is in its low turn, and that is no straight line**, wherever the nose points (`LineSnap.bends`). Up the wave is the side today's Snap goes by: the one the water tells, or the first turn's where it tells none. With the stick in the middle, or out to the other side, today's Snap hears the button at once there: no wait for the body, no bar, and a button that was down from before counts as pressed in that step. The press stays today's until it is let go. **Not one that has thrown from the line**: that stays the line's until it is let go, also in the turn it made itself, and the next push has the line's throw (points 3 and 4). Handed over there, 45 of 90 such throws were down within 2 s, `throw` at the same moments 20 of 82. **With the stick still out to the side of the lean, or out to the side up the wave again, the press is the line's**, at any time of it, and that push has its throw as in the points above; off the line it is spent, and the turn is the stick's own. The 0.4 s are read up to the step in which the stick passes the half; the time the body then needs to come up adds none. A button on its way up is not heard: a steering key of three quarters is home before a button let go with it. **Out of the turn back down the wave the line's rule stays**, however long the lean: today's Snap throws nothing there.
 
@@ -1049,6 +1049,19 @@ An independent reader had found three faults of `throw` with 107 hands a wave: a
 
 In rows 1 and 4 five pushes throw nothing with `always`, all from Mid on Big at 38 to 43 km/h over the ground: too fast for a tall surfer (point 11). The nose stands beside the falls because a turn that stays up by turning less is no gain.
 
+**Round the 0.4 s of point 12.** Low turns of 0.5 and 0.6 s, the button with the stick that goes over or up to 0.15 s after it, sticks, arrow keys and flicks, Medium and Big 2/6; by how long the body had leaned 10 degrees or more:
+
+| leaned for | rides | `throw`: nose after 1 / 1.5 s, quickest; down by 2 s | `always` | without point 12 |
+| --- | --- | --- | --- | --- |
+| under 0.4 s, Medium | 34 | 35 / 27, 180; 23 | -15 / 6, 105; **0** | the same |
+| 0.4 to 0.5 s | 13 | 42 / 59, 189; 9 | 38 / 44, 178; 4 | 7 / 20, 118; 2 |
+| 0.5 to 0.65 s | 13 | 54 / 49, 169; 8 | 46 / 43, 164; 3 | 17 / 28, 118; 0 |
+| under 0.4 s, Big | 30 | 19 / 14, 131; 14 | 6 / 13, 69; **0** | the same |
+| 0.4 to 0.5 s | 16 | 17 / 18, 126; 8 | 18 / 17, 117; 7 | 7 / 15, 74; 0 |
+| 0.5 to 0.65 s | 14 | 16 / 17, 96; 6 | 15 / 17, 97; 6 | 13 / 17, 66; 0 |
+
+Before 0.4 s `throw` turns further and loses two in three on Medium; from there on the turn is today's, and on Medium it is ridden out more often than with `throw`, on Big as seldom.
+
 **Row 2 is a press that has thrown from the line** (point 7), and so the 11 that don't throw again are 7 from Mid, one from Low at 25 km/h through the water, and three whose board is fast as the stick goes over, but by `throw`'s reckoning not in half a second:
 
 | Medium 2/6, held through a low turn of | through the water as the stick goes over | if it throws: nose after 1 / 1.5 s | as built | the stick alone |
@@ -1078,17 +1091,21 @@ Left, right, left of 0.5, 0.6, 0.7 and 0.8 s each from the straight run, from Lo
 
 Out of a throw of today's the third push waits for the body to come up, and often its throw doesn't come. Thrown at once there instead (tried on the form before the last two clauses, and taken out again): with the button held 9 of 24 down by 2 s after the third push on Medium and 5 on Big, `throw` 6 and 3, and the nose on Medium 3 degrees round after 1 s, `throw` 12.
 
-**Chance hands**, drawn by an independent reader before the first ride (two draws a wave; Low, Crouch or Mid, two to four pushes of 0.1 to 1.2 s from 0.3 to 1.5 s after the stand on, sticks and keys, the button held or pressed anew), this form beside `throw`, rides with the button:
+**Chance hands**, drawn by an independent reader with a fixed seed before the first ride (`plans/planschance.py`, counted with `tools/chance.py`): two draws a wave, from Low, Crouch and Mid, two to four pushes of 0.1 to 1.2 s from 0.3 to 1.5 s after the stand on, sticks and arrow keys, the button held throughout or pressed anew with each push. This form beside `throw`, Medium and Big 2/6, pushes begun standing:
 
-| | rides | up 2 s after the last push: `always` | `throw` | pushes down within 2 s: `always` | `throw` | thrown: `always` | `throw` |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Medium 2/6, first draw | 124 | 87 | 74 | 36 of 372 | 68 of 356 | 235 | 135 |
-| second draw | 125 | 72 | 70 | 63 of 360 | 80 of 332 | 230 | 126 |
-| Big 2/6, first draw | 132 | 96 | 79 | 47 of 360 | 70 of 346 | 266 | 144 |
-| second draw | 127 | 87 | 81 | 54 of 353 | 71 of 346 | 232 | 139 |
-| all | 508 | 342 | 304 | 200 of 1445 | 289 of 1380 | 963 | 544 |
+| | down within 2 s: `always` | `throw` | nose after 1 s, of those up: `always` | `throw` |
+| --- | --- | --- | --- | --- |
+| Medium | 99 of 732 | 149 of 688 | 12 | 12 |
+| Big | 101 of 713 | 141 of 692 | 10 | 9 |
+| from Crouch | 66 of 493 | 160 of 430 | 11 | 11 |
+| from Low | 68 of 460 | 64 of 458 | 14 | 14 |
+| from Mid | 66 of 492 | 66 of 492 | 8 | 8 |
+| Big, pressed anew, Low | 24 of 123 | 15 of 126 | 12 | 10 |
+| Big, pressed anew, Mid | 31 of 121 | 21 of 123 | 11 | 10 |
 
-The nose 1 s after a push is as far round as with `throw` (the same push in both, both up: 11.1 and 11.1, 13.1 and 12.8, 9.5 and 9.3, 9.9 and 9.1 degrees on average). By stance, the coordinator's count of the same rides, down before 2 s after the last push: from Crouch 52 of 170 (`throw` 96), from Mid 52 of 171 (50), from Low 62 of 167 (58). **So the gain is Crouch's; from Mid and Low it is a draw.** The weak spot is Big from Low with the button pressed anew for each push: 20 of 48 (`throw` 13); held it is 11 of 39 (15).
+**So the gain is Crouch's; from Low and Mid it is a draw, and on Big with the button pressed anew for each push it is a loss.** The same by rides, down before 2 s after the last push (the coordinator's count): from Crouch 52 of 170 (`throw` 96), from Mid 52 of 171 (50), from Low 62 of 167 (58); Big from Low pressed anew 20 of 48 (13), held 11 of 39 (15).
+
+**On Big from Mid 98 of 146 throws from the line have no strength**: the board is too fast for a tall surfer (point 11), and the turn there is the stick's alone. They count as no throw here and in every table above.
 
 #### The Wave Pool
 
@@ -1216,17 +1233,18 @@ The first turn by keys comes back to the beach only now and then; rides that had
 
 #### What the rule does not do
 
-* **The button before the stick, in a low turn.** From 0.4 s of that turn on today's Snap hears the button at once and begins to take the lean out (point 12). Whoever then pushes the stick back to the turn's side has the line's throw, but from a body that has come up a little: BKLINE
+* **The button before the stick, in a low turn.** From 0.4 s of that turn on today's Snap hears the button at once and begins to take the lean out (point 12). Whoever then pushes the stick back to the turn's side has the line's throw, but from a body that has come up a little: pressed 0.05 to 0.3 s before (36 rides a wave, Medium and Big 2/6) the nose stands after 1 and 1.5 s on Medium at 37 / 65 from Low, 38 / 67 from Crouch and 17 / 31 from Mid, where the stick alone brings 41 / 67, 42 / 72 and 31 / 57, and on Big 1 to 6 degrees behind it. (`throw` takes the whole turn away there: 6 to 10 after 1 s.) Down within 2 s are 5 of 72, without the button 3 of 24.
 * **The button held through several pushes** throws less often than the button pressed anew (the table above): off the line it needs Crouch's bend and a fast board, and out of the turn it made itself it waits for the body.
 * **A push back to the side of a full-stick turn within about 0.15 s of it** is refused: the bar still stands on the red of that turn, and the push goes with the lean (point 4).
 * **The button pressed with the stick that goes back, in the same step,** is not `throw`'s ride to the last digit, only close to it.
-* **On Big from Low** it is at its weakest: pressed 0.35 to 0.5 s after the stick right after the stand 9 of 16 are down within 2 s (the table above), pressed anew for each of several pushes 20 of 48 before 2 s after the last (`throw` 13).
+* **On Big** it is at its weakest: from Low, pressed 0.35 to 0.5 s after the stick right after the stand, 9 of 16 are down within 2 s (the table above); pressed anew for each of several pushes, from Low 24 of 123 pushes are down within 2 s (`throw` 15 of 126) and from Mid 31 of 121 (21 of 123); and from Mid most throws have no strength (point 11).
+* **A tap of 0.05 to 0.2 s in a quick change of sides** often throws nothing (the independent reader, on earlier forms).
 * **On Big the button with the stick** leaves the nose up to 5 degrees behind the stick alone after 1.5 s.
-* **Land it.** After a first turn on Medium (stick held 0.6 s) 13 of 72 are still up 3 s after the push with the button, 48 of 72 without.
+* **Land it.** After a first turn on Medium (stick held 0.6 s) 13 of 72 are still up 3 s after the push with the button, 48 of 72 without. In the reader's hands there, the stick held for a second: up after 2 s 83 of 90 (`throw` 69), after 3 s 14 (46), for the nose stands 85 degrees off the way to the beach after 2 s (54): the turn goes further, and ends the ride sooner.
 
 #### Not checked
 
-* **The last form of the rule on Medium 1/4 and Big 1/5** but for three hands: the quick change by keys, the button 0.3 s late, the full stick from Low. The chance hands, the low turns and left, right, left are on Medium and Big 2/6 alone. The tables of the count, the pool and the stability report were ridden before the last clauses. What keeps them: from Low, Crouch and the owner's rhythm, button and stick pressed together, FYLINE
+* **The last form of the rule on Medium 1/4 and Big 1/5** but for three hands: the quick change by keys, the button 0.3 s late, the full stick from Low. The chance hands, the low turns and left, right, left are on Medium and Big 2/6 alone. The tables of the count, the pool and the stability report were ridden before the last clauses. What keeps them: all 234 rides with the full stick and the button together (right after the stand from Low, Crouch and the owner's rhythm, after a turn from all three stances), on Medium and Big 2/6, are the same to the last digit before and after the last clauses; so are the 258 quick changes.
 * **The speed of the moment** instead of the one in half a second for a press that has thrown (point 7).
 * **The pocket reflex in one step:** a press that begins anew without the button having been up is heard by the step, but the reflex's small trim, decided before it, still counts it as no button for 1/60 s.
 * **Why the throw 0.35 to 0.5 s after the stick throws the surfer off on Big**: seen (feet at the sole's edge, the bar at 0), not tried to cure.
@@ -1234,7 +1252,7 @@ The first turn by keys comes back to the beach only now and then; rides that had
 * The owner's own hand. Nobody has judged the feel.
 * **The word Snap on the screen** (`RideHud.ts`) comes from the raw button, also where nothing happens. The readout gets the player's last request and not the rider's `snapShown`; two places in `App.ts` would have to hand it over. Left as it is.
 
-**How to repeat it.** The bench: `../wall-glide/tools/ride.ts` with `ARMS='{"always":"&snapLine=always"}'`; its knob `line` (`../wall-glide/tools/settings.ts`) sets the numbers of `LINE_SNAP`, `heavy` leaves the light moment out, `circle` is the tight circle, `line: { hips: 1 }` lets the hips go back from the button on; the knob `long` has the ways a to d from Mid. A hand with `keys` presses keys: the ride hears the page's ramps, its hand-over between held stances and `keyTurn`. **The speed asked of a thrown press** is `fast` of `LineSnap.step`; `line: { turn: 99 }` leaves the 0.4 s of point 12 out. Hands: `plans/plansalways.py m1` (or `m2`, `b1`, `b2`: the first turns that come back to the beach differ from wave to wave) writes the hands of the count; with `keys`, `mid`, `fade` or `late` behind it those of the arrow keys, of Mid, of the fade and of the late presses; `turns` the second reader's low turns, `back` the presses after the turn back down, `swing` left, right, left.
+**How to repeat it.** The bench: `../wall-glide/tools/ride.ts` with `ARMS='{"always":"&snapLine=always"}'`; its knob `line` (`../wall-glide/tools/settings.ts`) sets the numbers of `LINE_SNAP`, `heavy` leaves the light moment out, `circle` is the tight circle, `line: { hips: 1 }` lets the hips go back from the button on; the knob `long` has the ways a to d from Mid. A hand with `keys` presses keys: the ride hears the page's ramps, its hand-over between held stances and `keyTurn`. **The speed asked of a thrown press** is `fast` of `LineSnap.step`; `line: { turn: 99 }` leaves the 0.4 s of point 12 out. Hands: `plans/plansalways.py m1` (or `m2`, `b1`, `b2`: the first turns that come back to the beach differ from wave to wave) writes the hands of the count; with `keys`, `mid`, `fade` or `late` behind it those of the arrow keys, of Mid, of the fade and of the late presses; `turns` the second reader's low turns, `back` the presses after the turn back down, `swing` left, right, left. `plans/planschance.py FOLDER` writes the chance hands; `tools/chance.py log BENCH.mjs` adds what `LineSnap` knows to the bench's lines, and `tools/chance.py count HANDS RUN[,RUN] PUSHES.json` counts two games beside each other.
 
 ## Tools (`tools/`), hands (`plans/`)
 
