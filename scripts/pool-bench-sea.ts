@@ -11,6 +11,10 @@ export interface BenchPool {
   H: number; T: number;
   /** The machine's floor, then each climb as [1 in so many, up to this depth], in order; the last one ends at the line where the white may begin. */
   floor: [number, ...[number, number][]];
+  /** How deep it is where the white may begin, when that is before the last climb ends: the floor goes on climbing behind the line, so one floor can serve several sizes. */
+  lineDepth?: number;
+  /** Further along each arm another floor may take over: its own climbs, as `floor`, and from where to where along shore (m from the middle) the one passes into the other. */
+  later?: { floor: [number, ...[number, number][]]; lineDepth?: number; from: number; to: number };
   /** The line's angle from the crests, its half-length square to the waves at the tip, and how far along shore it goes before the reef fades. */
   angle: number; half: number; reach: number;
   /** One arm only (toward +x), or both. */
@@ -30,21 +34,32 @@ export interface BenchPool {
 
 export interface BenchSea { solver: BoussinesqSolver; step(dt: number): void; breakPoint(): { x: number; z: number }; lineZ(x: number): number; depthAt(x: number, z: number): number; machine: { speed: number; rest: number; back: number; edge: number } }
 
-export function benchSea(p: BenchPool): BenchSea {
-  const [D, ...climbs] = p.floor, slope = Math.tan((p.angle * Math.PI) / 180), lagoon = p.lagoon ?? 1.6, beach = p.beach ?? 12, top = p.top ?? 14, arms = p.arms ?? 2, last = climbs.length ? climbs[climbs.length - 1][1] : D;
+/** A reef's floor by the metres seaward of the line: its climbs, as they stand in the plan, then its level top and the way down to the lagoon. */
+function reefOf(floor: [number, ...[number, number][]], lineDepth: number | undefined, top: number, lagoon: number): { climb: number; on: number; depth(ahead: number): number } {
+  const [D, ...climbs] = floor, last = climbs.length ? climbs[climbs.length - 1][1] : D;
   // The profile seaward of the line: [metres out, depth], from the line outward.
   const out: [number, number][] = [[0, last]];
   for (let i = climbs.length - 1; i >= 0; i -= 1) { const from = i ? climbs[i - 1][1] : D; out.push([out[out.length - 1][0] + (from - climbs[i][1]) * climbs[i][0], from]); }
-  const climb = out[out.length - 1][0], innerZ = -(lagoon * beach) - (p.inside ?? 20) - top, tipZ = innerZ - (p.reach - p.half) * slope, half = p.reach + 24, mirror = arms === 2 && p.mirror !== false;
+  // Behind the line the floor climbs on to its last depth: the profile moved toward the beach by that way.
+  let on = 0;
+  if (lineDepth !== undefined) { let k = 1; while (k < out.length - 1 && lineDepth > out[k][1]) k += 1; const [a, da] = out[k - 1], [b, db] = out[k]; on = a + ((b - a) * (lineDepth - da)) / (db - da); for (const row of out) row[0] -= on; }
+  const climb = out[out.length - 1][0];
+  return { climb, on, depth: (ahead) => {
+    if (ahead >= -on) { let k = 1; while (k < out.length - 1 && ahead > out[k][0]) k += 1; if (out.length < 2 || ahead >= climb) return D; const [a, da] = out[k - 1], [b, db] = out[k]; return da + ((db - da) * (ahead - a)) / (b - a); }
+    return Math.min(Math.max(last, lagoon), last + Math.max(0, -ahead - on - top) / 12);
+  } };
+}
+
+export function benchSea(p: BenchPool): BenchSea {
+  const [D] = p.floor, slope = Math.tan((p.angle * Math.PI) / 180), lagoon = p.lagoon ?? 1.6, beach = p.beach ?? 12, top = p.top ?? 14, arms = p.arms ?? 2;
+  const near = reefOf(p.floor, p.lineDepth, top, lagoon), far2 = p.later && reefOf(p.later.floor, p.later.lineDepth, top, lagoon), climb = Math.max(near.climb, far2?.climb ?? 0), on = Math.max(near.on, far2?.on ?? 0);
+  const innerZ = -(lagoon * beach) - (p.inside ?? 20) - top - on, tipZ = innerZ - (p.reach - p.half) * slope, half = p.reach + 24, mirror = arms === 2 && p.mirror !== false;
   // The line, its corner at the tip rounded over a few metres.
   const lineZ = (x: number): number => { const u = Math.max(0, (arms === 2 ? Math.abs(x) : x) - p.half); return tipZ + slope * (Math.hypot(u, 4) - 4); };
-  const profile = (ahead: number): number => {
-    if (ahead >= 0) { let k = 1; while (k < out.length - 1 && ahead > out[k][0]) k += 1; if (out.length < 2 || ahead >= climb) return D; const [a, da] = out[k - 1], [b, db] = out[k]; return da + ((db - da) * (ahead - a)) / (b - a); }
-    return Math.min(Math.max(last, lagoon), last + Math.max(0, -ahead - top) / 12);
-  };
   const smooth = (v: number): number => { const t = Math.min(1, Math.max(0, v)); return t * t * (3 - 2 * t); };
   const depthAt = (x: number, z: number): number => {
-    const reef = profile(lineZ(x) - z), past = smooth((Math.abs(x) - p.reach) / 20), deep = Math.max(lagoon, Math.min(D, reef + (D - reef) * past));
+    const ahead = lineZ(x) - z, one = near.depth(ahead), over = far2 && p.later ? smooth((Math.abs(x) - p.later.from) / (p.later.to - p.later.from)) : 0;
+    const reef = far2 && over > 0 ? one + (far2.depth(ahead) - one) * over : one, past = smooth((Math.abs(x) - p.reach) / 20), deep = Math.max(lagoon, Math.min(D, reef + (D - reef) * past));
     return Math.min(past > 0 ? deep : reef, -z / beach);
   };
   const edge = Math.floor(tipZ - climb - (p.quiet ?? 6)), zone = p.zone ?? 50, far = edge - zone, shore = 14;

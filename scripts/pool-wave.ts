@@ -19,6 +19,7 @@ import { FaceWater } from '../src/physics/testing/FaceWater';
 import { WaveFrameGauge, type WaveFrame } from '../src/physics/waveFrame';
 import { POOL } from '../src/wave/pool';
 import { SurfZoneSimulation, rideLineupAlong, rideLineupOffset, type SurfZoneConfig } from '../src/wave/SurfZoneSimulation';
+import { drive, driveStick } from '../src/dev/surfDrives';
 import { benchSea, type BenchPool } from './pool-bench-sea';
 import { forkOf } from './rider-copy';
 
@@ -164,11 +165,37 @@ const surferOf = (config: Record<string, unknown>): object => Object.fromEntries
  * What a player holds. `way`: +1 the open face toward +x, −1 toward −x. The nose's angle is counted from straight to the beach toward the open face. Every hand sees the ride as it was 0.2 s ago and turns the stick at most
  * three quarters out, as a steering key does.
  * `stand` nothing; `own` the owner's start: weight forward until the board is fast, then R2 (Low) held; `line-40` the nose held 40 degrees along; `trim` the nose so far along that the board stays at the same height
- * of the face: further along when it is low, more to the beach when it is high; `low-…` the same in the Low stance.
+ * of the face: further along when it is low, more to the beach when it is high; `keep-40` as `line-40`, by a player who sees how fast the nose swings and lets go in time; `low-…` the same in the Low stance.
  */
+const SOON = 0.35;
 interface Eyes { nose: number; face: number | null; ahead: number; white: number; through: number; since: number }
-type Held = { steer: number; compress?: 1; crouch?: 1; trim?: number };
-function handOf(name: string): (e: Eyes) => Held {
+/** What the counted hands see, at the moment itself: angles in rad. */
+interface Live { f: WaveFrame; nose: number; course: number; speed: number; through: number; since: number }
+type Held = { steer: number; compress?: number; crouch?: number; trim?: number };
+/**
+ * The seven hands the Canyon's rides are counted with (`docs/research/reef-start-2027-01-01/tools/places.ts` on `claude/reef-start`), by their names there, so that the same share can be read here (`HANDS=counted`): nothing at all; the plain hand, a
+ * stance and the whole stick toward the wave at once, all let go after 1.4 s; and surfers who steer by the wave (`src/dev/surfDrives.ts`) with a stance held and the weight forward until 4.4 m/s. `snake`: the stick over and back on top of it from 4 s on.
+ */
+const COUNTED: Record<string, { plain?: 'crouch' | 'compress'; drive?: string; hold?: 'crouch' | 'compress'; from?: number; snake?: boolean }> = {
+  nothing: {}, 'plain-crouch': { plain: 'crouch' }, 'plain-low': { plain: 'compress' }, 'line-l2': { drive: 'line0.8-50-4', hold: 'crouch', from: 0 }, 'snake-l2': { drive: 'line0.8-50-4', hold: 'crouch', from: 0, snake: true },
+  'surf-l2': { drive: 'surf0.2-60-5', hold: 'crouch', from: 0 }, 'surf-r2': { drive: 'surf0.2-60-5', hold: 'compress', from: 0.2 },
+};
+const handsOf = (list: string): string[] => list.split(',').flatMap((n) => (n === 'counted' ? Object.keys(COUNTED) : [n]));
+function countedHand(name: string): (e: Eyes, live: Live) => Held {
+  const its = COUNTED[name], helm = drive(), ease = (x: number): number => { const u = Math.max(0, Math.min(1, x)); return u ** 3 * (10 - 15 * u + 6 * u * u); };
+  let fast = false;
+  return (_, live) => {
+    const since = Math.max(0, live.since);
+    if (its.plain) { const much = since < 1.4 ? ease((since + STEP) / 0.1) : 1 - ease((since - 1.4 + STEP) / 0.1); return { steer: much, ...(much > 0 ? { [its.plain]: much } : {}) }; }
+    if (!its.drive) return { steer: 0 };
+    let steer = driveStick(its.drive, helm, since, live.nose, live.course, live.speed, live.f, STEP);
+    if (its.snake && since >= 4 - 1e-9) steer = Math.max(-1, Math.min(1, steer + (Math.floor((since - 4) / 0.7 + 1e-9) % 2 ? -1 : 1)));
+    fast ||= live.through >= 4.4;
+    return { steer, ...(since >= its.from! ? { [its.hold!]: 1 } : {}), ...(fast ? {} : { trim: 1 }) };
+  };
+}
+function handOf(name: string): (e: Eyes, live: Live) => Held {
+  if (COUNTED[name]) return countedHand(name);
   const [kind, more] = name.split('-'), low = name.startsWith('low'), word = low ? more : kind, number = Number(low ? name.split('-')[2] : more);
   const stance = low ? { compress: 1 as const } : {};
   const toward = (e: Eyes, angle: number): Held => ({ steer: Math.max(-0.75, Math.min(0.75, (angle - e.nose) / 20)), ...(e.since >= 0.2 ? stance : {}) });
@@ -177,6 +204,11 @@ function handOf(name: string): (e: Eyes) => Held {
   if (kind === 'own') return (e) => { fast ||= e.through >= 4.4; return { steer: 0, ...(e.since >= 0.2 ? { compress: 1 as const } : {}), ...(fast ? {} : { trim: 1 }) }; };
   if (word === 'line') return (e) => toward(e, number);
   if (word === 'trim') return (e) => toward(e, e.face === null ? 20 : Math.max(10, Math.min(80, 50 + 90 * (0.45 - e.face))));
+  if (word === 'keep') {
+    // As `line`, by a player who sees the nose swing and lets go in time: aims for where the nose will be `SOON` s on.
+    let was: number | undefined, rate = 0;
+    return (e) => { if (was !== undefined) rate += ((e.nose - was) / STEP - rate) * 0.2; was = e.nose; return { steer: Math.max(-0.75, Math.min(0.75, (number - e.nose - SOON * rate) / 20)), ...(e.since >= 0.2 ? stance : {}) }; };
+  }
   throw new Error(`no hand ${name}`);
 }
 
@@ -194,7 +226,7 @@ function hold(): void {
       const { board } = session, q = board.orientation, f = gauge.update(water, board.centerOfMass, board.velocity, STEP, 55), nose = Math.atan2(2 * (q.x * q.z + q.w * q.y), 1 - 2 * (q.x * q.x + q.y * q.y)) * DEG;
       const where = water.faceFraction(board.position.z), through = speedThroughWater(board, water, sample);
       seen.push({ nose, face: where, ahead: f.aheadOfCrest, white: 99, through, since: t });
-      const held = hand({ ...seen[Math.max(0, seen.length - 13)], since: t });
+      const held = hand({ ...seen[Math.max(0, seen.length - 13)], since: t }, { f, nose: nose / DEG, course: Math.atan2(board.velocity.x, board.velocity.z), speed: Math.hypot(board.velocity.x, board.velocity.z), through, since: t });
       session.step(STEP, water, { paddle: false, sprint: false, popUp: false, ...held } as Any);
       water.advance(STEP); t += STEP;
       if (!session.rider.attached) fell = t;
@@ -210,22 +242,24 @@ function hold(): void {
 
 /**
  * MODE=ride: surfers let in before each wave at the place's own start, who paddle as the stability report's do (they sprint two seconds before the crest) and pop up at the game's cue or LATE s after it; from there every
- * hand goes on from a copy of that surfer. ALONG: so many metres to the side of the start. WHEN: the seconds after the spin-up in which waves get surfers, as 0-45,100-125. FACE: a file for what MODE=face tells, of the same sea. Rows ten times a second from the cue on.
+ * hand goes on from a copy of that surfer. ALONG: so many metres to the side of the start. PLACES (a bench pool): along:before,… in its place, each so many metres before the white's line there, on the waves' way. HEADING: the board lies so many degrees along the wave before it comes (0: straight to the beach). HOLD_NOSE=1: the paddler steers to keep it there. EARLY=1: the hands steer from the jump up on, not only from the stand. WHEN: the seconds after the spin-up in which waves get surfers, as 0-45,100-125. FACE: a file for what MODE=face tells, of the same sea. Rows ten times a second from the cue on.
  */
 function ride(): void {
   const E = process.env, began = Date.now(), sea = build(), { sim, config, water: physical, spot: SPOT, swell: SWELL } = sea, HOLD = Number(E.HOLD ?? 25), WHEN = (E.WHEN ?? '0-60').split(',').map((w) => w.split('-').map(Number)), SECONDS = Math.max(...WHEN.map((w) => w[1]));
-  const surfer = surferOf(config), later = config.cueLater === 'on', watch = E.FACE ? watcher(sea) : undefined, way = SPOT === 'pool' ? 1 : -1, names = (E.HANDS ?? 'stand,own,line-40,line-50,line-60,trim,low-trim').split(',');
+  const surfer = surferOf(config), later = config.cueLater === 'on', watch = E.FACE ? watcher(sea) : undefined, way = SPOT === 'pool' ? 1 : -1, names = handsOf(E.HANDS ?? 'stand,own,line-40,line-50,line-60,trim,low-trim');
   const water: SurfWater = { sampleAt: (x, y, z, o) => physical.sampleAt(x, y, z, o), surfaceAt: (x, z) => physical.surfaceAt(x, z), addReaction: () => {}, setSampleTime: (offset: number) => physical.setSampleTime(offset + behind) };
   /** The surfers' step within the water's (`SEA`), and how far behind the water's time it ends, s (≤ 0). */
   let part = 0, behind = 0;
   const focus = sim.breakPoint(), startX = focus.x + rideLineupAlong(config), startZ = focus.z - rideLineupOffset(config), direction = (config.directionDegrees * Math.PI) / 180, sample = createWaterSample();
-  const ALONG = (E.ALONG ?? '0').split(',').map(Number), LATE = (E.LATE ?? '0').split(',').map(Number), probeZ = startZ - 36, first = sim.solver.time;
-  interface Swimmer { session: RideSession; gauge: WaveFrameGauge; along: number; sprinting: boolean; seen: boolean; cue?: number; left: number[]; out: boolean; why?: string }
-  interface Ride { wave: number; along: number; late: number; hand: string; held: (e: Eyes) => Held; session: RideSession; gauge: WaveFrameGauge; eyes: Eyes[]; pop: number; stand?: number; fell?: number; cause?: string; rows: number[][]; out: boolean }
+  const PLACES: [number, number | undefined][] = E.PLACES ? E.PLACES.split(',').map((p) => p.split(':').map(Number) as [number, number]) : (E.ALONG ?? '0').split(',').map((a) => [Number(a), undefined]), LATE = (E.LATE ?? '0').split(',').map(Number), probeZ = startZ - 36, first = sim.solver.time, HEADING = Number(E.HEADING ?? 0), OUT = Number(E.ALONG_OUT ?? 0);
+  interface Swimmer { session: RideSession; gauge: WaveFrameGauge; along: number; before?: number; sprinting: boolean; seen: boolean; cue?: number; left: number[]; out: boolean; why?: string }
+  interface Ride { wave: number; along: number; before?: number; late: number; hand: string; held: (e: Eyes, live: Live) => Held; session: RideSession; gauge: WaveFrameGauge; eyes: Eyes[]; pop: number; stand?: number; fell?: number; cause?: string; rows: number[][]; out: boolean }
   interface Wave { n: number; placed: number; swimmers: Swimmer[] }
   const waves: Wave[] = [], rides: Ride[] = [], all: Ride[] = [], missed: object[] = [], history: number[] = [], span = Math.round((0.5 * config.peakPeriod) / STEP);
   const r = (v: number): number | null => (Number.isFinite(v) ? Math.round(v * 1000) / 1000 : null);
   let count = 0, last = -1e9;
+  /** The board's own lean about its length, degrees: + the rail toward the open face down. */
+  const rollOf = (s: RideSession): number => { const q = s.board.orientation; return -way * Math.asin(Math.max(-1, Math.min(1, 2 * (q.x * q.y + q.w * q.z)))) * DEG; };
   const noseOf = (s: RideSession): number => { const q = s.board.orientation; return way * Math.atan2(2 * (q.x * q.z + q.w * q.y), 1 - 2 * (q.x * q.x + q.y * q.y)) * DEG; };
   while (sim.solver.time - first < SECONDS || waves.length || rides.length) {
     if (part === 0) { sim.step(SEA * STEP); watch?.step(); }
@@ -235,10 +269,10 @@ function ride(): void {
     const n = history.length;
     if (now - first < SECONDS && n >= 3 && history[n - 2] > history[n - 3] && history[n - 2] >= history[n - 1] && history[n - 2] - Math.min(...history) >= 0.3 * config.significantHeight && now - last > 0.4 * config.peakPeriod) {
       last = now; count += 1;
-      if (WHEN.some(([from, to]) => now - first >= from && now - first <= to)) waves.push({ n: count, placed: now, swimmers: ALONG.map((along) => {
+      if (WHEN.some(([from, to]) => now - first >= from && now - first <= to)) waves.push({ n: count, placed: now, swimmers: PLACES.map(([along, before]) => {
         const session = new RideSession(surfer as ConstructorParameters<typeof RideSession>[0]);
-        session.place({ x: startX + way * along, z: startZ, heading: 0, speed: 0, phase: 'prone' }, water);
-        return { session, gauge: new WaveFrameGauge({ directionX: Math.sin(direction), directionZ: Math.cos(direction) }), along, sprinting: false, seen: false, left: LATE.slice(), out: false };
+        session.place({ x: startX + way * along, z: before === undefined ? startZ - way * along * OUT : (sim as Any).lineZ(startX + way * along) - before, heading: (way * HEADING * Math.PI) / 180, speed: 0, phase: 'prone' }, water);
+        return { session, gauge: new WaveFrameGauge({ directionX: Math.sin(direction), directionZ: Math.cos(direction) }), along, ...(before === undefined ? {} : { before }), sprinting: false, seen: false, left: LATE.slice(), out: false };
       }) });
     }
     for (let k = waves.length - 1; k >= 0; k -= 1) {
@@ -248,18 +282,18 @@ function ride(): void {
         const { session } = s, { board } = session, f = s.gauge.update(water, board.centerOfMass, board.velocity, STEP, 55);
         if (f.valid && f.aheadOfCrest > 3 && f.crestSpeed > 2) s.seen = true;
         const closing = f.crestSpeed - f.speedShoreward, toCrest = s.seen && f.valid && f.aheadOfCrest > 0 && closing > 0.5 ? f.aheadOfCrest / closing : Infinity;
-        if (session.phase !== 'prone' || !session.rider.attached || t > 20) { s.out = true; s.why = t > 20 ? 'no cue in 20 s' : 'off the board'; if (s.cue === undefined) missed.push({ wave: wave.n, along: s.along, why: s.why }); continue; }
+        if (session.phase !== 'prone' || !session.rider.attached || t > 20) { s.out = true; s.why = t > 20 ? 'no cue in 20 s' : 'off the board'; if (s.cue === undefined) missed.push({ wave: wave.n, along: s.along, before: s.before, why: s.why }); continue; }
         if (s.seen && toCrest <= 2) s.sprinting = true;
         if (s.cue === undefined && s.seen) { const today = !!(session.rider as Any).popUpCue || inTakeOffWindow(f); if (playerCue(today, today && later ? speedThroughWater(board, water, sample) : 0, later)) s.cue = t; }
         if (s.cue !== undefined) {
           const shared = [water, physical, sim, sim.solver, config, board.shape];
           while (s.left.length && t - s.cue >= s.left[0] - 1e-9) {
             const late = s.left.shift()!;
-            for (const hand of names) { const made: Ride = { wave: wave.n, along: s.along, late, hand, held: handOf(hand), session: forkOf(session, shared), gauge: forkOf(s.gauge, shared), eyes: [], pop: now, rows: [], out: false }; rides.push(made); all.push(made); step(made, now, true); }
+            for (const hand of names) { const made: Ride = { wave: wave.n, along: s.along, before: s.before, late, hand, held: handOf(hand), session: forkOf(session, shared), gauge: forkOf(s.gauge, shared), eyes: [], pop: now, rows: [], out: false }; rides.push(made); all.push(made); step(made, now, true); }
           }
           if (!s.left.length) { s.out = true; continue; }
         }
-        session.step(STEP, water, { paddle: true, sprint: s.sprinting, popUp: false, steer: 0 });
+        session.step(STEP, water, { paddle: true, sprint: s.sprinting, popUp: false, steer: E.HOLD_NOSE ? way * Math.max(-1, Math.min(1, (HEADING - noseOf(session)) / 20)) : 0 });
       }
       if (wave.swimmers.every((s) => s.out)) waves.splice(k, 1);
     }
@@ -270,11 +304,12 @@ function ride(): void {
     const { session } = it, { board } = session, f: WaveFrame = it.gauge.update(water, board.centerOfMass, board.velocity, STEP, 55), since = it.stand === undefined ? -1 : now - it.stand;
     const through = speedThroughWater(board, water, sample), slopeX = sample.slopeX, slopeZ = sample.slopeZ, white = sample.breaking, nose = noseOf(session);
     it.eyes.push({ nose, face: f.valid ? f.faceFraction : null, ahead: f.valid ? f.aheadOfCrest : Number.NaN, white: f.curlDistance, through, since });
-    const held = session.phase === 'standing' ? it.held({ ...it.eyes[Math.max(0, it.eyes.length - 13)], since }) : { steer: 0 };
+    const live: Live = { f, nose: nose / DEG, course: way * Math.atan2(board.velocity.x, board.velocity.z), speed: Math.hypot(board.velocity.x, board.velocity.z), through, since };
+    const held: Held = session.phase === 'standing' || E.EARLY ? it.held({ ...it.eyes[Math.max(0, it.eyes.length - 13)], since }, live) : { steer: 0 };
     if (Math.round((now - it.pop) / STEP) % 6 === 0) {
       const go = Math.hypot(board.velocity.x, board.velocity.z) || 1;
       it.rows.push([now - it.pop, board.position.x, board.position.z, board.velocity.x, board.velocity.z, through, f.valid ? f.aheadOfCrest : Number.NaN, f.valid ? f.faceFraction : Number.NaN, f.valid ? f.faceHeight : Number.NaN, f.crestSpeed, f.curlDistance, f.curlSide * way,
-        Math.atan(Math.hypot(slopeX, slopeZ)) * DEG, Math.atan(-(slopeX * board.velocity.x + slopeZ * board.velocity.z) / go) * DEG, white, nose, (session.rider as Any).balanceReserve ?? 1, held.steer]);
+        Math.atan(Math.hypot(slopeX, slopeZ)) * DEG, Math.atan(-(slopeX * board.velocity.x + slopeZ * board.velocity.z) / go) * DEG, white, nose, (session.rider as Any).balanceReserve ?? 1, held.steer, way * ((session.rider as Any).bank?.angle ?? 0) * DEG, rollOf(session), way * ((session.rider as Any).leanAsked ?? 0) * DEG, ((session.rider as Any).turnForce?.most ?? 0) * DEG, (session.rider as Any).leg?.rest ?? 0, (session.board as Any).wettedArea ?? 0]);
     }
     session.step(STEP, water, { paddle: false, sprint: false, popUp: pop, ...held, steer: way * held.steer } as Any);
     if (session.phase === 'standing') it.stand ??= now;
@@ -284,12 +319,58 @@ function ride(): void {
   }
   writeFileSync(E.OUT!, JSON.stringify({
     sea: { spot: SPOT, swell: SWELL, seed: config.seed, hs: config.significantHeight, tp: config.peakPeriod, way, start: [startX, startZ], seconds: (Date.now() - began) / 1000, extra: E.EXTRA ?? null, pool: SPOT === 'pool' ? POOL : undefined }, missed,
-    columns: ['t', 'x', 'z', 'vx', 'vz', 'through', 'ahead', 'face', 'height', 'crest', 'white', 'side', 'slope', 'down', 'breaking', 'nose', 'reserve', 'steer'],
-    rides: all.map((i) => ({ wave: i.wave, along: i.along, late: i.late, hand: i.hand, pop: r(i.pop - first), stand: i.stand === undefined ? null : r(i.stand - i.pop), fell: i.fell === undefined ? null : r(i.fell - i.pop), cause: i.cause ?? null, rows: i.rows.map((row) => row.map(r)) })),
+    columns: ['t', 'x', 'z', 'vx', 'vz', 'through', 'ahead', 'face', 'height', 'crest', 'white', 'side', 'slope', 'down', 'breaking', 'nose', 'reserve', 'steer', 'bank', 'roll', 'asked', 'most', 'legs', 'wet'],
+    rides: all.map((i) => ({ wave: i.wave, along: i.along, before: i.before, late: i.late, hand: i.hand, pop: r(i.pop - first), stand: i.stand === undefined ? null : r(i.stand - i.pop), fell: i.fell === undefined ? null : r(i.fell - i.pop), cause: i.cause ?? null, rows: i.rows.map((row) => row.map(r)) })),
   }));
   watch?.write(E.FACE!);
   console.log(`${SPOT} ${SWELL} seed ${config.seed}: ${count} waves, ${all.length} rides, ${missed.length} missed, ${((Date.now() - began) / 1000).toFixed(0)} s`);
 }
 
+/**
+ * MODE=slope: an endless wave whose face never changes (`FaceWater`), so that only the surfer is stepped: which height and which slope does this surfer need, and how fast along the wave does it let them go? The crest
+ * runs as fast as its depth and height say. H, SLOPE: lists; RATIO: still depth by height (0.88, as on the trial floors' line); HANDS, HEADING, HOLD as above. No white water: how far along the surfer gets says which white they could stay ahead of.
+ */
+function slopes(): void {
+  const E = process.env, list = (given: string | undefined, usual: string): number[] => (given ?? usual).split(',').map(Number), began = Date.now(), config = seaOf(readFileSync(E.ADDRESS!, 'utf8').trim(), 'pool', 'medium', 1, {}) as Any, surfer = surferOf(config), later = config.cueLater === 'on', HOLD = Number(E.HOLD ?? 20), names = handsOf(E.HANDS ?? 'stand,line-40');
+  const r = (v: number): number | null => (Number.isFinite(v) ? Math.round(v * 1000) / 1000 : null), rides: object[] = [], sample = createWaterSample(), HEADING = Number(E.HEADING ?? 25), RATIO = Number(E.RATIO ?? 0.88);
+  const noseOf = (s: RideSession): number => { const q = s.board.orientation; return Math.atan2(2 * (q.x * q.z + q.w * q.y), 1 - 2 * (q.x * q.x + q.y * q.y)) * DEG; };
+  for (const H of list(E.H, '1,1.25,1.5,1.8')) for (const S of list(E.SLOPE, '10,13,16,20,25')) {
+    const face = new FaceWater({ depth: RATIO * H, height: H, slope: S, crestZ: 0, back: 3 }); let shifted = 0;
+    const water: SurfWater = { sampleAt: (x, y, z, o) => face.sampleAt(x, y, z, o), surfaceAt: (x, z) => face.surfaceAt(x, z), addReaction: () => {}, setSampleTime: (offset: number) => { face.advance(offset - shifted); shifted = offset; } };
+    const swimmer = new RideSession(surfer as ConstructorParameters<typeof RideSession>[0]), gauge = new WaveFrameGauge({ directionX: 0, directionZ: 1 });
+    swimmer.place({ x: 0, z: face.front + 2 * face.speed, heading: (HEADING * Math.PI) / 180, speed: 0, phase: 'prone' }, water);
+    let t = 0, cue: number | undefined;
+    for (; t < 12 && cue === undefined; t += STEP) {
+      water.setSampleTime!(0); face.advance(STEP);
+      const f = gauge.update(water, swimmer.board.centerOfMass, swimmer.board.velocity, STEP, 55);
+      if (swimmer.phase !== 'prone' || !swimmer.rider.attached) break;
+      const today = !!(swimmer.rider as Any).popUpCue || inTakeOffWindow(f);
+      if (playerCue(today, today && later ? speedThroughWater(swimmer.board, water, sample) : 0, later)) { cue = t; break; }
+      swimmer.step(STEP, water, { paddle: true, sprint: t > 0.5, popUp: false, steer: 0 });
+    }
+    if (cue === undefined) { rides.push({ H, S, hand: null, why: 'no sign' }); continue; }
+    const shared = [water, face, config, swimmer.board.shape], crew = names.map((hand) => ({ hand, held: handOf(hand), session: forkOf(swimmer, shared), gauge: forkOf(gauge, shared), eyes: [] as Eyes[], rows: [] as (number | null)[][], stand: undefined as number | undefined, fell: undefined as number | undefined, cause: '', out: false }));
+    for (let k = 0; k < (HOLD + 2) / STEP && crew.some((c) => !c.out); k += 1) {
+      if (k > 0) { water.setSampleTime!(0); face.advance(STEP); }
+      const now = k * STEP;
+      for (const c of crew) {
+        if (c.out) continue;
+        const { session } = c, { board } = session, f = c.gauge.update(water, board.centerOfMass, board.velocity, STEP, 55), since = c.stand === undefined ? -1 : now - c.stand, through = speedThroughWater(board, water, sample), nose = noseOf(session);
+        const ahead = board.position.z - face.crestZ(), high = face.faceFraction(board.position.z);
+        c.eyes.push({ nose, face: f.valid ? f.faceFraction : null, ahead, white: Number.NaN, through, since });
+        const held: Held = session.phase === 'standing' ? c.held({ ...c.eyes[Math.max(0, c.eyes.length - 13)], since }, { f, nose: nose / DEG, course: Math.atan2(board.velocity.x, board.velocity.z), speed: Math.hypot(board.velocity.x, board.velocity.z), through, since }) : { steer: 0 };
+        if (k % 6 === 0) c.rows.push([now, board.position.x, board.position.z, board.velocity.x, board.velocity.z, through, ahead, high, Math.atan(Math.hypot(sample.slopeX, sample.slopeZ)) * DEG, nose, (session.rider as Any).balanceReserve ?? 1, held.steer, ((session.rider as Any).bank?.angle ?? 0) * DEG, ((session.rider as Any).leanAsked ?? 0) * DEG].map(r));
+        session.step(STEP, water, { paddle: false, sprint: false, popUp: k === 0, ...held } as Any);
+        if (session.phase === 'standing') c.stand ??= now;
+        if (!session.rider.attached) { c.fell = now; c.cause = (session as Any).separation ?? '?'; c.out = true; }
+        if ((c.stand !== undefined && now - c.stand >= HOLD) || (c.stand === undefined && now > 5) || ahead < -4 || ahead > 30) c.out = true;
+      }
+    }
+    for (const c of crew) rides.push({ H, S, speed: r(face.speed), front: r(face.front), cue: r(cue), hand: c.hand, stand: c.stand === undefined ? null : r(c.stand), fell: c.fell === undefined ? null : r(c.fell), cause: c.cause || null, rows: c.rows });
+  }
+  writeFileSync(E.OUT!, JSON.stringify({ columns: ['t', 'x', 'z', 'vx', 'vz', 'through', 'ahead', 'face', 'slope', 'nose', 'reserve', 'steer', 'bank', 'asked'], ratio: RATIO, heading: HEADING, rides }));
+  console.log(`${rides.length} rides, ${((Date.now() - began) / 1000).toFixed(0)} s`);
+}
+
 const MODE = process.env.MODE ?? 'face';
-if (MODE === 'face') face(); else if (MODE === 'hold') hold(); else if (MODE === 'ride') ride(); else throw new Error(`no mode ${MODE}`);
+if (MODE === 'face') face(); else if (MODE === 'hold') hold(); else if (MODE === 'ride') ride(); else if (MODE === 'slope') slopes(); else throw new Error(`no mode ${MODE}`);
