@@ -187,10 +187,10 @@ describe('the device step periodic along shore (barrel-gpu)', () => {
     expect(boussinesqWgsl(false, true)).toContain(waves);
     expect(boussinesqWgsl(false, true, true)).not.toContain(waves);
     const config = { spot: 'canyon', seed: 118, significantHeight: 2.4, peakPeriod: 14, directionDegrees: 0, spreading: 6000, tide: 0, windSpeed: 0, stage: 2, canyonBed: 'b', canyonMiddle: 'shifted', canyonLine: 'reef', seaSets: 'on', swellForm: 'whole' } as SurfZoneConfig;
-    const sea = surfZoneSea(config), { whole, depthAt, place } = surfZoneWholeSea(config, sea), { offshore, zoneInner } = tankLayout(config), offset = whole.waves.reduce((a, b) => (b.height > a.height ? b : a)).at - 4;
+    const sea = surfZoneSea(config), { whole, depthAt } = surfZoneWholeSea(config, sea), { offshore, zoneInner } = tankLayout(config), offset = whole.waves.reduce((a, b) => (b.height > a.height ? b : a)).at - 4;
     const made = () => {
       const solver = new BoussinesqSolver({ nx: 8, xMin: 0, dx: 1, zEdges: uniformEdges(offshore, -300, 90), xBoundary: 'open' }, (_x, z) => depthAt(z), { sharpCrests: true, breaking: { onset: 0.65 } });
-      whole.fill(solver, offset, depthAt, place.z);
+      whole.fill(solver, sea, offset, depthAt);
       solver.addRelaxationZone(new SeaStateBoundary(solver, sea, solver.zoneWeightsAlongZ(zoneInner, offshore), offset, whole));
       return solver;
     };
