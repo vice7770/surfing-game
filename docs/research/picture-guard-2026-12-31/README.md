@@ -154,7 +154,23 @@ It has to be every late picture and not only those left out. In 176 stored rides
 browser itself may call the page late. Then none is left out, and the sea's guard would hear nothing: on paper 20 pictures a second for good.
 
 In the model of the page (`pictureGuardLoop.test.ts`) steady cards of 34 to 56 ms a picture hold 29.8 of 30 pictures a second on screens of 60 and 120 Hz, and after a heavy minute the picture is whole again within two
-minutes; with both guards it is not. Where no picture is left out and the browser calls late it is 29.0 to 30: the sea's guard lets up to three in a hundred go. It was not ridden yet with this code.
+minutes; with both guards it is not. Where no picture is left out and the browser calls late it is 29.0 to 30: the sea's guard lets up to three in a hundred go.
+
+**Ridden with this code** (joined with 44c646445) on the same M1, as played, quiet, Big waves, 1 January 2027:
+
+| | Real pictures a second | Slow seconds | Width |
+| --- | --- | --- | --- |
+| 25 minutes, seed 7232, two rides | 29.62 29.56 | 55 of 2,999 (1.8 %) | 70.1 73.2 % |
+| 8 minutes, seed 7232, two rides | 29.53 29.50 | 25 of 959 (2.6 %) | 77.5 79.5 % |
+| 8 minutes, seed 1000, two rides | 29.47 29.65 | 25 of 959 (2.6 %) | 75.5 72.6 % |
+| The game without it (44c646445), 8 minutes, one ride of each | 29.63 29.76 | 15 of 959 (1.6 %) | 65.5 59.6 % |
+| At a limit of 60 (Low), 8 minutes, seed 7232 | 59.93 | 0 of 480 | 96.7 % |
+
+The lines had been set before. All are kept but one: 49 slow seconds were allowed in the four rides of 8 minutes, and it was 50. All rides of each together, 6,416 s without it (1d22423e9 and 44c646445) and 4,917 s with it: 29.6 real pictures a
+second both, 2.0 and 2.1 % slow seconds, 63 and 73 % of the width.
+
+**Known, and left so:** after a move from a screen of 120 or 240 to one of 85 or 100 it can be up to 1.0 picture a second slower than the two guards were, with a narrower picture, until new settings or a reload, for the shortest time of the screen is still that of the old one (4). If it forgot the old
+screen after a minute, the two guards would be back at all the other uneven screens too, where they take 22.5 to 25 pictures a second for on time. In the model, 180 such moves to screens of 48 to 165: 26.3 real pictures a second with both guards, 27.9 with this, 26.2 if it forgot.
 
 ## Results
 
