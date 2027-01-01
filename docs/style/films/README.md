@@ -78,7 +78,9 @@ In these three the surfer is small, about a tenth of the height: that is the wid
 
 **The blend shows two faint surfers for 0.4 s** in the six loops: at 5.4 s (`canyon-dawn`), 5.8 s (`canyon-midday`, `canyon-sunset`) and 3.9 s (the pool, where the palms also stand double).
 
-**Seen in these films, the game's own and not mended:** in `canyon-midday-2` thin white blades and then a curved white line behind the board (about 1 to 3.5 s), then a dark straight trough (about 4 to 6.5 s); in the pool the tail of the board goes under the water in the low turn; in `canyon-dawn-2` and `canyon-sunset-2` a ribbon of white with a sawtooth edge behind the board (about 2 s) and dark straight streaks after it (about 3.5 s); in `canyon-dawn` small white dots that float in the sky; at sunset the pale board is hard to see on the bright water. The pale straight-edged patches of 29 December were not seen in the new films.
+**Seen in these films, the game's own and not mended:** in `canyon-midday-2` a dark straight trough behind the board (about 4 to 6.5 s); in the pool the tail of the board goes under the water in the low turn; in `canyon-dawn-2` and `canyon-sunset-2` a ribbon of white with a sawtooth edge behind the board (about 2 s) and dark straight streaks after it (about 3.5 s); in `canyon-dawn` small white dots that float in the sky; at sunset the pale board is hard to see on the bright water. The pale straight-edged patches of 29 December were not seen in the new films.
+
+`canyon-midday-2` was drawn again on 1 January 2027 with the groove's steep walls that mirror no sun (`docs/research/groove-wall-2026-12-26/README.md`, "The white blades in the sun"). Without that two white blades stand behind the board at 1 to 3.5 s.
 
 The job of every film also names the surfer's look. The address for all of them is the page's whole list of switches (109 on 31 December).
 
