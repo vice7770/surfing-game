@@ -4224,7 +4224,7 @@ export class AttachedRider {
 
   /** `snapLine: 'always'`: whether Snap held on the next step does nothing by itself (`LineSnap.waits`): then the ride is the one without the button in what is decided before that step, too. */
   get snapWaits(): boolean {
-    return this.snapMove instanceof LineSnap && this.snapMove.waits(this.toBeach);
+    return this.snapMove instanceof LineSnap && this.snapMove.waits(this.toBeach, this.upSide);
   }
 
   /**

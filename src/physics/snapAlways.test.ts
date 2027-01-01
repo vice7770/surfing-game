@@ -371,8 +371,8 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
       }
     }
   });
-  describe('a body that has leaned 10 degrees or more to one side for 0.4 s is in a turn, and that is no straight line', () => {
-    /** A turn to the side −`side`, its stick let go at its end: the lean kept for `s` s; the button at `held` in it. */
+  describe('a body that has leaned 10 degrees or more up the wave for 0.4 s is in its low turn, and that is no straight line', () => {
+    /** A turn up the wave, to the side −`side`, its stick let go at its end: the lean kept for `s` s; the button at `held` in it. */
     const bends = (moves: SnapMove[], side: number, s: number, { held = 0, up = -side, lean = 30, bar = 0.16 } = {}): void => {
       for (const move of moves) { now(move, held, 0, 0, { up }); for (const _ of during(s)) now(move, held, -side, -lean * side, { up, bar }); }
     };
@@ -435,7 +435,7 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
       }
     });
     it('the stick out again to the side of that turn, the press is the line’s again at any time of it, and that push has its throw', () => {
-      for (const side of [-1, 1]) for (const up of [-side, 0, side]) for (const held of [0, 1]) for (const first of [0.05, 0.3]) for (const stick of [0.5, 1]) {
+      for (const side of [-1, 1]) for (const up of [-side, 0]) for (const held of [0, 1]) for (const first of [0.05, 0.3]) for (const stick of [0.5, 1]) {
         const move = new LineSnap(), name = `${side}, ${up}, ${held}, ${first}, ${stick}`;
         bends([move], side, 0.7, { held, up, bar: 1 });
         for (const _ of during(first)) expect(now(move, 1, 0, -30 * side, { up }), name).toEqual([0, 0, 12, false]);
@@ -461,7 +461,7 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
       }
     });
     it('made in the turn on the way to the beach and the stick out to its side once the nose has left it: the turn is the stick’s own, as without the button', () => {
-      for (const side of [-1, 1]) for (const up of [-side, 0, side]) for (const held of [0, 1]) for (const bar of [0.16, 1]) {
+      for (const side of [-1, 1]) for (const up of [-side, 0]) for (const held of [0, 1]) for (const bar of [0.16, 1]) {
         const move = new LineSnap(), name = `${side}, ${up}, ${held}, ${bar}`, told = { up, bar, beach: false };
         bends([move], side, 0.7, { held, up, bar });
         for (const _ of during(0.1)) now(move, 1, 0, -30 * side, { up, bar });
@@ -488,21 +488,38 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
       expect(now(move, 1, 1, 0)).toEqual(thrown(1));
       const next = new LineSnap();
       bends([next], 1, 0.5); now(next, 1, 0, -30); next.clear();
-      expect(next.waits(true)).toBe(true);
+      expect(next.waits(true, -1)).toBe(true);
       expect(now(next, 1, 0, -30)).toEqual(NOTHING);
     });
-    it('to the other side than that turn, whatever the water says', () => {
-      for (const side of [-1, 1]) for (const up of [-side, 0, side]) for (const held of [0, 1]) for (const first of [0, 0.15]) {
-        const move = new LineSnap(), name = `${side}, ${up}, ${held}, ${first}`;
-        bends([move], side, 0.5, { held, up });
-        for (const _ of during(first)) now(move, 1, 0, -30 * side, { up });
-        expect(now(move, 1, side, -30 * side, { up }), name).toEqual([side, 1, 'own', false]);
+    it('out of a turn back down the wave it is the line’s throw, however long the lean: once the body has come up, or at once to the side it leans to', () => {
+      // `up`: what the water says; 0: the first turn told the side up the wave, and the one back down followed it.
+      for (const side of [-1, 1]) for (const up of [side, 0]) for (const held of [0, 1]) for (const first of [0, 0.15]) for (const out of [side, -side]) {
+        const move = new LineSnap(), name = `${side}, ${up}, ${held}, ${first}, ${out}`;
+        for (const _ of during(0.3)) now(move, 0, side, 25 * side, { up });
+        now(move, 0, 0, 0, { up });
+        bends([move], side, 0.7, { held, up, bar: 1 });
+        for (const _ of during(0.15)) { expect(now(move, held, 0, -30 * side, { up }), name).toEqual(NOTHING); expect(move.waits(true, up), name).toBe(true); }
+        for (const _ of during(first)) expect(now(move, 1, 0, -30 * side, { up }), name).toEqual(NOTHING);
+        for (const _ of out === side ? during(0.3) : []) expect(now(move, 1, out, -20 * side, { up }), name).toEqual(NOTHING);
+        expect(now(move, 1, out, (out === side ? -5 : -30) * side, { up }), name).toEqual(thrown(out));
       }
-      for (const side of [-1, 1]) for (const up of [-side, 0, side]) for (const held of [0, 1]) {
+    });
+    it('up the wave is what the water says, also against the first turn', () => {
+      for (const side of [-1, 1]) {
         const move = new LineSnap();
-        bends([move], side, 0.5, { held, up });
-        now(move, 1, 0, -30 * side, { up });
-        for (const _ of during(0.3)) expect(now(move, 1, -side, -30 * side, { up, bar: 0.16 }), `${side}, ${up}, ${held}`).toEqual(NOTHING);
+        for (const _ of during(0.3)) now(move, 0, side, 25 * side, { up: -side });
+        now(move, 0, 0, 0, { up: -side });
+        bends([move], side, 0.7, { up: -side });
+        expect(now(move, 1, side, -30 * side, { up: -side }), `${side}`).toEqual([side, 1, 'own', false]);
+      }
+    });
+    it('the water’s side up the wave changed under a held button: the stick out to it is the line’s push, for there the Snap above doesn’t throw', () => {
+      for (const side of [-1, 1]) for (const beach of [true, false]) {
+        const move = new LineSnap(), name = `${side}, ${beach}`;
+        bends([move], side, 0.7, { bar: 1 });
+        for (const _ of during(0.1)) expect(now(move, 1, 0, -30 * side, { up: -side }), name).toEqual([0, 0, 12, false]);
+        for (const _ of during(0.1)) expect(now(move, 1, 0, 0, { up: side }), name).toEqual([0, 0, 12, false]);
+        expect(now(move, 1, side, 0, { up: side, beach }), name).toEqual(beach ? thrown(side) : NOTHING);
       }
     });
     it('the step in which the stick passes the half is the last that counts: 24 steps of 1/60 s are a turn, 23 are not', () => {
@@ -517,13 +534,13 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
     it('the button doesn’t wait there: what is decided before the step hears it', () => {
       const move = new LineSnap();
       bends([move], 1, 0.35);
-      expect(move.waits(true)).toBe(true);
+      expect(move.waits(true, -1)).toBe(true);
       now(move, 0, 0, -30); now(move, 0, 0, -30); now(move, 0, 0, -30);
-      expect(move.waits(true)).toBe(false);
+      expect(move.waits(true, -1)).toBe(false);
       now(move, 1, 0, -30); now(move, 1, 0, 0);
-      expect(move.waits(true)).toBe(false);
+      expect(move.waits(true, -1)).toBe(false);
       now(move, 0, 0, 0);
-      expect(move.waits(true)).toBe(true);
+      expect(move.waits(true, -1)).toBe(true);
     });
   });
   it('pressed off the line it is today’s Snap to the last digit, as long as the nose isn’t on the way to the beach but in one of its throws', () => {
@@ -613,12 +630,12 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
     // Level water has no wave to turn along: with the nose away from the beach the button is today's.
     const along = new LineSnap();
     now(along, 0, 1, 20, { beach: false });
-    expect([along.waits(false), along.waits(true)]).toEqual([false, true]);
+    expect([along.waits(false, 0), along.waits(true, 0)]).toEqual([false, true]);
     now(along, 1, 1, 20, { beach: false });
-    expect(along.waits(false)).toBe(false);
+    expect(along.waits(false, 0)).toBe(false);
     // One of the line waits on along the wave.
     now(along, 1, 0, 20); now(along, 1, 0, 20, { beach: false });
-    expect(along.waits(false)).toBe(true);
+    expect(along.waits(false, 0)).toBe(true);
   });
   it('from a stance less bent than Crouch, on a board too fast for a tall body, the press is the whole turn without the throw', () => {
     for (const [own, fast, throws] of [[0, true, false], [0.13, true, false], [0.14, true, true], [0.195, true, true], [0.3, true, true], [0, false, true]] as const) for (const side of [-1, 1]) for (const press of [0.1, 0.8]) {

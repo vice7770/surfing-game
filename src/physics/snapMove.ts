@@ -172,7 +172,7 @@ export const LINE_SNAP = { lasts: THROW_LASTS, before: 0.15, heard: 0.2, back: 0
  * a tall body thrown at 40 km/h stands on the sole's edge after 0.6 s, and the board rolls back under it. Each is told once, as the throw begins.
  * **Snap held with the stick means the whole turn** (`hears`): from the throw on, and after it as long as the button is down and that push lasts, the furthest the player has it out counts as all the way. A steering key asks for three
  * quarters of the stick (`KEY_TURN`), and the turn after the throw would be weaker than without the button. A stick pushed all the way is heard as it is, to the last digit.
- * **A body that has leaned LOW_TURN or more to one side for `turn` s is in a turn, and that is no straight line** (`bends`). With the stick in the middle or out to the other side the Snap above hears the button at once there, one that was down from before too, without a wait and without the bar, and keeps it until it is let go (`theirs`); thrown is to the other side than that turn. With the stick still out to the side of the lean, or out to it again, it is the line's, and off the line spent like every other of those: the button never makes the stick's own turn a weaker one.
+ * **A body that has leaned LOW_TURN or more for `turn` s to the side up the wave is in the turn the Snap above throws out of, and that is no straight line** (`bends`). With the stick in the middle or out to the other side the Snap above hears the button at once there, one that was down from before too, without a wait and without the bar, and keeps it until it is let go (`theirs`). With the stick still out to that side, or out to the side up the wave again, where the Snap above never throws, it is the line's, and off the line spent like every other of those: the button never makes the stick's own turn a weaker one.
  * Off the line a press that was down on it is spent but for one thing: the stick out to the other side than the turn that left the line (`turn`). From then on the Snap above hears the button, and it hears every press made off the line, to the last digit.
  * `held`, `side`, `fold`, `lean` and `climb` are what the surfer does: with a button that does nothing they are those of no button.
  */
@@ -190,9 +190,9 @@ export class LineSnap extends SnapMove {
   /** The press is the line's: made on it, or held onto it; until the button has been up for `heard`. And the side of the turn that left the line with it (the lean’s as long as the push still waits for its throw), until the push is over and the water has told the same side: up the wave, for from straight to the beach every turn goes up it. */
   private own = false;
   private turn = 0;
-  /** For how long the body has leaned LOW_TURN or more to the same side, s, with the lean's sign, as a push to the other side finds it: that push itself adds none; and the side of that turn if the press was made, or held on, in it, else 0: then it is the Snap above's until it is over, or the stick is out to that side again. */
+  /** For how long the body has leaned LOW_TURN or more to the same side, s, with the lean's sign, as a push to the other side finds it: that push itself adds none; and whether the press was made, or held on, in the turn up the wave: then it is the Snap above's until it is over, or the stick is out to that side again. */
   private leant = 0;
-  private theirs = 0;
+  private theirs = false;
   /** The furthest the button has been down in this press, 0 once it is up, and the least since then; and for how long it has been down, or up, s. */
   private high = 0;
   private least = 0;
@@ -226,10 +226,10 @@ export class LineSnap extends SnapMove {
   override deepest(own: number): number { return this.throws === 0 ? super.deepest(own) : Math.min(super.deepest(own), Math.min(this.from, own) + this.itsLine.sinks * this.part); }
 
   /** Whether the button, held or pressed now, does nothing by itself; `beach`: the nose as the next step will find it. */
-  waits(beach: boolean): boolean { return this.side === 0 && !this.theirs && !this.bends(this.was) && (beach || (this.own && this.high > 0)); }
+  waits(beach: boolean, up: number): boolean { return this.side === 0 && !this.theirs && !this.bends(this.was, up) && (beach || (this.own && this.high > 0)); }
 
-  /** Whether the surfer is in a turn and the stick, at `steer`, doesn't hold them in it: no straight line, wherever the nose points. */
-  private bends(steer: number): boolean { return Math.abs(this.leant) >= this.itsLine.turn - 1e-9 && steer * Math.sign(this.leant) <= STICK_HOME; }
+  /** Whether the surfer is in the turn the Snap above throws out of, the one up the wave as it reads it (`up`, or the first), and the stick, at `steer`, doesn't hold them in it: no straight line, wherever the nose points. */
+  private bends(steer: number, up: number): boolean { return Math.abs(this.leant) >= this.itsLine.turn - 1e-9 && Math.sign(this.leant) === (up || this.low) && steer * Math.sign(this.leant) <= STICK_HOME; }
 
   override step(dt: number, button: number, steer: number, lean: number, able: boolean, up = 0, beach = false, fit = true, stance = 0, fast = false, speed = 0): void {
     const { itsLine: line } = this, down = able ? Math.max(0, Math.min(1, button)) : 0, out = Math.abs(steer), on = able && beach, half = (stick: number): number => (Math.abs(stick) >= STICK_OVER ? Math.sign(stick) : 0);
@@ -258,18 +258,18 @@ export class LineSnap extends SnapMove {
     if (down <= 0) {
       if (this.high > 0) this.since = dt;
       this.high = this.least = 0;
-      this.theirs = 0;
+      this.theirs = false;
       if (this.since > line.heard + 1e-9) this.own = false;
     } else {
-      if (this.high <= 0 || Math.min(this.high, down) - this.least >= line.again) { this.high = this.least = down; this.since = 0; this.own = false; this.theirs = this.turn = 0; }
+      if (this.high <= 0 || Math.min(this.high, down) - this.least >= line.again) { this.high = this.least = down; this.since = 0; this.own = this.theirs = false; this.turn = 0; }
       if (down > this.high) this.high = this.least = down;
       this.least = Math.min(this.least, down);
-      if (on && this.bends(steer) && down > this.high - line.again) { this.own = false; this.theirs = this.turn = leans; }
-      if (this.theirs !== 0 && this.over === this.theirs) { this.theirs = 0; this.own = true; }
+      if (on && this.bends(steer, up) && down > this.high - line.again) { this.theirs = true; this.own = false; }
+      if (this.theirs && this.over !== 0 && this.over === (up || this.low)) { this.theirs = false; this.own = true; }
       if (on && free && !this.theirs) this.own = true;
     }
-    if (on && !this.theirs) this.turn = (this.due ? 0 : this.over) || (Math.abs(lean) >= LOW_TURN ? Math.sign(lean) : out > STICK_HOME ? Math.sign(steer) : 0);
-    if (down <= 0 || !(this.own || this.theirs) || (up === this.turn && up !== this.over)) this.turn = 0;
+    if (on) this.turn = (this.due ? 0 : this.over) || (Math.abs(lean) >= LOW_TURN ? Math.sign(lean) : out > STICK_HOME ? Math.sign(steer) : 0);
+    if (down <= 0 || !this.own || (up === this.turn && up !== this.over)) this.turn = 0;
     // The throw.
     this.left -= dt;
     if (!able || steer * this.throws <= STICK_HOME || this.left <= 1e-9) this.throws = 0;
@@ -286,7 +286,7 @@ export class LineSnap extends SnapMove {
     if (this.throws === 0 && (this.shows === 0 || this.over !== this.shows)) this.told = 0;
     else this.told = this.told === 0 ? out : Math.max(out, Math.min(out / this.far, this.told + dt / line.out));
     // The Snap for everywhere else: it hears no press of the line on the line, and off it throws one with the stick out to the other side than that turn; until then such a press is no button at all.
-    super.step(dt, on && free && !this.theirs ? 0 : down, steer, lean, able, on && !this.theirs ? up : this.turn || up);
+    super.step(dt, on && free && !this.theirs ? 0 : down, steer, lean, able, on ? up : this.turn || up);
     if (this.own && this.side === 0) { this.held = 0; this.climb = Infinity; }
     if (this.throws === 0 || this.part === 0) return;
     this.held = this.part;
@@ -297,7 +297,7 @@ export class LineSnap extends SnapMove {
     this.straight = true;
   }
 
-  override clear(): void { super.clear(); this.throws = this.left = this.shows = this.told = this.turn = this.high = this.least = this.since = this.over = this.far = this.from = this.leant = this.theirs = 0; this.own = this.due = this.tall = false; this.part = 1; this.past = []; }
+  override clear(): void { super.clear(); this.throws = this.left = this.shows = this.told = this.turn = this.high = this.least = this.since = this.over = this.far = this.from = this.leant = 0; this.own = this.theirs = this.due = this.tall = false; this.part = 1; this.past = []; }
 }
 
 /**
