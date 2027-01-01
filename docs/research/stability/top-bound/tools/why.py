@@ -1,46 +1,40 @@
-"""How ordinary low turns meet the wall beside the nine arrivals from which a turn was found. usage: why.py <runs folder> <list of the search's twelve, .json> <fresh low turns, .json>
-Reads the `arrival` lines of why-*.jsonl (`top.ts`, `do: arrive`): the first tick at which the water under the board stands at 35 deg (`foot`)."""
-import json,sys,glob,itertools
+"""What decides whether an arrival is turned (README, "Speed falls out, the way up stays"): the share of real turns against the speed, what the crest does in the 0.5 s before the throw, and how the board goes up the wave, every wave by itself (ranks within the wave).
+usage: why.py <set.json> <tries.json of tries.py, or -> <rides of night.ts (.jsonl), or -> <runs of top.ts with the paths (do: 'arrive', path: 1)...>   The home low turns of the movements are left out. The throw is taken 0.3 s after the crest is 4.5 m behind."""
+import collections,json,sys
 import numpy as np
-R=sys.argv[1].rstrip('/')+'/'; twelve=set(json.load(open(sys.argv[2]))); fresh={d['name'] for d in json.load(open(sys.argv[3]))} if len(sys.argv)>3 else set()
-NINE=['b1-1|a45z175|b0.4|Low|1.4','b1-1|a45z175|b0.8|Crouch|1.1','b1-3|a45z175|b0.1|Crouch|2.0','m1-3|a55z179|b1.2|Low|1.4','m1-4|a50z170|b0.1|Crouch|1.4','m1-4|a45z170|b0.1|Crouch|1.4','m2-6|a50z179|b0.1|Low|1.4','m2-10|a55z170|b0.4|Low|1.4','SE5|climb5-a']
-A={}
-for f in glob.glob(R+'why-*.jsonl'):
+MV,TR,NI=sys.argv[1:4]; HOME={h for m in json.load(open(MV)) for h in m['home']}; L={}; rng=np.random.default_rng(3)
+for f in sys.argv[4:]:
     for d in map(json.loads,filter(str.strip,open(f))):
-        if d['kind']=='arrival' and d['start']==[0,0]: A[d['name']]=d
-K=[('above','nose below the crest line, deg'),('through','speed over the water, m/s'),('comes','crest closing square to the wall, m/s'),('face','height on the wave, 0 to 1'),('ahead','m in front of the crest'),('roll','deck laid over to the wave against the wall, deg'),('load','weight on the feet'),('height','height of the wave, m')]
-met={n:d['foot'] for n,d in A.items() if 't' in d.get('foot',{})}; g=lambda L:[n for n in L if n in met]
-groups=[('the nine',NINE),('the search\'s twelve',sorted(twelve)),('fresh',sorted(fresh)),('all others',sorted(set(A)-set(NINE)-{'SE5|climb5-b'}))]
-wave=lambda n:n.split('|')[0]
-for lab,L in groups: L=[n for n in L if n in A]; print(f"{lab}: {len(L)} low turns on {len({wave(n) for n in L})} waves; the wall came under the board in {len(g(L))}, at {np.median([met[n]['t']-A[n]['t'] for n in g(L)] or [0]):+.2f} s from the crest 4.5 m behind; never steeper than (middle) {np.median([A[n]['foot'].get('steepest',99) for n in L if n not in met] or [0]):.0f}")
-print('| | '+' | '.join(l for l,_ in groups)+' |')
-for k,u in K:
-    print(f'| {u} | '+' | '.join((lambda v:f'{np.median(v):.2f} ({np.quantile(v,.1):.2f} to {np.quantile(v,.9):.2f})' if len(v) else '-')(np.array([met[n][k] for n in g(L)],float)) for _,L in groups)+' |')
-nine=g(NINE); rest=g(groups[3][1]); print('each of the nine:'); [print('  ',n,{k:round(met[n][k],2) for k,_ in K}) for n in nine]
-# A window that holds all of the nine (or all but one): how many of the others stand in it too. The fewer, the better it separates.
-def inside(k,L,lo,hi): return {n for n in L if lo<=met[n][k]<=hi}
-def windows(k):
-    v=sorted(met[n][k] for n in nine); return [(v[0],v[-1])],[(v[0],v[-2]),(v[1],v[-1])]
-print(f'| read | the nine lie between | others inside, of {len(rest)} | a line through one side: others beyond it | with one of the nine left out |'); 
-for k,u in K:
-    (lo,hi),=windows(k)[0]; one=min(len(inside(k,rest,a,b)) for a,b in windows(k)[1]); up=sum(met[n][k]>=lo for n in rest); dn=sum(met[n][k]<=hi for n in rest)
-    print(f'| {u} | {lo:.2f} to {hi:.2f} | {len(inside(k,rest,lo,hi))} | at least {lo:.2f}: {up}; at most {hi:.2f}: {dn} | {one} |')
-P=[]
-for (a,_),(b,_) in itertools.combinations(K,2): P.append((len(inside(a,rest,*windows(a)[0][0])&inside(b,rest,*windows(b)[0][0])),a,b))
-print('two together, others inside both:',sorted(P)[:6]); allk=set(rest)
-for k in ('above','through','comes','face','roll'): allk&=inside(k,rest,*windows(k)[0][0])
-print('inside all five asked for:',len(allk),'on waves',sorted({wave(n) for n in allk}))
-# By rank: the share of (one of the nine, another) pairs in which the nine's value is the higher; 0.5 says nothing.
-for k,u in K: a=np.array([met[n][k] for n in nine]); b=np.array([met[n][k] for n in rest]); print(f'{k}: {np.mean((a[:,None]>b)+.5*(a[:,None]==b)):.2f}',end='  ')
-print()
-# One line each: the read's one-sided line that keeps eight of the nine and the fewest others; then two such lines together. Of all low turns, those without a wall under the board counted out.
-def line(k,s): v=sorted((s*met[n][k] for n in nine),reverse=True); return s*v[len(nine)-2]
-keep={}
-for k,_ in K:
-    for s in(1,-1): l=line(k,s); keep[(k,s,round(l,2))]={n for n in met if s*met[n][k]>=s*l-1e-9}
-allo=[n for n in groups[3][1] if n in A]; print(f'of the {len(allo)} others the wall comes under the board of {len(rest)}; with one more line that keeps eight of the nine:'); one=sorted((len(v&set(rest)),k) for k,v in keep.items()); print('  ',one[:5])
-two2=sorted((len(a&b&set(rest)),len(a&b&set(nine)),i,j) for (i,a),(j,b) in itertools.combinations(keep.items(),2) if len(a&b&set(nine))>=8); print('   two lines, eight of the nine:',two2[:4])
-for d,L in (('others with the wall',rest),('others without',[n for n in allo if n not in met])): f=np.array([99 if A[n]['fell'] is None else A[n]['fell']-A[n]['t'] for n in L]); print(f'{d}: fallen within 0.6 s of the crest 4.5 m behind {np.sum(f<.6)}, 0.6 to 1 s {np.sum((f>=.6)&(f<1))}, later or not {np.sum(f>=1)}; steepest water under the board, middle',f"{np.median([A[n]['foot'].get('steepest',99) for n in L]):.0f}")
-print('the wall came under the board, by wave:',{w:f"{sum(n in met for n in allo if wave(n)==w)} of {sum(wave(n)==w for n in allo)}" for w in sorted({wave(n) for n in allo})})
-print('at the crest 4.5 m behind (all of them), the middle of the nine and of the others, and the share of pairs in which the nine is higher:')
-for k,u in (('above','nose below the line'),('nose','nose for the beach'),('through','speed over the water'),('closing','crest closing'),('deck','deck'),('load','load'),('wall','steepest water in front in 0.7 s')): a=np.array([A[n][k] for n in NINE if n in A]); b=np.array([A[n][k] for n in allo]); print(f'   {u}: {np.median(a):.1f}, {np.median(b):.1f}, {np.mean((a[:,None]>b)+.5*(a[:,None]==b)):.2f}')
+        if d['kind']=='arrival': L[d['name']]=(d,np.array([[np.nan if x is None else x for x in q] for q in d['path']],float))
+def feat(n):
+    """Path columns: 1 speed over the water, 2 over the ground, 3 heading, 5 height, 6 m in front of the crest, 7 lean, 9 slope under the board, 20 the face's height in m, 21 the wall in front."""
+    d,p=L[n]; t=d['t']; at=lambda s,c: float(np.interp(t+s,p[:,0],p[:,c])); up=lambda s: at(s,5)*at(s,20)
+    return {'speed':d['through'],'speed at the throw':at(.3,1),'speed over the ground':at(.3,2),'crest comes, m/s, 0.5 s':(at(-.2,6)-at(.3,6))/.5,'crest comes, last 0.2 s':(at(.1,6)-at(.3,6))/.2,'crest behind, m':at(.3,6),'board rises in 0.5 s, m':up(.3)-up(-.2),'height at the throw':at(.3,5),'m still to rise':(1-at(.3,5))*at(.3,20),'face grows in 0.5 s, m':at(.3,20)-at(-.2,20),'face height, m':at(.3,20),'below the line, crest 4.5 m behind':-d['above'],'below the line at the throw':-at(.3,3),'lean':abs(at(.3,7)),'wall, crest 4.5 m behind':d['wall'],'wall in front at the throw':at(.3,21),'slope under the board':at(.3,9)}
+def rk(x): _,i,c=np.unique(x,return_inverse=True,return_counts=True); return (np.cumsum(c)-(c+1)/2)[i]
+def within(x,g):
+    x=np.asarray(x,float); z=np.zeros(len(x))
+    for q in set(g): k=g==q; r=rk(x[k]); z[k]=(r-r.mean())/k.sum()
+    return z
+corr=lambda a,b: float((a*b).sum()/np.sqrt((a*a).sum()*(b*b).sum()+1e-12))
+def shuffled(y,g):
+    z=y.copy()
+    for q in set(g): k=np.flatnonzero(g==q); z[k]=y[rng.permutation(k)]
+    return z
+S=[]
+if TR!='-': t=json.load(open(TR)); H=np.concatenate([np.array(v['hit'])[:,:,1] for v in t['of'].values()]); S.append(('tries',{n:float(H[:,i].mean()) for i,n in enumerate(t['lows']) if n in L and n not in HOME}))
+if NI!='-':
+    a=collections.Counter(); b=collections.Counter()
+    for d in map(json.loads,filter(str.strip,open(NI))):
+        if d['kind']=='turn' and d['name'] in L: a[d['name']]+=d['real']; b[d['name']]+=d['of']
+    S.append(('night',{n:a[n]/b[n] for n in b}))
+R=[]
+for nm,s in S:
+    n=list(s); g=np.array([x.split('|')[0] for x in n]); F=[feat(x) for x in n]; y=within([s[x] for x in n],g); X={k:within([f[k] for f in F],g) for k in F[0]}; nul=[shuffled(y,g) for _ in range(400)]
+    print(f'{nm}: {len(n)} arrivals, mean share of real turns {np.mean(list(s.values())):.3f}; by chance one thing reaches {np.percentile([abs(corr(X["speed"],z)) for z in nul],95):.2f}, the best of all {np.percentile([max(abs(corr(x,z)) for x in X.values()) for z in nul],95):.2f}'); R.append((nm,s,n,g,F,{k:corr(x,y) for k,x in X.items()}))
+for k in sorted(R[0][5],key=lambda k:-abs(sum(r[5][k] for r in R))): print(f'  {k:36s}',' '.join(f'{r[0]} {r[5][k]:+.2f}' for r in R))
+print('share of real turns in the lowest, middle and highest third of each wave')
+for k in('speed','crest comes, m/s, 0.5 s','board rises in 0.5 s, m','height at the throw','below the line at the throw'):
+    for nm,s,n,g,F,_ in R:
+        for w in sorted(set(g)):
+            m=np.flatnonzero(g==w)
+            if len(m)>8: v=np.array([F[i][k] for i in m]); q=np.array([s[n[i]] for i in m]); print(f'  {k:30s} {nm} {w:6s}',[f'{v[i].min():.2f} to {v[i].max():.2f}: {q[i].mean():.2f}' for i in np.array_split(np.argsort(v,kind="stable"),3)])

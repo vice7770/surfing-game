@@ -666,6 +666,53 @@ On each wave three places (42, 48 and 54 m along, 50 m further in than the game'
 
 The trial on a wave that was known (Big 1, wave 1, 45 m along, 16 rides a movement; stopped in the middle and begun again): 81 of 120 hands come upright, 40 of them fast and well pointed. The two movements give a real turn at least once on 26 of the 40 and on none in half of the rides; the better of the two in 27 of 100 rides at 5.3 to 5.8 m/s, 13 at 5.8 to 6.5 and 7 above that. One wave, one place, and movements that were bred on slower arrivals: no answer yet to the question below.
 
+### The fastest arrival, by a plain hand and by any (1 January, 06:20 UTC)
+
+`top.ts`, `do: 'freelow'`: first 252 plain hands from each place (stick 0 to 0.6 s after the stand, held 0.9 to 2 s, Mid, Crouch, Low), then up to 20 generations of 40 free hands (the stick at ten moments, the legs at five, the weight forward at four), paid for speed with the board 20 to 42 degrees below the crest's line, upright, a wall of 55 degrees. Best ones that point so and stay up, speed over the water with the crest 4.5 m behind:
+
+| Place | The fastest plain hand | Any hand |
+| --- | --- | --- |
+| Big 1, wave 1, 41.2 m along | 7.8 m/s, 27 below, wall 68: stick at once, 1.6 s, Crouch | 8.1, 29 below, wall 70 |
+| the same wave, 54.7 m | 7.1, 29 below, wall 54: after 0.3 s, 1.6 s, Low | 7.2, 22 below, wall 54 |
+| Medium 1, wave 4, 44.6 m | 7.0, 31 below, wall 60: after 0.1 s, 1.4 s, Crouch | 7.6, 34 below, wall 55 |
+| the same wave, 55.5 m | 5.6, 38 below, wall 29 only | 5.5, 25 below, wall 54 |
+| Medium 2, wave 6, 45.4 m (45 m in) | 4.6, 25 below, wall 26 only | 5.4, 29 below, wall 30 only |
+
+As expected the plain hand comes within 0.6 m/s of any hand wherever the place is any good. Nothing is hidden in a cleverer hand; the place and the wave decide more.
+
+### Would more movements help, and could the game try them ahead? (1 January, 06:17 UTC)
+
+`tries.py`: the 85 arrivals of the cross table, no misses, 30 movements each around the three that turn most ('M2w6 a45, first', 'B1w1 a41', 'arrival 2'), steps as in the middle of a search. Arrivals with at least one real turn:
+
+| Movements tried, a third from each | All 85 | Big 1, wave 1 (38) | Medium 1, wave 4 (33) | Medium 2, wave 6 (12) | Medium 2, wave 10 (2) |
+| --- | --- | --- | --- | --- | --- |
+| 3 | 27 of 100 | 14 | 5 | 3 | 1 |
+| 10 | 38 | 17 | 7 | 7 | 1 |
+| 30 | 48 | 19 | 13 | 8 | 1 |
+| 90 | 55 | 22 | 14 | 10 | 1 |
+
+More movements help, each time at three times the number for some 10 more in 100; which one is right is known only after the ride. One ride from the throw to its end costs 125 ms of computing for 0.43 s of ride (26 steps, 5 ms each, on a full M4 Pro, 22 rides sharing the water they look up), without reading the sea. So one processor core could try about three movements ahead in the time the turn itself takes, not thirty.
+
+### Speed falls out, the way up stays (1 January, 06:20 UTC)
+
+The cross table said the fast arrivals are turned more often, the package's trial the opposite. Read together by `why.py`, every wave by itself, ranks within the wave: the share of real turns of the 85 arrivals with 90 movements each (without the 7 home low turns), and of the trial's 40 with 32 rides each. By chance one thing reaches 0.22 and 0.30.
+
+| | The 85 | The trial |
+| --- | --- | --- |
+| Degrees below the crest's line as the throw begins | -0.25 | -0.44 |
+| Metres the board rises in the 0.5 s before it | +0.22 | +0.40 |
+| Height on the wave then | +0.16 | +0.44 |
+| Metres still to rise | -0.17 | -0.36 |
+| Speed over the water | +0.05 | -0.48 |
+| How fast the crest comes in that 0.5 s | +0.02 | +0.43 |
+| Metres from the board to the crest | +0.03 | -0.33 |
+
+Speed and the crest's pace do not hold from one set to the other; in the trial the fast ones were simply still lower on the wave. What holds in both is that the board is already on its way up. On Big 1, wave 1: the third that rises least (under 0.06 m) 2 real turns in 100, the middle 7, the highest third (0.11 m and more) 17; pointing more than 32 degrees below the line at the throw, 1 in 100. Each of these ties is weak, below what the best of 17 things reaches by chance in the 85 (0.32); they count because both sets agree. Medium 1, wave 4 follows in the pointing only. And too much is no good either: the few that rise 0.3 to 0.4 m and point 6 to 12 degrees below are turned 0 to 2 times in 100.
+
+### Written down before the rides: are arrivals on their way up turned? (1 January, 06:21 UTC)
+
+Picked by the arrival alone: 14 to 30 degrees below the line at the throw, rising 0.04 to 0.25 m in the 0.5 s before it, the highest of their wave by those ranks, no home low turn, two places a wave (Big 1 wave 1, Medium 1 wave 4, Medium 2 wave 6), and as a control the fastest plain hand of all, 7.8 m/s. Each rides the nine movements, then has a search of its own (`own.py`, 24 generations of 14 movements, 8 rides each with the hand's and the sea's misses). The line: real in 12 of 16 with the hand's misses alone on at least half of the six. Six low turns chosen by speed and pointing gave 2 of 6. I expect 3 of 6, and the control not.
+
 ## What was not tried, and what was not checked
 
 **Not tried:**
