@@ -173,7 +173,7 @@ export const LINE_SNAP = { lasts: THROW_LASTS, before: 0.15, heard: 0.2, back: 0
  * **Snap held with the stick means the whole turn** (`hears`): from the throw on, and after it as long as the button is down and that push lasts, the furthest the player has it out counts as all the way. A steering key asks for three
  * quarters of the stick (`KEY_TURN`), and the turn after the throw would be weaker than without the button. A stick pushed all the way is heard as it is, to the last digit.
  * **A body that has leaned LOW_TURN or more for `turn` s to the side up the wave is in the turn the Snap above throws out of, and that is no straight line** (`bends`). With the stick in the middle or out to the other side the Snap above hears the button at once there, one that was down from before too, without a wait and without the bar, and keeps it until it is let go (`theirs`). Not one that has thrown from the line (`gave`): that is the line's until it is let go, also in the turn it made itself. With the stick still out to that side, or out to the side up the wave again, where the Snap above never throws, it is the line's, and off the line spent like every other of those: the button never makes the stick's own turn a weaker one.
- * Off the line a press that was down on it is spent but for one thing: the stick out to the other side than the turn that left the line (`turn`). From then on the Snap above hears the button, and it hears every press made off the line, to the last digit.
+ * Off the line a press that was down on it is spent but for one thing: the stick out to the other side than the turn that left the line (`turn`). From then on the Snap above hears the button; one that has thrown from the line only with a surfer bent as in Crouch on a board fast enough for `throw`, as `throw` asks it, else it is no button until it is let go. And the Snap above hears every press made off the line, to the last digit.
  * `held`, `side`, `fold`, `lean` and `climb` are what the surfer does: with a button that does nothing they are those of no button.
  */
 export class LineSnap extends SnapMove {
@@ -288,8 +288,8 @@ export class LineSnap extends SnapMove {
     else if (down <= 0 || steer * this.shows <= STICK_HOME) this.shows = 0;
     if (this.throws === 0 && (this.shows === 0 || this.over !== this.shows)) this.told = 0;
     else this.told = this.told === 0 ? out : Math.max(out, Math.min(out / this.far, this.told + dt / line.out));
-    // The Snap for everywhere else: it hears no press of the line on the line, and off it throws one with the stick out to the other side than that turn; until then such a press is no button at all.
-    super.step(dt, on && free && !this.theirs ? 0 : down, steer, lean, able, on ? up : this.turn || up);
+    // The Snap for everywhere else: it hears no press of the line on the line, and off it throws one with the stick out to the other side than that turn; until then such a press is no button at all, nor is one that has thrown, without the legs or the speed for another.
+    super.step(dt, free && (on ? !this.theirs : this.gave && !(fast && this.from >= line.bent)) ? 0 : down, steer, lean, able, on ? up : this.turn || up);
     if (this.own && this.side === 0) { this.held = 0; this.climb = Infinity; }
     if (this.throws === 0 || this.part === 0) return;
     this.held = this.part;

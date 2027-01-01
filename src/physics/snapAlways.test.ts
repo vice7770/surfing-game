@@ -252,7 +252,7 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
   it('off the straight line the press is spent, until the stick is out to the other side: then today’s Snap hears it', () => {
     // The surfer leaves the line leaning to `side`, thrown (the stick past a half) or not; the water has told nothing yet, or still the turn before.
     for (const side of [-1, 1]) for (const push of [1, 0.45]) for (const stale of [0, -side, side]) for (const before of [false, true]) {
-      const name = `${side}, ${push}, ${stale}, ${before}`, move = new LineSnap(), up = { up: stale }, wave = { up: stale, beach: false };
+      const name = `${side}, ${push}, ${stale}, ${before}`, move = new LineSnap(), up = { up: stale }, wave = { up: stale, beach: false, fast: true };
       if (before) turned(move, stale);
       now(move, 1, 0, 0, up);
       for (const t of during(0.6)) now(move, 1, side * push, side * Math.min(40, 80 * t), t < 0.4 ? up : wave);
@@ -344,7 +344,7 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
     now(long, 1, 0, 0);
     for (const _ of during(0.5)) now(long, 1, 1, 30);
     now(long, 1, 1, 30, wave); now(long, 1, 0, 20, wave);
-    expect(now(long, 1, -1, 20, wave)).toEqual([-1, 1, 'own', false]);
+    expect(now(long, 1, -1, 20, { ...wave, fast: true })).toEqual([-1, 1, 'own', false]);
     for (const _ of during(0.3)) expect(now(long, 1, -1, -20)).toEqual([-1, 1, 'own', false]);
   });
   it('the side of the turn that left the line is the stick’s where its push has been thrown or refused, and the lean’s only where it hasn’t', () => {
@@ -497,7 +497,7 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
       }
     });
     it('only on the way to the beach: off it a press made on the line is spent until the stick is over, as before', () => {
-      const move = new LineSnap(), told = { up: 1, beach: false };
+      const move = new LineSnap(), told = { up: 1, beach: false, fast: true };
       now(move, 1, 0, 0);
       for (const _ of during(0.6)) now(move, 1, 1, 30, { up: 1 });
       for (const _ of during(0.6)) expect(now(move, 1, 0, 30, told)).toEqual(NOTHING);
@@ -566,6 +566,20 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
       now(move, 0, 0, 0);
       expect(move.waits(true, -1)).toBe(true);
     });
+  });
+  it('off the line a press that has thrown from it throws again only with a surfer bent as in Crouch on a fast board, whatever the bar; else it is no button until it is let go', () => {
+    for (const side of [-1, 1]) for (const up of [-side, 0]) for (const own of [0.3, 0.136, 0.13, 0]) for (const fast of [true, false]) for (const bar of [0.16, 1]) for (const first of ['thrown', 'refused', 'made there'] as const) {
+      const name = `${side}, ${up}, ${own}, ${fast}, ${bar}, ${first}`, move = new LineSnap(), told = { up, own, fast, bar }, wave = { ...told, beach: false }, fits = first !== 'thrown' || (own > 0.135 && fast);
+      for (const _ of during(0.3)) now(move, 0, 0, 0, { ...told, bar: first === 'thrown' ? 1 : 0.16 });
+      for (const _ of during(0.5)) now(move, first === 'made there' ? 0 : 1, -side, -20 * side, told);
+      for (const _ of during(0.5)) expect(now(move, 1, -side, -30 * side, wave)[0], name).toBe(0);
+      expect(now(move, 1, side, -25 * side, wave), name).toEqual(fits ? [side, 1, 'own', false] : NOTHING);
+      // A throw that is on goes on, whatever becomes of the surfer's speed; and what was no button stays none for that push.
+      for (const lean of [-15, 0, 15, 30]) expect(now(move, 1, side, lean * side, { ...wave, own: 0, fast: false }), name).toEqual(fits ? [side, 1, 'own', false] : NOTHING);
+      // Let go and pressed again it is a new one.
+      for (const held of [0, 0]) now(move, held, -side, -30 * side, wave);
+      expect(now(move, 1, side, -25 * side, wave), name).toEqual([side, 1, 'own', false]);
+    }
   });
   it('pressed off the line it is today’s Snap to the last digit, as long as the nose isn’t on the way to the beach but in one of its throws', () => {
     const after = [[-1, -8], [-0.6, -5], [-0.6, -5], [-1, -2], [-1, -12], [0.6, 0], [1, 3], [1, 30], [0, 30], [1, 30], [-1, 20]] as const;
