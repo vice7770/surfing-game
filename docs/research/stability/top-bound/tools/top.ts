@@ -85,6 +85,16 @@ function copy(r: Ride): Ride { const shared = [...SHARED, r.session.board.shape]
 interface Low { /** `set` of a stored plan. */ set?: Any; name: string; place: [number, number, number]; low: Any[]; trims?: boolean; watch?: number; ends?: number }
 const LOWS: Low[] = J.lows ?? [{ name: J.name, place: J.place ?? [0, 0, 0], low: J.low, trims: J.trims, watch: J.watch, ends: J.ends }];
 interface Seed { of: Low; start: [number, number]; pop: number; at: Ride; t45: number; branch: number; ready: Ride; alone: Ride; begins: number[]; arrival: Any }
+/** How a low turn arrives: the moment at which the crest is 4.5 m behind the body and what the surfer is then; `none` when it never comes so near. */
+function arrivalOf(r: Ride): Any {
+  const m = r.more, T = r.ticks, e = r.fell ?? T.length, k = 6; let i45 = -1; const cl = (i: number): number => -(m[i + k][0] - m[i - k][0]) / (T[i + k].t - T[i - k].t);
+  for (let i = k; i < e - k; i += 1) if (m[i - 1][0] > 4.5 && m[i][0] <= 4.5 && cl(i) > 0.3) i45 = i;
+  if (i45 < 0) return { none: true, fell: r.fell === undefined ? null : T[r.fell].t, cause: r.cause };
+  const steep = Math.max(...m.slice(i45, Math.min(e, i45 + 60)).map((x) => x[2])), wall = m.slice(i45, Math.min(m.length, i45 + 40)).map((x) => x[6]).filter(Number.isFinite);
+  return { wall: Math.max(0, ...wall), wall3: m[Math.min(m.length - 1, i45 + 18)][6], t: T[i45].t, closing: cl(i45), deck: m[i45][1], body: T[i45].body, steep, load: T[i45].load, nose: T[i45].nose, above: T[i45].above, through: T[i45].pace, fell: r.fell === undefined ? null : T[r.fell].t, highest: Math.max(...T.slice(i45, e).map((x) => x.nose)) };
+}
+/** Upright, at 5.3 m/s or more over the water and 14 to 42 degrees below the crest's line. */
+const arrivesUp = (a: Any): boolean => a.t !== undefined && Math.abs(a.deck) <= 30 && Math.abs(a.body) <= 40 && (a.fell === null || a.fell > a.t + 0.15), arrivesWell = (a: Any): boolean => arrivesUp(a) && a.above >= -42 && a.above < -14 && a.through >= 5.3;
 /** The surfers who swim in from the starts, each ridden to the end by the hand alone, then again to 0.35 s before the crest is there. */
 function seedsOf(LOWS_: Low[] = LOWS): Seed[] {
   const places = [...new Map(LOWS_.map((l) => [JSON.stringify(l.place), l.place])).values()], swim = places.flatMap((place) => STARTS.map((s) => ({ s, place, w: new Swimmer({ ...sea, startX: sea.startX + WAY * (place[0] + s[0]), startZ: sea.startZ + place[1] + s[1] }, options, false), zero: NaN, gone: false }))), seeds: Seed[] = [], alone: { r: Ride; seed: Seed }[] = [];
@@ -104,13 +114,7 @@ function seedsOf(LOWS_: Low[] = LOWS): Seed[] {
     if (over) break;
   }
   if (J.do === 'plans') { for (const a of alone) a.seed.alone = a.r; return seeds; }
-  for (const { r, seed } of alone) {
-    const m = r.more, T = r.ticks, e = r.fell ?? T.length, k = 6; let i45 = -1; const cl = (i: number): number => -(m[i + k][0] - m[i - k][0]) / (T[i + k].t - T[i - k].t);
-    for (let i = k; i < e - k; i += 1) if (m[i - 1][0] > 4.5 && m[i][0] <= 4.5 && cl(i) > 0.3) i45 = i;
-    seed.alone = r; seed.begins = r.hand.begins; if (i45 < 0) { seed.t45 = NaN; seed.arrival = { none: true, fell: r.fell === undefined ? null : T[r.fell].t, cause: r.cause }; continue; }
-    seed.t45 = T[i45].t; const steep = Math.max(...m.slice(i45, Math.min(e, i45 + 60)).map((x) => x[2]));
-    const wall = m.slice(i45, Math.min(m.length, i45 + 40)).map((x) => x[6]).filter(Number.isFinite); seed.arrival = { wall: Math.max(0, ...wall), wall3: m[Math.min(m.length - 1, i45 + 18)][6], t: seed.t45, closing: cl(i45), deck: m[i45][1], body: T[i45].body, steep, load: T[i45].load, nose: T[i45].nose, above: T[i45].above, through: T[i45].pace, fell: r.fell === undefined ? null : T[r.fell].t, highest: Math.max(...T.slice(i45, e).map((x) => x.nose)) };
-  }
+  for (const { r, seed } of alone) { seed.alone = r; seed.begins = r.hand.begins; seed.arrival = arrivalOf(r); seed.t45 = seed.arrival.t ?? NaN; }
   // As the wall comes: the first tick, from 1.2 s before the crest is 4.5 m behind the body on, at which the water under the board stands 35 deg after it stood under 30.
   for (const s of seeds) if (!Number.isNaN(s.t45)) {
     const T = s.alone.ticks, m = s.alone.more, e = s.alone.fell ?? T.length, i0 = T.findIndex((x) => x.t >= s.t45 - 1.2); let low = false, i = i0; for (; i < e; i += 1) { if (m[i][2] < 30) low = true; if (low && m[i][2] >= (J.foot ?? 35)) break; }
@@ -245,10 +249,29 @@ if (J.do === 'skill') {
   }
   say({ kind: 'served', rides: served, seconds: (Date.now() - began) / 1000 }); tape.close(); process.exit(0);
 }
+if (J.do === 'freelow') {
+  // The fastest a surfer can come to the wall by any hand: from each of J.lows' places (the hands there do not count) a search over the stick at ten moments, the legs at five and the weight forward at four, for the speed over the water with the crest 4.5 m behind, upright, 14 to 42 deg below the crest's line, before a wall.
+  const AT = [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2.05, 2.4], LEGS = [0, 0.45, 0.9, 1.4, 2], FORE = [0, 0.5, 1, 1.6], dice = rng(J.seed ?? 5);
+  const handOfX = (x: number[]): Any[] => { const v = x.map((k) => Math.max(0, Math.min(1, k))), when = [...new Set([...AT, ...LEGS, ...FORE])].sort((a, b) => a - b), last = (list: number[], t: number, o: number): number => v[o + list.reduce((n, a, i) => (a <= t + 1e-9 ? i : n), 0)]; return when.map((t, i) => { const legs = 2 * last(LEGS, t, AT.length) - 1; return { stick: [2 * last(AT, t, 0) - 1, 0, 0.15], l2: [Math.max(0, -legs), 0, 0.15], r2: [Math.max(0, legs), 0, 0.15], trim: Math.max(0, 2 * last(FORE, t, AT.length + LEGS.length) - 1), ...(i + 1 < when.length ? { until: { since: when[i + 1] } } : {}) }; }); };
+  const costOf = (a: Any): number => (a.t === undefined ? 24 : (arrivesUp(a) ? 0 : 6 + Math.max(0, Math.abs(a.deck) - 30) / 10 + Math.max(0, Math.abs(a.body) - 40) / 10) + 10 - a.through + Math.max(0, a.above + 14, -42 - a.above) / 6 + Math.max(0, 55 - a.wall) / 10);
+  const swims = LOWS.map((l) => ({ l, w: new Swimmer({ ...sea, startX: sea.startX + WAY * l.place[0], startZ: sea.startZ + l.place[1] }, options, false), zero: NaN, pop: -1, at: undefined as Ride | undefined }));
+  for (let i = 0; i < head.frames.length && swims.some((s) => s.pop < 0); i += 1) { tape.apply(i); const t = sim.solver.time - head.placed; sea.physical.withSurfaceNodeCache(() => { for (const s of swims) if (s.pop < 0) { if (Number.isNaN(s.zero) && t >= s.l.place[2] - 1e-6) { s.w.place(); s.zero = t; } if (Number.isNaN(s.zero)) continue; const came = s.w.step(t - s.zero); if (came === 'lost') throw new Error(`${s.l.name}: the wave went by`); if (came !== 'pop') continue; const shared = [...SHARED, (s.w.session as Any).board.shape] as object[]; s.pop = i; s.at = fresh(forkOf(s.w.session, shared), forkOf(s.w.gauge, shared), new Player({ name: 'x', steps: [{}], trims: false, ends: 6 } as Any), { name: 'x', place: s.l.place, low: [], trims: false }); } }); }
+  const begin = [...AT.map((t) => (t < 1.4 ? 0.95 : 0.5)), ...LEGS.map((t) => (t < 1.4 ? 0.95 : 0.5)), ...FORE.map(() => 0.4)], find = swims.map(() => new Cma(begin.slice(), 0.25, J.lambda ?? 40, dice)), best = swims.map(() => ({ cost: Infinity, a: undefined as Any, x: [] as number[] }));
+  for (let g = 0; g < (J.gens ?? 24); g += 1) {
+    const xs = find.map((c) => (g === 0 ? [begin, ...c.ask().slice(1)] : c.ask())), rides = xs.flatMap((list, k) => list.map((x) => { const r = copy(swims[k].at!); r.hand = new Player({ name: 'free', steps: handOfX(x), trims: false, ends: 6 } as Any); r.ends = J.watch ?? 4.4; r.steep = true; return { k, x, r, pop: swims[k].pop }; }));
+    for (let i = Math.min(...swims.map((s) => s.pop)); i < head.frames.length && rides.some((q) => !q.r.done); i += 1) { tape.apply(i); const t = sim.solver.time - head.placed; if (sea.physical.withSurfaceNodeCache(() => { for (const q of rides) if (i >= q.pop && !q.r.done) { step(q.r, t, i === q.pop); const m = q.r.more, n = m.length; if (n > 60 && m[n - 46]?.[0] <= 4.5 && m[n - 1][0] < 4.5) q.r.done = true; } return rides.every((q) => q.r.done); })) break; }
+    find.forEach((c, k) => {
+      const own = rides.filter((q) => q.k === k), as = own.map((q) => arrivalOf(q.r)), out = own.map((q) => q.x.reduce((n, v) => n + Math.max(0, -v, v - 1) ** 2, 0)), costs = as.map((a, i) => costOf(a) + 4 * out[i]); c.tell(own.map((q) => q.x), costs);
+      as.forEach((a, i) => { if (costOf(a) < best[k].cost) best[k] = { cost: costOf(a), a, x: own[i].x }; }); const up = as.filter(arrivesWell);
+      say({ kind: 'gen', of: swims[k].l.name, g, sigma: r3(c.sigma), well: up.length, rides: own.length, middle: r3(costs.slice().sort((a, b) => a - b)[costs.length >> 1]), best: r3({ cost: best[k].cost, ...best[k].a }), seconds: Math.round((Date.now() - began) / 1000) });
+    });
+  }
+  best.forEach((b, k) => say({ kind: 'best', of: swims[k].l.name, place: swims[k].l.place, ...r3(b.a), cost: r3(b.cost), x: r3(b.x), low: r3(handOfX(b.x)) })); say({ kind: 'done', seconds: (Date.now() - began) / 1000 }); tape.close(); process.exit(0);
+}
 const seeds = seedsOf(); say({ kind: 'time', what: 'the starts', seconds: r3((Date.now() - began) / 1000) });
 if (J.do === 'night') {
   // A wave nobody has ridden (`night.ts`): how every hand arrives, and where it comes upright, at 5.3 m/s or more over the water and 14 to 42 degrees below the crest's line, each movement of J.set J.tries times with the hand's misses alone.
-  const good = (a: Any): boolean => Math.abs(a.deck) <= 30 && Math.abs(a.body) <= 40 && (a.fell === null || a.fell === undefined || a.fell > a.t + 0.15) && a.above >= -42 && a.above < -14 && a.through >= 5.3, fit = seeds.filter((s) => good(s.arrival)), dice = rng(71), mid = (x: number[]): number => x.sort((a, b) => a - b)[x.length >> 1] ?? NaN;
+  const good = arrivesWell, fit = seeds.filter((s) => good(s.arrival)), dice = rng(71), mid = (x: number[]): number => x.sort((a, b) => a - b)[x.length >> 1] ?? NaN;
   for (const s of seeds) { const { t, above, through, nose, deck, body, wall, closing, fell } = s.arrival; say({ kind: 'low', name: s.of.name, ...r3({ t, above, through, nose, deck, body, wall, closing, fell }), ...(good(s.arrival) ? { good: 1 } : {}) }); }
   for (const m of (J.set as Any[]).map((x) => ({ ...x, plan: { ...x.plan, form: bodyOf(x.plan.x, x.plan.free) } })) as Movement[]) for (const s of fit) {
     const v = skills(Array.from({ length: J.tries }, () => ({ seed: s, plan: m.plan, y: [...m.y], hand: { off: r3(-0.15 + 0.2 * dice()), gap: r3(0.25 + 0.25 * dice()) }, miss: {} }))), real = v.filter((d) => d.verdict.whole && d.verdict.nose >= 20 && d.verdict.high >= 0.5);
