@@ -896,6 +896,55 @@ The nearest movement 55 of 320 (28 of 208 on the unsearched waves), the fit 62 o
 
 **How often a hand comes to a right state.** Of the 682 low turns drawn at random (stick 0 to 1.2 s after the stand, held 0.9 to 2 s, both stances): 21, that is 3 of 100. By wave: Big 1 wave 1 3 of 204 and wave 3 5 of 96, Medium 1 wave 3 2 of 48 and wave 4 5 of 122, Medium 2 wave 6 4 of 80 and wave 10 2 of 132. Held 1.1 to 1.5 s 14 of 245, every other length 7 of 437; Low with the stick before 0.8 s and held 1.2 to 1.5 s 7 of 55. Crouch and Low alike (10 of 342, 11 of 340). A hand that aims at a known right low turn and misses it by up to 1 m and 0.08 s comes to a right state 54 times in 200. And a right state then turns in one ride of five.
 
+### A hand that sees the wave (1 January, 16:10 UTC): right in 22 of 100 starts on the unsearched waves, turned in none
+
+**The question (the coordinator's order, part A).** The rule above says which states are right, and 3 of 100 random low turns reach one. Can a player who watches the wave bring the surfer there from most starts?
+
+Written down before the rides. **Rule 1** is the rule above. **Rule 2** is rule 1 and the crest closing at under 5.2 m/s as the button goes down. The hand has the stick alone, from nothing to full toward the wave, and one stance. It sees how far the crest is, how it comes and how the nose points against the crest's line, all 0.2 s late; the stick takes 0.2 s from nothing to full; aim 4 degrees, moment 0.08 s and the stick it keeps 0.05 off, drawn once a ride. Lines on the two unsearched waves: rule 2 in 40 of 100 starts and real turns in 12 opens part B, rule 2 under 15 stops, between them part B goes to its first gate only.
+
+**Ways tried on learning starts (the four searched waves, the three reef places; tools `eyes.ts`, `seer.py`, `learn.py`), right by rule 1:**
+
+| The hand | Without errors | With a player's errors |
+| --- | --- | --- |
+| Steers after the line all the time | 4 of 96 | 1 of 96 |
+| Looks ahead with a small fitted picture of the board | 16 of 96 | 8 of 96 |
+| Goes by what 2,784 random rides taught | 50 of 240 | 31 of 240 |
+| The plain hand: stick at once for 1.4 s, all let go | 40 of 240 (36 as it is counted now) | |
+| Full for 1.0 s, eased to 0.4 and kept there, looks at nothing | 49 of 120 | 42 of 120 |
+| The same, corrects strongly by what it sees | 30 of 120 | 11 of 120 |
+| **Full for 1.05 s, eased to a third, corrects very lightly** | | 102 and 92 of 240 |
+
+Why looking does not help: the board answers a changed stick the wrong way round first and turns as told only about 0.3 s later, and the eye is 0.2 s late. Half a second ahead such a hand knows the nose to 10 degrees and its turning to 25 degrees/s, as much as the turning differs at all. A stick kept still turns the board evenly: at a third about 24 degrees/s, which is the rule's middle. So the steady hand beats the looking one. On a grid of 4,800 rides the length of full stick matters little (0.9 to 1.25 s in Crouch: 30, 38, 34, 32 in 100 by rule 2), the stick kept after it much (0.25: 8 to 31, 0.35: 30 to 38, 0.45: 12 to 18, 0.55: 6 to 8). Low is about as good as Crouch.
+
+**The hand that is counted** (fixed 14:55 UTC, before its rides): Crouch, full stick at once for 1.05 s, eased to 0.35 and kept, 0.04 of the stick more or less for 10 degrees under or over the line of 24 below at 0.65 s, turning up at 24 degrees/s.
+
+**The count:** 240 fresh starts, 40 a wave, ten of them from the game's own start and ten from each of the three places, +-3 m and +-0.3 s. Four rides a start with the movement chosen by its key beforehand (the fit over five), with the hand's and the sea's misses. My expectation (14:12 UTC), unsearched waves, of 100 starts: rule 2 20 with errors, 24 without, the plain hand 10; real turns 6 and 3.
+
+| | Starts | Meet a wall | Fall before it | Rule 1 | Rule 2 | Real (good) |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Seeing, a player's errors: all** | 240 | 141 | 105 | 83 | 57 | 18 (9) of 960 |
+| **the two unsearched waves** | 80 | 55 | 25 | 39 | **18** | **1 (1) of 320** |
+| Big 1 wave 1 / wave 3 | 40 / 40 | 26 / 29 | 17 / 11 | 14 / 19 | 11 / 0 | 6 / 0 of 160 |
+| Medium 1 wave 3 / wave 4 | 40 / 40 | 26 / 24 | 14 / 17 | 20 / 21 | 18 / 20 | 1 / 3 |
+| Medium 2 wave 6 / wave 10 | 40 / 40 | 17 / 19 | 28 / 18 | 8 / 1 | 7 / 1 | 4 / 4 |
+| the game's own start | 60 | 0 | 60 | 0 | 0 | 0 of 240 |
+| **Seeing, no errors: all** | 240 | 142 | 99 | 94 | 60 | 16 (13) of 960 |
+| the two unsearched waves | 80 | 55 | 25 | 40 | 14 | 1 (1) of 320 |
+| **Plain hand: all** | 240 | 146 | 87 | 33 | 33 | 40 (18) of 960 |
+| the two unsearched waves | 80 | 53 | 27 | 15 | 15 | 13 (9) of 320 |
+
+The real turns stand at 0.50 to 0.98 of the height, in the middle 0.64 (seeing) and 0.63 (plain), nose 34 in the middle of both with errors.
+
+- **By the lines it is between:** rule 2 in 22 of 100 on the unsearched waves. It brings the surfer to a right state from nearly twice as many starts as the plain hand.
+- **But its right states do not turn:** 9 of 228 rides, the plain hand's 19 of 132. The plain hand makes twice as many real turns with half as many right states.
+- **The rule has a hole: the surfer's lean.** As the button goes down he leans 23 degrees from upright with a third of the stick kept, 16 by the plain hand, 14 in the test of the rule. Of all 1,760 rides of today from states right by rule 2: **leaned 18 degrees or less 136 of 464 real, more than 18 degrees 69 of 1,296.** No other thing of the nine tells as much. It was found afterwards, and every movement we have was searched from upright states: whether it is the body or only the movements' habit is for part B to tell.
+- **Letting go sooner does not mend it** (learning starts, 240 each, rule 2, then rule 2 and under 19 degrees): kept 93 and 15, let go 0.25 s before the button 75 and 25, 0.4 s with the stance 48 and 23, the plain hand 36 and 36. The turning goes as the lean goes. Turned were, of four rides from each right state: kept 37 of 372, 0.25 s 28 of 300, 0.4 s 10 of 192, the plain hand 38 of 144.
+- **What stands in the way on the unsearched waves:** from the game's own start no wall comes at all in the first low turn (water of 15 to 22 degrees), that is 20 of the 80 starts; on Big 1 wave 3 the crest comes at 6 m/s, 19 right by rule 1 and none by rule 2; on Medium 1 wave 3 the hand is right in 18 of its 30 reef starts.
+
+**The hand in a player's words.** As soon as you stand: Crouch and the stick all the way toward the wave. Count one second. Ease it to a third and hold it there quietly; do not chase the nose, the board answers late. The crest comes up behind you in the third second. Press as it is about to reach you. It is a hand for the reef's starts, and the surfer arrives too leaned to come round.
+
+**A fault of mine, mended.** The first count of the turns rode 49 of the 131 low turns of the seeing hand without their stance (a surfer who fell within 0.4 s after the button had let it go). The table holds the repeated rides; the states were the same 720 of 720. The first count had 15 real instead of 18.
+
 ## What was not tried, and what was not checked
 
 **Not tried:**
