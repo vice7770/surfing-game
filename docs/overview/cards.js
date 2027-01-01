@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-01T04:41:34+00:00',
+  updated: '2027-01-01T05:09:48+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -35,7 +35,7 @@ window.LINEUP = {
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'The top turn that the search found holds in the sea of the running game, on today’s code and balance: 49 of 52 tries come round whole and good, the nose 38 to 44 degrees up, close under the crest. It forgives a surfer who starts a few centimetres beside, and a button that comes up to five hundredths of a second early. It is one low turn on one wave so far, and the surfer still falls about half a second after the turn.',
-      next: 'At work again since 04:42 UTC on 1 January. What is known now: the turn at the top is decided in the low turn before it. Of 682 low turns at the reef 96 arrive upright, fast and well pointed; with the stick out within 0.4 seconds of standing up, held 1.2 to 1.5 seconds and then let go it is 21 of 51, all on four waves. On two of six waves with a good arrival the search found a turn that works in at least 14 of 16 tries. One way of moving for all waves does not work. Left: where the other low turns lose their speed.',
+      next: 'At work again since 04:42 UTC on 1 January. What is known now: the turn at the top is decided in the low turn before it, and the speed is lost there, in the water the board pushes away while the stick is held on the flat water in front of the wave. Low turns made while the board is still on the slope arrive well in 19 of 31 tries, those made only on the flat in 7 of 86. Of 85 good arrivals the nine movements found so far turn 18, and faster ones more often: 6 of 16. Next: the fastest arrival a plain push of the stick can reach, and whether it is then turned.',
       crew: [
         { does: 'Where the low turns lose their speed', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
