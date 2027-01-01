@@ -14,8 +14,9 @@ import { SeaState } from '../src/wave/SeaState';
 import { SeaStateBoundary } from '../src/wave/SeaStateBoundary';
 import { relaxationRamp, stretchedEdges, type RelaxationZone, type WaterTarget } from '../src/wave/ShallowWaterSolver';
 import { warmStart } from '../src/wave/warmStart';
-import { planFirstSet } from '../src/wave/seaSets';
+import { SEA_SETS, linearWaves, planFirstSet } from '../src/wave/seaSets';
 import { solitaryShape } from '../src/wave/steadyWave';
+import { WholeSea, seaAtPlace, shapeOf, wholeSeaOf } from '../src/wave/wholeSea';
 import { configOf } from './timing-ride';
 
 export interface LaneCase {
@@ -31,12 +32,14 @@ export interface LaneCase {
    * 'sea': the page's own sea in sets, as today. 'sine': one regular train of height `height` and period `period`, linear, as the test wave. 'steady': the same train of
    * waves that keep their form, side by side, its mean at the still water. 'pulses': `pulses` [time at the zone's inner edge, height] of the same kind.
    */
-  feed?: 'sea' | 'sine' | 'steady' | 'pulses' | 'back';
+  feed?: 'sea' | 'sine' | 'steady' | 'pulses' | 'back' | 'whole';
   /** With 'back': the clean train (of `height` and `period`) is wanted at this z; it is run out to sea from there and its record at the edge fed turned round in time. */
   wantedAt?: number;
   height?: number;
   period?: number;
   pulses?: [number, number][];
+  /** With 'whole': these waves [time at the surfer, height there] in place of the sea's. */
+  list?: [number, number][];
   /** With 'steady' and 'pulses': how wide the waves are against the form that lasts (1). */
   width?: number;
   /** The floor: the tank's edge depth, where the zone ends and the blend's length; `plain`: a level floor this deep from the blend's end to the beach's foot; `flatTo`: level until this z. */
@@ -228,8 +231,14 @@ export function runLane(c: LaneCase, address: string): { summary: Record<string,
     const cell = iz * solver.nx + ix, z = solver.zCenters[iz];
     if (z >= zoneInner && solver.restLevel - solver.bed[cell] > 0.5 && z < (free ? line : -40)) solver.holdBreak(cell, true);
   }
-  const T = c.period ?? config.peakPeriod, sea = surfZoneSea(config), depth = tank.edgeDepth + config.tide, spinUp = c.spinUp ?? (c.feed === undefined || c.feed === 'sea' ? 2 : 6) * T;
+  const T = c.period ?? config.peakPeriod, sea = surfZoneSea(config), depth = tank.edgeDepth + config.tide, spinUp = c.spinUp ?? (c.feed === undefined || c.feed === 'sea' || c.feed === 'whole' ? 2 : 6) * T;
   const weights = solver.zoneWeightsAlongZ(tank.zoneInner, tank.offshore);
+  // The linear sea's waves at the surfer's place, in the strip's own time: what each wave of the water is laid beside.
+  const linearHere = (sea: SeaState, place: { x: number; z: number }, from: number, long: number) => {
+    const parts = seaAtPlace(sea, (z) => depthAt(0, z), tank.zoneInner, place);
+    return linearWaves(parts.omega, parts.amplitude, parts.phase, from - 20, from + long).map((w) => [w.crest - from, w.height]);
+  };
+  let extra: Record<string, unknown> = {};
   const feed = c.feed ?? 'sea';
   // A train's height is given 5 m deep, as the swells are, and taken to the edge by linear theory as the game does.
   const H = (c.height ?? config.significantHeight) * (edgeHeight({ ...config, peakPeriod: T }, tank.edgeDepth) / config.significantHeight);
@@ -239,6 +248,19 @@ export function runLane(c: LaneCase, address: string): { summary: Record<string,
     offset = planFirstSet(solver, sea, { x: 0, z: -rideStartOut(config) }, tank.zoneInner, config.peakPeriod, spinUp).warmStartSeaTime;
     warmStart(solver, sea, { referenceZ: tank.zoneInner, seaTime: offset });
     solver.addRelaxationZone(new SeaStateBoundary(solver, sea, weights, offset));
+    extra = { linear: linearHere(sea, { x: 0, z: -rideStartOut(config) }, offset + spinUp, seconds_), place: -rideStartOut(config) };
+  } else if (feed === 'whole') {
+    const place = { x: 0, z: -rideStartOut(config) };
+    offset = planFirstSet(solver, sea, place, tank.zoneInner, config.peakPeriod, spinUp).warmStartSeaTime;
+    let whole = wholeSeaOf(sea, (z) => depthAt(0, z), tank.zoneInner, tank.zoneInner - tank.offshore, place, config.peakPeriod, config.significantHeight, config.seaSets === 'on');
+    if (c.list) {
+      offset = 0;
+      const list = c.list, shapes = list.map(([at, h], i) => shapeOf(h, config.significantHeight, SEA_SETS.pace * config.peakPeriod, [at - (list[i - 1]?.[0] ?? -1e3), (list[i + 1]?.[0] ?? 1e3) - at]));
+      whole = new WholeSea(c.list.map(([at, height], i) => ({ at: at + spinUp - shapes[i].way, way: shapes[i].way, height, speed: shapes[i].speed })), shapes, 1e6, tank.zoneInner, depth, tank.zoneInner - tank.offshore);
+    }
+    whole.fill(solver, offset, (z) => depthAt(0, z), place.z);
+    solver.addRelaxationZone(new SeaStateBoundary(solver, sea, weights, offset, whole));
+    extra = { linear: linearHere(sea, place, offset + spinUp, seconds_), fed: whole.between(offset + spinUp - 40, offset + spinUp + seconds_).map(([i, at]) => [at + whole.waves[i].way - offset - spinUp, whole.waves[i].height]).sort((p, q) => p[0] - q[0]), place: place.z };
   } else if (feed === 'sine') {
     const omega = (2 * Math.PI) / T;
     const train = new SeaState([{ amplitude: H / 2, omega, direction: 0, phase: 0 }], depth, madsenSorensenWaveNumber);
@@ -277,9 +299,9 @@ export function runLane(c: LaneCase, address: string): { summary: Record<string,
     if (since % 3 === 0) { gaugeT.push(since * STEP); GAUGES.forEach((z, g) => gauge[g].push(surface(rows[z - z0]))); }
     if (since % 12 === 0) { times.push(since * STEP); eta.push(Float32Array.from(rows, surface)); }
   }
-  const hs = feed === 'sea' ? config.significantHeight : c.height ?? config.significantHeight, least = 0.05 * hs;
-  const lines = [`## ${c.name}: ${swell} ${feed}${feed === 'sea' ? ` seed ${config.seed}` : ` H ${hs} T ${T}`}, edge ${tank.edgeDepth} m at z ${tank.zoneInner}, line ${line.toFixed(0)}, ${((Date.now() - wall) / 1000).toFixed(1)} s of computer`];
-  const middle = (v: number[]) => (v.length ? [...v].sort((a, b) => a - b)[Math.floor((v.length - 1) / 2)] : 0), summary: Record<string, unknown> = { ...c };
+  const hs = feed === 'sea' || feed === 'whole' ? config.significantHeight : c.height ?? config.significantHeight, least = 0.05 * hs;
+  const lines = [`## ${c.name}: ${swell} ${feed}${feed === 'sea' || feed === 'whole' ? ` seed ${config.seed}` : ` H ${hs} T ${T}`}, edge ${tank.edgeDepth} m at z ${tank.zoneInner}, line ${line.toFixed(0)}, ${((Date.now() - wall) / 1000).toFixed(1)} s of computer`];
+  const middle = (v: number[]) => (v.length ? [...v].sort((a, b) => a - b)[Math.floor((v.length - 1) / 2)] : 0), summary: Record<string, unknown> = { ...c, ...extra };
   GAUGES.forEach((z, g) => {
     const good = 0.6 * hs, s = seconds(gaugeT, gauge[g], T, good, least), every = tops(gaugeT, gauge[g], least);
     const show = (v: [number, number][]) => { const r = v.map((p) => p[0]); return `${middle(r).toFixed(2)} (most ${Math.max(0, ...r).toFixed(2)}) at ${middle(v.filter((p) => p[0] > 0).map((p) => p[1])).toFixed(1)} s`; };
