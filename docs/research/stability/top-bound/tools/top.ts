@@ -207,7 +207,7 @@ function holds(jobs: Hold[]): (Done & { hold: Holds })[] {
   return mine.map((m) => { const r = m.r!, b = r.more.findIndex((x) => x[4] > 0.5); r.would = r.late!.at[0]; const e = Math.min(r.fell ?? Infinity, r.would ?? Infinity); return { hold: m.h, by: r.would !== undefined && r.would <= (r.fell ?? Infinity) ? 'balance capture' : r.cause ?? (r.out ? 'out' : ''), ride: r, verdict: judge(r.ticks, b < 0 ? r.ticks.length : b, e), button: m.h.button, thrown: m.h.thrown, plan: undefined }; });
 }
 /** A ride of `skill.ts`: a low turn, the one body, its numbers, the hand's draw and what is off. */
-interface One { /** A net that corrects the body as it goes (`practice.ts`), and the seed of its tries. */ net?: Net; dice?: number; /** Further tries of the net from the same start: the surfer is copied as the button goes down, and each copy rides on with a seed of its own. */ dices?: number[]; /** Ends at the press: only what was felt there is asked. */ only?: boolean; /** The game's own turn: no movement is told. */ plain?: boolean; /** A set of movements in place of the one: the feeling picks. */ set?: Movement[]; seed: Seed; plan: Body7; y: number[]; hand: Hand; miss: { dx?: number; dz?: number; vx?: number; vz?: number } }
+interface One { /** A net that corrects the body as it goes (`practice.ts`), and the seed of its tries. */ net?: Net; dice?: number; /** Further tries of the net from the same start: the surfer is copied as the button goes down, and each copy rides on with a seed of its own. */ dices?: number[]; /** Further movements from the same start: each copy rides on with numbers of its own (the button's moment, the first of them, has to be the ride's). */ others?: number[][]; /** Ends at the press: only what was felt there is asked. */ only?: boolean; /** The game's own turn: no movement is told. */ plain?: boolean; /** A set of movements in place of the one: the feeling picks. */ set?: Movement[]; seed: Seed; plan: Body7; y: number[]; hand: Hand; miss: { dx?: number; dz?: number; vx?: number; vz?: number } }
 type Skilled = Done & { /** The rides of `dices`. */ twins?: Skilled[]; practice?: Practice; began: number; skill: Skill; picked?: { chosen: number; fars: number[] }; /** The plan's time, a number a tick from tick `from` on. */ when: number[]; from: number; /** What its steps from the throw on took to compute, ms (the sea's replay not in it), and how many. */ ms: number; steps: number };
 function skills(jobs: One[]): Skilled[] {
   const mine = jobs.map((j) => ({ j, r: undefined as Ride | undefined, k: new Skill(j.plan, j.y, j.hand, j.seed.of.low, j.seed.begins, j.seed.cut, j.seed.tp === undefined ? j.seed.t45 + 0.8 : Math.max(j.seed.tp, j.seed.t45) + 0.8), c: j.set ? new Choice(j.set, j.hand, j.seed.of.low, j.seed.begins, j.seed.cut, j.seed.t45 + 0.8) : undefined, p: j.net ? new Practice(j.net, j.dice ?? 1) : undefined, when: [] as number[], high: -1e9, highAt: 0, ms: 0, steps: 0, of: undefined as number | undefined, split: false })), { length } = jobs;
@@ -222,7 +222,8 @@ function skills(jobs: One[]): Skilled[] {
   /** The button has just been decided and nothing of the net's has been done yet: a copy for each further try. */
   const twins = (m: Mine, of: number): void => {
     m.split = true; const r = m.r!, { rider } = r.session, hook = rider.fallCounts, k = m.k as Any; delete rider.fallCounts;
-    for (const d of m.j.dices!) { const r2 = copy(r), one: Mine = { ...m, j: { ...m.j, dices: undefined }, r: r2, k: forkOf(k, [k.plan, k.y, k.hand, k.low, k.begins]) as Skill, p: m.p!.twin(d), when: m.when.slice(), of }; wire(one, (r2.hand as Any).plan); mine.push(one); }
+    const { dices = [], others = [] } = m.j;
+    for (let d = 0; d < Math.max(dices.length, others.length); d += 1) { const r2 = copy(r), k2 = forkOf(k, [k.plan, k.y, k.hand, k.low, k.begins]) as Any, one: Mine = { ...m, j: { ...m.j, dices: undefined, others: undefined }, r: r2, k: k2 as Skill, p: m.p?.twin(dices[d] ?? 1), when: m.when.slice(), of }; if (others[d]) k2.y = others[d]; wire(one, (r2.hand as Any).plan); mine.push(one); }
     rider.fallCounts = hook;
   };
   for (let i = Math.min(...mine.map((m) => m.j.seed.branch)); i < head.frames.length; i += 1) {
@@ -236,7 +237,7 @@ function skills(jobs: One[]): Skilled[] {
           for (const v of [r.session.board.velocity, rider.velocity]) { v.x += j.miss.vx ?? 0; v.z += j.miss.vz ?? 0; }
           wire(m, plan);
         }
-        if (j.dices && !m.split && m.k.decided === 1) twins(m, mine.indexOf(m));
+        if ((j.dices || j.others) && !m.split && m.k.decided === 1) twins(m, mine.indexOf(m));
         const { r } = m, late = m.k.decided === 2, t0 = late ? performance.now() : 0; step(r, t, false); if (late) { m.ms += performance.now() - t0; m.steps += 1; } k = m.k; if (j.only && k.key) r.done = true; if (m.p && r.late!.at[0] !== undefined) r.done = true;
         if (!r.done) { const x = r.ticks[r.ticks.length - 1]; if (x.t > k.button && x.seen >= 0.35 && x.above > -30 && x.nose > m.high) { m.high = x.nose; m.highAt = x.t; } if (k.decided === 2 && x.t > k.thrown + 0.1 && x.t > m.highAt + 0.72) r.done = true; }
       }
@@ -245,7 +246,7 @@ function skills(jobs: One[]): Skilled[] {
     if (over) break;
   }
   const all = mine.map((m): Skilled => { const r = m.r!, b = r.more.findIndex((x) => x[4] > 0.5); r.would = r.late!.at[0]; const e = Math.min(r.fell ?? Infinity, r.would ?? Infinity); return { practice: m.p, began: b < 0 ? r.ticks.length : b, skill: m.k, picked: m.c ? { chosen: m.c.chosen, fars: m.c.fars } : undefined, when: m.when, ms: m.ms, steps: m.steps, from: m.j.seed.ready.ticks.length, by: r.would !== undefined && r.would <= (r.fell ?? Infinity) ? 'balance capture' : r.cause ?? (r.out ? 'out' : ''), ride: r, verdict: judge(r.ticks, b < 0 ? r.ticks.length : b, e), button: m.k.button, thrown: m.k.thrown, plan: undefined }; });
-  return all.slice(0, length).map((d, i) => (mine[i].j.dices ? { ...d, twins: all.filter((_, k) => mine[k].of === i) } : d));
+  return all.slice(0, length).map((d, i) => (mine[i].j.dices || mine[i].j.others ? { ...d, twins: all.filter((_, k) => mine[k].of === i) } : d));
 }
 const short = (v: Verdict): Any => r3({ cost: v.cost, nose: v.nose, high: v.high, at: v.at, above: v.above, level: v.toLevel, to45: v.to45, both45: v.both45, least: v.least, up: v.up, ...(v.whole ? { whole: 1 } : {}), ...(v.good ? { good: 1 } : {}), ...(v.loose ? { loose: 1 } : {}), ...(v.pass ? { pass: 1 } : {}), ...(v.dry ? { dry: 1 } : {}) });
 
@@ -271,7 +272,7 @@ if (J.do === 'skill') {
       const { ride: g, skill: k } = d, T = g.ticks, first = T.findIndex((x) => x.t >= k.button - 1e-6), from = Math.max(0, first - 24), n = Math.min(g.fell ?? Infinity, g.would ?? Infinity, T.length), b0 = d.from;
       return { ...short(d.verdict), by: d.by, b: r3(k.button), th: r3(k.thrown), tb: r3(k.tb ?? null), tt: r3(k.tt ?? null), held: r3(k.waited), far: r3(k.far), does: r3(k.does), ...(k.key ? { pr: r3(k.pressed), key: r3(k.key), ...(k.key0 ? { key0: r3(k.key0) } : {}) } : {}), ...(d.picked ? { chosen: d.picked.chosen, fars: r3(d.picked.fars) } : {}), ...(d.practice && ask.steps ? { steps: d.practice.pay(T, d.began, n, d.verdict) } : {}), ...(ask.exact ? { cost6: d.verdict.cost } : {}), ...(ask.clock ? { ms: r3(d.ms), steps: d.steps } : {}), end: n < T.length ? r3(T[n].t) : null, ...(ask.track ? { from, first, n, track: T.map((x, i) => i < from ? undefined : r3([x.t, d.when[i - b0] ?? null, ...Skill.felt(T, g.more, i, plan.rule.raw), x.above, x.face])).filter(Boolean) } : {}) };
     };
-    for (let i = 0; i < there.length; i += 40) for (const d of skills(there.slice(i, i + 40).map((o: Any) => ({ seed: all.get(o.low)!, set: o.choose ? set : undefined, net: o.net === undefined ? undefined : (ask.nets as Net[])[o.net], dice: o.dice, dices: o.dices, plan: plans[o.p ?? 0], only: ask.only, plain: ask.plain, y: o.y === undefined ? zero : ask.ys[o.y], hand: o.hand ?? {}, miss: o.miss ?? {} })))) out.push({ ...told(d), ...(d.twins ? { twins: d.twins.map(told) } : {}) });
+    for (let i = 0; i < there.length; i += 40) for (const d of skills(there.slice(i, i + 40).map((o: Any) => ({ seed: all.get(o.low)!, set: o.choose ? set : undefined, net: o.net === undefined ? undefined : (ask.nets as Net[])[o.net], dice: o.dice, dices: o.dices, others: o.others, plan: plans[o.p ?? 0], only: ask.only, plain: ask.plain, y: o.y === undefined ? zero : ask.ys[o.y], hand: o.hand ?? {}, miss: o.miss ?? {} })))) out.push({ ...told(d), ...(d.twins ? { twins: d.twins.map(told) } : {}) });
     served += out.length; let at = 0; const v = (ask.rides as Any[]).map((o) => (all.has(o.low) ? out[at++] : none)); writeFileSync(`${J.desk}/tmp-${id}`, JSON.stringify({ v, seconds: (Date.now() - began1) / 1000 })); renameSync(`${J.desk}/tmp-${id}`, `${J.desk}/tell-${next}.json`); quiet = Date.now();
   }
   say({ kind: 'served', rides: served, seconds: (Date.now() - began) / 1000 }); tape.close(); process.exit(0);

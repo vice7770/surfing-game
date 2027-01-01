@@ -17,6 +17,7 @@ Order "top-bound", 30 December 2026, by a Claude builder (Opus 5.6). Branch `cla
 7. **All this rode an older code in which the legs folded to Low's depth from the throw on, whatever they were told.** On today's code four of the five arrivals still pass (Big 2's no longer does), arrival 8 comes round in the running sea at the same two moments, and the turns are no firmer.
 8. **A hand can bring the surfer to a right state more often, and no movement we have turns him from there often enough (1 January).** Crouch, full stick for a second, then a third of it kept: right in 22 of 100 starts on two waves nobody searched, real turns in 1 of 320 rides; the plain hand 19 and 13. Leaned 18 degrees or less as the button goes down the turn comes round in 29 of 100 rides, leaned more in 5. One body bred on right states alone gives 13 of 100 from upright and 9 from leaned ones, no more than the movements we had.
 9. **Most right states have a movement, and a movement told beforehand does not survive the misses (1 January, evening).** With no miss a real turn was found for 18 of 24 upright right states, two thirds of them within 20 rides, and for 6 of 8 leaned ones; with a hand's and a sea's misses the same movements hold in 31 and 17 of 100 rides. So the body has to react while it turns.
+10. **Practice did not help, and the cause is known (1 January, night).** A small net that corrects the body while it turns gives 28 of 156 test rides after 19,100 rides, the fit it began from 29. Its tries were too small to find another movement. Of 100 starts 46 are turned by at least one of sixteen whole movements and 14 by the fit, but what is felt as the button goes down does not tell which one to take.
 
 ## The turn that holds: a search paid for many close rides at once (31 December; second order)
 
@@ -1022,6 +1023,47 @@ Part C's answer chose it: 75 of 100 upright right states have a movement, and a 
 - **The line:** after 30,000 rides (two hours at four a second) at least 10 of 100 more real turns than the base on the 39 test states, 4 rides each, or it stops.
 - **What I expect:** the base 30 of 100, 40 after the two hours. Nothing in the learning tells it about new waves, so those may gain less.
 
+### What practice gave (1 January, 23:47 UTC): nothing. 28 of 156 beside 29
+
+Two workers, 99 minutes of riding counted (what slept while the owner played is left out); the coordinator ended it there. Only Medium 1 wave 4 was practised on; the other three waves were never let in, and no new wave was ridden.
+
+| The 39 test states, 4 rides each, always the same misses | Real | Good |
+| --- | --- | --- |
+| **The base: the fit over five** | **29 of 156** | 11 |
+| The net after 26 minutes of riding (6,400 rides) | 28 | 11 |
+| after 51 minutes (12,800 rides) | 28 | 11 |
+| **after 73 minutes (19,100 rides)** | **28** | 12 |
+
+The line was 45 of 156. I had expected a base of 47 and 62 after two hours. The net learned nothing the fit did not have: its corrections stayed at 0.1 to 0.3 of one unit of a part. So I stopped it after 73 minutes and used the rest for the cause.
+
+**Why: the tries were too small to find another movement.** 875 starts of its last iterations, each ridden on four times from the button with other tries:
+
+- In 669 none of the four turned, in 66 all four did. The start makes 80 in 100 of what the pay differs by, the tries the rest.
+- No common direction pays: 28 of them (seven parts, four times) explain 1 in 100 of the pay between tries from one start (F 1.14).
+- A try was a push of 0.35 units, drawn anew every 0.05 s. Such pushes cancel each other before the body has moved.
+
+**So whole movements were tried from one start** (`tools/choice.py`; the surfer is copied as the button goes down, so start and misses are the same for all). First 59 movements on 59 starts: the fit, the ten that hold, 19 that part C's search found for other states, 29 random ones round the fit. Then the 16 that cover the most on 317 fresh starts of the 74 learning states (`found/sixteen.json`):
+
+| In 100 starts | Real | Good |
+| --- | --- | --- |
+| The fit over five | 14 | 4 |
+| The best single movement, picked on other states | 22 | 5 |
+| Chosen by what is felt at the button, learned on other states (`tools/chooser.py`) | 21 to 22 | 4 to 13 |
+| At least one of the 16 turns it | 46 | 23 |
+
+- **Many lost starts do have a movement:** 46 of 100 are turned by one of the sixteen, the fit turns 14.
+- **What is felt at the button does not tell which.** Choosing by it is level with always taking one good movement. Learned on the pay it finds more good turns (11 to 13 in 100 beside 5) and no more real ones.
+- **The state decides much:** 17 of the 74 states were not turned from any of their starts, 9 from all of them.
+- The fit over five is not the best thing to begin from: five single movements turn 21 to 25 in 100. This was counted on the learning states; the 156 test starts were not ridden with the sixteen.
+- The real turns stand at 0.6 of the height in the middle.
+
+**What a next try would need, in this order, on the rebuilt wall:**
+
+1. Count first, train later: the sixteen movements on the new wall's right states, 300 starts, about half an hour with two workers. If fewer than 40 in 100 are turned by any of them, a search for movements comes before any learning.
+2. Ask the same question at the throw, about 0.35 s after the button: copy the surfer there and see whether what is felt by then tells which movement turns him. At the button it does not. If it does not at the throw either, a body that reacts has nothing to go by and the arrival is the thing to mend.
+3. Only then a net, and one that chooses between whole movements and blends into them. Its tries have to last the whole act, not 0.05 s.
+4. Begin from the best single movement in place of the fit, and take the start's own four tries against each other as the measure of a try.
+
 ## What was not tried, and what was not checked
 
 **Not tried:**
@@ -1039,8 +1081,11 @@ Part C's answer chose it: 75 of 100 upright right states have a movement, and a 
 - Fewer waves for one body, or a body for each kind of right state.
 - The bred body in the running sea and the 60 generations: the gate stopped them. No new waves were looked for.
 
+- The net on the other three waves and on waves nobody rode, and the end test (45 of 100 on fresh states): practice stopped before them. The choice at the throw in place of the button.
+
 **Not checked:**
 
+- The sixteen movements on the 156 test starts: the time was over. Their counts are from the learning states of one wave; the sixteen were picked on other starts of the same states.
 - The lean (18 degrees) on fresh states: it was found on rides that were already ridden.
 - The beginning of `breed.py` was chosen on 40 rides each (1 to 4 real): which of the eleven is best is not known.
 - The small programs that drew the starts and wrote the workers' jobs for `seen.py` and `breed.py` are not in the repository.
