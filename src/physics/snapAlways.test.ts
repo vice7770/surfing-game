@@ -414,10 +414,10 @@ describe('`snapLine: always`: the Snap from a straight line that always answers'
         for (const _ of during(0.3)) expect(now(short, 1, side, -30 * side, { up, bar: 0.16 }), name).toEqual(NOTHING);
         expect(now(short, 1, side, -5 * side, { up, bar: 0.16 }), name).toEqual(thrown(side));
         // The body came up between two leans: each counts from its own beginning.
-        for (const between of [-9, 30]) {
+        for (const between of [9, -9, 30]) {
           const two = new LineSnap();
-          for (const [for_, lean] of [[0.3, -30], [STEP, between], [0.2, 30]]) for (const _ of during(for_)) now(two, 0, 0, lean * side, { up });
-          expect(now(two, 1, 0, 30 * side, { up }), name).toEqual(NOTHING);
+          for (const [for_, lean] of [[0.3, -30], [STEP, between], [0.2, -30]]) for (const _ of during(for_)) now(two, 0, 0, lean * side, { up });
+          expect(now(two, 1, 0, -30 * side, { up }), `${name}, ${between}`).toEqual(NOTHING);
         }
         // The button 0.6 s after the stick, and after that as late as you like.
         const late = new LineSnap();
