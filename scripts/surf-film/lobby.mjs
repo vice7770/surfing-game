@@ -1,5 +1,5 @@
 // Watches the main menu as a visitor's browser shows it: which picture or film comes on and when, how it looks at each change, and what has come over the line.
-//   node scripts/surf-film/lobby.mjs <dist> <out folder> [--seconds=40] [--line=20 (Mbit/s; 0: free)] [--window=1512x982] [--scale=2] [--shots: pictures round every change] [--film: what was seen, as jpgs, 30 a second]
+//   node --experimental-strip-types scripts/surf-film/lobby.mjs <dist> <out folder> [--seconds=40] [--line=20 (Mbit/s; 0: free)] [--window=1512x982] [--scale=2] [--shots: pictures round every change] [--film: what was seen, as jpgs, 30 a second]
 //     [--spot=canyon --time=dawn (the sea chosen last)] [--twice: a second visit with the same browser] [--do=<seconds>:<js>, several with |]
 // The game is served by its own server's code (server/staticFiles.ts), so parts of files and the browser's keeping work as on the real host.
 import { copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
