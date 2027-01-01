@@ -840,7 +840,7 @@ export class SteepFaceTracker {
       if (slot === STEEP_SLOTS) {
         const least = leftovers[0];
         // (A crest that is only held to its line leaves for any wall.)
-        if (!least || (least.has > 2 * SHIFTS && (least.has > PLACES.least || least.has > wave.asks - PLACES.over))) break;
+        if (!least || (!(this.line && least.has <= 2 * SHIFTS) && (least.has > PLACES.least || least.has > wave.asks - PLACES.over))) break;
         leftovers.shift();
         least.wave.stays -= least.step;
         if (least.wave.stays > 0) { leaves.add(least.wave); continue; }
