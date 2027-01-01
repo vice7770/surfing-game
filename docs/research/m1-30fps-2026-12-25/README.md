@@ -16,6 +16,8 @@
 | Low at 60, 8 minutes on 7232 | 59.93 | 0 of 480 | 96.7 % | 59.7, 1 % | kept |
 
 - **Your version beside it** (44c646445, the two rides of 8 minutes in turns with the second pair): 29.63 and 29.76 real FPS, 15 slow of 959 (1.6 %), width 65.5 and 59.6 %. All rides of 8 and 25 minutes together, without the fix (seven, 1d22423e9 and 44c646445) and with it (six): 29.6 and 29.6 real FPS, 2.0 and 2.1 % slow seconds, **63 and 73 % of the width**.
+- **What the eye gets, looked at after this news first went out** ([`sharpness-after-8-minutes.jpg`](sharpness-after-8-minutes.jpg), enlarged: one held moment drawn at 56 and at 68 % of the width, the means of the 25-minute rides from the eighth minute on without and with the fix): the difference is small in one picture, best seen in the foam and at edges.
+  More telling is how long the picture is at its smallest. Under 55 % of the width: 40 % of the time without the fix (107 minutes), 11 % with it (82 minutes); from the eighth minute on 65 and 18 %.
 - **The eight rides you asked for** (44c646445, as played, Medium at 30, Big waves in sets, 100 s, seas 118, 1000, 5663, 7232 twice each), and the fix in turns with them:
 
 | | Real FPS | Slow seconds | Lowest | Mean width |
