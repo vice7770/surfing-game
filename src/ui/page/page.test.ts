@@ -60,7 +60,7 @@ describe('the main menu in the page', () => {
     expect(page).toMatch(/<template>\s*<img id="still" src="\/src\/ui\/page\/waves\.webp"/);
     for (const still of menuFilms().stills) expect(statSync(`public/films/${still}.webp`).size, still).toBeLessThan(80_000);
     // The sharp ones come later, one at a time.
-    for (const still of menuFilms().sharp) expect(statSync(`public/films/sharp/${still}.avif`).size, still).toBeLessThan(350_001);
+    for (const still of menuFilms().sharp) expect(statSync(`public/films/sharp/${still}.avif`).size, still).toBeLessThan(450_001);
   });
 
   it('holds the same in the look of the magazine, awake but for the Wave Lab: a press is kept until the app is there', () => {

@@ -27,12 +27,12 @@ const there = view === 'play' ? ride.rows.length - movie.from : movie.views.chan
 if (there < count) throw new Error(`the ride is too short: ${there} of ${count} pictures`);
 writeFileSync(join(dir, 'movie.json'), JSON.stringify(movie));
 const served = { 'ride.json': rideFile, 'movie.json': join(dir, 'movie.json'), 'sea.json': join(dirname(resolve(rideFile)), ride.sea) };
-let done; const finished = new Promise((yes, no) => { done = { yes, no }; });
+let pictures = [], done; const finished = new Promise((yes, no) => { done = { yes, no }; });
 const receiver = createServer((req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*'); res.setHeader('Access-Control-Allow-Headers', '*');
   if (req.method === 'OPTIONS') return res.end();
   const url = new URL(req.url, 'http://x');
-  if (req.method === 'GET') { const file = served[url.pathname.replace('/frame/', '')]; return res.end(file ? readFileSync(file) : ''); }
+  if (req.method === 'GET') { const file = served[url.pathname.replace('/frame/', '')] ?? pictures[url.pathname.replace('/picture/', '')]; return res.end(file ? readFileSync(file) : ''); }
   const chunks = []; req.on('data', (c) => chunks.push(c)); req.on('end', () => {
     const body = Buffer.concat(chunks);
     if (url.pathname === '/upload') writeFileSync(join(dir, url.searchParams.get('name').replace(/[^a-z0-9._-]/gi, '_')), body);
@@ -59,25 +59,24 @@ try {
     // An empty page gives the sea's memory back before the packing.
     await page.send('Page.navigate', { url: blank }); await sleep(800);
   }
-  const pictures = readdirSync(dir).filter((f) => f.startsWith(`${name}.${view}.`)).sort();
+  pictures = readdirSync(dir).filter((f) => f.startsWith(`${name}.${view}.`)).sort().map((f) => join(dir, f));
   if (pictures.length < count) throw new Error(`${pictures.length} of ${count} pictures`);
   const start = Math.round((job.start ?? 0) * 30); // the file begins here, s into the ride's film: its first picture is the still
-  const read = (i) => readFileSync(join(dir, pictures[i])).toString('base64');
   const pack = (file, ...words) => { const said = execFileSync('nice', ['-n', '19', 'dist/scripts/pack-film', dir, file, `count=${frames}`, `fade=${fade}`, `start=${start}`, ...words]).toString().trim(); console.log(said); return statSync(file).size; };
   const film = (file, codec, size, { megabits, largest }) => { for (let rate = Math.min(megabits, 0.99 * largest * 8e-6 / seconds); pack(file, `codec=${codec}`, `size=${size}`, `megabits=${rate}`, 'key=400') > largest;) rate *= 0.97; };
   mkdirSync(join(out, 'sharp'), { recursive: true });
   film(join(out, 'sharp', `${name}.mp4`), 'hevc', `${W}x${H}`, SHARP);
   film(join(out, `${name}.mp4`), 'h264', '1920x1080', SMALL);
-  pack(join(out, 'sharp', `${name}.avif`), `size=${W}x${H}`, 'largest=350000');
-  const still = await page.eval(`(async () => { const i = await createImageBitmap(await (await fetch('data:image/jpeg;base64,${read(fade + start)}')).blob()), k = new OffscreenCanvas(1600, 900), x = k.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, 1600, 900);
+  pack(join(out, 'sharp', `${name}.avif`), `size=${W}x${H}`, `largest=${job.still ?? 350000}`);
+  const still = await page.eval(`(async () => { const i = await createImageBitmap(await (await fetch('/picture/${fade + start}')).blob()), k = new OffscreenCanvas(1600, 900), x = k.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, 1600, 900);
     let b; for (let q = 0.92; q > 0.1; q -= 0.02) { b = await k.convertToBlob({ type: 'image/webp', quality: q }); if (b.size <= 78000) break; } const u = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let j = 0; j < u.length; j += 32768) s += String.fromCharCode(...u.subarray(j, j + 32768)); return btoa(s); })()`);
   writeFileSync(join(out, `${name}.webp`), Buffer.from(still, 'base64'));
   // The sheet: 12 pictures of the film.
-  const picks = Array.from({ length: 12 }, (_, i) => read(fade + Math.round((i * (frames - fade - 1)) / 11)));
-  const sheet = await page.eval(`(async () => { const k = new OffscreenCanvas(1920, 810), x = k.getContext('2d'); let i = 0; for (const one of ${JSON.stringify(picks)}) { x.drawImage(await createImageBitmap(await (await fetch('data:image/jpeg;base64,' + one)).blob()), (i % 4) * 480, Math.floor(i / 4) * 270, 480, 270); i += 1; }
+  const picks = Array.from({ length: 12 }, (_, i) => fade + Math.round((i * (frames - fade - 1)) / 11));
+  const sheet = await page.eval(`(async () => { const k = new OffscreenCanvas(1920, 810), x = k.getContext('2d'); let i = 0; for (const one of ${JSON.stringify(picks)}) { x.drawImage(await createImageBitmap(await (await fetch('/picture/' + one)).blob()), (i % 4) * 480, Math.floor(i / 4) * 270, 480, 270); i += 1; }
     const u = new Uint8Array(await (await k.convertToBlob({ type: 'image/jpeg', quality: 0.9 })).arrayBuffer()); let s = ''; for (let j = 0; j < u.length; j += 32768) s += String.fromCharCode(...u.subarray(j, j + 32768)); return btoa(s); })()`);
   writeFileSync(join(out, `${name}-sheet.jpg`), Buffer.from(sheet, 'base64'));
-  for (const [n, share] of [[1, 0.2], [2, 0.5], [3, 0.8]]) copyFileSync(join(dir, pictures[Math.round(fade + share * (frames - fade))]), join(out, `${name}-full${n}.jpg`));
+  for (const [n, share] of [[1, 0.2], [2, 0.5], [3, 0.8]]) copyFileSync(pictures[Math.round(fade + share * (frames - fade))], join(out, `${name}-full${n}.jpg`));
   console.log(`made ${name}`);
 } finally { await page?.close(); server?.kill(); receiver.close(); }
 process.exit(0); // the headless browser leaves handles open that would keep node waiting
