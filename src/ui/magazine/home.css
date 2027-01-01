@@ -87,6 +87,8 @@
 /* The one that comes lies on top and fades in; the one before it stays until then. */
 .bl-film > * { --widen: width .7s cubic-bezier(.3, .7, .1, 1), object-position .7s cubic-bezier(.3, .7, .1, 1); position: absolute; inset: 0 0 0 auto; width: 100%; height: 100%; object-fit: cover; object-position: var(--at, 50%) 58.5%; opacity: 0; transition: opacity 0s 1s, var(--widen); }
 .bl-film > .is-on { z-index: 1; opacity: 1; transition: opacity 1s, var(--widen); }
+/* A picture is the first moment of its film: that starts to move and nothing fades. */
+.bl-film > .is-on.is-same { transition: var(--widen); }
 #app:not(.is-scene-pending) .bl-film { visibility: hidden; transition: visibility 0s var(--scene-fade); }
 
 /* ---- the pages. The words take the room they need, the film gets what is left. Too little room: the page scrolls. ---- */

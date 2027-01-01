@@ -278,7 +278,7 @@ export class App {
   private readonly magazine?: Magazine;
   /** What stands behind the menus, and the film for it. */
   private readonly behind: BehindMenu;
-  private readonly film: Pick<MenuFilm, 'show' | 'running'>;
+  private readonly film: { readonly running: boolean; show(runs: boolean, still: boolean, menu: boolean): void };
   /** The first ride has been made ready, as far as its files had come. */
   private prepared = false;
   /** Behind a still the film may be fetched as soon as the first ride is ready. */
@@ -989,7 +989,7 @@ export class App {
         schoolStarted: this.schoolProgress.started, muted: this.sound.muted, needsGesture: this.sound.needsGesture,
         steam: this.steam && steamStrip(this.steam.status, this.settings.value.seen.steamController),
       });
-      this.magazine?.home(this.mainMenu.root, this.surfChoice, this.way.share);
+      this.magazine?.home(this.mainMenu.root, this.way.share);
       return [this.mainMenu.root];
     }
     if (id === 'surf' && this.magazine) return [this.wavePage(this.magazine)];
@@ -1520,7 +1520,8 @@ export class App {
     const repeat = this.benchmark?.film === 'paused' && this.menuStands;
     const menu = this.magazine ? this.stack.base === 'menu' : this.menuStands;
     const still = repeat || this.settings.value.accessibility.reducedMotion;
-    this.film.show(this.rested && menu && !(this.autoThirty && tested) && !still, still);
+    const shown = menu && !(this.autoThirty && tested);
+    this.film.show(this.rested && shown && !still, still, shown);
   }
 
   private setLoadingText(key: Parameters<typeof t>[0]): void {

@@ -50,11 +50,11 @@ The first films are drawn with Big-wave light on, half speed, on Ultra, from the
 
 **How to make one:**
 
-1. Build the two tools: `node_modules/.bin/rolldown scripts/surf-film/scout.ts -o dist/scripts/scout.mjs --format esm --platform node`, and the same for `camera.ts` into `camera.mjs`. Write `address.txt`: `?` and the page's switches from `index.html`, joined by `&`.
+1. Build the three tools: `node_modules/.bin/rolldown scripts/surf-film/scout.ts -o dist/scripts/scout.mjs --format esm --platform node`, the same for `camera.ts` into `camera.mjs`, and `swiftc -O scripts/surf-film/pack.swift -o dist/scripts/pack-film` (Xcode's command line tools are enough). Write `address.txt`: `?` and the page's switches from `index.html`, joined by `&`.
 2. Ride many surfers without drawing them: `ADDRESS=address.txt JOB=job.json OUT=rides node dist/scripts/scout.mjs`. The job: `{spot: "canyon" or "pool", swell: "big", seed, before: 4, rides: [{name, placed, hand: {drive: "surf0.3-70-4", hold: "crouch", from: 0, until: 4}, seconds: 14, tail: 0.5}]}`. The Canyon's sea takes about four minutes to start, the pool's seconds. Try 30 hands and more on each wave, and choose by the turn, not by the length.
 3. Write the film's job: `{name, time, bigWaveLight, lead, seconds, start, camera: {distance, angle, height, fov, wide}, surfer: {body, outfit, color}, address: "address.txt"}`. `lead`: seconds before the surfer stands. `start`: the second of the ride at which the file begins.
-4. `node scripts/surf-film/menu.mjs rides/<ride>.ride.json film.json out` draws it (about three minutes on an M4 Pro) and writes the film, its still, a sheet and three full pictures.
-5. Look at the film three times. It ends while both feet are on the board. Then copy `<name>.mp4` and `<name>.webp` into `public/films` and build.
+4. `node scripts/surf-film/menu.mjs rides/<ride>.ride.json film.json out` draws every picture at 3840 by 2160, from a game drawn 1.5 times larger each way, and keeps them as JPEG at its best (5 MB each, 2 GB a film: delete them afterwards). Then it packs the four files and makes a sheet and three full pictures. It says `farthestApartMm`: 0, or the ride does not lie on this game's sea and must be scouted anew. With `--pack` it only packs pictures that are there. Nothing else in `src` may be edited meanwhile: the page would load itself again.
+5. Look at the film three times. It ends while both feet are on the board. Then copy `out/<name>.mp4` and `.webp` into `public/films`, `out/sharp/<name>.mp4` and `.avif` into `public/films/sharp`, and build.
 
 On a Medium wave the surfer seems to stand on a flat sea: take Big. **Known and left:** in the pool the surfer rides in front of the tube and is never covered; two faint surfers show for 0.4 s; at sunset the pale board is hard to see on the bright water.
 

@@ -1,7 +1,11 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { LATER_FILMS, MENU_FILMS } from '../../../menuFilms';
+import type { SurfChoice } from '../SurfScreen';
 import { FilmFrame, filmAfter } from './FilmFrame';
+import { FilmRound, orderFrom, type Scene } from './filmRound';
 
 const films = ['canyon-dawn', 'canyon-dawn-2', 'canyon-midday', 'pool-dawn', 'pool-dawn-3', 'pool-dawn-2'];
+const NINE = [...MENU_FILMS, ...LATER_FILMS];
 
 describe('the films of one hour take turns', () => {
   it('goes on to the next and back to the first', () => {
@@ -20,57 +24,318 @@ describe('the films of one hour take turns', () => {
   });
 });
 
+describe('the round of the main menu', () => {
+  const sea = (name: string) => name.replace(/-2$/, '');
+
+  it('has every scene once, from any first, and never the same break at the same hour twice in a row', () => {
+    for (const first of NINE) {
+      const order = orderFrom(first, NINE);
+      expect([order[0], [...order].sort()]).toEqual([first, [...NINE].sort()]);
+      order.forEach((name, i) => expect(sea(name)).not.toBe(sea(order[(i + 1) % order.length])));
+    }
+    expect(orderFrom('pool-dawn', ['canyon-dawn', 'pool-dawn'])).toEqual(['pool-dawn', 'canyon-dawn']);
+  });
+
+  /** So many scenes, with the pictures and films that are there when each begins. */
+  function walk(count: number, pictures: string[], there: (at: number) => string[], from: Scene = { name: 'a', film: false }) {
+    const round = new FilmRound(['a', 'b', 'c', 'd']), shown = [from];
+    round.saw(from);
+    for (let i = 1; i < count; i += 1) {
+      const next = round.next(shown.at(-1)!, (name) => pictures.includes(name), (name) => there(i).includes(name));
+      if (!next) break;
+      round.saw(next);
+      shown.push(next);
+    }
+    return shown.map(({ name, film }) => film ? name.toUpperCase() : name).join(' ');
+  }
+
+  it('goes round the pictures while no film is there', () => {
+    expect(walk(7, ['a', 'b', 'c', 'd'], () => [])).toBe('a b c d a b c');
+    expect(walk(5, ['a'], () => [])).toBe('a');
+  });
+
+  it('shows a film as soon as one is there, the one of the picture on the screen first, each once a round and instead of its picture', () => {
+    expect(walk(9, ['a', 'b', 'c', 'd'], () => ['a'])).toBe('a A b c d A b c d');
+    expect(walk(7, ['a', 'b', 'c', 'd'], (at) => at < 3 ? [] : ['a', 'c'])).toBe('a b c C A d A');
+  });
+
+  it('only films once all are there', () => {
+    expect(walk(10, ['a', 'b', 'c', 'd'], (at) => at < 2 ? [] : ['a', 'b', 'c', 'd'])).toBe('a b B A C D A B C D');
+  });
+});
+
+/** A line that brings every film at its own pace, bytes a millisecond; 0: it never answers. `breaks`: after so many bytes, once. */
+interface Line { pace?: Record<string, number>; breaks?: Record<string, number>; missing?: string[] }
+const SIZE = 3_000_000, STEP = SIZE / 10;
+
 describe('the frame changes over', () => {
   class Layer {
     dataset: Record<string, string> = {};
     classes = new Set<string>();
+    src = ''; offsetWidth = 1; parent?: Layer; children: Layer[] = [];
     classList = {
-      add: (name: string) => this.classes.add(name), remove: (name: string) => this.classes.delete(name), contains: (name: string) => this.classes.has(name),
+      add: (...names: string[]) => { names.forEach((name) => this.classes.add(name)); }, remove: (name: string) => this.classes.delete(name), contains: (name: string) => this.classes.has(name),
       toggle: (name: string, on: boolean) => on ? this.classes.add(name) : this.classes.delete(name),
     };
-    decode = async () => {};
+    decode = async () => { if (!this.src || this.src.includes('gone')) throw new Error('no picture'); };
+    append(one: Layer) { one.remove(); one.parent = this; this.children.push(one); }
+    remove() { if (this.parent) this.parent.children = this.parent.children.filter((one) => one !== this); this.parent = undefined; }
     get on() { return this.classes.has('is-on'); }
   }
+  const SECONDS = 12;
   class Film extends Layer {
-    paused = true; loop = true; preload = ''; duration = 20; currentTime = 0; error = null; onended?: () => void; ontimeupdate?: () => void;
-    play = async () => { this.paused = false; };
-    pause = () => { this.paused = true; };
+    paused = true; ended = false; loop = false; error: unknown = null; onended?: (() => void) | null; onerror?: (() => void) | null; at = 0; timer?: ReturnType<typeof setTimeout>; loads = 0;
+    get currentTime() { return this.at; } set currentTime(at: number) { this.at = at; this.ended = false; }
+    play = async () => {
+      if (!this.src || this.error) throw new Error('no film');
+      if (!this.paused) return;
+      this.paused = false;
+      this.timer = setTimeout(() => { if (this.loop) { this.paused = true; void this.play(); return; } this.paused = this.ended = true; this.onended?.(); }, SECONDS * 1000);
+    };
+    pause = () => { this.paused = true; clearTimeout(this.timer); };
+    removeAttribute() { this.src = ''; }
+    load() { this.loads += 1; }
   }
-  afterEach(() => vi.unstubAllGlobals());
 
-  /** As index.html leaves it: the first still is there, and the frame says which. */
-  function frame(first: string) {
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+  /** As index.html leaves it: the first still is there, and the frame says which files there are. `log`: what came on, and when (s). */
+  function frame(first: string, { line = {}, calm = false, names = NINE, save = false }: { line?: Line; calm?: boolean; names?: readonly string[]; save?: boolean } = {}) {
+    const asked: string[] = [], log: string[] = [], held: { hidden: boolean } = { hidden: false }, start = Date.now();
+    const seconds = () => Math.round((Date.now() - start) / 1000), heard: (() => void)[] = [];
+    vi.stubGlobal('performance', { now: () => Date.now() });
     vi.stubGlobal('HTMLVideoElement', Film);
-    vi.stubGlobal('document', { createElement: (tag: string) => tag === 'video' ? new Film() : new Layer() });
-    const still = Object.assign(new Layer(), { dataset: { film: first } }), children: Layer[] = [still];
+    vi.stubGlobal('innerHeight', 800); vi.stubGlobal('innerWidth', 1280); vi.stubGlobal('devicePixelRatio', 1);
+    vi.stubGlobal('navigator', { connection: { saveData: save } });
+    vi.stubGlobal('URL', { createObjectURL: () => 'blob:film', revokeObjectURL() {} });
+    vi.stubGlobal('document', { get hidden() { return held.hidden; }, addEventListener: (_: string, hear: () => void) => { heard.push(hear); }, createElement: (tag: string) => tag === 'video' ? new Film() : new Layer() });
+    const breaks = { ...line.breaks };
+    vi.stubGlobal('fetch', async (path: string, { signal, headers }: { signal: AbortSignal; headers: Record<string, string> }) => {
+      const name = path.slice('films/'.length, -'.mp4'.length), from = Number(/\d+/.exec(headers.range ?? '')?.[0] ?? 0), pace = line.pace?.[name] ?? 3000;
+      asked.push(from ? `${name} from ${from}` : name);
+      const gone = new Promise<never>((_, no) => signal.addEventListener('abort', () => no(new Error('stopped')), { once: true }));
+      gone.catch(() => undefined);
+      if (line.missing?.includes(name)) return { status: 404, ok: false, headers: new Headers() };
+      if (!pace) return gone;
+      let at = from;
+      const read = async () => {
+        if (at >= SIZE) return { done: true };
+        const step = Math.min(STEP, SIZE - at);
+        await Promise.race([new Promise((done) => setTimeout(done, step / pace)), gone]);
+        if (breaks[name] !== undefined && at + step > breaks[name]) { delete breaks[name]; throw new Error('the line broke'); }
+        at += step;
+        return { done: false, value: new Uint8Array(step) };
+      };
+      return { status: from ? 206 : 200, ok: true, headers: new Headers({ 'content-length': String(SIZE - from), etag: '"1"' }), body: { getReader: () => ({ read }) } };
+    });
+    const root = Object.assign(new Layer(), {
+      querySelector: () => root.children[0], querySelectorAll: () => root.children,
+      dataset: { shows: first, films: names.join(' '), stills: names.join(' ') } as Record<string, string>,
+    });
+    const still = Object.assign(new Layer(), { dataset: { film: first }, src: `films/${first}.webp` });
     still.classes.add('is-on');
-    const all = (tag: string) => children.filter((one) => one instanceof Film === (tag === 'video'));
-    const root = { dataset: { shows: first, films: films.join(' '), stills: 'canyon-dawn canyon-midday pool-dawn' }, children, append: (one: Layer) => { children.push(one); }, querySelectorAll: all, querySelector: () => all('video').find((one) => one.on) ?? null };
-    const player = new FilmFrame(root as unknown as HTMLElement, () => false), settle = () => new Promise((done) => { setTimeout(done); });
-    return { player, settle, film: (name: string) => all('video').find((one) => one.dataset.film === name) as Film | undefined, shown: () => children.filter((one) => one.on).map((one) => `${one instanceof Film ? 'film' : 'still'} ${one.dataset.film}`) };
+    root.append(still);
+    const player = new FilmFrame(root as unknown as HTMLElement, () => calm);
+    const shown = () => root.children.filter((one) => one.on).map((one) => `${one instanceof Film ? 'film' : 'picture'} ${one.dataset.film}`);
+    player.onSea = () => { log.push(`${seconds()} ${shown().join(' and ')}`); };
+    const wait = (s: number) => vi.advanceTimersByTimeAsync(s * 1000);
+    const [spot, time] = first.split('-');
+    player.sea({ spot, conditions: { time } } as SurfChoice);
+    return { player, root, asked, log, shown, wait, film: () => root.children.find((one) => one.on && one instanceof Film) as Film | undefined, hide: (hidden: boolean) => { held.hidden = hidden; heard.forEach((hear) => hear()); } };
   }
 
-  it('runs the film the page has named, then the next of its hour, and the first again', async () => {
-    const { player, settle, film, shown } = frame('canyon-dawn');
-    player.show(true); await settle();
-    expect([shown(), film('canyon-dawn')!.loop, player.running]).toEqual([['still canyon-dawn', 'film canyon-dawn'], false, true]);
-    film('canyon-dawn')!.ontimeupdate!();
-    expect(film('canyon-dawn-2')).toBeUndefined();
-    film('canyon-dawn')!.currentTime = 16; film('canyon-dawn')!.ontimeupdate!();
-    expect(film('canyon-dawn-2')).toMatchObject({ preload: 'auto', paused: true });
-    film('canyon-dawn')!.onended!(); await settle();
-    expect([shown(), film('canyon-dawn')!.paused, player.running]).toEqual([['film canyon-dawn-2'], true, true]);
-    film('canyon-dawn-2')!.onended!(); await settle();
-    expect([shown(), player.running]).toEqual([['film canyon-dawn'], true]);
+  /** Each film takes ten seconds. */
+  const at = (pace: number) => ({ pace: Object.fromEntries(NINE.map((name) => [name, pace])) }), SLOW = at(300);
+
+  it('shows four pictures, five seconds each, and round again, while the game needs the line: no film is asked for', async () => {
+    const { player, asked, log, wait } = frame('canyon-dawn');
+    player.show(false, false, true);
+    await wait(21);
+    expect(log).toEqual(['5 picture canyon-midday-2', '10 picture pool-dawn', '15 picture canyon-sunset', '20 picture canyon-dawn']);
+    expect(asked).toEqual([]);
   });
 
-  it('leaves the still of the hour where a later film goes off, and lets a film without a second one run on', async () => {
-    const { player, settle, film, shown } = frame('canyon-dawn');
-    player.show(true); await settle(); film('canyon-dawn')!.onended!(); await settle();
-    player.show(false, true);
-    expect(shown()).toEqual(['still canyon-dawn']);
-    const alone = frame('canyon-midday');
-    alone.player.show(true); await alone.settle();
-    expect([alone.film('canyon-midday')!.loop, alone.film('canyon-midday')!.ontimeupdate]).toEqual([true, undefined]);
+  it('brings slow films one after the other while the pictures go on, and each comes in after a picture', async () => {
+    const { player, asked, log, wait } = frame('canyon-dawn', { line: SLOW });
+    player.show(true, false, true);
+    await wait(9);
+    expect([log, asked]).toEqual([['5 picture canyon-midday-2'], ['canyon-dawn']]);
+    await wait(7);
+    // The first film has come just after 10 s, and the third picture stands until 15.
+    expect(log.slice(1)).toEqual(['10 picture pool-dawn', '15 film canyon-dawn']);
+    await wait(40);
+    expect(log.slice(3).map((line) => line.split(' ').slice(0, 2).join(' '))).toEqual(['27 film', '39 film', '51 film']);
+  });
+
+  it('a picture whose own film is there starts to move at the end of its five seconds, without a fade', async () => {
+    const { player, root, log, wait, film } = frame('canyon-dawn');
+    player.show(true, false, true);
+    await wait(5.1);
+    expect(log).toEqual(['5 film canyon-dawn']);
+    expect(film()!.classes.has('is-same')).toBe(true);
+    await wait(12);
+    expect(log.at(-1)).toBe('17 film canyon-midday-2');
+    expect(film()!.classes.has('is-same')).toBe(false);
+    await wait(1.5);
+    // What has ended is out of the page, and its memory given back.
+    expect(root.children.length).toBe(1);
+  });
+
+  it('never has more than two films ready that nobody has seen', async () => {
+    const { player, asked, wait } = frame('canyon-dawn');
+    player.show(true, false, true);
+    await wait(4.9);
+    expect(asked).toEqual(['canyon-dawn', 'canyon-midday-2']);
+    await wait(1);
+    expect(asked.length).toBe(3);
+    await wait(150);
+    expect(new Set(asked).size).toBe(9);
+    expect(asked.length).toBe(9);
+  });
+
+  it('only films run once all are there, and the round begins anew', async () => {
+    const { player, log, wait } = frame('canyon-dawn');
+    player.show(true, false, true);
+    await wait(5 + 12 * 10 + 1);
+    expect(log.map((line) => line.split(' ')[1])).toEqual(Array(11).fill('film'));
+    expect(log[9].split(' ')[2]).toBe('canyon-dawn');
+  });
+
+  it('goes on round the pictures past a film that never comes, and brings the others', async () => {
+    const { player, asked, log, wait } = frame('canyon-dawn', { line: { pace: { 'canyon-dawn': 0 } } });
+    player.show(true, false, true);
+    await wait(16);
+    expect(log.slice(0, 3)).toEqual(['5 picture canyon-midday-2', '10 picture pool-dawn', '15 picture canyon-sunset']);
+    // After 15 s without a word the line is given to the next one.
+    expect(asked.slice(0, 2)).toEqual(['canyon-dawn', 'pool-dawn']);
+    await wait(300);
+    expect(new Set(log.filter((line) => line.includes('film')).map((line) => line.split(' ')[2])).size).toBe(8);
+    expect(asked.filter((name) => name === 'canyon-dawn').length).toBe(3);
+  });
+
+  it('goes on where a film broke off', async () => {
+    const { player, asked, log, wait } = frame('canyon-dawn', { line: { breaks: { 'canyon-dawn': 1_650_000 } } });
+    player.show(true, false, true);
+    await wait(4);
+    expect(asked.slice(0, 2)).toEqual(['canyon-dawn', 'canyon-midday-2']);
+    await wait(40);
+    expect(asked).toContain('canyon-dawn from 1500000');
+    expect(log.some((line) => line.endsWith('film canyon-dawn'))).toBe(true);
+  });
+
+  it('asks once for a film that is not there', async () => {
+    const { player, asked, wait } = frame('canyon-dawn', { line: { missing: ['canyon-dawn'] } });
+    player.show(true, false, true);
+    await wait(60);
+    expect(asked.filter((name) => name === 'canyon-dawn').length).toBe(1);
+  });
+
+  it('a page with a break stands at that sea, and its film comes before all others; back on the main menu the round goes on', async () => {
+    const { player, asked, log, wait, film } = frame('canyon-dawn', { line: SLOW });
+    player.show(true, false, true);
+    await wait(3);
+    player.hold(true);
+    player.sea({ spot: 'pool', conditions: { time: 'sunset' } } as SurfChoice);
+    await wait(.1);
+    expect(log).toEqual(['3 picture pool-sunset']);
+    await wait(11);
+    // The film of the page before has stopped in the middle.
+    expect(asked.slice(0, 2)).toEqual(['canyon-dawn', 'pool-sunset']);
+    expect([log.at(-1), film()!.loop]).toEqual(['13 film pool-sunset', true]);
+    await wait(50);
+    expect(log.length).toBe(2);
+    player.hold(false);
+    await wait(30);
+    expect(film()?.loop ?? false).toBe(false);
+    expect(log.length).toBeGreaterThan(2);
+    expect(asked).toContain('canyon-dawn from 900000');
+  });
+
+  it('the films of one hour take turns on its page', async () => {
+    const { player, log, wait } = frame('canyon-dawn');
+    player.hold(true);
+    player.show(true, false, true);
+    await wait(40);
+    expect(log.map((line) => line.split(' ').slice(1).join(' '))).toEqual(['film canyon-dawn', 'film canyon-dawn-2', 'film canyon-dawn', 'film canyon-dawn-2']);
+  });
+
+  it('stops the line while a ride is on its way or nobody looks, and goes on where it was', async () => {
+    const { player, asked, wait, hide, log } = frame('canyon-dawn', { line: SLOW });
+    player.show(true, false, true);
+    await wait(3.5);
+    player.wait(true);
+    await wait(30);
+    expect(asked).toEqual(['canyon-dawn']);
+    player.wait(false);
+    await wait(2);
+    hide(true);
+    const scenes = log.length;
+    await wait(30);
+    expect([asked, log.length]).toEqual([['canyon-dawn', 'canyon-dawn from 900000'], scenes]);
+    hide(false);
+    await wait(1);
+    expect(asked.length).toBe(3);
+  });
+
+  it('behind a ride no film moves, and none keeps its memory; after it the menu goes on', async () => {
+    const { player, root, wait, film, log } = frame('canyon-dawn');
+    player.show(true, false, true);
+    await wait(8);
+    const was = film()!;
+    player.show(false, false, false);
+    expect(was.paused).toBe(true);
+    await wait(3);
+    expect([root.children.length, film(), was.src]).toEqual([1, undefined, '']);
+    const scenes = log.length;
+    await wait(60);
+    expect(log.length).toBe(scenes);
+    player.show(true, false, true);
+    await wait(6);
+    expect(film()).toBeDefined();
+  });
+
+  it('less motion: one picture. Data saved: pictures alone. A line too slow: no more films', async () => {
+    const calm = frame('canyon-dawn', { calm: true });
+    calm.player.show(true, false, true);
+    await calm.wait(60);
+    expect([calm.log, calm.asked, calm.root.children.length]).toEqual([[], [], 1]);
+    const saving = frame('canyon-dawn', { save: true });
+    saving.player.show(true, false, true);
+    await saving.wait(60);
+    expect([saving.log.length, saving.asked]).toEqual([12, []]);
+    const slow = frame('canyon-dawn', { line: at(100) });
+    slow.player.show(true, false, true);
+    await slow.wait(60);
+    expect([slow.log.filter((line) => line.includes('film')), slow.asked]).toEqual([[], ['canyon-dawn']]);
+  });
+
+  it('counts only a film that moves: not one the browser has paused, refused or can no longer read', async () => {
+    const { player, shown, wait, film, log } = frame('canyon-dawn');
+    player.show(true, false, true);
+    await wait(8);
+    film()!.pause();
+    expect([player.running, player.alive]).toEqual([false, false]);
+    player.show(true, false, true);
+    await wait(.1);
+    expect(player.running).toBe(true);
+    film()!.error = new Error('decode');
+    film()!.onerror!();
+    expect(player.running).toBe(false);
+    await wait(1);
+    expect(shown()).toEqual(['picture canyon-dawn']);
+    // The round goes on, and the film is fetched anew.
+    await wait(60);
+    expect(log.at(-1)).toContain('film');
+  });
+
+  it('a film that runs gives way to the picture where the still is asked for', async () => {
+    const { player, shown, wait } = frame('canyon-dawn');
+    player.show(true, false, true);
+    await wait(8);
+    expect([shown(), player.running, player.alive]).toEqual([['film canyon-dawn'], true, true]);
+    player.show(false, true, true);
+    await wait(.1);
+    expect([shown(), player.running, player.alive]).toEqual([['picture canyon-dawn'], false, false]);
   });
 });
