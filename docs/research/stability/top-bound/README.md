@@ -771,15 +771,19 @@ Big 1, wave 1, 41.2 m: the stick at once, held 1.6 s, Crouch. `running.ts` with 
 
 Down to 45 in both views after 0.23 to 0.28 s. Every ride ends about half a second after the turn. My expectation of 20 was far too low; the bench had said 9 of 20 with the sea's misses.
 
-The next two of the seven hold as well, each at the same four moments of the button:
+All seven, each at the same four moments of the button (counts read to the end at 11:15 UTC): three hold, four do not.
 
 | Low turn | Real in the running sea | Good | On the bench with the sea's misses | Nose | At this part of the height | The crest against the recorded sea |
 | --- | --- | --- | --- | --- | --- | --- |
 | Big 1 wave 1, 41.2 m, at once, 1.6 s, Crouch (the plain hand) | 49 of 52 | 23 | 9 of 20 | 25 to 42 | 0.59 to 0.78 | 0 to 0.017 s later |
 | Medium 2 wave 6, 45 m, after 0.4 s, 1.1 s, Low | 52 of 52 | 0 | 13 of 20 | 30 to 34 | 0.52 to 0.77 | 0.034 s sooner |
-| Medium 1 wave 4, 45 m, after 0.1 s, 1.4 s, Crouch (11 starts so far) | 39 of 44 | 7 | 9 of 20 | 31 to 41 | 0.57 to 0.70 | 0 to 0.033 s sooner |
+| Medium 1 wave 4, 45 m, after 0.1 s, 1.4 s, Crouch | 43 of 52 | 7 | 9 of 20 | 31 to 41 | 0.57 to 0.70 | 0 to 0.033 s sooner |
+| Big 1 wave 1, 40 m, after 0.4 s, 1.4 s, Low (7 starts) | 8 of 28 | 4 | 3 of 20 | 31 to 40 | 0.76 to 0.95 | not read |
+| Big 1 wave 1, 45 m, at once, 1.8 s, Low (7 starts) | 4 of 28 | 0 | 2 of 20 | 32 | 0.66 to 0.67 | not read |
+| Medium 2 wave 6, 44.2 m, after 0.14 s, 1.41 s, Low (7 starts) | 0 of 28 | 0 | 4 of 20 | none real | none real | not read |
+| Medium 1 wave 4, 43.8 m, after 0.36 s, 1.46 s, Crouch (7 starts) | 0 of 28 | 0 | 1 of 20 | none real | none real | not read |
 
-**Read it with care.** The 13 starts of one low turn all meet nearly the same crest, so they are one draw of the sea's miss and not thirteen. The bench draws that miss anew for every ride, to either side, 0.02 to 0.05 s and 12 to 38 cm each time. What holds there bears most seas; what holds in 9 of 20 there may hold in the game's one sea, as these three do, and would be lost in another.
+**Read it with care.** The 13 starts of one low turn all meet nearly the same crest, so they are one draw of the sea's miss and not thirteen. The bench draws that miss anew for every ride, to either side, 0.02 to 0.05 s and 12 to 38 cm each time. So a count on the bench does not foretell the count in the game's one sea: 9 of 20 came round in 49 of 52, 4 of 20 in none of 28, and a solved entry of the table with 13 of 16 in 22 of 39 (below).
 
 For a film: `found/turns/plain-hand-b1-1.film.json` (the nose at 42 degrees at 0.78 of the height). The file has the sea, the start, the hand's keys and what the body is told at every step, which `running.ts` writes with TOLD=1. Seconds after the stand: low turn 0.05, button 2.67, throw 3.03, highest nose 3.17, down in both views 3.42, board lost 3.48; the stand is at sea second 52.97.
 
@@ -835,6 +839,15 @@ By wave: Big 1 wave 1 2 of 15, Medium 1 wave 4 2 of 16, Medium 2 wave 6 0 of 8, 
 - **The sea's miss decides, not the movement.** The twelve movements of a generation ride the same eight misses. In 114 generations that were neither lost nor won, 57 parts of 100 of what differs lie between the eight misses (8 by chance) and 7 between the twelve movements (12 by chance). Of 792 misses 49 in 100 were lost by ten or more of the twelve and 23 in 100 held by ten or more. And these misses move the state by only 0.19 of the table's units (the middle), to either side; no single thing that is felt tells within an entry which miss is lost. So what holds and what does not lie closer together than a table can look up.
 - **Speed, the crest's pace and its distance do not separate them** (rank 0.21, -0.03, -0.06), as on the 85.
 - Of the solved ones the button goes down with the nose 22 to 26 degrees below the line and turning up at 15 to 20 degrees/s, the water in front at 56 degrees, the crest 2.8 to 3.0 m behind. Of the 411 arrivals 38 point 18 to 30 below and turn up at 12 degrees/s or more then.
+
+**Two of the solved ones in the game's own running sea (11:15 UTC)**, with the press that waits, at 3.7, 4.5 and 5.5 m. I had expected 20 of 21 on the first; that was too high.
+
+| Low turn | Starts | Real | Good | On the bench | Nose of the real ones | At this part of the height |
+| --- | --- | --- | --- | --- | --- | --- |
+| Big 1 wave 1, 41.2 m, after 0.39 s, 1.43 s, Crouch | 13 | 22 of 39 | 22 | 13 of 16 | 40 to 50 | 0.75 to 0.97 |
+| Medium 1 wave 4, 47.7 m, after 0.1 s, 1.39 s, Crouch | 7 | 18 of 21 | 9 | 13 of 16 | 33 to 42 | 0.69 to 0.96 |
+
+The distance of the press changes almost nothing (7, 8 and 7 of 13; 6, 6 and 6 of 7), which is what the waiting press is for. On the first the real turns are at the lip itself, and so are all 17 lost ones: the nose stands at 49 to 51 degrees at 0.94 to 0.97 of the height and the balance goes 0.13 to 0.17 s later. The film file `found/turns/lip-turn-b1-1.film.json` is one of the real ones.
 
 ### Can movements be mixed? No (1 January, 10:34 UTC)
 
@@ -899,7 +912,9 @@ The nearest movement 55 of 320 (28 of 208 on the unsearched waves), the fit 62 o
 
 **Not checked:**
 
-- The movements of 31 December and 1 January (`found/movements-two.json`, `found/movements-own-seven.json`) in the game's own running sea, but for three of the seven own ones; all other counts are on recorded water.
+- The movements of 31 December and 1 January (`found/movements-two.json`, `found/movements-own-seven.json`) in the game's own running sea, but for the seven own ones and two of the four solved entries of the table; all other counts are on recorded water.
+- `tools/rightstates.py` as it stands here: it is a tidied copy of the program that rode the test and was not run itself from end to end.
+- A narrower rule for the right state (the crest closing slower than 5.2 m/s, a movement less than 0.2 away): found on the rides of the test, so it needs fresh states before it counts.
 - `night.sh` from end to end: its build and the riding program were tried, the four seas were not.
 - Waves in sets (`seaSets`): left out of every address here.
 - Arrivals 1, 2, 5, 6 and the two of `climb5` in the running sea on today's code: only arrival 8 rode there.
