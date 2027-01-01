@@ -807,7 +807,7 @@ Eight movements of the family, each on 60 arrivals drawn from Big 1 wave 1 and M
 | 1 to 1.5 | 3 of 419 |
 | more | 1 of 195 |
 
-So a movement holds close by and almost nowhere else. From an arrival of one wave to the nearest of 196 on the other wave it is 0.45 (the middle), to the nearest of 40 drawn at random 0.57. A table of forty such movements would therefore give about 2 real turns of 40 on a wave it does not know; it can only reach ten if the movements the table finds hold over a wider distance than these eight.
+So a movement seems to hold close by and almost nowhere else. (Corrected at 10:50 UTC below: most of these arrivals have no movement at all, and that is the larger part of it.) From an arrival of one wave to the nearest of 196 on the other wave it is 0.45 (the middle), to the nearest of 40 drawn at random 0.57. A table of forty such movements would therefore give about 2 real turns of 40 on a wave it does not know; it can only reach ten if the movements the table finds hold over a wider distance than these eight.
 
 ### The table: 4 of the first 40 entries are solved. It stops there (1 January, 10:21 UTC)
 
@@ -850,7 +850,38 @@ Four solved entries give five such pairs, so the six that came to 8 or 9 of 16 a
 | A straight-line fit over the five nearest entries, there | 29 | 0 |
 | The nearest entry as it is, there | 22 | 0 |
 
-Half of the parents at home would be 161. The mixture is no better than a parent: it beats both in 3 pairs and is beaten in 5. **So no fitted answer carries from arrival to arrival, and the table is closed.** One thing limits the test: the arrival nearest to a middle lies 0.45 away from it (the middle of the 30), since 556 states are thin in nine dimensions.
+Half of the parents at home would be 161. The mixture is no better than a parent: it beats both in 3 pairs and is beaten in 5. By that line no fitted answer carries.
+
+### The arrival decides, not the movement (1 January, 10:50 UTC)
+
+The test above has a flaw: the arrival nearest to a middle lies 0.45 away from it, and most arrivals have no movement at all. Two counts on arrivals that do have one (the ten parents), with the hand's and the sea's misses:
+
+- On the parents' own arrivals, 600 rides each: their own movement 308 real, half way to the other parent 213, the other parent's 117. The mixture lies in the middle of the two; nothing breaks between them.
+- One left out, 400 rides each: its own movement 208, half way between the two nearest others 139, a fit over the five nearest others 146, the nearest other 132, the middle of all others 127, the farthest 101.
+
+So on an arrival that has a movement, the others' movements do two thirds as well as its own, and which of them it is matters little. Part of it is kinship: nine of the ten were searched within the hour from a few movements of one family, with a price for moving away. On the tenth (Medium 2 wave 6, 44.2 m) the nearest, the half way and the fitted got 2, 3 and 0 of 40, the farthest 19.
+
+### A rule for the right state, on waves nobody searched (1 January, 11:04 UTC): by the line the table stays closed
+
+Written down before any of its rides (10:53 UTC). **A right state**, as the button goes down with the crest 0.65 s away: the nose 18 to 30 degrees below the crest's line, turning up at 12 to 36 degrees/s, the water in front at 45 degrees or more, 4.2 m/s or more over the water. It was fitted on 160 arrivals ridden before, where the 14 it takes were real in 21 of 100 rides with foreign movements and the others in 3. The movement for a state is chosen by its key before it is ridden: the nearest of the ten parents, and the fit over the nearest five. 8 rides each with the hand's and the sea's misses. The coordinator's lines: the taken states real in 30 of 100 on the two unsearched waves and three times the refused ones opens the table again; under 15 closes it. I expected 20 of 100 for all taken, 15 on the unsearched waves, 3 for the refused.
+
+| | Taken: states | Real (good) | In 100 | Refused: states | Real |
+| --- | --- | --- | --- | --- | --- |
+| All | 40 | 117 (14) of 640 | 18 | 40 | 1 of 640 |
+| **The two unsearched waves** | 26 | 57 (2) of 416 | **14** | 20 | 0 of 320 |
+| Big 1 wave 3 | 14 | 3 (1) of 224 | 1 | 10 | 0 of 160 |
+| Medium 1 wave 3 | 12 | 54 (1) of 192 | 28 | 10 | 0 of 160 |
+| Big 1 wave 1 | 5 | 19 (3) of 80 | 24 | 5 | 0 of 80 |
+| Medium 1 wave 4 | 3 | 13 (6) of 48 | 27 | 5 | 0 of 80 |
+| Medium 2 wave 6 | 5 | 24 (3) of 80 | 30 | 5 | 0 of 80 |
+| Medium 2 wave 10 | 1 | 4 (0) of 16 | 25 | 5 | 1 of 80 |
+
+The nearest movement 55 of 320 (28 of 208 on the unsearched waves), the fit 62 of 320 (29 of 208): no difference. Two of the taken come from hands drawn at random, the others from new hands within 1 m and 0.08 s of hands that had come near such a state; the searched waves had only 14, so the unsearched gave 26. They are not 40 separate finds: the 12 of Medium 1 wave 3 come from three hands.
+
+- **The rule refuses well:** one real turn in 640 rides on the refused states. It takes too much.
+- **What the rule does not see, found afterwards and not tested:** where the crest closes faster than 5.2 m/s, 2 of 192 were real, as on most of Big 1 wave 3 (6.1 m/s, the middle; nearest movement 0.48 away). Where the nearest movement was less than 0.2 away, 84 of 240 were real, and on the unsearched waves 45 of 144.
+
+**How often a hand comes to a right state.** Of the 682 low turns drawn at random (stick 0 to 1.2 s after the stand, held 0.9 to 2 s, both stances): 21, that is 3 of 100. By wave: Big 1 wave 1 3 of 204 and wave 3 5 of 96, Medium 1 wave 3 2 of 48 and wave 4 5 of 122, Medium 2 wave 6 4 of 80 and wave 10 2 of 132. Held 1.1 to 1.5 s 14 of 245, every other length 7 of 437; Low with the stick before 0.8 s and held 1.2 to 1.5 s 7 of 55. Crouch and Low alike (10 of 342, 11 of 340). A hand that aims at a known right low turn and misses it by up to 1 m and 0.08 s comes to a right state 54 times in 200. And a right state then turns in one ride of five.
 
 ## What was not tried, and what was not checked
 
