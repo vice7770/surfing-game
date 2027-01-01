@@ -21,7 +21,7 @@ const seaOf = (film: string) => film.replace(/-\d$/, '');
 const PICTURE_MS = 5000;
 /** One scene fades into the next: a little more than in home.css, ms. */
 const FADE_MS = 1050;
-/** So many pictures come at once, with the page; the others when the game's own files are there. */
+/** So many pictures come while the game's own files are still on their way; the others, and the sharp ones, after them. */
 const FIRST_PICTURES = 4;
 /** No more films than these lie ready that nobody has seen yet: who opens the page for a moment doesn't load them all. */
 const AHEAD = 2;
@@ -344,8 +344,8 @@ export class FilmFrame {
     if (this.fetching) return;
     this.fetching = true;
     try {
-      // The first four, small ones: they come with the page.
-      const bare = this.runs || this.stopped || this.still ? [] : this.round.order.slice(0, FIRST_PICTURES).filter((name) => !this.pictures.has(name));
+      // The first four, small ones, each one scene ahead: together they would hold the game up.
+      const bare = this.runs || this.stopped || this.still ? [] : this.round.order.slice(0, Math.min(FIRST_PICTURES, this.round.order.indexOf(this.on.name) + 2)).filter((name) => !this.pictures.has(name));
       await Promise.all(bare.map((name) => this.bring(name, false)));
       for (;;) {
         if (!this.runs || this.stopped) return;

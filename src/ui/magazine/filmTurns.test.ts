@@ -102,14 +102,14 @@ describe('the frame changes over', () => {
 
   /** As index.html leaves it: the first still is there, and the frame says which files there are. `log`: what came on, and when (s). */
   function frame(first: string, { line = {}, calm = false, names = NINE, save = false }: { line?: Line; calm?: boolean; names?: readonly string[]; save?: boolean } = {}) {
-    const asked: string[] = [], log: string[] = [], held: { hidden: boolean } = { hidden: false }, start = Date.now();
+    const asked: string[] = [], log: string[] = [], images: Layer[] = [], held: { hidden: boolean } = { hidden: false }, start = Date.now();
     const seconds = () => Math.round((Date.now() - start) / 1000), heard: (() => void)[] = [];
     vi.stubGlobal('performance', { now: () => Date.now() });
     vi.stubGlobal('HTMLVideoElement', Film);
     vi.stubGlobal('innerHeight', 800); vi.stubGlobal('innerWidth', 1280); vi.stubGlobal('devicePixelRatio', 1);
     vi.stubGlobal('navigator', { connection: { saveData: save } });
     vi.stubGlobal('URL', { createObjectURL: () => 'blob:film', revokeObjectURL() {} });
-    vi.stubGlobal('document', { get hidden() { return held.hidden; }, addEventListener: (_: string, hear: () => void) => { heard.push(hear); }, createElement: (tag: string) => tag === 'video' ? new Film() : new Layer() });
+    vi.stubGlobal('document', { get hidden() { return held.hidden; }, addEventListener: (_: string, hear: () => void) => { heard.push(hear); }, createElement: (tag: string) => { const made = tag === 'video' ? new Film() : new Layer(); if (tag === 'img') images.push(made); return made; } });
     const breaks = { ...line.breaks };
     vi.stubGlobal('fetch', async (path: string, { signal, headers }: { signal: AbortSignal; headers: Record<string, string> }) => {
       const name = path.slice('films/'.length, -'.mp4'.length), from = Number(/\d+/.exec(headers.range ?? '')?.[0] ?? 0), pace = line.pace?.[name] ?? 3000;
@@ -142,7 +142,7 @@ describe('the frame changes over', () => {
     const wait = (s: number) => vi.advanceTimersByTimeAsync(s * 1000);
     const [spot, time] = first.split('-');
     player.sea({ spot, conditions: { time } } as SurfChoice);
-    return { player, root, asked, log, shown, wait, film: () => root.children.find((one) => one.on && one instanceof Film) as Film | undefined, hide: (hidden: boolean) => { held.hidden = hidden; heard.forEach((hear) => hear()); } };
+    return { player, root, asked, log, shown, wait, pictures: () => images.map(({ src }) => src), film: () => root.children.find((one) => one.on && one instanceof Film) as Film | undefined, hide: (hidden: boolean) => { held.hidden = hidden; heard.forEach((hear) => hear()); } };
   }
 
   /** Each film takes ten seconds. */
@@ -154,6 +154,17 @@ describe('the frame changes over', () => {
     await wait(21);
     expect(log).toEqual(['5 picture canyon-midday-2', '10 picture pool-dawn', '15 picture canyon-sunset', '20 picture canyon-dawn']);
     expect(asked).toEqual([]);
+  });
+
+  it('asks for one picture ahead while the game needs the line, and for no more than four', async () => {
+    const { player, pictures, wait } = frame('canyon-dawn');
+    player.show(false, false, true);
+    await wait(1);
+    expect(pictures()).toEqual(['films/canyon-midday-2.webp']);
+    await wait(5);
+    expect(pictures()).toEqual(['films/canyon-midday-2.webp', 'films/pool-dawn.webp']);
+    await wait(30);
+    expect(pictures()).toEqual(['films/canyon-midday-2.webp', 'films/pool-dawn.webp', 'films/canyon-sunset.webp']);
   });
 
   it('brings slow films one after the other while the pictures go on, and each comes in after a picture', async () => {

@@ -233,7 +233,7 @@ Every scene has four files of one name. The still is the first picture of both f
 | --- | --- | --- | --- | --- |
 | Where | `public/films/sharp/<name>.mp4` | `public/films/<name>.mp4` | `public/films/sharp/<name>.avif` | `public/films/<name>.webp` |
 | What | 3840 by 2160, HEVC (`hvc1`), 30 pictures a second, no sound | 1920 by 1080, H.264 | 3840 by 2160 | 1600 by 900; `canyon-midday-2`, all glitter, 1024 by 576 |
-| Largest | 15 MB (10 Mbit/s) | 6 MB, 7 MB if it must be | 350 KB | 78 KB: the first ones come with the page |
+| Largest | 15 MB (10 Mbit/s) | 6 MB, 7 MB if it must be | 350 KB | 78 KB: the first one comes with the page |
 | Who gets it | a screen of more than 1200 lines, in a browser that says it plays this smoothly and without much power (`mediaCapabilities`) | every other | a screen of more than 1200 lines | every one, first |
 
 The one list of films is `menuFilms.ts` in the root. The build names those whose files are there.
@@ -247,7 +247,7 @@ The owner's order of 1 January 2027: pictures first, and the sharp films when th
 - **On the main menu nine scenes take turns.** The first is the sea chosen last. Neighbours differ in break or hour (`ORDER`).
 - **A picture stands five seconds.** Then comes a film that is there and not yet shown in this round, whole; else the next picture; and after the last one the round begins again. When all films are there, only films run.
 - **A scene's own film starts to move out of its picture** without a fade.
-- **The game goes first.** The first four small stills come with the page. The sharp stills and then the films, one at a time, begin only when the game's own files are there. Never more than two films lie ready that nobody has seen.
+- **The game goes first.** The first small still comes with the page, the next three each one scene ahead (all four at once made the game 2.6 % later at 20 Mbit/s). The sharp stills and then the films, one at a time, begin only when the game's own files are there. Never more than two films lie ready that nobody has seen.
 - **Every load stops** when a ride or a beach walk begins, the page is hidden or the menu is left. It goes on where it stopped. Films are kept in the browser under the version of the files (`breakline-films-<version>`), so a second visit loads none of them again.
 - **On a page with a break and an hour** stands that sea: its still, then its film, which is loaded before all others.
 - **Pictures alone** for a player who saves data and on a line under 1.5 Mbit/s. One picture alone with "less motion".

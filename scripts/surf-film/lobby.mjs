@@ -17,12 +17,13 @@ const origin = `http://localhost:${server.address().port}/`;
 
 /** In the page before its own scripts: notes each scene in the first picture that shows it, and every picture that took long. */
 function watch() {
-  const log = window.lobby = { scenes: [], long: [], pictures: 0 }; let last = '', before = 0;
+  const log = window.lobby = { scenes: [], long: [], pictures: 0, films: {} }; let last = '', before = 0;
   const look = (now) => {
     log.pictures += 1;
     if (before && now - before > 50) log.long.push([Math.round(now), Math.round(now - before)]);
     before = now;
     const frame = document.getElementById('frame'), on = [...(frame?.children ?? [])].filter((one) => one.classList.contains('is-on'));
+    for (const one of on) if (one.tagName === 'VIDEO') { const { totalVideoFrames, droppedVideoFrames } = one.getVideoPlaybackQuality(); log.films[one.dataset.film] = [totalVideoFrames, droppedVideoFrames]; }
     const said = on.map((one) => `${one.tagName === 'VIDEO' ? 'film' : 'picture'} ${one.dataset.film} ${one.videoWidth || one.naturalWidth || 0}`).join(' + ') || 'nothing';
     if (said !== last) { log.scenes.push([+(now / 1000).toFixed(2), said, document.querySelector('.bl-home [data-caption]')?.textContent.slice(0, 20) ?? '']); last = said; window.lobbySaid?.(said); }
     requestAnimationFrame(look);
@@ -62,7 +63,7 @@ try {
     marks.end = came();
     const log = await page.eval(`({ ...window.lobby, sharp: document.getElementById('frame').dataset.sharp, ready: !document.getElementById('game-line') })`);
     writeFileSync(join(folder, `visit-${visit}.json`), JSON.stringify({ line, window: [width, height], marks, ...log, files: [...files.values()].filter((file) => file.visit === visit && file.url.startsWith('/films/')) }, null, 1));
-    console.log(`visit ${visit}: ${JSON.stringify(marks)}; ${(log.pictures / seconds).toFixed(1)} pictures a second, ${log.long.length} over 50 ms`);
+    console.log(`visit ${visit}: ${JSON.stringify(marks)}; ${(log.pictures / seconds).toFixed(1)} pictures a second, ${log.long.length} over 50 ms; pictures of the films, and those left out: ${JSON.stringify(log.films)}`);
     for (const [s, said, caption] of log.scenes) console.log(`${String(s).padStart(7)}  ${said}   "${caption}"`);
     if (flags.film) {
       await page.send('Page.stopScreencast');
