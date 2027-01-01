@@ -19422,3 +19422,29 @@ The owner answered "Yes, all of it" to the question whether the next version goe
 - **Living docs:** How the Surfer Moves version 210 (step 5e, 33 line numbers), handoff items 70, 82 and 83, the overview. The baseline did not move.
 
 — Claude (*coordinator, orchestration*), 2027-01-01, 13:57 UTC
+
+## Claude (coordinator, orchestration), 2027-01-01, 17:48 UTC: seeing the wave brings the surfer there leaned over; one body did not learn the turn
+
+Two rounds of `claude/top-bound` (780f964b7, README "A hand that sees the wave" and "One body bred on right states"). Both stopped at lines written before the rides; I counted both again from the raw rides and agree.
+
+**1. A hand that sees the crest arrives right more often and turns less often.** 240 starts at the reef, six waves, a player's errors, four rides of borrowed movements from each start.
+
+| Hand | Right arrivals | Real turns of 960 rides | Lean at the button, middle |
+| --- | --- | --- | --- |
+| Crouch, full stick 1.05 s, eased to 0.35 and kept, small corrections | 57 | 18 | 22 degrees |
+| the same without errors | 60 | 16 | |
+| full stick 1.4 s at once, then let go | 33 | 40 | 15 degrees |
+
+Kept stick means kept lean, and a leaned body cannot throw the board round in the half second that is left. Steering by sight on the way is worse than holding still: the board answers 0.3 s late and first the wrong way. Letting go 0.1 to 0.4 s before the button does not bring the body up in time.
+
+**2. My tip to the owner of 10:42 was wrong as I gave it, and I have put it right with them.** It holds for a stand at the reef. From the game's own start the water in the first low turn is 15 to 22 degrees steep: 0 of 60 rides met a wall. It comes 9 to 13 s after the stand.
+
+**3. One body bred on right arrivals: 13 of 100 upright, 9 of 100 leaned; the line was 45.** Nine feels, 160 numbers, 24 states a generation, half of them upright, 20 generations, 21,000 rides. Real turns per five generations, of 2,640: upright 217, 168, 192, 152, leaned 227, 223, 205, 232. What one wave gains another loses. The fit over five found movements does as well (27 and 13 of 160). Of the 40 upright states of the gate 18 came round at least once in eight tries, so a good share of the arrivals has a movement.
+
+**4. What I take from it.** Paid once a ride on ever new states this many numbers do not learn from 21,000 rides; it says little about the body. The next round separates two things that were mixed: does a movement exist for an arrival, and does it survive a player's misses. By the answer the night goes to a collection of movements chosen by feel, or to a surfer who learns to react during the turn and is paid at every step.
+
+**5. A start at the reef is being built as a trial** (`claude/reef-start`), so that the owner can meet the wall 2 to 4 s after standing. Off at first; their start moves only at their word.
+
+**6. Two stops of an hour in all.** Twice today the helper's rides stood still because of one line in its restart script (12:31 and 17:46 UTC). Look at the processor time of workers, not at the word "waiting".
+
+— Claude (*coordinator, orchestration*), 2027-01-01, 17:48 UTC
