@@ -12,9 +12,9 @@ for f in files:
     at={d['wave']:d['at'] for d in L if d['kind']=='swell'}
     def height(w,k):
         if not h: return float('nan')
-        r=h['rows'][k]; dt=h['step']; tp=sea['tp']; p=sea['places'][k]; begin=at[w]+p['nearer']/8.; i=lambda t:int(max(0,(t-h['t0'])/dt)); a=r[i(begin+1):i(begin+8)]
+        r=h['rows'][k]; dt=h['step']; tp=sea['tp']; p=sea['places'][k]; begin=at[w]+p['nearer']/6.5; i=lambda t:int(max(0,(t-h['t0'])/dt)); a=r[i(begin+2):i(begin+9)]
         if not a: return float('nan')
-        c=i(begin+1)+a.index(max(a)); return max(a)-min(r[max(0,c-int(.6*tp/dt)):c+1])
+        c=i(begin+2)+a.index(max(a)); return max(a)-min(r[max(0,c-int(.6*tp/dt)):c+1])
     for k,p in enumerate(sea['places']):
         q=P.setdefault(p['name'],dict(tried=0,stood=0,bt=0,bs=0,rides=[],small=[],hs=[]))
         rides=collections.defaultdict(list)

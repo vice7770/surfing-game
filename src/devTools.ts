@@ -47,6 +47,8 @@ export const PIECES: Readonly<Record<string, Readonly<Record<string, string | un
   stiff: { railWet: 'on' },
   // And another trial, on a Medium wave: the surfer waits 15 m further along it, where the long steep wall runs, and the Snap makes its turn for steep walls there.
   along: { canyonStart: 'along', snapMove: 'wall', snapLine: undefined },
+  // The steep wall at once, on Medium and Big: the surfer waits at the reef itself, and the wall comes in the first low turn.
+  reef: { canyonStart: 'reef' },
 };
 
 /** The switches the page brings along (`<meta name="breakline-switches">`, index.html); a worker, a script or a test has none. */
