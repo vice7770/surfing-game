@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-01T18:43:07+00:00',
+  updated: '2027-01-01T19:28:41+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -43,8 +43,8 @@ window.LINEUP = {
     { id: 'twin-waves', area: 'Waves', state: 'now', agents: 1,
       title: 'Waves that come too close and run into each other',
       what: 'You played the sets on 1 January and wrote: the sets work, but a wave comes up right behind another one and the two merge, so the wave is not real and not surfable. You think of the sea floor. Waves need space between them, and a stable, clean shape.',
-      now: 'You are right, and it is the big waves. In two and a half minutes of Big, 6 of the 8 good waves had a smaller one within 7 seconds, and the next big wave runs over it about 40 m in front of the place where you wait. On Medium none of 11 had one there. The small waves are born on the way in, between 8 m and 5 m of water. Since 18:40 UTC on 1 January a builder proves what makes them: the floor, or the way the sea is fed in.',
-      next: 'When the cause is proven, the cure is built on the test bench behind a switch. You see big and medium waves on film, today beside new, and it goes into your game only at your yes.',
+      now: 'The cause is found (1 January, 19:26 UTC). The waves are fed into the sea as plain even waves. A wave as big as yours cannot keep that shape, so it sheds a small one behind it, and the two steps in your sea floor make the small one bigger. Over a level floor it is still there, about a fifth of the good wave; over your floor it is half. The cure is being built: every wave comes in with the shape that arrives whole at the place where you wait. On the test strip only a twentieth is left, and your sea floor stays as it is.',
+      next: 'The whole Canyon with the new waves, the steep part at the reef, the speed of the game and test rides. Then you see it on film, today beside new, and it goes into your game only at your yes.',
       crew: [
         { does: 'Finds the cause and builds the cure', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
