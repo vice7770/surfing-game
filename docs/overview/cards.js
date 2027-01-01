@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-01T10:39:48+00:00',
+  updated: '2027-01-01T11:19:05+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -32,10 +32,10 @@ window.LINEUP = {
       need: 'Shall the next version go into your game? It holds four things: the new Snap, the nine new films behind the menus, no more white lines behind the board, and no more dark streaks there. Answer “yes”, or say which of them you want. I recommend all four. Films and pictures of today beside new are in the chat.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Three top turns hold in the sea of the running game, each on its own wave and after its own low turn: one on Big, two on Medium (two of the three are the helper’s count). The one on Big has a film, in the chat since 08:28 UTC on 1 January. The idea of a table of movements is dropped: only 4 of the first 40 low turns got a movement of their own that holds, and a movement half way between two of them came round in 21 of 600 tries. What is different from one try to the next is smaller than a table can tell apart.',
-      next: 'Being prepared: a surfer who learns by practice. Instead of writing movements down, a small learning program lets the surfer try the turn many thousands of times and correct it while it runs, with a body that feels everything a tenth of a second late, like a real one. Its test is set beforehand, on waves it has never met. What already helps your own hand: push the stick right after standing up and hold it for 1.2 to 1.5 seconds. So 21 of 51 surfers arrived well at the steep wall, and only 22 of 294 when they began later than 0.7 seconds.',
+      now: 'The best top turn so far is on film, in the chat since 11:12 UTC on 1 January: on a Big wave the nose comes 49 degrees up close to the lip, and a third of a second later the board points 45 degrees down again. That is as steep and quick as the turns in your videos. A computer plays it, 4 of 7 starts came round, and the surfer loses the board right after. A table of ready movements is dropped: 4 of 40 low turns got one. What decides is how the surfer arrives at the steep wall. Arrived right, a movement borrowed from another wave gave a real top turn in 117 of 640 tries; arrived wrong, in 1 of 640.',
+      next: 'Only 3 in 100 low turns at random arrive right today. So the helper now tries a hand that watches the wave: it eases the stick so that the nose points about 24 degrees below the line of the crest when the wall comes. If that brings the surfer there often enough, one movement is trained for these arrivals alone. Lines are set beforehand on two waves it has not met: 40 of 100 starts arrive right, and later 45 of 100 tries come round.',
       crew: [
-        { does: 'Grows a table of movements for the turn at the top', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Tries a hand that watches the wave before the turn at the top', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'canyon-wave', area: 'Waves', state: 'next', agents: 0, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
