@@ -2406,7 +2406,7 @@ export class SurfZoneSimulation {
     } else this.plan = planSetRun(this.sea, 0, tank.zoneInner, 0, config.lead ?? 25, spinUp);
     this.seaTimeOffset = config.startSeaTime !== undefined ? config.startSeaTime - spinUp : this.plan.warmStartSeaTime;
     const whole = wholeSeaOn(config) ? surfZoneWholeSea(config, this.sea) : undefined;
-    if (whole) whole.whole.fill(this.solver, this.seaTimeOffset, whole.depthAt, whole.place.z);
+    if (whole) whole.whole.fill(this.solver, this.sea, this.seaTimeOffset, whole.depthAt);
     else warmStart(this.solver, this.sea, { referenceZ: tank.zoneInner, seaTime: this.seaTimeOffset });
     this.boundary = new SeaStateBoundary(
       this.solver, this.sea, this.solver.zoneWeightsAlongZ(tank.zoneInner, tank.offshore), this.seaTimeOffset, whole?.whole,

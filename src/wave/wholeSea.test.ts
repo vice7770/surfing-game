@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import { arrivingWater, fourier, wavesOf } from './arrivingWaves';
 import { BoussinesqSolver } from './BoussinesqSolver';
 import { FarFieldProfile } from './FarFieldProfile';
 import { FarWholeRows } from './FarWholeRows';
-import { linearWaves } from './seaSets';
 import { SeaStateBoundary } from './SeaStateBoundary';
 import { stretchedEdges } from './ShallowWaterSolver';
 import { edgeHeight, surfZoneSea, surfZoneWholeSea, tankLayout, wholeSeaOn, type SurfZoneConfig } from './SurfZoneSimulation';
 import { solitaryShape, solitarySpeed } from './steadyWave';
-import { WHOLE, seaAtPlace, shapeOf, shareOf } from './wholeSea';
+import { WHOLE, shapeOf } from './wholeSea';
 
 const day = (significantHeight: number, peakPeriod: number, more: Partial<SurfZoneConfig> = {}): SurfZoneConfig => ({
   spot: 'canyon', seed: 118, significantHeight, peakPeriod, directionDegrees: 0, spreading: 6000, tide: 0, windSpeed: 0, stage: 2, canyonBed: 'b', canyonMiddle: 'shifted', canyonLine: 'reef',
@@ -16,12 +16,12 @@ const day = (significantHeight: number, peakPeriod: number, more: Partial<SurfZo
 const SIZES = { big: day(2.4, 14), medium: day(1.4, 11), small: day(0.9, 9) };
 
 /** A strip one metre wide of the day's floor at the surfer's column, fed with its sea, and nothing breaks: the surface at each of `at`, twenty times a second. */
-function strip(config: SurfZoneConfig, whole: boolean, seconds: number, at: number[]): { t: number[]; eta: number[][] } {
-  const tank = tankLayout(config), sea = surfZoneSea(config), { whole: waves, depthAt, place } = surfZoneWholeSea(config, sea);
+function strip(config: SurfZoneConfig, whole: boolean, seconds: number, at: number[]): { t: number[]; eta: number[][]; offset: number } {
+  const tank = tankLayout(config), sea = surfZoneSea(config), { whole: waves, depthAt } = surfZoneWholeSea(config, sea);
   const solver = new BoussinesqSolver({ nx: 1, xMin: -0.5, dx: 1, xBoundary: 'periodic', zEdges: stretchedEdges(tank.offshore, tank.shore, tank.fineFrom, 1, 4) }, (_x, z) => depthAt(z), { sharpCrests: true });
   // It begins as the first set's waves come in.
   const first = waves.waves.find((w, i) => w.height > 0.6 * config.significantHeight && waves.waves[i + 1]?.height > 0.6 * config.significantHeight)!, offset = first.at - 15;
-  if (whole) waves.fill(solver, offset, depthAt, place.z);
+  if (whole) waves.fill(solver, sea, offset, depthAt);
   solver.addRelaxationZone(new SeaStateBoundary(solver, sea, solver.zoneWeightsAlongZ(tank.zoneInner, tank.offshore), offset, whole ? waves : undefined));
   const cells = at.map((z) => solver.zCenters.findIndex((c) => c >= z)), t: number[] = [], eta = at.map(() => [] as number[]);
   for (let n = 0; n < seconds * 20; n += 1) {
@@ -29,7 +29,7 @@ function strip(config: SurfZoneConfig, whole: boolean, seconds: number, at: numb
     t.push(n / 20);
     cells.forEach((c, k) => eta[k].push(solver.surfaceAt(c)));
   }
-  return { t, eta };
+  return { t, eta, offset };
 }
 
 /** Of the waves of `good` m or more at a place (the highest crest within half a period), how many have another crest over `share` of their height within half a period. */
@@ -70,6 +70,34 @@ describe('a wave that keeps its form', () => {
   });
 });
 
+describe('the sea of sines told on paper', () => {
+  it('turns a list into its beats and back', () => {
+    const re = Float64Array.from({ length: 64 }, (_, i) => Math.cos((2 * Math.PI * 5 * i) / 64) + 0.5 * Math.sin((2 * Math.PI * 9 * i) / 64)), im = new Float64Array(64), before = re.slice();
+    fourier(re, im);
+    expect(re[5]).toBeCloseTo(32, 9);
+    expect(im[9]).toBeCloseTo(-16, 9);
+    expect(Math.hypot(re[7], im[7])).toBeLessThan(1e-9);
+    fourier(re, im, true);
+    re.forEach((v, i) => expect(v).toBeCloseTo(before[i], 12));
+  });
+
+  it('has the good waves of the tank`s own water at the surfer, each within a fifth and most within an eighth', () => {
+    for (const [i, config] of [SIZES.medium, SIZES.big].entries()) {
+      const { depthAt, place } = surfZoneWholeSea(config), sea = surfZoneSea(config), tank = tankLayout(config), T = config.peakPeriod, cycle = surfZoneWholeSea(config).whole.cycle;
+      const told = wavesOf(arrivingWater(sea, depthAt, tank.zoneInner, place, cycle), cycle, WHOLE.apart * T, T / 2, 0.1 * config.significantHeight);
+      const { t, eta, offset } = strip(config, false, 130, [place.z]), water = Float64Array.from(eta[0]), own = wavesOf(water, t.length / 20, WHOLE.apart * T, T / 2, 0.6 * config.significantHeight).filter((w) => w.crest > 40 && w.crest < t.length / 20 - T);
+      expect(own.length).toBeGreaterThanOrEqual(4);
+      const off = own.map((w) => {
+        const since = (k: { crest: number }) => ((((k.crest - offset - w.crest) % cycle) + 1.5 * cycle) % cycle) - 0.5 * cycle, near = told.reduce((a, b) => (Math.abs(since(b)) < Math.abs(since(a)) ? b : a));
+        expect(Math.abs(since(near))).toBeLessThan(2);
+        return Math.abs((WHOLE.told[i + 1] * near.height) / w.height - 1);
+      }).sort((a, b) => a - b);
+      expect(off[off.length - 1]).toBeLessThan(0.2);
+      expect(off[Math.floor(off.length / 2)]).toBeLessThan(0.125);
+    }
+  }, 60_000);
+});
+
 describe('the Canyon in whole waves', () => {
   it('brings no water along with a wave, at any height and on a day between two sizes', () => {
     for (const [hs, pace] of [[0.9, 8.3], [1.15, 9.3], [1.4, 10.1], [2, 11.6], [2.4, 12.9], [3, 13]]) {
@@ -87,18 +115,17 @@ describe('the Canyon in whole waves', () => {
     }
   });
 
-  it('takes the sea`s own waves one by one: each with the height and the time the linear sea gives it at the surfer, again after a cycle', () => {
+  it('takes the sea`s own waves one by one: each with the height and the time the sum of sines has at the surfer, again after a cycle', () => {
     for (const [i, config] of [SIZES.small, SIZES.medium, SIZES.big].entries()) {
-      const sea = surfZoneSea(config), { whole, depthAt, place } = surfZoneWholeSea(config, sea), tank = tankLayout(config);
-      const parts = seaAtPlace(sea, depthAt, tank.zoneInner, place), linear = linearWaves(parts.omega, parts.amplitude, parts.phase, 0, whole.cycle);
-      // A good wave with a higher one close by goes: two so near would run into each other.
-      const near = (w: { crest: number; height: number }) => linear.some((o) => o !== w && Math.abs(o.crest - w.crest) < WHOLE.apart * config.peakPeriod && o.height >= w.height);
-      const good = linear.filter((w) => w.height > 0.7 * config.significantHeight && w.crest > 60 && w.crest < whole.cycle - 60 && !near(w));
-      expect(good.length).toBeGreaterThan(10);
-      for (const wave of good) {
-        const own = whole.waves.find((w) => Math.abs(((w.at + w.way + WHOLE.ahead[i] - wave.crest + 1.5 * whole.cycle) % whole.cycle) - 0.5 * whole.cycle) < 1e-6);
-        expect(own?.height).toBeCloseTo(shareOf(wave.height / config.significantHeight) * wave.height, 6);
-      }
+      const sea = surfZoneSea(config), { whole, depthAt, place } = surfZoneWholeSea(config, sea), tank = tankLayout(config), T = config.peakPeriod;
+      const water = arrivingWater(sea, depthAt, tank.zoneInner, place, whole.cycle), come = wavesOf(water, whole.cycle, WHOLE.apart * T, T / 2, WHOLE.least * config.significantHeight);
+      expect(whole.waves.length).toBe(come.length);
+      expect(come.filter((w) => w.height > config.significantHeight).length).toBeGreaterThanOrEqual(8);
+      come.forEach((wave, k) => {
+        expect(whole.waves[k].at + whole.waves[k].way).toBeCloseTo(wave.crest, 6);
+        expect(whole.waves[k].height).toBeCloseTo(WHOLE.told[i] * wave.height, 6);
+        expect((come[(k + 1) % come.length].crest - wave.crest + whole.cycle) % whole.cycle).toBeGreaterThan(WHOLE.apart * T - 1e-6);
+      });
       const here = { eta: 0, q: 0 }, at = whole.waves[5].at, now = whole.at(tank.zoneInner, at, here).eta;
       expect(now).toBeGreaterThan(0.1 * config.significantHeight);
       expect(whole.at(tank.zoneInner, at + whole.cycle, here).eta).toBeCloseTo(now, 9);
@@ -113,6 +140,39 @@ describe('the Canyon in whole waves', () => {
     expect(whole.reduce((sum, g) => sum + g.split, 0)).toBeLessThanOrEqual(1);
     expect(sines.reduce((sum, g) => sum + g.split, 0)).toBeGreaterThanOrEqual(6);
   }, 120_000);
+
+  it('comes to the surfer as high as it was told, and at that moment', () => {
+    for (const config of [SIZES.medium, SIZES.big]) {
+      const { whole, place } = surfZoneWholeSea(config), { t, eta, offset } = strip(config, true, 130, [place.z]), T = config.peakPeriod;
+      const come = wavesOf(Float64Array.from(eta[0]), t.length / 20, WHOLE.apart * T, T / 2, 0.6 * config.significantHeight).filter((w) => w.crest > 30 && w.crest < t.length / 20 - T);
+      expect(come.length).toBeGreaterThanOrEqual(4);
+      const late: number[] = [], off = come.map((w) => {
+        const told = whole.waves.map((o) => ({ late: w.crest + offset - o.at - o.way, height: o.height })).reduce((a, b) => (Math.abs(b.late) < Math.abs(a.late) ? b : a));
+        expect(Math.abs(told.late)).toBeLessThan(1);
+        late.push(told.late);
+        return w.height / told.height - 1;
+      }).sort((a, b) => a - b);
+      expect(Math.abs(off[Math.floor(off.length / 2)])).toBeLessThan(0.1);
+      expect(Math.max(-off[0], off[off.length - 1])).toBeLessThan(0.3);
+      expect(Math.abs(late.reduce((sum, v) => sum + v, 0) / late.length)).toBeLessThan(0.3);
+    }
+  }, 60_000);
+
+  it('finds its waves in the tank at the start as if they had run in', () => {
+    const config = SIZES.big, tank = tankLayout(config), sea = surfZoneSea(config), { whole, depthAt } = surfZoneWholeSea(config, sea), at = whole.waves.reduce((a, b) => (b.height > a.height ? b : a)).at + 12;
+    const filled = (time: number) => {
+      const solver = new BoussinesqSolver({ nx: 2, xMin: 0, dx: 1, xBoundary: 'periodic', zEdges: stretchedEdges(tank.offshore, tank.shore, tank.fineFrom, 1, 4) }, (_x, z) => depthAt(z), { sharpCrests: true });
+      whole.fill(solver, sea, time, depthAt);
+      solver.addRelaxationZone(new SeaStateBoundary(solver, sea, solver.zoneWeightsAlongZ(tank.zoneInner, tank.offshore), time, whole));
+      return solver;
+    };
+    const now = filled(at), ran = filled(at - 30);
+    for (let n = 0; n < 600; n += 1) ran.step(1 / 20);
+    let most = 0, off = 0;
+    for (let i = 0; i < now.nz; i += 1) if (now.zCenters[i] < -215) { most = Math.max(most, now.surfaceAt(2 * i + 1)); off = Math.max(off, Math.abs(now.surfaceAt(2 * i + 1) - ran.surfaceAt(2 * i + 1))); }
+    expect(most).toBeGreaterThan(1.5);
+    expect(off / most).toBeLessThan(0.08);
+  }, 60_000);
 
   it('is the Canyon`s straight map alone, never the test wave`s, the pool`s or another`s', () => {
     expect(wholeSeaOn(SIZES.big)).toBe(true);

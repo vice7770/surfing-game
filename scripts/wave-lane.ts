@@ -16,7 +16,8 @@ import { relaxationRamp, stretchedEdges, type RelaxationZone, type WaterTarget }
 import { warmStart } from '../src/wave/warmStart';
 import { SEA_SETS, linearWaves, planFirstSet } from '../src/wave/seaSets';
 import { solitaryShape } from '../src/wave/steadyWave';
-import { WholeSea, seaAtPlace, shapeOf, wholeSeaOf } from '../src/wave/wholeSea';
+import { groupSpeed } from '../src/wave/dispersion';
+import { WholeSea, shapeOf, wholeSeaOf } from '../src/wave/wholeSea';
 import { configOf } from './timing-ride';
 
 export interface LaneCase {
@@ -38,8 +39,8 @@ export interface LaneCase {
   height?: number;
   period?: number;
   pulses?: [number, number][];
-  /** With 'whole': these waves [time at the surfer, height there] in place of the sea's. */
-  list?: [number, number][];
+  /** With 'whole': these waves [time at the surfer, height there, and how much higher the same shape is fed (1)] in place of the sea's. */
+  list?: [number, number, number?][];
   /** With 'steady' and 'pulses': how wide the waves are against the form that lasts (1). */
   width?: number;
   /** The floor: the tank's edge depth, where the zone ends and the blend's length; `plain`: a level floor this deep from the blend's end to the beach's foot; `flatTo`: level until this z. */
@@ -64,6 +65,26 @@ const NX = Number(process.env.COLUMNS_ALONG ?? 1);
 const STEP = 1 / 60;
 const rideStartOut = (config: SurfZoneConfig): number => canyonTerraceStart(config.significantHeight).out;
 export const GAUGES = [-380, -340, -300, -260, -225, -200, -170, -145, -120, -90] as const;
+
+/** The sea's parts at one place on a floor that only changes across shore: as `transformedSea`, without a tank. */
+export function seaAtPlace(sea: SeaState, depthAt: (z: number) => number, referenceZ: number, place: { x: number; z: number }): { omega: Float64Array; amplitude: Float64Array; phase: Float64Array } {
+  const count = sea.components.length, omega = new Float64Array(count), amplitude = new Float64Array(count), phase = new Float64Array(count);
+  const steps = Math.max(1, Math.ceil(place.z - referenceZ)), step = (place.z - referenceZ) / steps;
+  sea.components.forEach((c, i) => {
+    const flux = groupSpeed(sea.waveNumberAt, c.omega, sea.depth) * (c.kz / c.k);
+    let before = c.kz, turned = c.kx * place.x + c.kz * referenceZ + c.phase, last = flux;
+    for (let n = 1; n <= steps; n += 1) {
+      const depth = depthAt(referenceZ + n * step), k = sea.waveNumberAt(c.omega, depth), kz = Math.sqrt(Math.max(0, k * k - c.kx * c.kx));
+      turned += 0.5 * (before + kz) * step;
+      before = kz;
+      if (n === steps) last = groupSpeed(sea.waveNumberAt, c.omega, depth) * (kz / k);
+    }
+    omega[i] = c.omega;
+    amplitude[i] = c.kz > 0 ? c.amplitude * Math.sqrt(flux / Math.max(1e-6, last)) : 0;
+    phase[i] = turned;
+  });
+  return { omega, amplitude, phase };
+}
 
 /** The crests at one place, in time: each local top that rises `least` or more over the lowest water since the top before it, and falls as much after it. */
 export function tops(t: readonly number[], eta: ArrayLike<number>, least: number): { t: number; top: number; rise: number }[] {
@@ -255,10 +276,10 @@ export function runLane(c: LaneCase, address: string): { summary: Record<string,
     let whole = wholeSeaOf(sea, (z) => depthAt(0, z), tank.zoneInner, tank.zoneInner - tank.offshore, place, config.peakPeriod, config.significantHeight, config.seaSets === 'on');
     if (c.list) {
       offset = 0;
-      const list = c.list, shapes = list.map(([at, h], i) => shapeOf(h, config.significantHeight, SEA_SETS.pace * config.peakPeriod, [at - (list[i - 1]?.[0] ?? -1e3), (list[i + 1]?.[0] ?? 1e3) - at]));
-      whole = new WholeSea(c.list.map(([at, height], i) => ({ at: at + spinUp - shapes[i].way, way: shapes[i].way, height, speed: shapes[i].speed })), shapes, 1e6, tank.zoneInner, depth, tank.zoneInner - tank.offshore);
+      const list = c.list, shapes = list.map(([at, h, much = 1], i) => shapeOf(h, config.significantHeight, SEA_SETS.pace * config.peakPeriod, [at - (list[i - 1]?.[0] ?? -1e3), (list[i + 1]?.[0] ?? 1e3) - at], much));
+      whole = new WholeSea(c.list.map(([at, height, much = 1], i) => ({ at: at + spinUp - shapes[i].way, way: shapes[i].way, height: much * height, speed: shapes[i].speed })), shapes, 1e6, tank.zoneInner, depth, tank.zoneInner - tank.offshore);
     }
-    whole.fill(solver, offset, (z) => depthAt(0, z), place.z);
+    whole.fill(solver, sea, offset, (z) => depthAt(0, z));
     solver.addRelaxationZone(new SeaStateBoundary(solver, sea, weights, offset, whole));
     extra = { linear: linearHere(sea, place, offset + spinUp, seconds_), fed: whole.between(offset + spinUp - 40, offset + spinUp + seconds_).map(([i, at]) => [at + whole.waves[i].way - offset - spinUp, whole.waves[i].height]).sort((p, q) => p[0] - q[0]), place: place.z };
   } else if (feed === 'sine') {
