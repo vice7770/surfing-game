@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { WaveFrame } from '../physics/waveFrame';
 import { POCKET_DISTANCE, POCKET_TRIM, pocketTrim, schoolPocketReflex, showsPocketReflex, withPocketReflex } from './pocketReflex';
@@ -64,6 +65,13 @@ describe('pocket reflex', () => {
     // The snap stance: Snap's weight is on the tail.
     const snapping = { ...ride, snap: 1 };
     expect(withPocketReflex(snapping, at(20), 'standing')).toBe(snapping);
+  });
+  // `snapLine: always`: a Snap button held on a straight line does nothing by itself, so the reflex goes on as without it.
+  it('goes on under a Snap button that does nothing, and not beside a held Low', () => {
+    const snapping = { ...ride, snap: 1 }, both = { ...snapping, compress: 1 };
+    expect(withPocketReflex(snapping, at(20), 'standing', true)).toEqual({ ...snapping, trim: -POCKET_TRIM });
+    expect(withPocketReflex(both, at(20), 'standing', true)).toBe(both);
+    expect(readFileSync(new URL('../wave/SurfZoneRunner.ts', import.meta.url), 'utf8')).toContain('withPocketReflex(request, this.wave, session.phase, session.rider.snapWaits)');
   });
 
   it('is on in Practice by default, always, or never', () => {

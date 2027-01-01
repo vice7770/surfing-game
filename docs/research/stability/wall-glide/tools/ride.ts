@@ -4,7 +4,8 @@
  * Env: KNOBS (`name=value,...`, the probes' knobs of `wobbleKnobs.ts`), SEA (the recorder's folder), OUT (`.jsonl`: a line a ride; `.f32`: its rows, `COLUMNS`), PLANS (json: a list of `hand.ts`'s plans), ARMS (json: name to switches, default today alone), ADDRESS (default the sea's own), WAVES (`4,5`),
  * READS (json: arm to a list of the surfer's own options that no address carries, each set to `'board'`: `rollRead`, `ankleRead`, `bodyRead`, `swingAxis`; every ride's line says in `reads` what its surfer had: roll, ankle, body, swing).
  * NUDGE (json: arm to metres; its paddler starts that much further along the wave, and nothing else is different; every ride's line then says `nudge`): the control for a switch, how many rides change sides by themselves.
- * MOVE=1: every ride's line has `move`, what the Snap knows (`SnapMove`), each time it changes: s after the stand, the side thrown to, the stick's side that holds the low turn, the side of the first turn, the side that goes up the wave, the lean asked at most (deg, null: the stick's own), whether it was pressed straight to the beach (`snapLine`).
+ * A plan with `keys` presses keys: the ride hears the page's own ramps and `keyTurn`.
+ * MOVE=1: every ride's line has `move`, what the Snap knows (`SnapMove`), each time it changes: s after the stand, the side thrown to, the stick's side that holds the low turn, the side of the first turn, the side that goes up the wave, the lean asked at most (deg, null: the stick's own), whether it was pressed straight to the beach (`snapLine`; `always`: whether a throw from the straight line is on).
  */
 import { appendFileSync, closeSync, openSync, readFileSync, writeFileSync, writeSync } from 'node:fs';
 import { forkOf } from '../../../../../scripts/rider-copy';
@@ -22,6 +23,7 @@ import { Swimmer } from '../../top-turn/tools/swim';
 import { RideSession } from '../../../../../src/physics/RideSession';
 import { WOBBLE } from '../../../../../src/physics/wobbleKnobs';
 import { WaveFrameGauge } from '../../../../../src/physics/waveFrame';
+import { AxisRamp, keyTurn } from '../../../../../src/game/InputAxes';
 
 for (const pair of (process.env.KNOBS ?? '').split(',').filter(Boolean)) { const [k, v] = pair.split('='); if (!(k in WOBBLE)) throw new Error(`no knob ${k}`); (WOBBLE as unknown as Record<string, number>)[k] = Number(v); }
 const E = process.env, DIR = E.SEA!, OUT = E.OUT!, WAY = -1, info = JSON.parse(readFileSync(`${DIR}/sea.json`, 'utf8')) as Any, address = E.ADDRESS ? readFileSync(E.ADDRESS, 'utf8').trim() : info.address as string;
@@ -34,7 +36,21 @@ const seas = Object.fromEntries(Object.entries(arms).map(([k, extra]) => [k, { .
 const W = COLUMNS.length;
 writeFileSync(`${OUT}.jsonl`, `${JSON.stringify({ kind: 'sea', swell: info.swell, seed: info.seed, address, arms, ...(E.READS ? { reads } : {}), ...(E.NUDGE ? { nudges } : {}), columns: COLUMNS, way: WAY })}\n`);
 const file = openSync(`${OUT}.f32`, 'w'); let written = 0;
-interface Ride { plan: Plan; arm: string; session: Any; gauge: Any; hand: Player; seen: number | null; round: number; trimmed: boolean; rows: number[][]; stand?: number; fell?: number; cause?: string; test?: string; after: number; done: boolean; out: boolean; held?: Any; before?: (session: Any, since: number, held: Any) => void }
+interface Ride { plan: Plan; arm: string; session: Any; gauge: Any; hand: Player; seen: number | null; round: number; trimmed: boolean; rows: number[][]; stand?: number; fell?: number; cause?: string; test?: string; after: number; done: boolean; out: boolean; held?: Any; keyboard?: Keyboard; before?: (session: Any, since: number, held: Any) => void }
+
+/** `Plan.keys`: the hand on a keyboard, as `Controls.rideRequest` sends it on every step. */
+class Keyboard {
+  private readonly ramps = { stick: new AxisRamp(), l2: new AxisRamp(), r2: new AxisRamp(), snap: new AxisRamp() }; private way = 0; private heldFor = 0;
+  constructor(held: Any) { for (const k of ['l2', 'r2', 'snap'] as const) this.ramps[k].raise(held?.[k] ?? 0); }
+  /** Snap pressed on a held stance starts at its ramp and hands back to it at once, as there. */
+  send(held: Any, force: boolean): Any {
+    const way = Math.abs(held.stick) >= 0.5 ? Math.sign(held.stick) : 0, down = (x: number): number => (x >= 0.5 ? 1 : 0);
+    this.heldFor = way !== 0 && way === this.way ? this.heldFor + STEP : 0; this.way = way;
+    const { l2, r2, snap } = this.ramps;
+    if (down(held.snap)) snap.raise(Math.max(l2.value, r2.value)); else if (down(held.l2) || down(held.r2)) { if (down(held.r2)) r2.raise(snap.value); if (down(held.l2)) l2.raise(snap.value); snap.reset(); }
+    return { ...held, stick: this.ramps.stick.update(force ? way * keyTurn(this.heldFor) : way, STEP), l2: this.ramps.l2.update(down(held.l2), STEP), r2: this.ramps.r2.update(down(held.r2), STEP), snap: this.ramps.snap.update(down(held.snap), STEP) };
+  }
+}
 
 function go(r: Ride, t: number, pop: boolean, tape: Tape): void {
   const { session } = r, on = session.phase === 'standing', since = r.stand === undefined ? -1 : t - r.stand, { board } = session, f = r.gauge.update(water, board.centerOfMass, board.velocity, STEP, 55);
@@ -45,6 +61,7 @@ function go(r: Ride, t: number, pop: boolean, tape: Tape): void {
     const eyes: Eyes = { seen: r.seen ?? 0, round: r.round, face: f.valid ? f.faceFraction : null, ahead: f.valid ? Math.abs(f.aheadOfCrest) : null, load: Math.hypot(session.rider.contact.force.x, session.rider.contact.force.y, session.rider.contact.force.z) / (session.rider.mass * 9.81), lean: session.rider.bank.angle * DEG };
     held = r.hand.hold(Math.max(0, since), eyes);
     if (r.plan.trims && !r.trimmed) { if (speedThroughWater(board, water, sample) >= 4.4) r.trimmed = true; else held = { ...held, trim: 1 }; }
+    if (r.plan.keys) held = (r.keyboard ??= new Keyboard(r.held)).send(held, !!session.rider.turnForce && !session.rider.turnForce.back);
     r.before?.(session, since, held);
   }
   session.step(STEP, water, { paddle: false, sprint: false, popUp: pop, steer: WAY * held.stick, ...(held.l2 > 0 ? { crouch: held.l2 } : {}), ...(held.r2 > 0 ? { compress: held.r2 } : {}), ...(held.trim ? { trim: held.trim } : {}), ...(held.snap > 0 ? { snap: held.snap } : {}), ...(held.back > 0 ? { backFoot: true } : {}) } as Any);

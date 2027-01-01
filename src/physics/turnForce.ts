@@ -224,6 +224,9 @@ export class TurnForce {
   /** How much slower the board has become over CHANGE_TIME, m/s, 0 or less: a board that only slips under the surfer is not slower. */
   private slows(speed: number): number { return Number.isNaN(this.wasFast) ? 0 : Math.min(0, speed - this.wasFast) * (1 - this.slips); }
 
+  /** Through the water, m/s, as last told. */
+  get speed(): number { return this.fast; }
+
   /** The deepest lean from which the surfer still comes up again at the speed the board will have in COMES_UP_AHEAD s, rad; `speed` through the water now, m/s, or as it was last told. */
   comesUp(speed = this.fast): number { return comesUpFrom(Math.max(1, speed + this.slows(speed) * (COMES_UP_AHEAD / CHANGE_TIME))); }
 
