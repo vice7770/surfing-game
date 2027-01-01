@@ -678,6 +678,18 @@ describe('the wave\'s own line (`line`, ?reefLine=straight)', () => {
     expect(turn(today)).toBeGreaterThan(15);
   });
 
+  it('takes a crest that already runs ahead back no faster than 0.8 m/s, so that the face does not fall away under a surfer', () => {
+    const wave = hurried(3, { line: 0 });
+    wave.run(5);
+    wave.tracker.line = 1;
+    const x = wave.sea.front - 4, at = [wave.stands(4)];
+    for (let n = 0; n < 6; n += 1) { wave.run(0.25); at.push(wave.stands(wave.sea.front - x)); }
+    expect(at[0]).toBeGreaterThan(3);
+    for (let n = 1; n < at.length; n += 1) expect(at[n - 1] - at[n], `quarter second ${n}`).toBeLessThan(0.25 * 0.8 + 0.12);
+    wave.run(3);
+    expect(Math.abs(wave.stands(4))).toBeLessThan(0.6);
+  });
+
   it('takes back the share of the lead it is told to: a half puts the top in the middle between the two', () => {
     const today = hurried(3, { line: 0 }), half = hurried(3, { line: 0.5 }), held = hurried(3);
     for (const wave of [today, half, held]) wave.run(7);

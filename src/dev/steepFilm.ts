@@ -10,6 +10,7 @@
  * `steepFilm=price`: what the steep face costs at each time of `filmAt`, from every view: pictures without it and with it by turns, eight at a time until
  * the graphics card is done with them, `filmRounds` (40) times; and the follower's own time in the 60 steps before. For a quiet machine alone.
  * `&filmPrice=parts`: where that price comes from (`steepParts.ts`). `&filmPrice=same`: the picture with the wall solid held to the see-through one;
+ * `&filmPrice=line` on a page with `reefLine`: instead of without the wall, by turns with the wall as it stands without the line, from a second follower on the same steps.
  * `&filmPrice=made`: how long the sea's programs take to be made, and the wall's own (`steepSame.ts`).
  * `size=medium|big`, `filmSeed`: the sea as the game has it on a graphics card, of 64 wave parts. `filmParts=24`: that of the films until 2026-12-24, another sea of the same seed.
  * Views (the white runs along the wave; "ahead" is away from it):
@@ -332,13 +333,26 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
     if (params.get('steepFilm') === 'price') {
       const gl = (hooks.canvas.getContext('webgl2') ?? undefined) as WebGL2RenderingContext | undefined, pixel = new Uint8Array(4), told = steep as unknown as { update(...rest: unknown[]): void }, { update } = told;
       let follower = 0, followed60 = 0;
-      told.update = function (...rest: unknown[]) { const t = performance.now(); update.apply(steep, rest); follower += performance.now() - t; followed60 += 1; };
+      // The wall without the line: another follower of the same sea, asked second in every other step.
+      const { reefFrom, reefFade, tip, end } = CANYON_TERRACE, way = end < tip ? -1 : 1;
+      const plain = params.get('filmPrice') === 'line' ? new SteepFaceTracker(way, { from: reefFrom + 15 * way, reef: reefFrom - reefFade * way, to: end + 10 * way }) : undefined;
+      if (plain) plain.halfPace = steep.halfPace;
+      let plainly = 0, apart = 0;
+      told.update = function (...rest: unknown[]) {
+        const theirs = (): void => { if (!plain) return; const t = performance.now(); update.apply(plain, rest); plainly += performance.now() - t; };
+        if (followed60 % 2) theirs();
+        const t = performance.now(); update.apply(steep, rest); follower += performance.now() - t;
+        if (!(followed60 % 2)) theirs();
+        followed60 += 1;
+      };
       const draw = (on: boolean): number => {
-        if (on) { sim.writeSteep(lanes); strip?.update((into) => into.set(lanes), true); } else strip?.clear();
+        if (!on && plain) { (sim as { steep?: SteepFaceTracker }).steep = plain; sim.writeSteep(lanes); (sim as { steep?: SteepFaceTracker }).steep = steep; strip?.update((into) => into.set(lanes), true); camera.position.z += apart; camera.updateMatrixWorld(); } else if (on) { sim.writeSteep(lanes); strip?.update((into) => into.set(lanes), true); } else strip?.clear();
         const t = performance.now();
         for (let n = 0; n < 8; n += 1) game.renderView(camera);
         gl?.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
-        return (performance.now() - t) / 8;
+        const took = (performance.now() - t) / 8;
+        if (!on && plain) { camera.position.z -= apart; camera.updateMatrixWorld(); }
+        return took;
       };
       const of = (list: number[], share: number) => Number(list.sort((p, q) => p - q)[Math.floor(share * (list.length - 1))].toFixed(3));
       if (params.get('filmPrice') === 'turns') {
@@ -351,15 +365,18 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
       }
       for (const time of (params.get('filmAt') ?? '34').split(',').map(Number)) {
         await to(time - 1);
-        follower = followed60 = 0;
+        follower = followed60 = plainly = 0;
         await to(time);
-        const own = Number((follower / Math.max(1, followed60)).toFixed(3));
+        const own = Number((follower / Math.max(1, followed60)).toFixed(3)), without = Number((plainly / Math.max(1, followed60)).toFixed(3));
         hooks.render(1 / FPS, camera);
         if (nears.length) nearest(nears[0]);
         const w = wave();
         if (!w) { await log({ time, none: true }); continue; }
         for (const view of views) {
           if (!stand(view, w)) continue;
+          // The eye stands to either wall as the view says: the one without the line is further in.
+          const there = ({ map }: SteepFaceTracker): number => { for (let slot = 0; slot < 3; slot += 1) if (map.count(slot) > 0 && map.laneAt(slot, w.front - way * 4, lane) && Math.abs(lane.zc + lane.d - w.crest) < 8) return lane.zc + lane.d; return Number.NaN; };
+          apart = plain ? there(plain) - there(steep) || 0 : 0;
           draw(true); draw(false);
           if (params.get('filmPrice') === 'same') {
             const { renderer } = hooks as unknown as { renderer: WebGLRenderer };
@@ -391,7 +408,7 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
             on.push(first ? p : q); off.push(first ? q : p); more.push(first ? p - q : q - p);
             if (n % 10 === 9) await breathe();
           }
-          await log({ price: { more: of(more, 0.5), from: of(more, 0.25), to: of(more, 0.75) }, off: of(off, 0.5), on: of(on, 0.5), follower: own, time: Number(solver.time.toFixed(2)), view, wave: followed, share: Number(w.share.toFixed(2)), walls: steep.read().filter((e) => e.slot >= 0).length });
+          await log({ price: { more: of(more, 0.5), from: of(more, 0.25), to: of(more, 0.75) }, off: of(off, 0.5), on: of(on, 0.5), follower: own, ...(plain ? { plain: without, apart: Number(apart.toFixed(2)), strips: [steep, plain].map(({ map }) => [0, 1, 2].filter((slot) => map.count(slot) > 0).length) } : {}), time: Number(solver.time.toFixed(2)), view, wave: followed, share: Number(w.share.toFixed(2)), walls: steep.read().filter((e) => e.slot >= 0).length });
         }
       }
       await log({ finished: true, name });
