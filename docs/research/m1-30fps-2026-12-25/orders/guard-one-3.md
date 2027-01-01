@@ -31,7 +31,7 @@ or they give another whole number.
 - `shortest`, the shortest reading of the screen's time since the last new settings. Codex found a start where the first reading, out of eight calls, was 2 % too short, so the guard never stood aside. In the page that can't be: the cap has counted from the page's first frame, through the menu and the
   loading card, and reads 61 calls. In the record of a screen of 120 (`frameLimit.fixture.json`) 61 calls read 8.302 to 8.364 ms everywhere, 8 calls as little as 8.10. One sentence for the paper, no code.
 - The timed pictures after standing aside. `played` and `askAt` rest while it stands aside, as on a pause, so after a change to 60 the next timed picture comes at another moment than it would have. Codex met a heavy spell of 0.18 s that was cut in the one and not in the other. Over 200 random moments the cut comes
-  in 9 with the rule and in 3 without; 6 are expected of each, for only a spell that begins within a tenth of a second of the first timed run is cut. No code. But the paper says "Everywhere else it is the guard it was, to the last bit": make that exact (until it has stood aside once; after that it goes on as after a pause).
+  in 9 with the rule and in 3 without; 6 are expected of each, for only a spell that begins within a tenth of a second of the first timed run is cut. No code. *(Wrong, and put right in [the fourth part](guard-one-4.md): over 3,000 pairs Codex counted 110 cuts with the rule and 58 without.)* But the paper says "Everywhere else it is the guard it was, to the last bit": make that exact (until it has stood aside once; after that it goes on as after a pause).
 - All else: the ten seconds, the hand-over, `goOnFrom`, `main.ts`.
 
 ## Tests first, each failing before the change

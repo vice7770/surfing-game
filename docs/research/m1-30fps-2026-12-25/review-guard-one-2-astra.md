@@ -55,7 +55,7 @@ No browser, build, suite or live play. The shared log was outside my writable ch
 | Point | On my own model of the page | What is done |
 |---|---|---|
 | Short gaps still deceive it | The same: 1.7 s lost in a minute of thirty pictures a second, and half the width after 30 s; from 240 to 165 it settles at 27 a second with nothing more lost | In ([order](orders/guard-one-3.md)), but against the pace the screen keeps. The net against the bare interval would halve the picture on a screen of 58 for nothing |
-| Leaving 30 differs | True, and chance: the next timed picture comes at another moment. Over 200 random moments a short heavy spell is cut in 9 with the rule and in 3 without; 6 are expected of each | No code; the paper's words are made exact |
+| Leaving 30 differs | True: the next timed picture comes at another moment. Over 200 random moments a short heavy spell was cut in 9 with the rule and in 3 without, and I called that chance. **That was wrong:** over 3,000 pairs it is 110 and 58 ([the third reading](review-guard-one-3-astra.md)) | No code in this part; cured in [the fourth](orders/guard-one-4.md) |
 | A first reading that is too short | Only with a cap that has just begun. The page's has counted since its first frame: 61 calls read 8.302 to 8.364 ms in the same record | No code |
 | 6 and 5 slow seconds on the return from 60 | 1 to 4 in mine, today's game 1 to 3: in those ten seconds both guards work as today | No code |
 | Another place in the same sea | Not met in play | Left as it is |
