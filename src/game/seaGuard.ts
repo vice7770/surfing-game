@@ -364,6 +364,24 @@ export class SeaGuard {
     return true;
   }
 
+  /**
+   * Another guard (`pictureGuard.ts`) hands over the size it has drawn at: from the level in force down to the one next to it in ratio, never up. After that it is as
+   * after any step down, and the last step up is no trial any more. Returns whether the level changed.
+   */
+  goOnFrom(scale: number, wallMs: number): boolean {
+    const { ladder, index: from } = this;
+    let to = from;
+    while (to < ladder.length - 1 && ladder[to].scale * ladder[to + 1].scale > scale * scale) to += 1;
+    if (to === from) return false;
+    this.index = to;
+    this.lastUp = undefined;
+    this.lastUpAt = -Infinity;
+    this.lastChange = wallMs;
+    this.restart(wallMs, 0);
+    this.log({ kind: 'down', wallMs, from, to, level: this.level });
+    return true;
+  }
+
   private frameRate(wallMs: number): number {
     const first = this.frames[0];
     return first === undefined || wallMs <= first ? Infinity : (this.frames.length - 1) / ((wallMs - first) / 1000);

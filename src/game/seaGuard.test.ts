@@ -331,6 +331,122 @@ describe('settings and online', () => {
   });
 });
 
+describe('going on from a size another guard has found', () => {
+  const scales = seaGuardLadder(false).map(({ scale }) => scale);
+  /** A guard at the player's 30 that has gone down to this level. */
+  const at = (index: number, hz = 30) => {
+    const rig = new Rig(new SeaGuard(false), hz);
+    rig.run(5, () => 1);
+    for (let i = 0; rig.guard.step < index && i < 600; i += 1) rig.run(0.1, () => 0.5);
+    rig.run(3, () => 1);
+    expect(rig.guard.step).toBe(index);
+    return rig;
+  };
+  /** Runs at this speed until the guard is at another level, two minutes at most. The seconds it took. */
+  const change = (rig: Rig, speed: number) => {
+    const { wall, guard: { step } } = rig;
+    while (rig.guard.step === step && rig.wall - wall < 120000) rig.run(0.05, () => speed);
+    return (rig.wall - wall) / 1000;
+  };
+
+  it('goes to the level next to it in ratio, from every level, and never up', () => {
+    // And close on both sides of where it goes over to the next: 92.20, 78.37, 66.61 and 56.62 %. The plain middle would be 92.50, 78.63, 66.83 and 56.81.
+    const between = [92.1, 92.3, 78.3, 78.5, 66.5, 66.7, 56.5, 56.7];
+    for (let from = 0; from < scales.length; from += 1) for (const scale of [...Array.from({ length: 51 }, (_, i) => 50 + i), ...between]) {
+      const { guard, wall } = at(from), events = guard.history.length;
+      const off = (index: number) => Math.abs(Math.log(scales[index] / (scale / 100)));
+      const nearest = scales.map((_, index) => index).filter((index) => index >= from).reduce((best, index) => (off(index) < off(best) ? index : best));
+      expect(guard.goOnFrom(scale / 100, wall), `${scale} % from ${from}`).toBe(nearest !== from);
+      expect(guard.step, `${scale} % from ${from}`).toBe(nearest);
+      expect(guard.history.slice(events)).toEqual(nearest === from ? [] : [{ kind: 'down', wallMs: wall, from, to: nearest, level: { cap60: false, scale: scales[nearest] } }]);
+    }
+  });
+
+  it('steps up again after ten good seconds, one level', () => {
+    // Called 120 times a second, to see it to the hundredth.
+    const rig = at(0, 120);
+    rig.guard.goOnFrom(0.58, rig.wall);
+    expect(rig.guard.step).toBe(3);
+    const from = rig.wall / 1000;
+    rig.run(10.5, () => 1);
+    expect(rig.changes.map(({ to }) => to)).toEqual([2]);
+    expect(rig.changes[0].t - from).toBeGreaterThan(9.99);
+  });
+
+  it('reads the speed afresh: what was behind before it counts no more', () => {
+    const rig = at(0);
+    // Behind for nearly two seconds: a moment more, and it would step down by itself.
+    for (let i = 0; (rig.guard.speed ?? 1) >= SEA_GUARD.behindBelow && i < 200; i += 1) rig.run(0.05, () => 0.8);
+    rig.run(1.8, () => 0.8);
+    expect(rig.guard.step).toBe(0);
+    rig.guard.goOnFrom(0.72, rig.wall);
+    expect([rig.guard.step, rig.guard.speed]).toEqual([2, undefined]);
+    const from = rig.wall / 1000;
+    rig.run(0.9, () => 0.8);
+    expect(rig.guard.speed).toBeUndefined();
+    rig.run(0.3, () => 0.8);
+    expect(rig.guard.speed).toBeCloseTo(0.8, 1);
+    rig.run(3, () => 0.8);
+    // A second to read it and two behind, as after any step.
+    expect(rig.changes.map(({ to }) => to)).toEqual([3]);
+    expect(rig.changes[0].t - from).toBeGreaterThan(2.9);
+  });
+
+  it('where it is at that level already nothing begins anew', () => {
+    const rig = at(2), { speed } = rig.guard;
+    expect(speed).toBeGreaterThan(0.98);
+    for (const scale of [0.7, 0.9, 1]) expect(rig.guard.goOnFrom(scale, rig.wall)).toBe(false);
+    expect([rig.guard.step, rig.guard.speed]).toEqual([2, speed]);
+  });
+
+  it('a hold that runs stays, and the last step up is no trial any more', () => {
+    const held = at(1);
+    // Up after ten good seconds, and back at once: that level is held for a minute.
+    change(held, 1);
+    change(held, 0.5);
+    expect(held.changes.slice(-2).map(({ to }) => to)).toEqual([0, 1]);
+    expect(held.guard.held(held.wall)).toBe(true);
+    const until = held.wall + 1000 * SEA_GUARD.holdS;
+    held.guard.goOnFrom(0.6, held.wall);
+    expect(held.guard.step).toBe(3);
+    expect([held.guard.held(until - 100), held.guard.held(until + 100)]).toEqual([true, false]);
+    // A step up, a hand-over two seconds later, and the sea behind: no trial, so no half second, and no hold.
+    const tried = at(1);
+    change(tried, 1);
+    tried.run(2, () => 1);
+    expect(tried.guard.step).toBe(0);
+    tried.guard.goOnFrom(0.72, tried.wall);
+    expect(change(tried, 0.5)).toBeGreaterThan(2.9);
+    expect(tried.guard.step).toBe(3);
+    expect(tried.guard.held(tried.wall)).toBe(false);
+  });
+
+  it('with the limit of 30 of its own neither: a step up that came before it has not failed', () => {
+    const rig = new Rig(new SeaGuard(false, false, true), 60);
+    rig.guard.setPlayer(false, 0, true);
+    rig.run(4, () => 1);
+    change(rig, 0.9);
+    change(rig, 1);
+    expect(rig.changes.map(({ to }) => to)).toEqual([1, 0]);
+    // Within a minute of it, which would be a failure there.
+    rig.run(2, () => 1);
+    rig.guard.goOnFrom(0.72, rig.wall);
+    change(rig, 0.9);
+    expect(rig.guard.step).toBe(3);
+    expect(rig.guard.held(rig.wall)).toBe(false);
+  });
+
+  it('a new sea\'s first three seconds stay out of it', () => {
+    const rig = at(0);
+    rig.sea += 1;
+    rig.run(0.5, () => 0.5);
+    rig.guard.goOnFrom(0.85, rig.wall);
+    // Two and a half more of them, one to read and two behind.
+    expect(change(rig, 0.5)).toBeGreaterThan(5.4);
+    expect(rig.guard.step).toBe(2);
+  });
+});
+
 describe('pictures left out (`?pictureHold`)', () => {
   /** A sea in real time drawn at 60 a second, with one picture in `every` left out while drawn at full sharpness. */
   const run = (guard: SeaGuard, seconds: number, every: number, counted: boolean) => {

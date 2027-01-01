@@ -22,8 +22,9 @@ import type { FenceContext } from './pictureHold';
  * - **It stays there.** Waves come one after another: a size given back after each of them is a drop at each next one. After a while without a warning the
  *   picture grows again, a little at a time, and waits twice as long where that was too much.
  * - **At the player's 30 it stands aside**, where pictures may be left out (`pictureHold.ts`) and the screen shows a whole number of its own in the interval. There
- *   the two guards together made the picture smaller than either alone. So `seaGuard.ts` decides by itself, this one's size doesn't count (`drawScale`), and it
- *   only tells that one how much later than they should the pictures come (`lost`). (README, "The player's 30".)
+ *   the two guards together made the picture smaller than either alone. So after ten seconds at a place, in which it finds the size that the card needs, it hands
+ *   that over (`handOver`), and from then on `seaGuard.ts` decides by itself. This one only tells it how much later than they should the pictures come (`lost`).
+ *   (README, "The player's 30".)
  *
  * Pure but for the clock, as `seaGuard.ts`: times in, a render scale and `breath` out. Drawing only, never online. Of the two guards' scales the smaller counts.
  */
@@ -92,8 +93,11 @@ export const PICTURE_GUARD = {
   newSeaS: 1,
   /** The screen's own time is the shortest read in this span and in the one before it, ms: another screen, or a browser that begins to save power, is known after that. */
   screenMs: 30000,
-  /** It stands aside only where the interval is over this, ms (one and a half steps of the sea); and there a gap of more than so many intervals between two pictures is time lost. */
-  aside: { over: 1500 / 60, late: 1.1 },
+  /**
+   * It stands aside only where the interval is over this, ms (one and a half steps of the sea), and after so long at a place, s of play. There a gap of more than so
+   * many intervals between two pictures is time lost (`late`), but for what the gaps under so many (`short`) before it have saved, so many intervals at most (`spare`).
+   */
+  aside: { over: 1500 / 60, after: 10, late: 1.1, short: 0.95, spare: 0.5 },
 } as const;
 
 /** `?pictureGuard=on`; anything else: off. */
@@ -129,7 +133,7 @@ export interface PictureGuardSample {
   held?: boolean;
 }
 
-export type PictureGuardEvent = { wallMs: number; what: 'breath' | 'freed' | 'down' | 'up' | 'idle' | 'floor' | 'sea' | 'reset'; scale: number; picture?: number; card?: number; wait?: number };
+export type PictureGuardEvent = { wallMs: number; what: 'breath' | 'freed' | 'down' | 'up' | 'idle' | 'floor' | 'sea' | 'reset' | 'given'; scale: number; picture?: number; card?: number; wait?: number };
 
 const HISTORY = 200;
 
@@ -166,15 +170,20 @@ const mean = (values: readonly number[]): number => values.reduce((sum, one) => 
 export class PictureGuard {
   /** The render scale on the player's own: this guard's, whether it counts now (`drawScale`) or not. */
   scale = 1;
-  /** Whether it stood aside at the last callback it could use. A pause and new settings leave that as it is until the next one. */
+  /** Whether it stood aside at the last callback it could use. A pause leaves that as it is until the next one. */
   private aside = false;
+  /** The place of the last callback it could use, and since when, s of play, it is there without new settings. */
+  private seen = '';
+  private seenFrom = 0;
+  /** Its own size as it began to stand aside, until the page takes it. */
+  private given?: number;
   /** The shortest time between two of the screen's pictures read since the last new settings, ms. Not in the last minute, as `screens`: a card that is behind for longer is no other screen. */
   private shortest = Infinity;
   /**
-   * While it stands aside: the last callback's time, ms, the pictures left out by then, and its sea; and the last picture known to be drawn before that one, with
-   * the page's own work for it, ms. Nothing where the row is broken: no gap counts from before that.
+   * While it stands aside: the last callback's time, ms, the pictures left out by then, and its sea; the last picture known to be drawn before that one, with
+   * the page's own work for it, ms; and what short gaps have saved for the next long one, ms. Nothing where the row is broken: no gap counts from before that.
    */
-  private row?: { asked: number; leftOut: number; sea: number; drawn?: number; work: number };
+  private row?: { asked: number; leftOut: number; sea: number; drawn?: number; work: number; spare: number };
   /** How much later than they should the pictures came while it stood aside, all of it so far, s: for `seaGuard.ts`, which reads how it grows. */
   lost = 0;
   /** The shortest times between two of the screen's pictures read in this span and in the one before, ms: a card that is behind only makes them look longer. 0: none yet. */
@@ -247,7 +256,8 @@ export class PictureGuard {
   /** The player's settings, or a window of another size: from their own size again. Returns whether the scale that counts changed. */
   reset(wallMs = this.asked ?? 0): boolean {
     const was = this.drawScale;
-    this.row = undefined;
+    this.aside = false;
+    this.seenFrom = this.played;
     this.shortest = Infinity;
     this.known.clear();
     this.full = [];
@@ -285,10 +295,14 @@ export class PictureGuard {
     }
     const { wallMs, leftOut, sea, place, card = [], size = this.scale, wait, work } = sample;
     if (!Number.isFinite(wallMs) || !(sample.interval > 0)) return false;
+    if (place !== this.seen) {
+      this.seen = place;
+      this.seenFrom = this.played;
+    }
+    const before = this.aside;
     this.aside = this.standsAside(sample);
     if (this.aside) {
-      // All else is as on a pause.
-      this.frame(undefined);
+      if (!before) this.stepAside(wallMs);
       this.row = this.count(sample, row);
       return this.drawScale !== was;
     }
@@ -322,18 +336,38 @@ export class PictureGuard {
   private standsAside({ held, interval, screen = 0 }: PictureGuardSample): boolean {
     if (screen > 0) this.shortest = Math.min(this.shortest, screen);
     const pictures = interval / this.shortest, whole = Math.round(pictures);
-    return held === true && interval > PICTURE_GUARD.aside.over && whole >= 1 && Math.abs(pictures - whole) <= WHOLE;
+    return held === true && interval > PICTURE_GUARD.aside.over && whole >= 1 && Math.abs(pictures - whole) <= WHOLE && this.played - this.seenFrom >= PICTURE_GUARD.aside.after;
+  }
+
+  /** It begins to stand aside: as on a pause, but that it gives its own size away. */
+  private stepAside(wallMs: number): void {
+    this.frame(undefined);
+    if (this.scale >= 1) return;
+    this.given = this.scale;
+    this.set(1, 'given', wallMs);
+  }
+
+  /** Its own size as it began to stand aside, once, for `seaGuard.ts` to go on from; undefined: nothing to give. */
+  handOver(): number | undefined {
+    const { given } = this;
+    this.given = undefined;
+    return given;
   }
 
   /** Goes on with the row, or begins a new one: the time lost before the picture of the callback before this one, if that was drawn and there is one before it. */
   private count({ wallMs, leftOut, interval, sea, work = 0 }: PictureGuardSample, row: PictureGuard['row']): PictureGuard['row'] {
-    const last = { asked: wallMs, leftOut, sea };
-    if (!row || sea !== row.sea || !(wallMs > row.asked) || wallMs - row.asked > PICTURE_GUARD.gapMs) return { ...last, work: 0 };
+    const { late, short, spare: most } = PICTURE_GUARD.aside, last = { asked: wallMs, leftOut, sea };
+    if (!row || sea !== row.sea || !(wallMs > row.asked) || wallMs - row.asked > PICTURE_GUARD.gapMs) return { ...last, work: 0, spare: 0 };
     if (leftOut > row.leftOut) return { ...row, ...last };
-    const gap = row.drawn === undefined ? 0 : row.asked - row.drawn;
+    const gap = row.drawn === undefined ? interval : row.asked - row.drawn, over = gap - interval;
+    let { spare } = row;
+    if (gap < short * interval) spare = Math.min(most * interval, spare - over);
     // Where the page itself took all of the time for the one before, no size helps.
-    if (gap > PICTURE_GUARD.aside.late * interval && row.work < PICTURE_GUARD.idle * interval) this.lost += (gap - interval) / 1000;
-    return { ...last, drawn: row.asked, work };
+    else if (gap > late * interval && row.work < PICTURE_GUARD.idle * interval) {
+      this.lost += Math.max(0, over - spare) / 1000;
+      spare = Math.max(0, spare - over);
+    }
+    return { ...last, drawn: row.asked, work, spare };
   }
 
   /** The screen's own time, ms, with what was read of it last; 0: not known. */

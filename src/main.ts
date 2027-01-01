@@ -1332,6 +1332,9 @@ export class SurfGame implements GameHost {
       interval: Math.max(this.frameInterval(), 1000 / 60), place: `${host!.config.spot} ${this.surfSwell}${this.beachTerrain ? ' beach' : ''}`,
       card, screen: this.lockedCap?.displayFrame, size: drawnAt / this.ownPixelRatio, wait: this.stepWait(host!.snapshot.status), work: this.pageWork,
       held: this.seaGuard !== undefined && this.holdRule !== undefined } : undefined) ?? false;
+    // As it begins to stand aside the picture guard gives its size away (`smaller` says so too): the sea's guard goes on from there.
+    const given = this.pictureGuard?.handOver();
+    if (given !== undefined) this.seaGuard?.goOnFrom(given, timestamp);
     // Setting even the same size makes the canvas anew.
     if ((changed || smaller) && this.pixelRatio() !== drawnAt) this.resize();
   }

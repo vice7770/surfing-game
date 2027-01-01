@@ -25,12 +25,14 @@ class Page {
   private away: { done: number; steps: number }[] = [];
   private back = 0;
   readonly hold?: PictureHold;
+  /** Which sea it is and what it is like; and whether the surfer walks the beach, where no picture is left out. */
+  seas = 1; place = 'here'; beach = false;
 
   /**
    * `tells`: the sea's steps go to the card too and tell how long they waited there; without it the processor makes them. `holds`: a picture is left out while
    * no step has come back since the last one (`pictureHold.ts`), as in the Canyon; without it every one is drawn. `held`: what the picture guard is told of that.
    */
-  constructor(readonly limit: number, readonly tells = true, holds = false, private readonly held = holds) {
+  constructor(public limit: number, readonly tells = true, holds = false, private readonly held = holds) {
     if (holds) this.hold = new PictureHold('step', {} as never);
     this.sea.setPlayer(limit <= 0, 0, limit === 30);
     const gl = { SYNC_GPU_COMMANDS_COMPLETE: 0, SYNC_STATUS: 1, SIGNALED: 2, flush: () => undefined, deleteSync: () => undefined,
@@ -51,16 +53,19 @@ class Page {
     this.before = at;
     for (; this.away.length && this.away[0].done <= at; this.away.shift()) this.back += this.away[0].steps;
     const seaTime = (this.hold ? this.back : this.taken) * STEP;
-    const sample = this.slow === 1 ? { wallMs: at, seaTime, sea: 1, leftOut: this.guard.lost - this.letOff } : undefined, size = this.width, card = this.clock.take();
+    const sample = this.slow === 1 ? { wallMs: at, seaTime, sea: this.seas, leftOut: this.guard.lost - this.letOff } : undefined, size = this.width, card = this.clock.take();
     const back = this.asked.filter(({ done }) => done <= at).at(-1)?.ms, wait = this.tells && this.single >= 3 ? back : undefined;
     this.asked = this.asked.filter(({ done }) => done > at);
     this.sea.frame(sample);
-    this.guard.frame(sample && { wallMs: at, sea: 1, leftOut: this.hold?.leftOut ?? 0, held: this.held, interval: Math.max(this.interval, 1000 / 60), place: 'here', card, screen: this.cap.displayFrame, size, wait });
+    this.guard.frame(sample && { wallMs: at, sea: this.seas, leftOut: this.hold?.leftOut ?? 0, held: this.held && !this.beach, interval: Math.max(this.interval, 1000 / 60), place: this.place, card, screen: this.cap.displayFrame, size, wait });
+    const given = this.guard.handOver();
+    if (given !== undefined) this.sea.goOnFrom(given, at);
     const n = this.stepsFor(elapsed), first = Math.max(at, this.cardFree) + 3;
     this.taken += n;
     this.single = n > 1 ? 0 : this.single + 1;
     // A picture whose size has just changed has to be drawn, for its canvas is blank.
-    if (this.hold?.hold(seaTime, this.taken - this.back, this.width !== size)) {
+    const hold = this.beach ? undefined : this.hold;
+    if (hold?.hold(seaTime, this.taken - this.back, this.width !== size)) {
       this.cap.held();
       this.cardFree = Math.max(at, this.cardFree) + 3 * n;
       this.away.push({ done: this.cardFree, steps: n });
@@ -68,7 +73,7 @@ class Page {
     }
     this.cardFree = Math.max(at, this.cardFree) + full * (0.4 + 0.6 * this.width ** 2);
     this.away.push({ done: this.cardFree, steps: n });
-    this.hold?.drawn(seaTime);
+    hold?.drawn(seaTime);
     // A second step is handed over when the first is back, behind the picture.
     if (n > 0) this.asked.push({ done: first, ms: first - at });
     if (n > 1) this.asked.push({ done: this.cardFree, ms: this.cardFree - first });
@@ -85,17 +90,36 @@ class Page {
     return own;
   }
 
+  /** The player's settings, applied again or with another limit. */
+  settings(limit = this.limit): this {
+    this.limit = limit;
+    this.sea.setPlayer(limit <= 0, this.now, limit === 30);
+    this.guard.reset();
+    return this;
+  }
+
+  /** Another sea, after its loading. */
+  newSea(place: string, beach = false): this {
+    this.seas += 1;
+    Object.assign(this, { place, beach });
+    this.sea.frame(undefined);
+    this.guard.frame(undefined);
+    return this;
+  }
+
   /** `seconds` on a screen of `hz`; the page is called again on the first refresh by which the card is nearly done with the picture before. */
-  play(hz: number, seconds: number, full: (t: number) => number, look?: (t: number) => void): { pictures: number; sea: number } {
-    const refresh = 1000 / hz, from = this.now || 1000, took = this.taken;
+  play(hz: number, seconds: number, full: (t: number) => number, look?: (t: number) => void): { pictures: number; sea: number; slow: number } {
+    const refresh = 1000 / hz, from = this.now || 1000, took = this.taken, each = Array.from({ length: Math.ceil(seconds) }, () => 0);
     let pictures = 0;
     for (let n = 1; n * refresh <= seconds * 1000; n += 1) {
       const at = from + n * refresh, t = (at - from) / 1000;
       look?.(t);
       if (this.cardFree > at + 0.5 * refresh) continue;
-      if (this.call(Math.round(at * 10) / 10, full(t))) pictures += 1;
+      if (!this.call(Math.round(at * 10) / 10, full(t))) continue;
+      pictures += 1;
+      each[Math.ceil(t) - 1] += 1;
     }
-    return { pictures: pictures / seconds, sea: (this.taken - took) / 60 / seconds };
+    return { pictures: pictures / seconds, sea: (this.taken - took) / 60 / seconds, slow: each.filter((count) => count < 25.5).length };
   }
 }
 
@@ -156,11 +180,46 @@ describe('the player\'s 30 where pictures may be left out: the sea\'s guard alon
       const page = new Page(30, true, holds, true), name = `${hz} Hz, ${full} ms${holds ? '' : ', none left out'}`;
       page.play(60, 2, () => 5);
       page.play(hz, 60, () => full);
-      const { pictures, sea } = page.play(hz, 120, () => full);
+      const events = page.guard.history.length, { pictures, sea } = page.play(hz, 120, () => full);
       // (Where none is left out fewer than three in a hundred may stay late: that guard takes them for the sea's own unevenness.)
       expect(pictures, name).toBeGreaterThan(holds ? 29.5 : 28.9);
       expect(sea, name).toBeGreaterThan(0.99);
-      expect(page.guard.history.filter(({ what }) => what !== 'sea'), name).toEqual([]);
+      // Found by this guard in the first ten seconds, handed over, and from then on left to the other.
+      expect(page.guard.history.length, name).toBe(events);
+      expect(page.guard.describe(), name).toBe('stands aside: the sea guard decides');
+    }
+  });
+
+  it('a size that worked is not thrown away: at most two slow seconds of the next thirty, wherever it begins to stand aside', () => {
+    /** What comes before, with a card that takes `full` ms from the last of it on. */
+    const before: Record<string, (page: Page, hz: number, full: number) => unknown> = {
+      'the page has loaded': () => undefined,
+      'new settings': (page, hz, full) => { page.play(hz, 60, () => full); page.settings(); },
+      'to a limit of 60 and back': (page, hz, full) => { page.play(hz, 60, () => full); page.settings(60).play(hz, 60, () => full); page.settings(30); },
+      'from the beach into the Canyon': (page, hz, full) => { page.newSea('beach', true).play(hz, 60, () => full); page.newSea('here'); },
+      'a larger window': (page, hz) => { page.play(hz, 60, () => 20); page.guard.reset(); },
+      'from small waves to big ones': (page, hz) => { page.play(hz, 60, () => 20); page.newSea('big'); },
+    };
+    for (const [what, first] of Object.entries(before)) for (const hz of [60, 120]) for (const full of [50, 60]) {
+      const page = new Page(30, true, true);
+      page.play(hz, 2, () => 5);
+      first(page, hz, full);
+      const { slow } = page.play(hz, 30, () => full), name = `${what}, ${hz} Hz, ${full} ms`;
+      expect(slow, name).toBeLessThanOrEqual(2);
+      // And it is the sea's guard alone by then.
+      expect(page.guard.describe(), name).toBe('stands aside: the sea guard decides');
+      expect(page.sea.level.scale, name).toBeLessThan(0.65);
+    }
+  });
+
+  it('a page that is moved to a screen of 75, 100 or 50 keeps its picture whole, though it takes that for the one of 120 it came from', () => {
+    for (const to of [75, 100, 50]) for (const holds of [true, false]) {
+      const page = new Page(30, true, holds, true);
+      page.play(120, 20, () => 10);
+      const { pictures } = page.play(to, 60, () => 10);
+      expect(page.guard.describe()).toBe('stands aside: the sea guard decides');
+      expect(page.width, `${to} Hz`).toBe(1);
+      expect(pictures, `${to} Hz`).toBeGreaterThan(29.8);
     }
   });
 

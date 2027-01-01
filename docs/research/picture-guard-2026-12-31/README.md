@@ -107,15 +107,36 @@ waves, seed 7232), three of each:
 So there one guard is enough, and the picture is sharper with it. This one **stands aside** at every callback where
 
 1. pictures may be left out (`pictureHold.ts`: the Canyon with its live foam, not the beach) and the sea's guard is there to hear of it;
-2. the interval is over 25 ms, one and a half steps of the sea; and
-3. the screen shows a whole number of its own pictures in the interval: 60, 90, 120 or 240 a second at a limit of 30, but not 50, 75, 100 or 144, where the limit itself leaves uneven gaps. The
+2. the interval is over 25 ms, one and a half steps of the sea;
+3. it has played for ten seconds at this place, since the page was loaded or the settings changed. A pause is no play. A new sea at the same place begins nothing new; another place does, also in the same sea; and
+4. the screen shows a whole number of its own pictures in the interval: 60, 90, 120 or 240 a second at a limit of 30, but not 50, 75, 100 or 144, where the limit itself leaves uneven gaps. The
    shortest time of the screen read since the last new settings counts, not the last minute's as for late pictures (2): a card that is behind for long is no other screen.
 
-It is then as on a pause: no breath, nothing timed, and its own size, what it knows of each place and its waits stay as they are. For the drawing its size is 1. When it no longer stands aside, it goes
-on as after a pause and its own size counts again. Everywhere else it is the guard it was, to the last bit.
+It is then as on a pause: no breath, nothing timed, and its waits and what it knows of other places stay as they are. Everywhere else it is the guard it was, to the last bit.
+
+**It hands its size over.** The sea's guard goes down one step in three seconds, this one finds the size a card needs in one or two. So it works as ever for those ten seconds, and as it begins to stand aside it gives its size
+away, once: the sea's guard goes down to the step next to it (never up), and goes on from there as after a step of its own, up again after ten good seconds. This one is at full size from then on, at that place too. Without the
+ten seconds and the hand-over a size that worked was thrown away, and the sea's guard needed twelve seconds to find it again. Seconds under 25.5 pictures in the 30 s after, in the model of the page, with a card that takes
+50 ms for a whole picture, on a screen of 60 (and of 120):
+
+| | Both guards (1d22423e9) | One, without them (6f9e453e7) | One, with them |
+| --- | --- | --- | --- |
+| The page has loaded | 1 (1) | 11 (11) | 2 (1) |
+| New settings | 1 (1) | 11 (10) | 2 (1) |
+| To a limit of 60 and back | 1 (1) | 11 (10) | 2 (2) |
+| From the beach into the Canyon | 1 (1) | 13 (12) | 2 (2) |
+| A larger window (20 ms before) | 1 (1) | 9 (8) | 2 (1) |
+| From small waves to big ones (20 ms before) | 1 (1) | 13 (12) | 2 (1) |
+
+Each of these is one ride. Over 480 (cards of 45 to 60 ms, each row begun at ten different moments) it is 1 to 3 seconds with them, mostly 2, and 3 in seven rides; without them 5 to 19; with both guards 1 or 2.
+
+What stays: a card that becomes twice as slow in the middle of a sea has 5 to 16 such seconds, once (both guards: 1 or 2).
 
 **What it tells the sea's guard** is how much later than they should the pictures come (`lost`): for each picture drawn, if it comes more than 1.1 intervals after the one drawn before it, what the gap has
-over one interval. Not where the page's own work for the earlier of the two took 0.95 of the interval or more, for no size helps that, and not over a pause, another sea or a stall of more than a quarter of a second.
+over one interval. **Short gaps pay for the long ones beside them**: what a gap under 0.95 of the interval has too little is taken off the next long ones, half an interval at most. For a page that was opened on a screen of 120
+and then moved to one of 75 still goes by the 120 (4). Its pictures come 26.7 and 40 ms apart by turns, thirty a second and none of them late, but each 40 counted, and the picture of a card that was nearly idle went to half
+its width for good. The same on screens of 100 and 50, and where a browser calls 30 times a second but wavers by 2 ms. On screens of 60 and 120 no gap is short (none of 740,877 in 92 stored rides).
+Nothing is lost where the page's own work for the earlier of the two took 0.95 of the interval or more, for no size helps that, nor over a pause, another sea or a stall of more than a quarter of a second.
 It has to be every late picture and not only those left out. In 176 stored rides at 30 on that M1 (1,030,210 pictures) 96,320 came late, and 95,780 had been left out, nearly all of them. But on another computer the
 browser itself may call the page late. Then none is left out, and the sea's guard would hear nothing: on paper 20 pictures a second for good.
 
