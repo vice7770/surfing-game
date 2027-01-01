@@ -15,6 +15,7 @@ Order "top-bound", 30 December 2026, by a Claude builder (Opus 5.6). Branch `cla
 5. **Which few things make it:** the push 0.3 to 0.1 s before the highest nose (1.8 to 2.0 body weights), the shoulders crossing about 90 degrees in 0.3 s (in two of the three best), the upper body on its way to the beach before the top, and the shoulders turning back while the board still comes over. The last is what three acts cannot say.
 6. **Why ordinary low turns don't get there:** for 170 of 305 water of 35 degrees never comes under the board. Of those that meet it the ones that can be turned have steeper water in front (68 against 58 degrees) and more speed over the water (5.5 against 4.8 m/s): with both 22 of 28 can be turned, with neither 2 of 28.
 7. **All this rode an older code in which the legs folded to Low's depth from the throw on, whatever they were told.** On today's code four of the five arrivals still pass (Big 2's no longer does), arrival 8 comes round in the running sea at the same two moments, and the turns are no firmer.
+8. **A hand can bring the surfer to a right state more often, and no movement we have turns him from there often enough (1 January).** Crouch, full stick for a second, then a third of it kept: right in 22 of 100 starts on two waves nobody searched, real turns in 1 of 320 rides; the plain hand 19 and 13. Leaned 18 degrees or less as the button goes down the turn comes round in 29 of 100 rides, leaned more in 5. One body bred on right states alone gives 13 of 100 from upright and 9 from leaned ones, no more than the movements we had.
 
 ## The turn that holds: a search paid for many close rides at once (31 December; second order)
 
@@ -945,6 +946,32 @@ The real turns stand at 0.50 to 0.98 of the height, in the middle 0.64 (seeing) 
 
 **A fault of mine, mended.** The first count of the turns rode 49 of the 131 low turns of the seeing hand without their stance (a surfer who fell within 0.4 s after the button had let it go). The table holds the repeated rides; the states were the same 720 of 720. The first count had 15 real instead of 18.
 
+### One body bred on right states (1 January, 17:09 UTC): 13 of 100 upright, 9 of 100 leaned. It stops at the gate
+
+**The question (part B, changed by the coordinator before it bred).** The search of 31 December was paid on 247 low turns, of which 21 are right by rule 1 and 19 by rule 2. Does one body come out when it is paid on right states alone, half of them upright, half leaned?
+
+**How** (`tools/breed.py`). Four searched waves, the three reef places, all states right by rule 2 with a player's errors. Upright: the plain hand, stick at once, held 1.0 to 1.5 s at random, all let go (186 of 1,680 starts right; lean 15 degrees in the middle). Leaned: the hand counted above (331 of 960; 21 degrees). 110 states of each to breed on, 40 of each for the gate, from a third of the starts that no generation saw. A generation is 22 bodies on 12 states of each group with two misses each, other states each time; the pay (real 2, good 4 more, 0.5 more at 0.7 of the height, a flat whole turn dearer) is ranked within each group and the two ranks added. 160 numbers, nine feels, the press that waits for the wave.
+
+**Not as ordered:** the search did not begin from the fit over five. Eleven beginnings rode 20 states of each group first, and the best paid one was taken: the movement of Big 1 wave 1 (50.2 m, Low), 1 and 3 real of 20; the fit had 0 and 1.
+
+**Expectation** (16:04 UTC, real in 100 at the gate): upright the fit 24, the bred body 33; leaned 9 and 12.
+
+| The gate, 160 rides a group, same states and misses | Upright real (good) | In 100 | Leaned real (good) | In 100 |
+| --- | --- | --- | --- | --- |
+| **The bred body after 20 generations** | 21 (5) | **13** | 15 (1) | **9** |
+| The fit over five, for each state's own key | 27 (7) | 17 | 13 (10) | 8 |
+| Big 1 wave 1, bred / fit | 0 / 0 of 60 | | 4 / 2 of 44 | |
+| Medium 1 wave 4 | 21 / 21 of 60 | | 1 / 0 of 40 | |
+| Medium 2 wave 6 | 0 / 6 of 40 | | 0 / 0 of 36 | |
+| Medium 2 wave 10 | none | | 10 / 11 of 40 | |
+
+The real ones stand at 0.64 of the height in the middle (upright; a fifth over 0.70) and 0.59 (leaned), nose 32 and 28; those of the fit at 0.65 and 0.57.
+
+- **By the line (upright under 35 of 100) it stops.** The bred body is no better than the movements we had.
+- **The search did not get anywhere.** Real turns of all bodies, 5 generations at a time, of 2,640 rides a group: upright 217, 168, 192, 152, leaned 227, 223, 205, 232. What one wave gains another loses: over all generations upright states of Medium 1 wave 4 came round in 16 of 100, of Big 1 wave 1 in 3, of Medium 2 wave 6 in 0.
+- **Habit or limit of the body: not answered.** 9 of 100 lies between the coordinator's 15 (habit) and 4 (limit), and a search that did not improve the upright states cannot tell it. Against a hard limit: over all generations the leaned states came round as often as the upright ones (887 and 729 of 10,560), and on Medium 2 wave 10 a quarter of the gate's leaned rides is real.
+- **The lean holds within the waves, but for one.** Rides of the movements we had from states right by rule 2 as ridden, leaned 18 degrees or less, then more: Big 1 wave 1 17 of 52 and 15 of 348, Medium 1 wave 3 51 of 134 and 4 of 163, Medium 1 wave 4 60 of 172 and 38 of 706, Medium 2 wave 6 27 of 130 and 0 of 44; Medium 2 wave 10 4 of 23 and 19 of 123. Big 1 wave 3 1 of 37 and 0 of 1. A rule with the lean in it would still need fresh states.
+
 ## What was not tried, and what was not checked
 
 **Not tried:**
@@ -959,7 +986,16 @@ The real turns stand at 0.50 to 0.98 of the height, in the middle 0.64 (seeing) 
 - A search that is paid at one moment of the button, as if the game chose it, with the sea's misses (1 January: about an hour and a half for seven low turns with three places).
 - The twelve new waves of `night.sh`: prepared for another computer, not ridden yet.
 
+- A movement of its own for a leaned right state: that would tell whether the lean is the movements' habit or the body's limit.
+- A hand that times the stick by the crest (wait, a second and a third of full stick, all let go). The seeing hands all began at once.
+- Fewer waves for one body, or a body for each kind of right state.
+- The bred body in the running sea and the 60 generations: the gate stopped them. No new waves were looked for.
+
 **Not checked:**
+
+- The lean (18 degrees) on fresh states: it was found on rides that were already ridden.
+- The beginning of `breed.py` was chosen on 40 rides each (1 to 4 real): which of the eleven is best is not known.
+- The small programs that drew the starts and wrote the workers' jobs for `seen.py` and `breed.py` are not in the repository.
 
 - The movements of 31 December and 1 January (`found/movements-two.json`, `found/movements-own-seven.json`) in the game's own running sea, but for the seven own ones and two of the four solved entries of the table; all other counts are on recorded water.
 - `tools/rightstates.py` as it stands here: it is a tidied copy of the program that rode the test and was not run itself from end to end.
