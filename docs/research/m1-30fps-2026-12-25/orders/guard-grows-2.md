@@ -49,3 +49,14 @@ A ride is measured until about 05:13 UTC and none after it until your commit is 
 
 **Evidence to return:** the commit; for each cure the numbers of its case before and after; which test fell for which undone part; the two guard files, then the whole of `src/game` once on
 the committed code; types. No push.
+
+## What became of it (coordinator on the M1, 1 January, 06:15 UTC)
+
+- **fa0fe2a90**, the builder's: points 1 to 5, and one condition more that the builder found necessary. With point 3 alone a trial on a screen of 50 without the hold ended at 25 pictures a second
+  for good, where it had had 30: the size that failed was kept because the card read as free. Now a size that failed within 8 s of growing is taken back in any case.
+- **86f9edfd2, a second change that I ordered afterwards, is left out** (it stays on this Mac as `claude/hold-own-steps`). In the page model a screen of 100 looked stuck at 20 pictures a second for 30:
+  a picture drawn without a step of its own was followed by one that is left out, for ever. So the hold was to count only steps that were on their way before the callback's own. Codex's second reading
+  ([`review-guard-grows-2-astra.md`](../review-guard-grows-2-astra.md)) advised against it, and named what my model lacked: **the picture whose size has just changed is always drawn**. With that in the
+  model fa0fe2a90 alone has none of 228 steady cards a picture a second under 1d22423e9, with steps of the sea of 2, 3, 5 and 8 ms, and 12 to 30 of them a picture or more over it. Nor was the
+  stuck loop ever seen in the real game here: called as on screens of 50, 75 and 100 (Medium at 30, 90 and 75 s) and of 90 and 100 (Low at 60, 75 s).
+- **60162b31c**, mine, by Codex's advice: what grew at one place is no failed trial at the next. And the loop test's page now draws the picture whose size has just changed.

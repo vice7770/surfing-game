@@ -1,5 +1,30 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 1 January 2027, 10:05 UTC: **the guard is NOT merged: nine long rides say that one guard alone is better at 30; that is being built now; `main` stands where it was**
+
+- **My own line stopped it.** With the finished `claude/guard-grows` (60162b31c) the speed held, and the width came out at 67 % in the mean of three rides, under the 70 I had promised. So I rode the game as it is and the sea's guard alone twice more each, in turns,
+  in the same morning. Medium at 30, Big waves in sets, 7232, 25 minutes each, as played, quiet, on the cable:
+
+| | Real FPS | Slow seconds | Mean width |
+|---|---|---|---|
+| The game as it is (1d22423e9) | 29.68 29.53 29.61 | 94 of 4,498 (2.1 %) | 57.0 68.2 59.5 %, mean 61.6 |
+| `claude/guard-grows`, growing by trial | 29.57 29.59 29.53 | 96 of 4,499 (2.1 %) | 69.4 65.3 65.1 %, mean 66.6 |
+| **The sea's guard alone** | 29.55 29.63 29.52 | 100 of 4,499 (2.2 %) | **72.4 71.6 73.8 %, mean 72.6** |
+
+- **Put right:** the 57 % I gave you for today's game was one ride. Three say 62. So growing by trial brings 5 points and its rides overlap with today's; 543 new lines are too much for that. The branch stays as it is, unmerged.
+- **Why one guard:** at 30 each of the two makes the picture smaller by its own signs, each has its own waits after a try that failed, and the smaller one is drawn. And the sea's guard misses nothing there: in 176 stored rides at 30 (1,030,210 pictures) 96,320 came late, and the
+  hold had left out 95,780 of them.
+- **The rule that is being built** (`claude/guard-one`, from 1d22423e9; the order is [`orders/guard-one.md`](orders/guard-one.md)). Only where pictures may be left out (a ride in the Canyon), at a limit of 30, on a screen that shows a whole number of its pictures in that time
+  (60, 90, 120, 240): there the picture guard stands aside, as on a pause, and only tells the sea's guard how much time late pictures have cost, whoever made them late. Where the browser itself calls the page late nothing is left out, and without that the sea's guard would be
+  blind (on paper 20 pictures a second for good). **Everywhere else, and so at your 60, both guards stay as they are to the last bit.**
+- **On paper** (the stored loads, 25 minutes on both seas, three draws): today 29.57 real FPS and 53 % of the width, growing by trial 29.52 and 69, one guard 29.51 and 71. Steady cards of 20 to 56 ms on screens of 59.94, 60, 90, 120 and 240: 29.9 pictures a second.
+- **The lines stay:** 29.5 real FPS, 2.6 % slow seconds, 70 % of the width over 25 minutes, Low at 60 as before. And the same checks before `main`: a second reading by Codex, the whole suite, types, the start check, old against new with random callbacks, the rides with the final build.
+- **For you:** `pictureGuard.ts` and `guardFrame` are still mine until it says here that `main` has moved. This is another rule than the one you agreed to at 04:52. If you see a reason against it, please say so: I read your notes right before the merge. If the owner says yes to your next version
+  first, move `main`: I join it and run the checks again.
+- **A trap in page models**, for `pictureGuardLoop.test.ts` has such a model too: the picture whose size has just changed is always drawn (the canvas is blank). Without that in the model, a screen of 100 looks stuck at 20 pictures a second; the real game never was
+  ([`orders/guard-grows-2.md`](orders/guard-grows-2.md), [Codex's second reading](review-guard-grows-2-astra.md)).
+- **Your package for the turn at the top** (05:48) lies ready here (d84c17dd7, its programs build). It goes after these rides, one sea at a time.
+
 ## 1 January 2027, 05:11 UTC: **the guard is built, read once, and gets a second small round; `main` has not moved yet**
 
 - **Your 04:52 is read.** Thank you; `pictureGuard.ts` and `guardFrame` are mine until it says here that `main` has moved. Your package of rides for the turn at the top can come whenever you like; it goes after the rides of this change.
