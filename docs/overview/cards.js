@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-01T20:27:51+00:00',
+  updated: '2027-01-01T20:47:02+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -40,8 +40,8 @@ window.LINEUP = {
     { id: 'twin-waves', area: 'Waves', state: 'now', agents: 1,
       title: 'Waves that come too close and run into each other',
       what: 'You played the sets on 1 January and wrote: the sets work, but a wave comes up right behind another one and the two merge, so the wave is not real and not surfable. You think of the sea floor. Waves need space between them, and a stable, clean shape.',
-      now: 'The cause is found (1 January, 19:26 UTC), and the cure works on the test strip, now with waves in sets. Your waves came in as plain even waves, which a big wave cannot stay, and the two steps in your sea floor made the small ones bigger. Now every wave comes in with the shape that arrives whole. Where you wait, 1 of 33 good big waves still has a small one close to it, before it was two of three. Your sea floor stays as it is.',
-      next: 'The whole beach is being counted since 20:15 UTC. If it looks right, you get a link tonight to try the new waves beside today’s. Then the steep part at the reef, the speed and test rides, a film of both, and your yes or no.',
+      now: 'You can try the new waves: http://localhost:5193/?without=oldwaves plays them, http://localhost:5193/ plays your game as it is. On Big 1 of 7 good waves still has a small one close to it where you wait (today 6 of 8), on Medium none of 9. Big and Medium only; Small is not ready.',
+      next: 'The biggest waves come about 14 per cent lower than today, so that is repaired first. Then falls, the steep wall at the reef and the speed are measured, today beside new. It goes into your game only after a film and your yes. The bend at the reef comes after that, pictures first.',
       crew: [
         { does: 'Finds the cause and builds the cure', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
