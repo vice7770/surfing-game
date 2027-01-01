@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-01T19:28:41+00:00',
+  updated: '2027-01-01T19:56:34+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -28,7 +28,7 @@ window.LINEUP = {
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Top turns and the snap, like in your videos',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'The best top turn so far is on film, in the chat since 11:12 UTC on 1 January: on a Big wave the nose comes 49 degrees up close to the lip, and a third of a second later the board points 45 degrees down again, as steep and quick as the turns in your videos. A computer plays it, and the surfer loses the board right after. What decides is how the surfer arrives at the steep wall: the nose 18 to 30 degrees below the line of the crest, turning up, and the body upright again. With a hand that keeps some stick the surfer arrives leaned over, and the turn came round in 18 of 960 rides. With a plain hand (push fully, hold 1.4 seconds, let go) the surfer is upright, and it was 40 of 960. Both count only for a surfer who stands up at the reef: from the place where the game puts you, the wall is not there yet in the first low turn.',
-      next: 'One body bred on right arrivals did not learn: 13 of 100 upright tries came round, no better than before, so it stopped at its line. Now the helper looks at 24 good upright arrivals one by one: is there a movement that brings each of them round at all, and does it still work when hand and wave miss a little? By that answer it chooses what runs through the night: a collection of movements the game picks from, or a surfer who learns by practice to react during the turn. In the morning the line is 45 of 100 tries on waves it has never met.',
+      next: 'The search of 1 January is done: for 24 of 32 good arrivals at the steep wall there is a movement that gives a real top turn, when nothing goes wrong. When the hand and the wave miss a little, as they do in real play, it still comes round in 31 of 100 tries for an upright surfer and 17 of 100 for one who leans. That is not enough to play. So since 19:56 UTC a surfer learns by practice to react during the turn, through the night. In the morning the line is 45 of 100 tries on waves it has never met.',
       crew: [
         { does: 'Looks for the movement of each good arrival, then a long run through the night', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
