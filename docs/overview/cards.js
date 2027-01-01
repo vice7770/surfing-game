@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-01T05:57:42+00:00',
+  updated: '2027-01-01T06:09:41+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -28,7 +28,7 @@ window.LINEUP = {
     { id: 'right-reading', area: 'Movement', state: 'now', agents: 2, title: 'The Snap from a straight line, and a balance that reads the board right',
       what: 'You said on 30 December that the low speed balance and stance is faulty. One measuring fault is known since 23 December: with the nose pointing up the wave, the balance reads the board as more tilted than it is.',
       now: 'The Snap from a straight line is in your game and in main since 14:13 UTC on 31 December, at your “just merge all to main”. On its film you said “this snap is the right direction”. In the first second after standing up the nose comes about 30 degrees round on Medium and 21 on Big; with the old Snap it was 7 and 6, with the stick alone 28 and 18. What the new Snap adds is a quick first half second. A short tap of the button threw the surfer off on Big: that is cured, a throw now lasts at least 0.4 seconds. To compare: ?without=line at the end of the address plays the old Snap, ?without=balance the old balance.',
-      next: 'At work again since 04:42 UTC on 1 January. The better rule is built and off in your game: while the board points to the beach, each push of the stick with Snap gives one throw, however late the button comes. In the helper’s test rides a quick change of arrows with Snap brought nobody down on Medium in 120 tries (today’s Snap 25) and 56 on Big (today’s 66, without the button 53). The price stays: held for 0.6 seconds after a first turn, about four in ten surfers are down two seconds later. Left before the question to you: my own count, a last independent look at the code, and a short film with an arrow key.',
+      next: 'The better rule is built and off in your game: while the board points to the beach, each push of the stick with Snap gives one throw, however late the button comes. In the last check it had also taken over the Snap out of a low turn, and there it turned more slowly than the one you have: fewer falls, but less of a Snap. So out of a low turn your Snap of today stays. That change is being built and ridden now. The price on the straight line stays: held for 0.6 seconds after a first turn, about four in ten surfers are down two seconds later. Then one question to you, with a short film.',
       crew: [
         { does: 'Last rides of the better Snap rule', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Second independent look at its code', model: 'Opus 5.6', effort: 'xhigh' },
