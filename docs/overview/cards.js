@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-01T22:35:34+00:00',
+  updated: '2027-01-01T23:22:38+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -82,13 +82,17 @@ window.LINEUP = {
       what: 'You asked on 30 December about the bottom turn that loses its speed, so that the surfer falls into the wave instead of gliding to its top.',
       now: 'Answered on 30 December. On a Big wave your surfer stands up straight toward the beach and gets fast. At that speed the low turn pulls with only half their weight, because the feet run out of board to press on. So they run 13 to 15 metres out onto flat water and lose 17 to 24 kilometres an hour there. Then the wave comes at them by itself. The new board helps where they meet: it is no longer sucked in, and 32 of 91 are down after five seconds instead of 51.',
       next: 'Two things would leave more speed for the climb. Both are for you to decide after the test, with pictures: feet that may stand nearer the rail, or a wave that stands steeper where you turn.' },
-    { id: 'roundhouse', area: 'Riding', state: 'now', agents: 1,
+    { id: 'roundhouse', area: 'Riding', state: 'now', agents: 5,
       title: 'The roundhouse: a long, smooth turn back to the white',
       what: 'You asked on 1 January whether a roundhouse cutback is possible in the game, with the legs fully extended, and sent three clips. You also wrote that the film of 23 December is from before the new balance, and that it should be tried again with it, at high speed.',
-      now: 'You said yes at 22:30 UTC on 1 January, so the trial is being built: a turn back that gets round in about 1.3 seconds (today 2 to 2.5, your clips 0.65 to 1.15) and leans 50 to 60 degrees on long legs (today about 44). First comes a table of what stops a deeper turn today, then the smallest change that lifts it, with a source for every new number.',
-      next: 'A film of the new turn beside the one of today, then a link for you to try. It is off in your game until you have tried it and said yes. Turning round off the foam comes after it.',
+      now: 'Two pieces are being built since your yes of 22:30 UTC on 1 January. The turn itself: round in about 1.3 seconds (today 2 to 2.5, your clips 0.65 to 1.15), 50 to 60 degrees of lean on long legs. And the body, after your note of 23:17 UTC (arms long with the motion, our surfer does not stretch and looks scared): with no button held the surfer was drawn with only 45 percent of the turn, and the arms went home as soon as the stick was let go. The real arms are being traced from your three clips.',
+      next: 'First a strip of pictures with the stretched body, then a film of the new turn beside the one of today, then one link for you to try. It is off in your game until you have tried it and said yes. Turning round off the foam comes after it.',
       crew: [
         { does: 'Builds the tighter, deeper turn back on long legs', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Draws the stretched body: long arms, one line', model: 'Opus 5.6', effort: 'high' },
+        { does: 'Traces the arms in the first clip', model: 'Sonnet 5.6', effort: 'default' },
+        { does: 'Traces the arms in the black wetsuit clip', model: 'Sonnet 5.6', effort: 'default' },
+        { does: 'Traces the arms in the red shirt clip', model: 'Sonnet 5.6', effort: 'default' },
       ] },
     { id: 'canyon-bend', area: 'Waves', state: 'now', agents: 1, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
