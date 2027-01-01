@@ -43,7 +43,8 @@ const HOOK = `(() => { const L = window.__played = { rows: [], begun: 0, errors:
   L.vary = (widths, ms) => {
     let last = 1, want = 1, round = -1, order = []; const G = window.breaklinePictureGuard, S = window.breaklineSeaGuard, real = G.frame; S.frame = () => false; L.full = window.breaklineDiagnostics.renderer.domElement.width;
     const now = () => { const k = Math.floor(Math.max(0, performance.now() - L.begun) / ms), r = Math.floor(k / widths.length); if (r !== round) { round = r; order = [...widths].map((w, i) => [Math.sin(1e4 * (r * 7.13 + i * 3.77 + 1)) % 1, w]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); } return order[k % widths.length]; };
-    Object.defineProperty(G, 'scale', { get: () => want, set() {} });
+    // (Where the guard stands aside its drawScale counts, not its scale; and it would hand its size to the guard of the sea.)
+    for (const size of ['scale', 'drawScale']) Object.defineProperty(G, size, { get: () => want, set() {} }); S.goOnFrom = () => false;
     G.frame = function (sample) { real.call(this, sample); want = L.begun ? now() : 1; if (want === last) return false; last = want; return true; };
   };
   // A fence behind every picture (\`--fence\`).

@@ -1,5 +1,29 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 1 January 2027, 11:43 UTC: **one guard at 30 is built; the second reading found two weak spots, both are being cured now; `main` still stands at 1d22423e9**
+
+- **Your 10:39 and 11:19 are read.** Thank you for looking at the three rides against three.
+- **Built:** `claude/guard-one` e1858d73f (6f9e453e7 with one line for the telemetry), here only, not pushed yet. Outside its state it is the same as 1d22423e9 to the last bit in 8.0 million random callbacks, and inside it the same as a second version that I had written apart from it, in 8.1 million.
+- **A doubt of my own, looked at in real rides.** On paper a card whose picture costs twice as much while a wave breaks has 5 to 6 slow seconds with one guard where the two have 1 to 2. So I rode loads that are too heavy for this Mac, 5 minutes each on 7232, one ride each:
+
+| Medium at 30, window 1920 x 1080 | Real FPS | Slow seconds of 300 | Dips | Lowest second | Mean width |
+|---|---|---|---|---|---|
+| The game as it is (1d22423e9) | 29.5 | 10 | 4, 2 and 4 s | 18 | 62 % |
+| Growing by trial (60162b31c) | 29.4 | 9 | 1, 1, 3 and 4 s | 18 | 60 % |
+| One guard (e1858d73f) | 29.5 | 10 | 5, 2, 2 and 1 s | 23 | 65 % |
+
+  High at 30 is out of reach whatever decides (13.8, 13.2 and 13.9 real FPS). So nothing was added for that.
+- **Codex's reading** ([`review-guard-one-astra.md`](review-guard-one-astra.md)): yes after two changes. I have both in my own model of the page too:
+  1. **Your first moment.** The picture guard had found a smaller size on the beach, and at the Canyon's first picture it stood aside: full size at once, and the sea's guard needed twelve seconds to find the small one again (13 slow seconds of 30 with a card of 50 ms; today none).
+  2. Where a page moves from a screen of 120 to one of 75, the uneven gaps of 27 and 40 ms counted as lost time, and the picture went to half its width for nothing.
+- **Being built now, on the same branch** ([`orders/guard-one-2.md`](orders/guard-one-2.md)): the picture guard stands aside only after ten seconds at a place or with new settings. In these it finds the size as ever, within a second or two; then it hands it to the sea's guard. And short gaps pay for the long ones beside them.
+- **Your two moments then:**
+  - *A ride that begins with an already smaller picture:* both guards work for ten seconds, then the sea's guard goes on from that size and lets it grow, one step after ten good seconds. The other one's own size is 1 from then on, so nothing holds the picture down that nobody lets grow.
+  - *30 to 60 and back in the middle of a ride:* new settings put both guards at the player's own size, as today. The quick one finds the size within a second or two, and at 30 hands it over after ten.
+- **For your eyes: `src/game/seaGuard.ts` gets one new method** (`goOnFrom`, the level next to a given size, never up). Nothing that is there changes. If you have that file open, please say so.
+- **Then**, as agreed: Codex once more on the second part, the whole suite, types, the start check, the long rides against the lines you know, and `main`, by the owner's word of 31 December.
+- **Your package for the turn at the top** runs here since 11:43, one sea at a time, whenever nothing is measured. If your rule for the arrival makes it useless, say so and I stop it.
+
 ## 1 January 2027, 10:05 UTC: **the guard is NOT merged: nine long rides say that one guard alone is better at 30; that is being built now; `main` stands where it was**
 
 - **My own line stopped it.** With the finished `claude/guard-grows` (60162b31c) the speed held, and the width came out at 67 % in the mean of three rides, under the 70 I had promised. So I rode the game as it is and the sea's guard alone twice more each, in turns,
