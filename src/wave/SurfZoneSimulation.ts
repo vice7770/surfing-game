@@ -1,5 +1,5 @@
 import {
-  BAR_BREAK, CANYON_TERRACE, canyonArmAt, canyonBankEdge, canyonBankJoin, canyonBankOn, canyonBarAt, canyonBars, canyonEnd, canyonJoin, canyonOnset, canyonPeelAt, canyonReefSpan, canyonRunFray, canyonRunLineZ, canyonTerraceStart, canyonShape, canyonTerraceOn, createSpot, onDay, smoothstep, type BarBreakRule, type CanyonBed, type CanyonJoinRule, type CanyonLine, type CanyonMiddle, type CanyonShape, type SpotName, type SurfSpot,
+  BAR_BREAK, CANYON_TERRACE, canyonArmAt, canyonBankEdge, canyonBankJoin, canyonBankOn, canyonBarAt, canyonBars, canyonEnd, canyonJoin, canyonOnset, canyonPeelAt, canyonReefSpan, canyonRunFray, canyonRunLineZ, canyonTerraceStart, canyonShape, canyonTerraceOn, createSpot, onDay, smoothstep, type BarBreakRule, type CanyonBed, type CanyonJoinRule, type CanyonLine, type CanyonMiddle, type CanyonShape, type CanyonTrialStart, type SpotName, type SurfSpot,
 } from './Bathymetry';
 import { SeaFields } from './kernels/SeaFields';
 import { BoussinesqSolver, KENNEDY_END, madsenSorensenWaveNumber } from './BoussinesqSolver';
@@ -1066,10 +1066,10 @@ export interface SurfZoneConfig {
   /**
    * The Canyon's start along the shore: by default CANYON_START_ALONG m along x from its take-off (screen-left in the start's
    * front view), clear of the waves breaking on the rider; 'old' (the `?canyonStart=old` dev switch) at the take-off, as
-   * before 2026-11-08; 'along' (`?canyonStart=along`), on the straight map only, further along the wave
-   * (`CANYON_TERRACE.further`). Every other spot ignores it; online rooms always run the default.
+   * before 2026-11-08; 'along', 'near' and 'reef' (`?canyonStart=…`), on the straight map only, further along the wave and
+   * nearer to the reef (`CANYON_TERRACE.trials`). Every other spot ignores it; online rooms always run the default.
    */
-  canyonStart?: 'old' | 'along';
+  canyonStart?: 'old' | CanyonTrialStart;
   /**
    * The Wave Pool's Barrel floor's breaking-age join, in place of its own (`POOL_BARREL.ageJoin`): the `?poolAgeJoin=<J>`
    * dev switch, 0 for rule A as the training floor runs, to A/B the gate alone. Every other floor and spot ignores it;
@@ -1967,11 +1967,14 @@ export const CANYON_HALF_RIDE_LINEUP: readonly { readonly significantHeight: num
   { significantHeight: 2.4, offset: 3 },
 ];
 
+/** The trial start a config asks for on the Canyon's straight map, if any ('old' belongs to the older layouts). */
+const trialStart = ({ canyonStart }: Pick<SurfZoneConfig, 'canyonStart'>): CanyonTrialStart | undefined => (canyonStart === 'old' ? undefined : canyonStart);
+
 /**
  * Where the rider starts and relaunches, m seaward of the take-off: the config's (`startOut`, the `?startOut` dev switch),
  * else the Canyon's for its size (`CANYON_RIDE_LINEUP`), else RIDE_LINEUP_OFFSET. Online spawns start here too.
  */
-export function rideLineupOffset(config: Pick<SurfZoneConfig, 'spot' | 'significantHeight' | 'startOut' | 'canyonBed' | 'canyonLine' | 'poolWaves' | 'poolBarrel' | 'poolSize'>): number {
+export function rideLineupOffset(config: Pick<SurfZoneConfig, 'spot' | 'significantHeight' | 'startOut' | 'canyonBed' | 'canyonLine' | 'canyonStart' | 'poolWaves' | 'poolBarrel' | 'poolSize'>): number {
   if (config.startOut !== undefined && Number.isFinite(config.startOut)) return config.startOut;
   // The Wave Pool's Barrel floors: their own starts (`POOL_STRAIGHT.startOut`, `POOL_BARREL.startOut`, the catch probe's).
   if (config.spot === 'pool' && config.poolWaves === 'barrel') {
@@ -1981,7 +1984,7 @@ export function rideLineupOffset(config: Pick<SurfZoneConfig, 'spot' | 'signific
   // Version C's start on its bank (canyon-c); versions B and A at the upcoast peak (canyon-b left it as it was).
   const c = canyonShapeOf(config);
   // The straight map's own (`CANYON_TERRACE.starts`).
-  if (canyonTerraceOn(c)) return CANYON_TERRACE.takeOffZ + canyonTerraceStart(config.significantHeight).out;
+  if (canyonTerraceOn(c)) return CANYON_TERRACE.takeOffZ + canyonTerraceStart(config.significantHeight, trialStart(config)).out;
   const sizes = config.canyonBed === 'half' ? CANYON_HALF_RIDE_LINEUP : canyonBankOn(c) ? CANYON_BANK_RIDE_LINEUP : CANYON_RIDE_LINEUP;
   const height = config.significantHeight;
   if (!(height > sizes[0].significantHeight)) return sizes[0].offset;
@@ -2002,7 +2005,7 @@ export const CANYON_START_ALONG = -10;
  * straight map its own by the day's size (`CANYON_TERRACE.starts`), else 0.
  */
 export function rideLineupAlong(config: Pick<SurfZoneConfig, 'spot' | 'canyonStart' | 'canyonBed' | 'canyonLine'> & { significantHeight?: number }): number {
-  if (config.spot === 'canyon' && canyonTerraceOn(canyonShape(config.canyonBed, undefined, config.canyonLine))) return canyonTerraceStart(config.significantHeight, config.canyonStart === 'along').x - CANYON_TERRACE.tip;
+  if (config.spot === 'canyon' && canyonTerraceOn(canyonShape(config.canyonBed, undefined, config.canyonLine))) return canyonTerraceStart(config.significantHeight, trialStart(config)).x - CANYON_TERRACE.tip;
   return config.spot === 'canyon' && config.canyonStart !== 'old' ? CANYON_START_ALONG : 0;
 }
 
@@ -2113,6 +2116,15 @@ const SNAPSHOT_LINES = 16;
 /** `writeUniformSnapshot`'s row notes: a solver row holds foam, or air or plume. */
 const FOAMED = 1;
 const AIRED = 2;
+
+/**
+ * The place the first set is timed for (`planFirstSet`), from the take-off: where the surfer starts. A start nearer to the beach ('near', 'reef') moves the surfer
+ * and nothing else: the set stays timed for the game's own start, so a seed gives the same sea from both.
+ */
+export function firstSetStart(config: Parameters<typeof rideLineupOffset>[0] & Parameters<typeof rideLineupAlong>[0], takeOff: { x: number; z: number }): { x: number; z: number } {
+  const timed = config.canyonStart === 'near' || config.canyonStart === 'reef' ? { ...config, canyonStart: undefined } : config;
+  return { x: takeOff.x + rideLineupAlong(timed), z: takeOff.z - rideLineupOffset(timed) };
+}
 
 /**
  * Physical surf zone for one spot: a seeded sea enters through an offshore
@@ -2378,8 +2390,7 @@ export class SurfZoneSimulation {
     if (this.solver instanceof BoussinesqSolver) this.solver.onsetScale = windOnsetScale(config.windSpeed ?? 0, this.breakerDepth());
     const spinUp = (config.spinUpPeriods ?? 2) * config.peakPeriod;
     if (config.seaSets === 'on' && config.spot === 'canyon' && !config.testWave && config.lead === undefined) {
-      const takeOff = this.breakPoint();
-      this.plan = planFirstSet(this.solver, this.sea, { x: takeOff.x + rideLineupAlong(config), z: takeOff.z - rideLineupOffset(config) }, tank.zoneInner, config.peakPeriod, spinUp);
+      this.plan = planFirstSet(this.solver, this.sea, firstSetStart(config, this.breakPoint()), tank.zoneInner, config.peakPeriod, spinUp);
     } else this.plan = planSetRun(this.sea, 0, tank.zoneInner, 0, config.lead ?? 25, spinUp);
     this.seaTimeOffset = config.startSeaTime !== undefined ? config.startSeaTime - spinUp : this.plan.warmStartSeaTime;
     warmStart(this.solver, this.sea, { referenceZ: tank.zoneInner, seaTime: this.seaTimeOffset });

@@ -356,7 +356,7 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...(devParam('pocketBand') === 'old' ? { pocketBand: 'old' as const } : {}),
     // `?canyonJoin=zone`: version C's bank passing its breaking age by its take-off zone, as before the bed-keyed join.
     ...(settings.spot === 'canyon' ? canyonJoinSwitch() : {}),
-    // `?canyonStart=old`: the Canyon's rider starting at its take-off, as before 2026-11-08 (now 10 m screen-left of it); `along`: further along the wave.
+    // `?canyonStart=old`: the Canyon's rider starting at its take-off, as before 2026-11-08 (now 10 m screen-left of it); `along`, `near`, `reef`: further along the wave and nearer to the reef.
     ...(settings.spot === 'canyon' ? canyonStartSwitch() : {}),
     // `?tubeShape=c`: the swept barrel drawn and felt as the authored bounded-C (2026-10-05 to 2026-10-22), for A/Bs.
     ...tubeShapeSwitch(),
@@ -2395,12 +2395,12 @@ export function testWaveSwitch(search?: string): { testWave?: TestWaveMode; test
  * zone (rule A to x +31, the reef's gate up the line from there: the branch's head at ca567450), in place of its bed (rule A
  * on its face, the gate behind its edge; the water-physics advisor's second ruling, 2026-11-04). 'zone', else nothing.
  */
-export function canyonStartSwitch(search?: string): { canyonStart?: 'old' | 'along' } {
+export function canyonStartSwitch(search?: string): Pick<SurfZoneConfig, 'canyonStart'> {
   const start = devParam('canyonStart', search)?.trim().toLowerCase();
-  return start === 'old' || start === 'along' ? { canyonStart: start } : {};
+  return start === 'old' || start === 'along' || start === 'near' || start === 'reef' ? { canyonStart: start } : {};
 }
 
-/** See canyonStartSwitch above for `?canyonStart=old` and `along`; below, `?canyonJoin=zone`. */
+/** See canyonStartSwitch above for `?canyonStart=old`, `along`, `near` and `reef`; below, `?canyonJoin=zone`. */
 export function canyonJoinSwitch(search?: string): { canyonJoin?: 'zone' } {
   return devParam('canyonJoin', search)?.trim().toLowerCase() === 'zone' ? { canyonJoin: 'zone' } : {};
 }

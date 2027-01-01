@@ -525,13 +525,22 @@ export const CANYON_TERRACE = {
    */
   starts: [{ height: 0.9, x: 60, out: 155 }, { height: 1.4, x: 105, out: 215 }, { height: 2.4, x: 105, out: 225 }],
   /**
-   * `?canyonStart=along` (off by default): the surfer waits this much further along the wave, m toward -x, on Medium and on
-   * Big (`onDay`), no nearer to the beach; from Small, where the start is at the reef's corner already, it grows in
-   * proportion. On Medium the white runs along the wave faster than most surfers ride: from today's start it is past them
-   * when the steep wall stands (9 s on); from here it is behind them. On Big more fall at the start and nobody comes to the
-   * wall, so nothing moves there (docs/research/start-along.md).
+   * The trial starts (`?canyonStart=`, all off by default): how much further along the wave, m toward -x, and how much nearer
+   * to the beach the surfer waits, each on Medium and on Big (`onDay`); from Small, where the start is at the reef's corner
+   * already, it grows in proportion.
+   * `along`: on Medium the white runs along the wave faster than most surfers ride: from today's start it is past them when
+   * the steep wall stands (9 s on); from here it is behind them. On Big more fall at the start and nobody comes to the wall,
+   * so nothing moves there (docs/research/start-along.md).
+   * `near`: half way to the reef's corner; the wall comes about 5 s after standing up in place of 10 (docs/research/near-start.md,
+   * counted on the board of 26 December).
+   * `reef`: at the reef itself; the wall comes in the first low turn, 2 to 4 s after standing up
+   * (docs/research/reef-start-2027-01-01/README.md).
    */
-  further: [15, 0],
+  trials: {
+    along: { further: [15, 0], nearer: [0, 0] },
+    near: { further: [24, 24], nearer: [30, 30] },
+    reef: { further: [42, 42], nearer: [45, 45] },
+  },
   /**
    * The onset, a share of √(g h): `onset` everywhere, `startOnset` in the start patch in from `startOnsetZ`, so every wave of
    * a metre or more starts there; the end is Kennedy's (`KENNEDY_END`).
@@ -554,15 +563,18 @@ export function canyonDay(height: number): number {
   return Math.min(1, Math.max(0, (height - medium) / (big - medium)));
 }
 
-/** Where the surfer waits on the straight map on a day of significant height `height` m, x and m out (`CANYON_TERRACE.starts`): straight between the sizes, held beyond them; with `along`, further along the wave (`CANYON_TERRACE.further`). */
-export function canyonTerraceStart(height: number = CANYON_TERRACE.sizes[0], along = false): { x: number; out: number } {
+/** A trial start of the straight map (`CANYON_TERRACE.trials`). */
+export type CanyonTrialStart = keyof typeof CANYON_TERRACE.trials;
+
+/** Where the surfer waits on the straight map on a day of significant height `height` m, x and m out (`CANYON_TERRACE.starts`): straight between the sizes, held beyond them; at a `trial` start, further along and nearer to the beach (`CANYON_TERRACE.trials`). */
+export function canyonTerraceStart(height: number = CANYON_TERRACE.sizes[0], trial?: CanyonTrialStart): { x: number; out: number } {
   const starts = CANYON_TERRACE.starts;
   let k = 1;
   while (k < starts.length - 1 && height > starts[k].height) k += 1;
   const from = starts[k - 1], to = starts[k];
   const part = Math.min(1, Math.max(0, (height - from.height) / (to.height - from.height)));
-  const further = along ? onDay(CANYON_TERRACE.further, canyonDay(height)) * (k > 1 ? 1 : part) : 0;
-  return { x: from.x + (to.x - from.x) * part - further, out: from.out + (to.out - from.out) * part };
+  const moved = (by: 'further' | 'nearer') => (trial ? onDay(CANYON_TERRACE.trials[trial][by], canyonDay(height)) * (k > 1 ? 1 : part) : 0);
+  return { x: from.x + (to.x - from.x) * part - moved('further'), out: from.out + (to.out - from.out) * part - moved('nearer') };
 }
 
 /** One of `CANYON_TERRACE`'s pairs on a day (`canyonDay`). */

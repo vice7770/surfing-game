@@ -16,7 +16,7 @@ import { SURF_SPOTS, physicalSettingsFor, swellChoice } from './SurfConditions';
 import { LocalSurfZone, type SurfZoneHost } from './SurfZoneHost';
 import { SurfZoneWorkerCore, type SurfZoneReply } from './SurfZoneWorkerCore';
 import { WorkerSurfZone, type WorkerPort } from './WorkerSurfZone';
-import { SurfZoneSimulation, alongShoreOf, rideLineupAlong, rideLineupOffset, sweptBarrelOn, withoutOldTubes, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
+import { SurfZoneSimulation, alongShoreOf, rideLineupAlong, firstSetStart, rideLineupOffset, sweptBarrelOn, withoutOldTubes, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import { encodeSurfZoneState } from '../wave/surfZoneState';
 import { POOL_REF } from '../wave/pool';
 import { RIDER_PHASES, RIDER_SNAPSHOT } from '../wave/SurfZoneRunner';
@@ -863,6 +863,21 @@ describe('PhysicalMode', () => {
     }
     expect(rideLineupAlong({ spot: 'canyon', canyonStart: 'along' })).toBe(-10);
     expect(rideLineupAlong({ spot: 'pool', canyonStart: 'along' })).toBe(0);
+    // `near` and `reef`: nearer to the beach too, m along and m nearer by the day's size; Small keeps today's, and every other map and spot.
+    for (const [start, medium, big] of [['near', [24, 30], [24, 30]], ['reef', [42, 45], [42, 45]]] as const) {
+      expect(canyonStartSwitch(`?canyonStart=${start}`)).toEqual({ canyonStart: start });
+      const between = [0, 1].map((k) => (medium[k] + big[k]) / 2), place = { ...straight, canyonStart: start } as const;
+      for (const [height, [further, nearer]] of [[0.6, [0, 0]], [0.9, [0, 0]], [1.15, medium.map((m) => m / 2)], [1.4, medium], [1.9, between], [2.4, big], [3, big]] as const) {
+        expect(rideLineupAlong({ ...straight, significantHeight: height }) - rideLineupAlong({ ...place, significantHeight: height }), `${start} ${height}`).toBeCloseTo(further, 9);
+        expect(rideLineupOffset({ ...straight, significantHeight: height }) - rideLineupOffset({ ...place, significantHeight: height }), `${start} ${height}`).toBeCloseTo(nearer, 9);
+      }
+      for (const older of [{ spot: 'canyon' }, { spot: 'canyon', canyonBed: 'old' }, { spot: 'pool' }] as const) {
+        expect(rideLineupAlong({ ...older, canyonStart: start })).toBe(rideLineupAlong(older));
+        expect(rideLineupOffset({ ...older, significantHeight: 1.4, canyonStart: start })).toBe(rideLineupOffset({ ...older, significantHeight: 1.4 }));
+      }
+      // The same seed brings the same sea as from the game's own start: the first set is timed for that one.
+      for (const significantHeight of [0.9, 1.4, 2.4]) expect(firstSetStart({ ...place, significantHeight }, { x: 115, z: -130 })).toEqual(firstSetStart({ ...straight, significantHeight }, { x: 115, z: -130 }));
+    }
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?canyonStart=old' });
