@@ -51,7 +51,7 @@ function ride(sea, seed) {
   const cap = new G.LockedFrameCap(), hold = new G.PictureHold('step', gl), clock = arm === 'seaonly' || arm === 'full' ? undefined : new G.StepClock();
   const seaGuard = arm === 'full' || arm === 'pictureonly' || arm === 'oracle' ? undefined : new G.SeaGuard(false), guard = arm === 'seaonly' || arm === 'full' ? undefined : new G.PictureGuard();
   const loadGuard = arm === 'load' ? new LoadGuard(globalThis.TRY.load) : undefined;
-  let ratio = 1, seaTime = plant.from, total = 9, pending = 0, inFlight = 0, doneAt = Infinity, flying = 0, letOff = 0, previous = 0, accumulator = 0, pageFree = 0, stand = 0;
+  let drawnRatio = 1, ratio = 1, seaTime = plant.from, total = 9, pending = 0, inFlight = 0, doneAt = Infinity, flying = 0, letOff = 0, previous = 0, accumulator = 0, pageFree = 0, stand = 0;
   let timed = false, times = [], lastDrawn = 0, loadAt = NaN, work = 11.6; const rows = [];
   const flush = (t) => {
     if (inFlight || !pending) return;
@@ -70,11 +70,12 @@ function ride(sea, seed) {
     if (!cap.due(t, INTERVAL)) continue;
     const elapsed = Math.min(previous ? (t - previous) / 1000 : 0, 0.1); previous = t;
     // The two guards, as main.ts asks them. `split`: at two steps a picture the sea's guard counts the pictures left out, as it does without the other one.
-    const leftSea = guard ? (guard.leftOutAtTwo !== undefined ? guard.leftOutAtTwo * STEP - letOff : arm === 'split' || arm === 'counts' ? hold.leftOut * STEP - letOff : -letOff) : hold.leftOut * STEP;
+    const leftSea = guard ? guard.lost !== undefined ? guard.lost - letOff : (guard.leftOutAtTwo !== undefined ? guard.leftOutAtTwo * STEP - letOff : arm === 'split' || arm === 'counts' ? hold.leftOut * STEP - letOff : -letOff) : hold.leftOut * STEP;
     seaGuard?.frame({ wallMs: t, seaTime, sea: 1, leftOut: leftSea });
-    guard?.frame({ wallMs: t, sea: 1, leftOut: hold.leftOut, interval: INTERVAL, place: 'canyon big', card: times.splice(0), screen: cap.displayFrame, size: ratio, wait: undefined, work, load: seaTime !== loadAt ? 2 * total : undefined }); loadAt = seaTime;
+    guard?.frame({ wallMs: t, sea: 1, leftOut: hold.leftOut, interval: INTERVAL, place: 'canyon big', card: times.splice(0), screen: cap.displayFrame, size: ratio, wait: undefined, work, held: true, load: seaTime !== loadAt ? 2 * total : undefined }); loadAt = seaTime;
     loadGuard?.frame(t, 2 * total / INTERVAL, ratio);
     if (arm === 'oracle') { const p = { ahead: 2, behind: 1, small: 0.6, many: 4, over: 15, ...globalThis.TRY.oracle }; ratio = plant.heavy(seaTime - p.behind, seaTime + p.ahead, p.over) >= p.many ? p.small : p.big ?? 1; } else
+    { const given = guard?.handOver?.(); if (given !== undefined) seaGuard?.goOnFrom(given, t); }
     ratio = Math.min(seaGuard?.level.scale ?? 1, loadGuard?.scale ?? 1, arm === 'breath' || arm === 'split' || arm === 'load' ? 1 : guard?.scale ?? 1);
     let steps = 0;
     if (clock) {
@@ -82,8 +83,8 @@ function ride(sea, seed) {
       if (guard.breath) { const own = Math.min(steps, 2), owed = Math.min(clock.owed, STEP); letOff += (steps - own) * STEP + clock.owed - owed; clock.owed = owed; steps = own; }
     } else { accumulator = Math.min(accumulator + elapsed, STEP * 4); while (accumulator >= STEP && steps < 3) { accumulator -= STEP; steps += 1; } }
     if (steps) { pending = Math.min(6, pending + steps); flush(t); }
-    if (hold.hold(seaTime, pending + inFlight, false)) { cap.held(); pageFree = t + 4; continue; }
-    hold.drawn(seaTime); pageFree = t + work;
+    if (hold.hold(seaTime, pending + inFlight, ratio !== drawnRatio)) { cap.held(); pageFree = t + 4; continue; }
+    hold.drawn(seaTime); pageFree = t + work; drawnRatio = ratio;
     if (guard) {
       const gap = t - lastDrawn, noise = (hash(k, 7, seed) + hash(k, 8, seed) + hash(k, 9, seed) - 1.5) * 1.6;
       if (guard.timing && timed) times.push(cardRule === 'true' ? 26 * (0.4 + 0.6 * ratio * ratio) + noise : Math.max(gap, INTERVAL) - 0.4 + noise);

@@ -5,6 +5,8 @@ The guards of the picture's size are pure: times in, a size out. Here they run o
 - `loads.json.gz`: two seas (7232 and 1000), each ridden three times for 8 minutes on the M1 (1d22423e9, Medium at 30, Big waves): with no guard, with the sea's guard alone, with both. What every
   step of the sea took, and the width drawn at that moment.
 - `replay.mjs`: the page's loop with the game's own limit, hold, step clock and guards. What a step takes at a sea time and a width comes from the ride whose width was nearest under or over it.
+- `same.mjs`: two versions of both guards side by side through random callbacks (limits, screens, places, pauses, seas, new settings, heavy waves); every size, wait and count has to be the same bits. Use it after a change that should change nothing:
+  `zsh bundle.sh <old copy> old.mjs; zsh bundle.sh <new copy> new.mjs; node same.mjs old.mjs new.mjs`. Against a version from before "The player's 30" (1d22423e9) with `--held=never`.
 - `bundle.sh`: one version's guards as a file for it. `trial.patch`: switches for the ideas in `rules.txt` (never part of the game).
 
 `zsh bundle.sh <copy> today.mjs; node replay.mjs today.mjs asis 480`
