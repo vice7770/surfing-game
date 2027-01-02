@@ -3,7 +3,7 @@ import { BoussinesqSolver } from './BoussinesqSolver';
 import { PoolRunHold, poolRunBreaking } from './PoolRunHold';
 import { poolRunShape } from './poolRun';
 
-const shape = poolRunShape(1.8);
+const shape = poolRunShape(1.9);
 
 /** Five columns centred on the tip. Use a level bed so the white can be put anywhere. */
 function patch(dx: number) {
@@ -27,15 +27,15 @@ describe('the pool break', () => {
   });
 
   it('tells both arms once, then tells every cell again on reset', () => {
-    const { solver, hold } = patch(10);
+    const { solver, hold } = patch(5);
     const tell = vi.spyOn(solver, 'holdBreak');
-    // At |x| = 0, 10, 20 the first free rows are 2, 3 and 17 respectively.
+    // At |x| = 0, 5, 10 the first free rows are 2, 3 and 8 respectively.
     const expected = Array.from({ length: solver.nx * solver.nz }, (_, i) => (
-      [i, Math.floor(i / 5) < [17, 3, 2, 3, 17][i % 5]]
+      [i, Math.floor(i / 5) < [8, 3, 2, 3, 8][i % 5]]
     ));
     hold.update(0);
     expect(tell.mock.calls).toEqual(expected);
-    expect(hold.held).toBe(42);
+    expect(hold.held).toBe(24);
     tell.mockClear();
     solver.breakingStrength.fill(1);
     hold.update(1);
@@ -46,12 +46,12 @@ describe('the pool break', () => {
     tell.mockClear();
     hold.reset(1);
     expect(tell.mock.calls).toEqual(expected);
-    expect(hold.held).toBe(42);
+    expect(hold.held).toBe(24);
     expected.forEach(([, held], i) => expect(solver.breakIsHeld(i)).toBe(held));
   });
 
   it('reports the seaward end of each stretch at 20 Hz and starts foam only near the tip', () => {
-    const { solver, hold } = patch(10);
+    const { solver, hold } = patch(5);
     const cell = (column: number, row: number) => row * solver.nx + column;
     const white = (column: number, row: number) => { solver.breakingStrength[cell(column, row)] = 0.16; };
     white(0, 17);

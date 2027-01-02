@@ -23,13 +23,16 @@ export const POOL_RUN = {
   settle: 150,
   /** Metres of a row across the machine's zone, as fine as the rest: on the other seas' 4 m the 1.5 m wave lost 3 to 4 per cent of its height there. */
   rows: 1,
-  /** Still depth under the machine in wave heights. */
-  floor: 2,
+  /**
+   * Still depth under the machine in wave heights. Over 2 H the crest came to the line 2.0 to 2.3 m behind beside the white; over this one it hangs back 0.5 to 0.7 m, and
+   * at all three sizes as many of the test surfers or more are still up after 9 s (189 rides each, docs/research/pool-wave-2027-01-01 on claude/pool-wave).
+   */
+  floor: 1.59375,
   /** Metres toward shore for each metre the reef climbs. */
   climb: 40,
   /** Still depth at the break line, in the lagoon and at the breaking limit beyond the arms, in H. */
-  lineDepth: 1.2,
-  topDepth: 0.88,
+  lineDepth: 1.125,
+  topDepth: 0.825,
   /** Level run after the climb. */
   top: 14,
   /** Metres toward shore per metre down the back of the reef. */
@@ -37,7 +40,7 @@ export const POOL_RUN = {
   /** Angle of either arm to a crest, degrees. */
   angle: 60,
   /** Half the length of the straight tip. */
-  half: 8,
+  half: 4,
   /** Distance over which the tip turns onto either arm. */
   corner: 4,
   /** Along-shore distance from the centre to the end of either arm. */
@@ -63,6 +66,8 @@ export const POOL_RUN = {
   /** The surfer waits this far along from the straight tip and this far seaward of the line. */
   startAlong: 11,
   startOut: 17,
+  /** The board's nose at the start, degrees along the wave from straight to the beach, toward the open face: as a player would lie, and as every ride of the trials began. */
+  startNose: 25,
   /** Foam may start this far along either arm beyond the straight tip. */
   startPast: 2,
   /** White further in belongs to an older wave. */

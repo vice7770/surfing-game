@@ -196,7 +196,8 @@ export class BoussinesqSolver extends ShallowWaterSolver {
   private readonly nextAge: Float64Array;
   private readonly viscousX: Float64Array;
   private readonly viscousZ: Float64Array;
-  private viscosityPeak = 0;
+  /** The most eddy viscosity of the latest step, m²/s: it bounds the next one (`maxStableStep`), so a sea taken up again needs it to step on alike. */
+  viscosityPeak = 0;
   /** The still depth and its slopes follow the bed; recomputed when the window shifts. */
   private depthDirty = true;
   /** Each cell's onset over `kennedy.onset` where it varies over the bed (`KennedyOptions.onsetAt`). */

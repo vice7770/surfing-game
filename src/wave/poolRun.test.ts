@@ -13,7 +13,7 @@ describe('the pool floor', () => {
   it.each(bench)('matches the long reef and hold on both arms at $height m', ({ height, floor, edge, depth, line, held }) => {
     const shape = poolRunShape(height);
     expect(poolRunTank(shape)).toEqual({
-      offshore: edge - 50, zoneInner: edge, blendEnd: edge + 6, fineFrom: edge, shore: 14, edgeDepth: floor,
+      offshore: edge - 50, zoneInner: edge, blendEnd: edge + 6, fineFrom: edge, shore: 14, edgeDepth: expect.closeTo(floor, 9),
     });
     expect(shape.tipZ - shape.climb - edge).toBeGreaterThanOrEqual(6);
     for (const sign of [-1, 1]) {
@@ -22,14 +22,14 @@ describe('the pool floor', () => {
       for (const [x, z, hold] of held) expect(poolRunHeld(sign * x, z, shape)).toBe(Boolean(hold));
     }
     const { x, z } = poolRunTakeOff(shape);
-    expect(x).toBe(19);
+    expect(x).toBe(15);
     expect(z).toBeCloseTo(line.find(([at]) => at === x)![1], 6);
     expect(poolRunHeld(x, z - 0.001, shape)).toBe(true);
     expect(poolRunHeld(x, z, shape)).toBe(false);
   });
 });
 
-const at = 4; // Bench clock, seconds.
+const at = 8; // Seconds on the strip's clock. The crests come to the line 9 to 10 s later, in the second half of each 10 s read below.
 
 describe('the pool machine', () => {
   it.each(bench)('sends the bench water across the whole zone at $height m', ({ height, floor, edge, speed, water }) => {

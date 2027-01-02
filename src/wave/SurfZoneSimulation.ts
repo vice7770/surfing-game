@@ -2051,6 +2051,11 @@ export function rideLineupAlong(config: Pick<SurfZoneConfig, 'spot' | 'canyonSta
   return config.spot === 'canyon' && config.canyonStart !== 'old' ? CANYON_START_ALONG : 0;
 }
 
+/** Where the rider's nose points at the start, rad from straight to the beach toward +x: along the open face in the Wave Pool's new wave, straight in everywhere else. */
+export function rideLineupHeading(config: PoolRunConfig): number {
+  return poolRunOn(config) ? (POOL_RUN.startNose * Math.PI) / 180 : 0;
+}
+
 /** A focus take-off stays this far inside the window's open along-shore edges, m. */
 export const TAKE_OFF_EDGE_MARGIN = 30;
 
@@ -2790,7 +2795,10 @@ export class SurfZoneSimulation {
     const arrays = Object.fromEntries(Object.entries(this.stateArrays()).map(([name, array]) => [name, array.slice()]));
     return {
       nx: this.solver.nx, nz: this.solver.nz, solverTime: this.solver.time, seaTimeOffset: this.seaTimeOffset, arrays,
-      counters: { lipLaunches: this.lipLaunches, lipVolume: this.lipVolume, lipJets: this.lipJets, lipRollers: this.lipRollers, onsetsArmed: this.onsetsArmed },
+      counters: {
+        lipLaunches: this.lipLaunches, lipVolume: this.lipVolume, lipJets: this.lipJets, lipRollers: this.lipRollers, onsetsArmed: this.onsetsArmed,
+        ...(poolRunOn(this.config) && this.solver instanceof BoussinesqSolver ? { viscosityPeak: this.solver.viscosityPeak } : {}),
+      },
       lip: this.lip.exportState(),
       ...(this.front ? { front: this.front.exportState() } : {}),
       ...(this.spilling ? { spilling: { front: this.spilling.exportState(), ...(this.roller ? { roller: this.roller.exportState() } : {}) } } : {}),
@@ -2841,7 +2849,10 @@ export class SurfZoneSimulation {
       this.markTubeColumns();
       this.curl.update(solver.time, 0, this.spilling!, this.roller, this.breaking.strength, this.tubeColumns());
     }
-    if (solver instanceof BoussinesqSolver) solver.invalidateDeviceLayout();
+    if (solver instanceof BoussinesqSolver) {
+      solver.invalidateDeviceLayout();
+      if (state.counters.viscosityPeak !== undefined) solver.viscosityPeak = state.counters.viscosityPeak;
+    }
     // The library's slices come over exactly; a donor without them leaves this zone as it stands (fresh lanes).
     this.pocket?.reset();
     this.pocketBand?.reset();

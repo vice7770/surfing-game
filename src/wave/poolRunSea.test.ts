@@ -6,15 +6,15 @@ import { readbackFields, stepKernels } from './gpu/wgslTestSupport';
 import { poolRunDepth, poolRunHeld, poolRunLineZ, poolRunOn, poolRunPlan, poolRunShape } from './poolRun';
 import { WALL } from './ShallowWaterSolver';
 import {
-  alongShoreOf, rideLineupAlong, rideLineupOffset, spillingCurlOn, spillingFrontOn, SurfZoneSimulation,
+  alongShoreOf, rideLineupAlong, rideLineupHeading, rideLineupOffset, spillingCurlOn, spillingFrontOn, SurfZoneSimulation,
   surfZoneSea, sweptBarrelOn, takeOffPoint, tankLayout, wholeSeaOn, type SurfZoneConfig,
 } from './SurfZoneSimulation';
 
 const training: SurfZoneConfig = {
   spot: 'pool', significantHeight: 1.8 * Math.SQRT2, peakPeriod: 10, seed: 1, directionDegrees: 0, spreading: 0, tide: 0,
 };
-const config: SurfZoneConfig = { ...training, poolRun: 'on', foamEngine: 'on', foamLayer: 'steady', rollerToe: 'stage' };
-const shape = poolRunShape(1.8);
+const config: SurfZoneConfig = { ...training, significantHeight: 1.9 * Math.SQRT2, poolRun: 'on', foamEngine: 'on', foamLayer: 'steady', rollerToe: 'stage' };
+const shape = poolRunShape(1.9);
 
 function layout(c: SurfZoneConfig) {
   return [tankLayout(c), takeOffPoint(c), rideLineupOffset(c), rideLineupAlong(c), alongShoreOf(c)];
@@ -36,7 +36,7 @@ it('locks the readout and machine to one crest even with an explicit lead', () =
   const sea = surfZoneSea(config);
   const { plan, whole } = poolRunPlan(shape, sea, 20, 7);
   expect(plan.setPeakSeaTime - plan.handOverSeaTime).toBeCloseTo(7);
-  expect(sea.elevation(0, shape.edge, plan.setPeakSeaTime)).toBeCloseTo(0.9, 8);
+  expect(sea.elevation(0, shape.edge, plan.setPeakSeaTime)).toBeCloseTo(0.95, 8);
   const cycles = (plan.setPeakSeaTime - whole.waves[0].at) / whole.cycle;
   expect(cycles).toBeCloseTo(Math.round(cycles), 8);
 });
@@ -44,6 +44,7 @@ it('locks the readout and machine to one crest even with an explicit lead', () =
 it('keeps the original training layout without the switch', () => {
   expect(poolRunOn(training)).toBe(false);
   expect(spillingFrontOn(training)).toBe(false);
+  expect(rideLineupHeading(training)).toBe(0);
   expect(layout(training)).toEqual([
     { offshore: -479.9681440827902, zoneInner: -325.5, blendEnd: -315.5, fineFrom: -267, shore: 30, edgeDepth: 9 },
     { x: 27, z: -258.5 }, 11, 0, 280,
@@ -54,12 +55,12 @@ it.each([{ poolWaves: 'barrel' }, { peelingPool: true }] as const)('leaves %o al
   const other = { ...config, ...options };
   expect(poolRunOn(other)).toBe(false);
   expect(spillingFrontOn(other)).toBe(false);
-  expect(layout(other)).toEqual(layout({ ...training, ...options }));
+  expect(layout(other)).toEqual(layout({ ...training, significantHeight: config.significantHeight, ...options }));
 });
 
 const bytes = (a: Float64Array) => new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
 const rate = 20;
-describe('40 seconds on the 1.8 m long reef', () => {
+describe('40 seconds on the 1.9 m long reef', () => {
   let sim: SurfZoneSimulation, solver: BoussinesqSolver, saved: ReturnType<SurfZoneSimulation['exportState']>;
   let bedError = 0, wrongMask = 0, heldBreak = 0, mostSeaward = -Infinity, seconds = 0;
   const reach = [0, 0], live = [0, 0], drawn = [0, 0], trace: number[] = [];
@@ -119,17 +120,18 @@ describe('40 seconds on the 1.8 m long reef', () => {
     expect(solver.deviceLayout().xBoundary).toBe(WALL);
     expect(solver.deviceLayout().sharpCrests).toBe(true);
     expect(solver.nx * solver.dx).toBe(228);
-    expect(sim.breakPoint().x).toBe(19);
-    expect(sim.breakPoint().z).toBeCloseTo(-211.643234518, 6);
+    expect(sim.breakPoint().x).toBe(15);
+    expect(sim.breakPoint().z).toBeCloseTo(-218.061437748, 6);
     expect(rideLineupOffset(config)).toBe(17);
     expect(rideLineupAlong(config)).toBe(0);
-    expect(sim.breakerDepth()).toBeCloseTo(2.16);
+    expect(rideLineupHeading(config)).toBeCloseTo((25 * Math.PI) / 180, 9);
+    expect(sim.breakerDepth()).toBeCloseTo(2.1375);
     expect(solver.deviceLayout().breaking?.onset).toBeCloseTo(0.35);
     expect(solver.xCenters.every((x, col) => sim.peel.measures(col) === (x >= 0 && x <= 90))).toBe(true);
     expect(sim.lipLaunches).toBe(0);
-    expect(sim.curl?.options.nonlinearity).toBeCloseTo(0.5);
-    expect(sim.sea.depth).toBeCloseTo(3.6);
-    expect(sim.sea.elevation(0, sim.tank.zoneInner, sim.plan.setPeakSeaTime)).toBeCloseTo(0.9, 8);
+    expect(sim.curl?.options.nonlinearity).toBeCloseTo(1 / 1.59375);
+    expect(sim.sea.depth).toBeCloseTo(3.028125);
+    expect(sim.sea.elevation(0, sim.tank.zoneInner, sim.plan.setPeakSeaTime)).toBeCloseTo(0.95, 8);
   });
 
   it('keeps the surface symmetric to a millimetre everywhere', () => {

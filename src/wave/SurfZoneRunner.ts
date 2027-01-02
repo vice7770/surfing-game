@@ -38,7 +38,7 @@ import { cloneTubeApproachObservation, createTubeApproachObservation,
   type TubeApproachCue, type TubeApproachRequest, type TubeBodyPoint, type TubeApproachObservation } from './barrel/tubeApproach';
 import { BARREL_SLOPE } from './barrel/sweptLoft';
 import { THROWN_SHEET_STRIDE } from './thrownLip/ThrownLip';
-import { SurfZoneSimulation, rideLineupAlong, rideLineupOffset, sweptBarrelOn, tankRiderBounds, type RenderGrid, type SolverDevice, type SurfZoneConfig, type SurfZoneStart } from './SurfZoneSimulation';
+import { SurfZoneSimulation, rideLineupAlong, rideLineupHeading, rideLineupOffset, sweptBarrelOn, tankRiderBounds, type RenderGrid, type SolverDevice, type SurfZoneConfig, type SurfZoneStart } from './SurfZoneSimulation';
 import type { RiderBounds } from '../physics/riderBounds';
 import type { BreakerType } from './SwellReadout';
 import type { SurfReading } from './SurfMeter';
@@ -1159,10 +1159,10 @@ export class SurfZoneRunner {
     }
   }
 
-  /** Board and rider back in the lineup: prone, nose to the beach. */
+  /** Board and rider back in the lineup: prone, nose to the beach (`rideLineupHeading`). */
   private launchRide(): void {
     this.invalidateTubeApproach();
-    this.session?.reset(this.rideLineup, 0, this.water);
+    this.session?.reset(this.rideLineup, rideLineupHeading(this.simulation.config), this.water);
     this.gauge?.reset();
     // A restart drops the ride in progress unreported.
     if (this.session) this.analyzer = new RideAnalyzer();
