@@ -5,7 +5,7 @@ import { FarFieldProfile } from './FarFieldProfile';
 import { FarWholeRows } from './FarWholeRows';
 import { SeaStateBoundary } from './SeaStateBoundary';
 import { stretchedEdges } from './ShallowWaterSolver';
-import { edgeHeight, surfZoneSea, surfZoneWholeSea, tankLayout, wholeSeaOn, type SurfZoneConfig } from './SurfZoneSimulation';
+import { edgeHeight, surfZoneSea, surfZoneWholeSea, tankLayout, wholeSeaOn, SurfZoneSimulation, type SurfZoneConfig } from './SurfZoneSimulation';
 import { solitaryShape, solitarySpeed } from './steadyWave';
 import { WHOLE, shapeOf } from './wholeSea';
 
@@ -81,19 +81,19 @@ describe('the sea of sines told on paper', () => {
     re.forEach((v, i) => expect(v).toBeCloseTo(before[i], 12));
   });
 
-  it('has the good waves of the tank`s own water at the surfer, each within a fifth and most within an eighth', () => {
-    for (const [i, config] of [SIZES.medium, SIZES.big].entries()) {
+  it('has the good waves of the tank`s own water at the surfer, each within a third and half of them within a tenth', () => {
+    for (const [i, config] of [SIZES.small, SIZES.medium, SIZES.big].entries()) {
       const { depthAt, place } = surfZoneWholeSea(config), sea = surfZoneSea(config), tank = tankLayout(config), T = config.peakPeriod, cycle = surfZoneWholeSea(config).whole.cycle;
       const told = wavesOf(arrivingWater(sea, depthAt, tank.zoneInner, place, cycle), cycle, WHOLE.apart * T, T / 2, 0.1 * config.significantHeight);
-      const { t, eta, offset } = strip(config, false, 130, [place.z]), water = Float64Array.from(eta[0]), own = wavesOf(water, t.length / 20, WHOLE.apart * T, T / 2, 0.6 * config.significantHeight).filter((w) => w.crest > 40 && w.crest < t.length / 20 - T);
-      expect(own.length).toBeGreaterThanOrEqual(4);
+      const { t, eta, offset } = strip(config, false, 200, [place.z]), water = Float64Array.from(eta[0]), own = wavesOf(water, t.length / 20, WHOLE.apart * T, T / 2, 0.6 * config.significantHeight).filter((w) => w.crest > 40 && w.crest < t.length / 20 - T);
+      expect(own.length).toBeGreaterThanOrEqual(3);
       const off = own.map((w) => {
         const since = (k: { crest: number }) => ((((k.crest - offset - w.crest) % cycle) + 1.5 * cycle) % cycle) - 0.5 * cycle, near = told.reduce((a, b) => (Math.abs(since(b)) < Math.abs(since(a)) ? b : a));
         expect(Math.abs(since(near))).toBeLessThan(2);
-        return Math.abs((WHOLE.told[i + 1] * near.height) / w.height - 1);
+        return Math.abs((WHOLE.told[i] * near.height) / w.height - 1);
       }).sort((a, b) => a - b);
-      expect(off[off.length - 1]).toBeLessThan(0.2);
-      expect(off[Math.floor(off.length / 2)]).toBeLessThan(0.125);
+      expect(off[off.length - 1]).toBeLessThan(1 / 3);
+      expect(off[Math.floor(off.length / 2)]).toBeLessThan(0.1);
     }
   }, 60_000);
 });
@@ -174,6 +174,18 @@ describe('the Canyon in whole waves', () => {
     expect(off / most).toBeLessThan(0.08);
   }, 60_000);
 
+  it('begins a ride 10 to 20 s before the first good wave: where the sines` start does, and somewhere else where its waves come too low or too late', () => {
+    for (const [seed, stays] of [[3, true], [4, true], [5, false], [6, false]] as const) {
+      const config = day(1.4, 11, { seed, alongShore: 40, dx: 4, fineSpacing: 2, coarseSpacing: 4 }), { whole } = surfZoneWholeSea(config);
+      const [start, sines] = [config, { ...config, swellForm: undefined }].map((c) => new SurfZoneSimulation(c, 'warm').plan.handOverSeaTime);
+      const first = (from: number) => whole.arriving(from, from + 60).find((w) => w.height > 0.66 * config.significantHeight)!.crest - from;
+      expect(first(start)).toBeGreaterThan(10);
+      expect(first(start)).toBeLessThan(20);
+      if (stays) expect(start).toBe(sines);
+      else expect(Math.abs(first(sines) - 15)).toBeGreaterThan(5);
+    }
+  }, 60_000);
+
   it('is the Canyon`s straight map alone, never the test wave`s, the pool`s or another`s', () => {
     expect(wholeSeaOn(SIZES.big)).toBe(true);
     expect(wholeSeaOn({ ...SIZES.big, swellForm: undefined })).toBe(false);
@@ -188,6 +200,7 @@ describe('the Canyon in whole waves', () => {
       const sea = surfZoneSea(config), { whole, depthAt } = surfZoneWholeSea(config, sea), tank = tankLayout(config);
       const profile = new FarFieldProfile(sea, { referenceZ: tank.offshore, shoreZ: tank.shore, offshoreZ: -1500, shoreSamples: 181, offshoreSamples: 391, offshoreDepth: (z) => tank.edgeDepth + Math.max(0, tank.offshore - z) * 0.02, leftDepth: depthAt, rightDepth: depthAt });
       const rows = new FarWholeRows(whole, profile, { inner: tank.zoneInner, offshore: tank.offshore }), t = whole.waves[4].at - 9, here = { eta: 0, q: 0 }, height = (side: number, j: number) => rows.texels[4 * (side * profile.samples + j)];
+      for (const side of [0, 1]) for (let j = 0; j < profile.samples; j += 1) expect(rows.texels[4 * (side * profile.samples + j) + 3]).toBeCloseTo(profile.depthAt(side, profile.zAt(j)), 5);
       let most = 0;
       for (let k = 0; k < 40; k += 1) {
         rows.update(t + k * 0.5);

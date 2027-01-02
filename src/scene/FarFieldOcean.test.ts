@@ -1,9 +1,10 @@
-import { DoubleSide, FrontSide, ShaderLib } from 'three';
+import { type DataTexture, DoubleSide, FrontSide, ShaderLib } from 'three';
 import { describe, expect, it } from 'vitest';
 import { shallowWaterWaveNumber } from '../wave/dispersion';
 import { FarFieldProfile } from '../wave/FarFieldProfile';
+import type { FarWholeRows } from '../wave/FarWholeRows';
 import { SeaState } from '../wave/SeaState';
-import { FarFieldOcean } from './FarFieldOcean';
+import { FarFieldOcean, farSeaPars } from './FarFieldOcean';
 import { buildGridGeometry, gradedAxis } from './gridGeometry';
 
 const hole = { xMin: -80, xMax: 80, zMin: -330, zMax: 30 };
@@ -76,6 +77,28 @@ describe('FarFieldOcean', () => {
     expect(ocean.viewFade.end).toBeCloseTo(705, 6);
     ocean.setProfile(profile, hole, { x: 0, z: -60 }, { extent: 1500 });
     expect(ocean.viewFade.end).toBeCloseTo(705, 6);
+  });
+
+  it('reads the sea in whole waves from the same table: one line a side, sent up anew for each picture, and the parts again without it', () => {
+    const profile = new FarFieldProfile(SeaState.fromSpectrum({ significantHeight: 1, peakPeriod: 10, direction: 0.1, spreading: 12, componentCount: 12, depth: 5 }, 3, shallowWaterWaveNumber), {
+      referenceZ: -115, shoreZ: 2, offshoreZ: -1500, shoreSamples: 91, offshoreSamples: 226,
+      offshoreDepth: () => 5, leftDepth: () => 5, rightDepth: () => 5,
+    });
+    const ocean = new FarFieldOcean(), { farTable, farCount, farWhole } = ocean.seaUniforms, told: number[] = [];
+    const whole = { texels: new Float32Array(profile.samples * 8), update: (t: number) => told.push(t) } as unknown as FarWholeRows;
+    const table = () => farTable.value as DataTexture;
+    ocean.setProfile(profile, hole, { x: 0, z: -60 }, { extent: 1500, whole });
+    expect(ocean.textureSize).toEqual({ width: profile.samples, height: 2 });
+    expect([table().image.data, farWhole.value, farCount.value]).toEqual([whole.texels, 1, 0]);
+    const { version } = table();
+    ocean.update(20);
+    expect(told).toEqual([20]);
+    expect(table().version).toBeGreaterThan(version);
+    ocean.setProfile(profile, hole, { x: 0, z: -60 }, { extent: 1500 });
+    ocean.update(21);
+    expect(told).toEqual([20]);
+    expect([table().image.data, farWhole.value, farCount.value]).toEqual([profile.table, 0, profile.count]);
+    expect(farSeaPars.match(/uniform sampler2D/g)).toHaveLength(1);
   });
 
   it('draws its under side only for an eye that may be under the water, and once with every new program', () => {
