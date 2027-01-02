@@ -39,6 +39,8 @@ describe('devTools', () => {
     }
     const words = Object.keys(PIECES).join(','), none = read(`?without=${words}&graphics=high`);
     for (const [name, before] of Object.entries(Object.assign({}, ...Object.values(PIECES)) as Record<string, string | undefined>)) expect(none.get(name)).toBe(before ?? null);
+    // The Wave Pool's one tube is on the list, and its word plays the tube as it was.
+    expect([read('').get('tubeRun'), read('?without=newtube').get('tubeRun'), 'oldtube' in PIECES]).toEqual(['on', null, false]);
     // The calmer Snap beside no new Snap at all: none, in whatever order they are said.
     expect(['quick', 'quick,snap', 'snap,quick', 'turns quick'].map((said) => read(`?without=${said}`).get('snapMove'))).toEqual(['rhythm', null, null, null]);
     expect(none.get('graphics')).toBe('high');

@@ -36,15 +36,10 @@ describe('surfModel', () => {
     expect(surfModel({ spot: 'canyon', conditions: DEFAULT_CONDITIONS }, { tubeLight: true }).rows.some((row) => row.note)).toBe(false);
   });
 
-  it('offers only tube size and time of day for every solo pool choice', () => {
+  it('offers only the time of day for every solo pool choice', () => {
     for (const waves of [undefined, 'training', 'barrel', 'thrown', 'peeling'] as const) {
       const model = surfModel({ spot: 'pool', conditions: { ...DEFAULT_CONDITIONS, waves } });
-      expect(model.rows.map(row => row.id)).toEqual(['swell', 'time']);
-      expect(model.rows[0].label).toBe('cond.size');
-      expect(model.rows[0].options.map((option) => [option.value, option.label])).toEqual([['small', 'cond.swell.barrel.small'], ['big', 'cond.swell.barrel.big']]);
-      expect(model.rows[0].options.find((option) => option.selected)?.value).toBe('small');
-      const big = surfModel({ spot: 'pool', conditions: { ...DEFAULT_CONDITIONS, swell: 'big', waves } });
-      expect(big.rows[0].options.find((option) => option.selected)?.value).toBe('big');
+      expect(model.rows.map(row => row.id)).toEqual(['time']);
       expect(surfModel({ spot: 'canyon', conditions: { ...DEFAULT_CONDITIONS, waves } }).rows.map((row) => row.id)).toEqual(['swell', 'tide', 'wind', 'time']);
     }
   });

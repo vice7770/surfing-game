@@ -4,12 +4,13 @@ import { DEFAULT_BINDINGS } from '../../game/Bindings';
 import { Controls } from '../../game/Controls';
 import { surfZoneConfigFor } from '../../game/PhysicalMode';
 import { physicalSettingsFor } from '../../game/SurfConditions';
+import { POOL_STRAIGHT_EDGE_HEIGHT, regularSignificantHeight } from '../poolSizes';
 import { SurfZoneRunner } from '../SurfZoneRunner';
 
 function startPool(small: boolean) {
-  const settings = physicalSettingsFor('pool', {
-    swell: small ? 'small' : 'big', tide: 'mid', wind: 'calm', time: 'midday', waves: 'peeling',
-  }, { stage: 2, compute: 'cpu' });
+  const settings = { ...physicalSettingsFor('pool', {
+    swell: 'big', tide: 'mid', wind: 'calm', time: 'midday', waves: 'peeling',
+  }, { stage: 2, compute: 'cpu' }), significantHeight: regularSignificantHeight(POOL_STRAIGHT_EDGE_HEIGHT[small ? 'small' : 'big']) };
   const config = surfZoneConfigFor(settings, 1, false, { stage: 2, compute: 'cpu' });
   const runner = SurfZoneRunner.forWorker(config, { rider: true });
   runner.setSprayEnabled(false);

@@ -95,5 +95,8 @@ export type PoolWaves = 'training' | 'barrel';
 export const POOL_BARREL_FACES = { small: 1.5, big: 1.8 } as const;
 export type PoolBarrelSize = keyof typeof POOL_BARREL_FACES;
 
+/** The face of the new tube (`tubeRun=on`), the Wave Pool's one wave when one surfs alone, m (the owner: "2 m is THE default, no other sizes needed"). */
+export const POOL_TUBE_FACE = 2.0;
+
 /** The machine's wave height at the tank's edge for each Barrel size on the straight floor, m (the size probe). */
 export const POOL_STRAIGHT_EDGE_HEIGHT: Record<PoolBarrelSize, number> = { small: 1.05, big: 1.32 };

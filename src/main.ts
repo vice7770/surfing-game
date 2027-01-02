@@ -52,7 +52,7 @@ import { NameTags, type TagEntry } from './ui/NameTags';
 import { t } from './ui/strings';
 import { LocalSurfZone } from './game/SurfZoneHost';
 import { StillFrameGate } from './game/StillFrameGate';
-import { DEFAULT_CONDITIONS, TIMES, backdropSettings, physicalSettingsFor, offeredPoolWaves, poolBarrelChoice, ridesAsPractice, type SurfConditions, type SwellSize, type TimeOfDay } from './game/SurfConditions';
+import { DEFAULT_CONDITIONS, TIMES, backdropSettings, physicalSettingsFor, offeredPoolWaves, poolBarrelChoice, rideSwell, type SurfConditions, type SwellSize, type TimeOfDay } from './game/SurfConditions';
 import type { WaterLook } from './scene/water/waterLook';
 import { poolFoamOf, poolSeaConfig } from './scene/water/poolSea';
 import { poolSkyFor } from './scene/water/poolSky';
@@ -778,7 +778,7 @@ export class SurfGame implements GameHost {
     // Beside the sea, where neither was made ahead (an address that starts a ride).
     void this.fetchSkyAhead(testWave.testWave ? 'canyon' : spot, conditions);
     if (testWave.testWave) return this.startTestWave(testWave.testWave, conditions, camera);
-    this.surfSwell = ridesAsPractice(spot, conditions.swell, conditions.waves) ? 'practice' : conditions.swell;
+    this.surfSwell = rideSwell(spot, conditions);
     this.physicalMode.idleView = 'overview';
     this.physicalMode.defaultView = camera;
     const water = this.solver;

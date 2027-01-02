@@ -9,6 +9,7 @@ import type { FoamField } from '../FoamField';
 import type { TubeRoller } from '../PlungingLip';
 import type { LipImpact } from '../SprayCloud';
 import { POOL, POOL_BARREL_FACES, POOL_STRAIGHT_EDGE_HEIGHT } from '../pool';
+import { POOL_TUBE_FACE } from '../poolSizes';
 import { PoolCurtain, CURL_FILM, curlClosure, curlFlight, curlLaunch, curlFeed, curlFlux, curlImpactY, curlVolume, curlSpeed, curlStop, type PoolSection } from './PoolCurtain';
 
 const SPEED = 5;
@@ -202,13 +203,14 @@ export class PoolWave {
   private readonly reactions = new Map<number, { x: number; z: number }>();
 
   /** The wave's height at the break, m, for the pool's sea. */
-  static heightFor(significantHeight: number): number {
+  static heightFor(significantHeight: number, tubeRun?: 'on'): number {
+    if (tubeRun === 'on') return POOL_TUBE_FACE;
     const middle = (POOL_STRAIGHT_EDGE_HEIGHT.big + POOL_STRAIGHT_EDGE_HEIGHT.small) / 2;
     return POOL_BARREL_FACES[significantHeight / Math.SQRT2 > middle ? 'big' : 'small'];
   }
 
   static forPool(focus: { x: number; z: number }, significantHeight: number, tubeRun?: 'on'): PoolWave {
-    return new PoolWave(focus, PoolWave.heightFor(significantHeight), tubeRun);
+    return new PoolWave(focus, PoolWave.heightFor(significantHeight, tubeRun), tubeRun);
   }
 
   /** The machine overtakes a sub-crest-speed board during the push up.

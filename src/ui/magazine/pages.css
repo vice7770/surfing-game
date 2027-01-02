@@ -18,7 +18,7 @@
 .bl :is(.bl-choice, .bl-size, .bl-switch, .bl-slider, .bl-bests, .bl-ride):is(:focus, .is-focus) { position: relative; z-index: 1; box-shadow: 0 0 0 var(--bl-ring) var(--bl-mark), 0 0 0 var(--bl-ringed) var(--bl-ink); }
 .bl .bl-choice i { flex: none; width: .8em; height: .8em; background: var(--bl-dot); box-shadow: 0 0 0 1px var(--bl-paper); }
 
-/* The table of sizes: every row is one button. */
+/* The table of sizes: every row is one button. The pool's one wave is a row of it, with nothing to press. */
 .bl-sizes-head, .bl .bl-size { display: grid; grid-template-columns: 24% 33% 1fr auto; align-items: center; width: 100%; }
 .bl-sizes-head { padding-bottom: calc(.8 * var(--bl-u)); font: italic 400 var(--bl-size-small)/1.3 var(--bl-serif); }
 .bl .bl-size { width: calc(100% + 2 * var(--bl-t)); margin: 0 calc(-1 * var(--bl-t)); padding: calc(1.1 * var(--bl-u)) var(--bl-t); border-top: var(--bl-line) solid var(--bl-ink); }

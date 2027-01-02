@@ -4,7 +4,7 @@ import type { SpotName } from '../wave/Bathymetry';
 import { PRACTICE_SURF, SWELL_SURF, forecastSurf, type SurfForecast } from '../wave/surfForecast';
 import { DEFAULT_PHYSICAL_SETTINGS, REFRACTED_SPREADING, type PhysicalSettings } from './physicalSettings';
 import { solverStage } from '../wave/solverStage';
-import { POOL, POOL_STRAIGHT_EDGE_HEIGHT, POOL_BARREL_FACES, POOL_EDGE_HEIGHT, POOL_FACES, regularSignificantHeight, type PoolBarrelSize, type PoolSize, type PoolWaves } from '../wave/poolSizes';
+import { POOL, POOL_STRAIGHT_EDGE_HEIGHT, POOL_BARREL_FACES, POOL_EDGE_HEIGHT, POOL_FACES, POOL_TUBE_FACE, regularSignificantHeight, type PoolBarrelSize, type PoolSize, type PoolWaves } from '../wave/poolSizes';
 
 /**
  * The game's two places (the owner, 2026-12-26: "keep only the pool and canyon"; the Beach, the Point, the Reef and Padang
@@ -71,17 +71,23 @@ export function poolBarrelChoice(waves?: PoolWavesChoice): boolean {
   return waves === 'barrel' || soloPoolWave(waves);
 }
 
-/** The Wave Pool's face height, in metres. */
+/** The Wave Pool's face height, in metres: the Peeling tube has one, whatever swell is stored for the Canyon. */
 export function poolFace(swell: SwellSize, waves?: PoolWavesChoice): number {
+  if (waves === 'peeling') return POOL_TUBE_FACE;
   return poolBarrelChoice(waves) ? POOL_BARREL_FACES[poolBarrelSize(swell)] : POOL_FACES[poolSize(swell)];
 }
 
 /**
- * Training keeps its practice aids at every machine size. A surf session on a
- * tube follows the same HUD and pocket reflex settings as the ocean.
+ * Training keeps its practice aids at every machine size. A tube never has them: its
+ * page has no swell to choose, so the one stored for the Canyon says nothing of it.
  */
 export function ridesAsPractice(spot: SpotName, swell: SwellSize, waves?: PoolWavesChoice): boolean {
-  return swell === 'practice' || (spot === 'pool' && !poolBarrelChoice(waves));
+  return spot === 'pool' ? !poolBarrelChoice(waves) : swell === 'practice';
+}
+
+/** The swell a ride's practice aids go by: Practice where it has them; a tube is ridden as Big, whose sea it has. */
+export function rideSwell(spot: SpotName, { swell, waves }: Pick<SurfConditions, 'swell' | 'waves'>): SwellSize {
+  return ridesAsPractice(spot, swell, waves) ? 'practice' : spot === 'pool' ? 'big' : swell;
 }
 
 export type SwellSize = 'practice' | 'small' | 'medium' | 'big';
@@ -185,7 +191,8 @@ export function physicalSettingsFor(spot: SpotName, conditions: SurfConditions, 
   if (spot === 'pool') {
     const barrel = poolBarrelChoice(conditions.waves);
     // The Barrel's default floor, its straight reef (`?poolBarrel=aframe`'s A-frame takes its own heights: PhysicalMode).
-    const height = barrel ? POOL_STRAIGHT_EDGE_HEIGHT[poolBarrelSize(conditions.swell)] : POOL_EDGE_HEIGHT[poolSize(conditions.swell)];
+    // The Peeling tube is one wave, so its sea is one too: Big's.
+    const height = barrel ? POOL_STRAIGHT_EDGE_HEIGHT[conditions.waves === 'peeling' ? 'big' : poolBarrelSize(conditions.swell)] : POOL_EDGE_HEIGHT[poolSize(conditions.swell)];
     return {
       ...DEFAULT_PHYSICAL_SETTINGS, spot, ...raisedWater(spot, water), source: 'buoy',
       significantHeight: regularSignificantHeight(height), peakPeriod: POOL.period,

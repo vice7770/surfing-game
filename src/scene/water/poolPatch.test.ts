@@ -4,6 +4,7 @@ import { surfZoneConfigFor } from '../../game/PhysicalMode';
 import { physicalSettingsFor } from '../../game/SurfConditions';
 import { SurfZoneSimulation } from '../../wave/SurfZoneSimulation';
 import { POOL_CURL_ROWS } from '../../wave/pool/PoolCurtain';
+import { POOL_STRAIGHT_EDGE_HEIGHT, regularSignificantHeight } from '../../wave/poolSizes';
 import { PoolWave } from '../../wave/pool/PoolWave';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { updatePoolShade } from './poolShade';
@@ -38,9 +39,9 @@ describe('the peeling pool Rich patch', () => {
   };
 
   it.each(['small', 'big'] as const)('meets the %s lip and follows the physics face to 2 cm', (swell) => {
-    const settings = physicalSettingsFor('pool', {
-      swell, waves: 'peeling', time: 'midday', tide: 'mid', wind: 'calm',
-    }, { stage: 2, compute: 'cpu' });
+    const settings = { ...physicalSettingsFor('pool', {
+      swell: 'big', waves: 'peeling', time: 'midday', tide: 'mid', wind: 'calm',
+    }, { stage: 2, compute: 'cpu' }), significantHeight: regularSignificantHeight(POOL_STRAIGHT_EDGE_HEIGHT[swell]) };
     const sim = new SurfZoneSimulation(surfZoneConfigFor(settings, 1, false));
     const wave = sim.poolWave!;
     const patch = new PoolPatch(wave);

@@ -12,6 +12,8 @@ export class Part extends EventTarget {
   content = { firstElementChild: null };
   classList = { add: (name: string) => { this.className += ` ${name}`; } };
   setAttribute(name: string, value: string) { this.attrs[name] = value; }
+  getAttribute(name: string) { return this.attrs[name] ?? null; }
+  querySelector() { return null; }
   append(...items: Part[]) { this.children.push(...items); }
   replaceChildren(...items: Part[]) { this.children = items; }
   contains() { return false; }

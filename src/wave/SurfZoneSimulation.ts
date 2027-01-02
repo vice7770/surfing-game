@@ -2049,7 +2049,7 @@ function namedSpot(config: SurfZoneConfig): SurfSpot {
  */
 export function seaSpot(config: SurfZoneConfig): SurfSpot {
   if (config.spot !== 'pool' || !config.peelingPool || !config.tubeRun) return namedSpot(config);
-  return { name: 'pool', depthAt: tubeFloor(takeOffPoint(config), PoolWave.heightFor(config.significantHeight)) };
+  return { name: 'pool', depthAt: tubeFloor(takeOffPoint(config), PoolWave.heightFor(config.significantHeight, config.tubeRun)) };
 }
 
 /**

@@ -5,7 +5,7 @@ import skyManifest from '../../public/assets/skies/skies.json';
 import { nearestSky, sunElevationFromSlider, type SkyEntry } from '../scene/PhotoSky';
 import {
   DEFAULT_CONDITIONS, DEFAULT_SPOT, SURF_SPOTS, SWELLS, TIDES, TIMES, WINDS, backdropSettings,
-  offeredPoolWaves, physicalSettingsFor, poolBarrelSize, ridesAsPractice, spotNamed, surfForecastFor, surfForecastText, swellChoice, tideFor, windFor,
+  offeredPoolWaves, physicalSettingsFor, poolBarrelSize, rideSwell, ridesAsPractice, spotNamed, surfForecastFor, surfForecastText, swellChoice, tideFor, windFor,
 } from './SurfConditions';
 import { POOL_STRAIGHT_EDGE_HEIGHT } from '../wave/pool';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -130,11 +130,15 @@ describe('surf conditions', () => {
     expect(settings).toMatchObject({ spot: 'pool', stage: 2, source: 'buoy', directionDegrees: 0, tide: 0, windSpeed: 0 });
     expect(settings.significantHeight).toBeGreaterThan(physicalSettingsFor('pool', { ...DEFAULT_CONDITIONS, swell: 'small' }, water).significantHeight);
     expect(ridesAsPractice('pool', 'big')).toBe(true);
+    // A fresh player's stored swell is Practice, and the tube's page has no row to change it: no aids there, whatever is stored.
     for (const waves of ['barrel', 'thrown', 'peeling'] as const) {
-      for (const size of ['small', 'big', 'practice'] as const) {
-        expect(ridesAsPractice('pool', size, waves)).toBe(ridesAsPractice('canyon', size));
+      for (const swell of ['small', 'big', 'practice'] as const) {
+        expect(ridesAsPractice('pool', swell, waves)).toBe(false);
+        expect(rideSwell('pool', { swell, waves })).toBe('big');
       }
     }
+    expect(rideSwell('pool', { swell: 'big' })).toBe('practice');
+    for (const swell of ['practice', 'small', 'medium', 'big'] as const) expect(rideSwell('canyon', { swell, waves: 'peeling' })).toBe(swell);
     expect(ridesAsPractice('canyon', 'big')).toBe(false);
     expect(ridesAsPractice('canyon', 'practice')).toBe(true);
   });
@@ -163,14 +167,16 @@ describe('surf conditions', () => {
   });
 
   it('only activates a prescribed pulse on a solo Peeling tube selection', () => {
-    for (const swell of ['small', 'big'] as const) {
+    for (const swell of ['practice', 'small', 'medium', 'big'] as const) {
       const conditions = { ...DEFAULT_CONDITIONS, swell, waves: 'peeling' as const };
       const config = surfZoneConfigFor(physicalSettingsFor('pool', conditions, water), 1, false);
       expect(config).toMatchObject({ spot: 'pool', peelingPool: true, poolWaves: 'barrel', startOut: 13, lipShade: 'slab' });
       expect(sweptBarrelOn(config)).toBe(false);
       expect(thrownLipOn(config)).toBe(false);
       expect(config.wave).toBeUndefined();
-      expect(surfForecastFor('pool', swell, 'peeling')).toEqual(surfForecastFor('pool', swell, 'barrel'));
+      // One wave, 2 m, on the sea of the Barrel's Big, whatever swell is stored for the Canyon.
+      expect(surfForecastFor('pool', swell, 'peeling')).toEqual({ typical: 2, sets: 2 });
+      expect(config.significantHeight).toBeCloseTo(Math.SQRT2 * POOL_STRAIGHT_EDGE_HEIGHT.big, 12);
       expect(surfZoneConfigFor(physicalSettingsFor('canyon', conditions, water), 1, false).peelingPool).toBeUndefined();
     }
   });

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CHOICE_KEY, keepChoice, lastChoice } from './lastChoice';
+import { menuChoice } from '../ui/SurfScreen';
 import { DEFAULT_CONDITIONS, DEFAULT_SPOT } from './SurfConditions';
 
 describe('the break chosen last', () => {
@@ -17,6 +18,13 @@ describe('the break chosen last', () => {
     const conditions = { ...DEFAULT_CONDITIONS, swell: 'big', time: 'sunset' };
     kept.setItem(CHOICE_KEY, JSON.stringify({ spot: 'pool', conditions: { ...conditions, waves } }));
     expect(lastChoice(kept)).toEqual({ spot: 'pool', conditions: { ...conditions, waves: 'peeling' } });
+  });
+
+  it("keeps the Canyon's swell while the pool, which has none to choose, is the break", () => {
+    const kept = storage(), canyon = { spot: 'canyon', conditions: { ...DEFAULT_CONDITIONS, swell: 'small', waves: 'peeling' } } as const;
+    for (const online of [false, true]) expect(menuChoice({ ...canyon, spot: 'pool' }, { online }).conditions.swell).toBe('small');
+    keepChoice({ ...canyon, spot: 'pool' }, kept);
+    expect(lastChoice(kept).conditions.swell).toBe('small');
   });
 
   it('is the default where nothing, or nothing known, was kept', () => {

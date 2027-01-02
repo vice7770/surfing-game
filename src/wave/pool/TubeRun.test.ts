@@ -29,6 +29,8 @@ import { applyWaterMoodConfig } from '../../scene/water/waterMood';
 import { setFaceLight } from '../../scene/water/faceLight';
 import { MeshStandardMaterial, ShaderLib, type WebGLProgramParametersWithUniforms } from 'three';
 
+/** The page's own switches. */
+const PAGE = /name="breakline-switches"\s+content="([^"]*)"/.exec(readFileSync(new URL('../../../index.html', import.meta.url), 'utf8'))![1].trim().split(/\s+/).join('&');
 const focus = { x: 0, z: -213 };
 const make = (h = 1.8) => new PoolWave(focus, h, 'on');
 function sea(spot: 'pool' | 'canyon', waves?: 'peeling') {
@@ -41,7 +43,7 @@ function section(w: PoolWave, age: number, x = 0) {
   return w['at'](x, focus.z + 0.18 * x + speed(w.height) * pass, pass + 5);
 }
 
-it('01 opts the solo peeling wave in, including without=oldtube', () => {
+it('01 opts the solo peeling wave in, as the page does on its own but for without=newtube', () => {
   try {
     vi.stubGlobal('location', { search: '' });
     expect(sea('pool', 'peeling')).not.toHaveProperty('tubeRun');
@@ -49,7 +51,10 @@ it('01 opts the solo peeling wave in, including without=oldtube', () => {
     expect(sea('pool')).not.toHaveProperty('tubeRun');
     expect(sea('canyon')).not.toHaveProperty('tubeRun');
     expect(sea('pool', 'peeling').tubeRun).toBe('on');
-    expect(gameSearch('?without=oldtube', 'rider=new')).toContain('tubeRun=on');
+    vi.stubGlobal('location', { search: gameSearch('', PAGE) });
+    expect(sea('pool', 'peeling').tubeRun).toBe('on');
+    vi.stubGlobal('location', { search: gameSearch('?without=newtube', PAGE) });
+    expect(sea('pool', 'peeling')).not.toHaveProperty('tubeRun');
     expect(readFileSync(new URL('../../main.ts', import.meta.url), 'utf8')).toMatch(/poolSky: undefined, tubeRun: undefined/);
   } finally { vi.unstubAllGlobals(); }
 });
@@ -345,9 +350,7 @@ it('12 identifies pulses and reads their clocks even on a section ramp', () => {
 });
 
 it('13 stands four seconds after the cue, hands off', () => {
-  const page = readFileSync(new URL('../../../index.html', import.meta.url), 'utf8');
-  const switches = /name="breakline-switches"\s+content="([^"]*)"/.exec(page)![1].trim().split(/\s+/).join('&');
-  vi.stubGlobal('location', { search: gameSearch('?without=oldtube', switches) });
+  vi.stubGlobal('location', { search: gameSearch('', PAGE) });
   const config = sea('pool', 'peeling');
   vi.unstubAllGlobals();
   const runner = SurfZoneRunner.forWorker(config, { rider: true });
@@ -357,8 +360,9 @@ it('13 stands four seconds after the cue, hands off', () => {
     if (cue < 0 && runner.status().ride!.cue) cue = f;
     const frame = runner.waveFrame;
     const ahead = frame?.valid ? frame.aheadOfCrest : Infinity;
-    // The trial starts paddling 18 m out and sprints with two seconds to the crest.
-    if (frame && ahead > 0 && ahead <= 2 * (frame.crestSpeed - frame.speedShoreward)) sprint = true;
+    // The trial starts paddling 18 m out and sprints with three seconds to the crest:
+    // two were enough for the 1.8 m wave, under the 2 m one they end at 5.49 m/s, just short of the cue's 5.50.
+    if (frame && ahead > 0 && ahead <= 3 * (frame.crestSpeed - frame.speedShoreward)) sprint = true;
     runner.advance(1, { paddle: cue < 0 && (sprint || (ahead > 0 && ahead < 18)), sprint: cue < 0 && sprint, popUp: f === cue, steer: 0, crouch: 0, trim: 0, compress: 0, retry: false });
     if (cue >= 0 && f === cue + 240) break;
   }
@@ -492,7 +496,7 @@ describe('the reef under the tube', () => {
     vi.unstubAllGlobals();
     expect(takeOffPoint(config)).toEqual(takeOffPoint(before));
     const tank = tankLayout(config), simulation = new SurfZoneSimulation({ ...config, spinUpPeriods: 0 }, 'warm');
-    const floor = tubeFloor(takeOffPoint(before), 1.8);
+    const floor = tubeFloor(takeOffPoint(before), 2);
     for (const [x, z] of grid) {
       expect(seaSpot(config).depthAt(x, z)).toBe(floor(x, z));
       expect(simulation.spot.depthAt(x, z)).toBe(floor(x, z));
@@ -503,6 +507,8 @@ describe('the reef under the tube', () => {
       expect(solver.bed[i]).toBeCloseTo(-tankDepth(seaSpot(config), tank.edgeDepth, x, z, tank), 5);
     }
     expect(simulation.breakPoint()).toEqual(takeOffPoint(before));
+    expect(simulation.poolWave!.height).toBe(2);
+    expect([PoolWave.heightFor(1, 'on'), PoolWave.heightFor(3, 'on'), PoolWave.heightFor(1), PoolWave.heightFor(3)]).toEqual([2, 2, 1.5, 1.8]);
     expect(simulation.poolWave!.focus).toEqual(takeOffPoint(before));
     // Without the switch, and anywhere else, the spot is the one there was.
     for (const [other, search] of [[before, ''], [sea('pool'), '?tubeRun=on'], [sea('canyon'), '?tubeRun=on']] as const) {

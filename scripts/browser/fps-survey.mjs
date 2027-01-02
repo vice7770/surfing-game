@@ -2,7 +2,7 @@
 //   npm run build && npm run preview        (the game on http://localhost:4173; --url to point elsewhere)
 //   npm run survey:fps -- docs/research/fps/<date>-<machine>-1-presets.json --commit=<sha> [--presets=low,medium,high,ultra] [--spots="Canyon,Wave Pool"]
 //   npm run survey:fps -- docs/research/fps/<date>-<machine>-2-settings.json --features --spot=Canyon [--swell=Big] [--only=<setting>,…]
-//   npm run survey:fps -- <out>.json --features --spot="Wave Pool" --swell="1.5 m" --only="High (baseline)" [--url='http://localhost:4173/?poolTubeCase=pool']
+//   npm run survey:fps -- <out>.json --features --spot="Wave Pool" --only="High (baseline)" [--url='http://localhost:4173/?poolTubeCase=pool']
 //   npm run report:fps                       (docs/research/fps-report.md from every run)
 //   With `?seaGuard=on` in --url (round G7, docs/research/sea-guard), each sample also records the guard's level, its
 //   steps and the sea's speed and frame rate once it settled (`seaGuard`).
@@ -28,7 +28,7 @@ const WIDTH = Number(args.width ?? 1280);
 const HEIGHT = Number(args.height ?? 720);
 const PRESETS = (args.presets ?? 'low,medium,high,ultra').split(',');
 const SPOTS = (args.spots ?? 'Canyon,Wave Pool').split(',');
-/** The Surf screen's swell for the rides (Practice, Small, Medium or Big); left as the screen has it when omitted. */
+/** The Surf screen's swell for the rides (Practice, Small, Medium or Big); left as the screen has it when omitted, and for the Wave Pool, which has one wave. */
 const SWELL = args.swell;
 /** Seconds sampled per screen: menus, rides. */
 const MENU_SECONDS = Number(args.menuSeconds ?? 6);

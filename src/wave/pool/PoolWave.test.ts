@@ -10,6 +10,7 @@ import type { LipImpact } from '../SprayCloud';
 import { ShallowWaterSolver, uniformEdges } from '../ShallowWaterSolver';
 import { FOAM_DECAY, SurfZoneSimulation } from '../SurfZoneSimulation';
 import { curlVolume, POOL_CURL_ROWS } from './PoolCurtain';
+import { POOL_STRAIGHT_EDGE_HEIGHT, regularSignificantHeight } from '../poolSizes';
 import { PoolWave } from './PoolWave';
 
 const origin = { x: 0, z: -200 };
@@ -299,9 +300,9 @@ describe.each([1.5, 1.8])('Peeling tube at %s m', (height) => {
   });
 
   it.each([1, 36])('shares one face across the simulation, board and display on step %i', (step) => {
-    const settings = physicalSettingsFor('pool', {
-      swell: height === 1.8 ? 'big' : 'small', waves: 'peeling', time: 'midday', tide: 'mid', wind: 'calm',
-    }, { stage: 2, compute: 'cpu' });
+    const settings = { ...physicalSettingsFor('pool', {
+      swell: 'big', waves: 'peeling', time: 'midday', tide: 'mid', wind: 'calm',
+    }, { stage: 2, compute: 'cpu' }), significantHeight: regularSignificantHeight(POOL_STRAIGHT_EDGE_HEIGHT[height === 1.8 ? 'big' : 'small']) };
     const sim = new SurfZoneSimulation(surfZoneConfigFor(settings, 1, false));
     const wave = sim.poolWave!;
     expect(wave.height).toBe(height);

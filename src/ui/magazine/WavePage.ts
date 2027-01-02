@@ -35,7 +35,7 @@ export function surfOf({ spot, conditions }: SurfChoice, size: SwellSize, words:
 }
 
 /**
- * The page of a break, in place of the old form "Pick a break": the same choices (`surfModel`), with the sizes as a table that says what each is. The other
+ * The page of a break, in place of the old form "Pick a break": the same choices (`surfModel`), with the sizes as a table that says what each is (the pool alone: one line, of its one wave). The other
  * break is one step to the left or right. Choices apply as they are made.
  */
 export function createWavePage(initial: SurfChoice, handlers: WaveHandlers, words: () => SurfWords, audio: { muted: boolean; needsGesture: boolean }, status: HTMLElement, options: SurfModelOptions = {}): WavePage {
@@ -54,8 +54,9 @@ export function createWavePage(initial: SurfChoice, handlers: WaveHandlers, word
     draw();
     handlers.change({ ...choice, conditions: { ...choice.conditions } });
   };
+  const heightWord = () => t(words().scale === 'hawaiian' ? 'surf.hawaiianHeight' : 'surf.height');
   const sizes = (row: ReturnType<typeof surfModel>['rows'][number]) => {
-    const canyon = choice.spot === 'canyon', height = words().scale === 'hawaiian' ? t('surf.hawaiianHeight') : canyon ? t('surf.height') : '';
+    const canyon = choice.spot === 'canyon', height = canyon || words().scale === 'hawaiian' ? heightWord() : '';
     return el('div', { class: 'bl-sizes', attrs: { role: 'group', 'aria-label': t(row.label) } },
       el('div', { class: 'bl-sizes-head', attrs: { 'aria-hidden': 'true' } }, el('span', { text: t(row.label) }), el('span', { text: height }), el('span'), el('span', { text: canyon ? t('surf.between') : '' })),
       ...row.options.map((option) => {
@@ -65,8 +66,14 @@ export function createWavePage(initial: SurfChoice, handlers: WaveHandlers, word
         }, el('span', { class: 'bl-choice' }, el('span', { text: label })), el('span', { class: 'bl-figure', text: surf.height === label ? '' : surf.height }), el('span', { text: surf.name }), el('span', { text: surf.seconds ? t('surf.seconds', { n: surf.seconds }) : '' }));
       }));
   };
+  /** A break of one wave has no table: one line of it that says what the wave is, with nothing to press. */
+  const oneWave = () => {
+    const surf = surfOf(choice, choice.conditions.swell, words());
+    return el('div', { class: 'bl-sizes' }, el('div', { class: 'bl-size' },
+      el('span', { text: heightWord() }), el('span', { class: 'bl-figure', text: surf.height }), el('span', { text: surf.name })));
+  };
   const draw = () => {
-    const { spots, rows } = surfModel(choice, options), at = spots.findIndex((spot) => spot.selected), spot = spots[at], size = rows.find((row) => row.id === 'swell')!, note = rows.find((row) => row.note)?.note;
+    const { spots, rows } = surfModel(choice, options), at = spots.findIndex((spot) => spot.selected), spot = spots[at], size = rows.find((row) => row.id === 'swell'), note = rows.find((row) => row.note)?.note;
     next.textContent = t('surf.next', { spot: t(spots[(at + 1) % spots.length].name) });
     if (beach) beach.hidden = choice.spot !== 'canyon';
     root.setAttribute('aria-label', t(spot.name));
@@ -74,7 +81,7 @@ export function createWavePage(initial: SurfChoice, handlers: WaveHandlers, word
       el('div', {}, el('h2', { class: 'bl-title', dataset: { spot: spot.id }, text: t(spot.name) }), el('p', { text: t(spot.blurb) }), 
         // Why another hour changes nothing: said only where somebody would wonder. Keep its place at midday.
         note && el('p', { class: 'bl-note', text: t(note), attrs: choice.conditions.time !== 'midday' ? {} : { style: 'visibility: hidden' } })),
-      sizes(size),
+      size ? sizes(size) : oneWave(),
       el('div', { class: 'bl-sets' },
         ...rows.filter((row) => row !== size).map((row) => el('div', {}, el('h3', { text: t(row.label) }),
           choices(row.id, t(row.label), row.options.map((option) => ({ ...option, label: t(option.label) })), (value) => pick(row.id, value)))),

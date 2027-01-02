@@ -63,7 +63,7 @@ const checks = {
     if (await page.eval(`document.activeElement.dataset.tile`) !== 'surf') throw new Error('the focus is not on Surf');
     await page.press('Enter');
     await page.waitFor(`${screen('surf')} && ${button('Paddle out')}.disabled`, 2000);
-    if (!(await page.eval(`document.activeElement.matches('.spot-card, .bl-size[aria-pressed="true"]')`))) throw new Error('the focus is not on what is chosen');
+    if (!(await page.eval(`document.activeElement.matches('.spot-card, .bl-size[aria-pressed="true"], .bl-choice[aria-pressed="true"]')`))) throw new Error('the focus is not on what is chosen');
     // By the keyboard to another surfer, before the game is there: it is told.
     if (magazine) await page.click('.bl-foot .bl-small', 'Your surfer');
     await page.click(magazine ? '.bl-surfer .bl-choice' : '.surfer-card button', 'Man');

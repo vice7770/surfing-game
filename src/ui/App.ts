@@ -8,7 +8,7 @@ import type { PerfLog } from '../game/PerfLog';
 import { RideTracker, type RideFrame, type RideResult } from '../game/RideTracker';
 import type { Detection, SettingsStore } from '../game/Settings';
 import { autoThirtySwitch } from '../game/autoThirty';
-import { DEFAULT_CONDITIONS, ridesAsPractice, surfForecastText, type SurfConditions, type SwellSize, type TimeOfDay } from '../game/SurfConditions';
+import { DEFAULT_CONDITIONS, rideSwell, surfForecastText, type SurfConditions, type SwellSize, type TimeOfDay } from '../game/SurfConditions';
 import { surferHeight } from '../game/SurferChoice';
 import type { SurfReading } from '../wave/SurfMeter';
 import { describeSurf, type SurfWords } from './surfHeight';
@@ -827,7 +827,7 @@ export class App {
   /** The swell the ride's practice aids go by (the online room's, else the Surf choice's). */
   private get practiceSwell(): SwellSize {
     const choice = this.online?.room ?? this.surfChoice;
-    return ridesAsPractice(choice.spot, choice.conditions.swell, choice.conditions.waves) ? 'practice' : choice.conditions.swell;
+    return rideSwell(choice.spot, choice.conditions);
   }
 
   /** Esc, Start or the pause button, during a ride, a lesson or in the Wave Lab. */

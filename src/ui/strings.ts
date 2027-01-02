@@ -180,8 +180,6 @@ export const EN = {
   'cond.swell.pool.small': '1.0 m',
   'cond.swell.pool.medium': '1.25 m',
   'cond.swell.pool.big': '1.5 m',
-  'cond.swell.barrel.small': '1.5 m',
-  'cond.swell.barrel.big': '1.8 m',
   'cond.size': 'Size',
   'cond.swell': 'Swell',
   'cond.swell.practice': 'Practice',
