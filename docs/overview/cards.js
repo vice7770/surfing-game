@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-02T00:04:09+00:00',
+  updated: '2027-01-02T00:10:14+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -82,7 +82,7 @@ window.LINEUP = {
     { id: 'pressure-map', area: 'Riding', state: 'now', agents: 2,
       title: 'The pressure map: where the body presses, your clips beside our game',
       what: 'You asked on 1 January for a pressure heat map on the body, for the videos and for the game, to understand the steps of a move and to improve what the balance has to do.',
-      now: 'The first sheet is in the chat (23:58 UTC, 1 January): the long turn back, a real surfer above and ours below, at five moments. The real surfer presses hardest at the start of the turn (about 1.7 body weights) and moves onto the front foot as it comes round (54 to 80 percent). Ours presses little at the start (1.0), stands on the back foot in the middle (37 percent in front), and holds the turn with thighs and calves, where the real one holds it with the front hip and the lower back. The numbers of the real surfer are worked out from the position of the body: the front foot within 11 points in two of three cases. It is one clip and one ride so far. The clip you sent at 23:50 UTC is mapped (6 of 12 sections work, 4 partly, 2 missing) and traced. The one you sent at 00:03 UTC on 2 January is being mapped.',
+      now: 'The first sheet is in the chat (23:58 UTC, 1 January): the long turn back, a real surfer above and ours below, at five moments. The real surfer presses hardest at the start of the turn (about 1.7 body weights) and moves onto the front foot as it comes round (54 to 80 percent). Ours presses little at the start (1.0), stands on the back foot in the middle (37 percent in front), and holds the turn with thighs and calves, where the real one holds it with the front hip and the lower back. The numbers of the real surfer are worked out from the position of the body: the front foot within 11 points in two of three cases. It is one clip and one ride so far. The clip you sent at 23:50 UTC is mapped (6 of 12 sections work, 4 partly, 2 missing) and traced. The one of 00:03 UTC on 2 January is mapped too: 1 of 12 sections works, 6 partly, 5 are missing; its turns are being traced. In the four clips of tonight 13 sections are missing: 8 are riding on or in the white water, 4 the steep turn at the top, 1 the legs that do different things.',
       next: 'The map for the hardest turn of the clip of 23:50 UTC, beside our Snap, then for the clip of 00:03 UTC. Then the same numbers from your other clips, because one clip is one surfer. Then a view you can switch on while you ride, and a short list of what the balance would have to allow. The balance does not change without your word.',
       crew: [
         { does: 'Builds the pressure map for clips and game', model: 'Opus 5.6', effort: 'high' },
