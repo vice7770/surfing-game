@@ -81,7 +81,7 @@ describe('the frame changes over', () => {
   class Layer {
     dataset: Record<string, string> = {};
     classes = new Set<string>();
-    src = ''; offsetWidth = 1; parent?: Layer; children: Layer[] = [];
+    src = ''; offsetWidth = 1; complete = false; naturalWidth = 0; parent?: Layer; children: Layer[] = [];
     classList = {
       add: (...names: string[]) => { names.forEach((name) => this.classes.add(name)); }, remove: (name: string) => this.classes.delete(name), contains: (name: string) => this.classes.has(name),
       toggle: (name: string, on: boolean) => on ? this.classes.add(name) : this.classes.delete(name),
@@ -110,15 +110,15 @@ describe('the frame changes over', () => {
   const made: FilmFrame[] = [];
   afterEach(() => { piece = undefined; for (const player of made.splice(0)) player.dispose(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
-  /** As index.html leaves it: the first still is there, and the frame says which files there are. `log`: what came on, and when (s). */
-  function frame(first: string, { line = {}, calm = false, names = NINE, save = false, can }: { line?: Line; calm?: boolean; names?: readonly string[]; save?: boolean; can?: object } = {}) {
+  /** As index.html leaves it: the first still is there, and the frame says which files there are. `log`: what came on, and when (s). `hangs`: the browser never says that this picture is drawn; `loaded`: though it has come. */
+  function frame(first: string, { line = {}, calm = false, names = NINE, save = false, can, hangs, loaded = false }: { line?: Line; calm?: boolean; names?: readonly string[]; save?: boolean; can?: object; hangs?: string; loaded?: boolean } = {}) {
     const asked: string[] = [], log: string[] = [], images: Layer[] = [], held: { hidden: boolean } = { hidden: false }, start = Date.now();
     const seconds = () => Math.round((Date.now() - start) / 1000), heard: (() => void)[] = [];
     vi.stubGlobal('performance', { now: () => Date.now() });
     vi.stubGlobal('innerHeight', 800); vi.stubGlobal('innerWidth', 1280); vi.stubGlobal('devicePixelRatio', can ? 2 : 1);
     vi.stubGlobal('navigator', { connection: { saveData: save }, mediaCapabilities: { decodingInfo: async () => can } });
     vi.stubGlobal('URL', { createObjectURL: () => 'blob:film', revokeObjectURL() {} });
-    vi.stubGlobal('document', { get hidden() { return held.hidden; }, addEventListener: (_: string, hear: () => void) => { heard.push(hear); }, createElement: (tag: string) => { const made = tag === 'video' ? new Film() : new Layer(); if (tag === 'img') images.push(made); return made; } });
+    vi.stubGlobal('document', { get hidden() { return held.hidden; }, addEventListener: (_: string, hear: () => void) => { heard.push(hear); }, createElement: (tag: string) => { const made = tag === 'video' ? new Film() : new Layer(); if (tag === 'img') { images.push(made); const { decode } = made; made.decode = () => { if (!hangs || !made.src.includes(hangs)) return decode(); if (loaded) Object.assign(made, { complete: true, naturalWidth: 1920 }); return new Promise(() => undefined); }; } return made; } });
     const breaks = { ...line.breaks };
     vi.stubGlobal('fetch', async (path: string, { signal, headers }: { signal: AbortSignal; headers: Record<string, string> }) => {
       const name = path.slice('films/'.length, -'.mp4'.length), from = Number(/\d+/.exec(headers.range ?? '')?.[0] ?? 0), pace = line.pace?.[name] ?? 3000;
@@ -394,6 +394,45 @@ describe('the frame changes over', () => {
     player.show(false, true, true);
     await wait(.1);
     expect([shown(), player.running, player.alive]).toEqual([['picture canyon-dawn'], false, false]);
+  });
+
+  it('goes on past a picture that has loaded and that the browser never draws, and asks for the films', async () => {
+    const { player, asked, log, pictures, wait } = frame('canyon-dawn', { line: SLOW, hangs: 'canyon-midday-2', loaded: true });
+    player.show(false, false, true);
+    await wait(4);
+    player.show(true, false, true);
+    await wait(3);
+    // It is shown all the same, and nothing is asked for twice.
+    expect([log, asked]).toEqual([['7 picture canyon-midday-2'], ['canyon-dawn']]);
+    await wait(60);
+    expect(log.some((line) => line.includes('film'))).toBe(true);
+    expect(new Set(pictures()).size).toBe(pictures().length);
+  });
+
+  it('goes on with the others past a picture that never loads, and asks for it again later', async () => {
+    const { player, asked, log, pictures, wait } = frame('canyon-dawn', { line: SLOW, hangs: 'canyon-midday-2' });
+    player.show(true, false, true);
+    await wait(25);
+    expect(log[0]).toContain('picture pool-dawn');
+    expect(asked[0]).toBe('canyon-dawn');
+    // The line is given free, and the picture comes up for its second try.
+    expect(pictures()[0]).toBe('');
+    await wait(60);
+    expect(pictures().filter((src) => !src).length).toBeGreaterThan(1);
+    expect(log.some((line) => line.includes('film'))).toBe(true);
+  });
+
+  it.each([['that hangs', 1], ['that was given up', 12]])('leaves no wait running for a picture %s once it is taken away', async (_, after) => {
+    const { player, pictures, wait } = frame('canyon-dawn', { hangs: 'canyon' });
+    player.show(true, false, true);
+    await wait(after);
+    expect(vi.getTimerCount()).toBeGreaterThan(0);
+    const asked = pictures().length;
+    player.dispose();
+    await wait(0);
+    expect(vi.getTimerCount()).toBe(0);
+    await wait(60);
+    expect(pictures().length).toBe(asked);
   });
 
   it.each([

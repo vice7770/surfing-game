@@ -21,6 +21,7 @@ import { richBodyGain } from './water/waterLight';
 import { rippleStrength, rippleTexture, waterRipplePars } from './water/rippleTexture';
 import { CLASSIC_ROUGHNESS, RICH_BASE_ROUGHNESS, waterSpecularPars } from './water/specular';
 import type { FarFieldProfile } from '../wave/FarFieldProfile';
+import type { FarWholeRows } from '../wave/FarWholeRows';
 import { createEdgeBandUniforms, edgeBandPars } from './water/edgeBandGlsl';
 import { horizonHazeUniforms } from './water/horizonHaze';
 import { mapEdgeNatural, mapEdgeProgramKey, onMapEdgeChange } from './water/mapEdge';
@@ -55,6 +56,7 @@ uniform vec3 farZ;
 uniform float farCenterX;
 uniform float farKx[${MAX_COMPONENTS}];
 uniform float farTemporal[${MAX_COMPONENTS}];
+uniform float farWhole;
 
 float farRowFor( float z ) {
   float reference = float( farShoreSamples - 1 );
@@ -71,11 +73,18 @@ void farSeaAt( vec2 xz, float gerstner, out float height, out vec2 slope, out ve
   float blend = row - float( row0 );
   int base0 = side * samples + row0;
   int base1 = side * samples + row1;
-  depth = mix( texelFetch( farTable, ivec2( farCount, base0 ), 0 ).r, texelFetch( farTable, ivec2( farCount, base1 ), 0 ).r, blend );
   height = 0.0;
   slope = vec2( 0.0 );
   shift = vec2( 0.0 );
   cap = 1.0;
+  if ( farWhole > 0.5 ) {
+    // The sea in whole waves: the table is \`FarWholeRows\`, one line from the horizon to the shore, and there are no parts (farCount 0).
+    vec4 whole = mix( texelFetch( farTable, ivec2( row0, side ), 0 ), texelFetch( farTable, ivec2( row1, side ), 0 ), blend );
+    height = whole.x;
+    slope.y = whole.y;
+    cap = whole.z;
+    depth = whole.w;
+  } else depth = mix( texelFetch( farTable, ivec2( farCount, base0 ), 0 ).r, texelFetch( farTable, ivec2( farCount, base1 ), 0 ).r, blend );
   for ( int c = 0; c < ${MAX_COMPONENTS}; c ++ ) {
     if ( c >= farCount ) break;
     vec4 a = texelFetch( farTable, ivec2( c, base0 ), 0 );
@@ -224,6 +233,8 @@ export class FarFieldOcean {
   readonly mesh: Mesh<BufferGeometry, MeshPhysicalMaterial>;
   private texture?: DataTexture;
   private profile?: FarFieldProfile;
+  /** The sea in whole waves (`?swellForm=whole`): its line of heights is the table then, sent up anew for each picture. */
+  private whole?: FarWholeRows;
   private readonly uniforms: Record<string, { value: unknown }>;
   private extent = 1500;
   private view: 'near' | 'far' = 'far';
@@ -243,6 +254,7 @@ export class FarFieldOcean {
       farCenterX: { value: 0 },
       farKx: { value: new Float32Array(MAX_COMPONENTS) },
       farTemporal: { value: new Float32Array(MAX_COMPONENTS) },
+      farWhole: { value: 0 },
       farGerstner: { value: 0.6 },
       farHole: { value: new Vector4() },
       farFocus: { value: new Vector2() },
@@ -374,8 +386,8 @@ export class FarFieldOcean {
 
   /** The uniforms `farSeaPars` reads (the same objects, so a program sharing them follows every profile and time). */
   get seaUniforms(): Record<string, { value: unknown }> {
-    const { farTable, farCount, farShoreSamples, farOffshoreSamples, farZ, farCenterX, farKx, farTemporal } = this.uniforms;
-    return { farTable, farCount, farShoreSamples, farOffshoreSamples, farZ, farCenterX, farKx, farTemporal };
+    const { farTable, farCount, farShoreSamples, farOffshoreSamples, farZ, farCenterX, farKx, farTemporal, farWhole } = this.uniforms;
+    return { farTable, farCount, farShoreSamples, farOffshoreSamples, farZ, farCenterX, farKx, farTemporal, farWhole };
   }
 
   /**
@@ -397,7 +409,7 @@ export class FarFieldOcean {
   }
 
   /** Build the mesh around `hole` out to `extent` metres and upload the profile tables. */
-  setProfile(profile: FarFieldProfile, hole: HoleRect, focus: { x: number; z: number }, options: { extent: number }): void {
+  setProfile(profile: FarFieldProfile, hole: HoleRect, focus: { x: number; z: number }, options: { extent: number; whole?: FarWholeRows }): void {
     if (profile.count > MAX_COMPONENTS) throw new RangeError(`The far field supports ${MAX_COMPONENTS} components, got ${profile.count}`);
     this.profile = profile;
     this.drawnTime = Number.NaN;
@@ -406,16 +418,18 @@ export class FarFieldOcean {
     this.mesh.geometry.dispose();
     this.mesh.geometry = buildGridGeometry(xs, zs, hole);
     this.texture?.dispose();
-    this.texture = new DataTexture(profile.table, profile.count + 1, 2 * profile.samples, RGBAFormat, FloatType);
+    this.whole = options.whole;
+    this.texture = this.whole ? new DataTexture(this.whole.texels, profile.samples, 2, RGBAFormat, FloatType) : new DataTexture(profile.table, profile.count + 1, 2 * profile.samples, RGBAFormat, FloatType);
     this.texture.magFilter = NearestFilter;
     this.texture.minFilter = NearestFilter;
     this.texture.generateMipmaps = false;
     this.texture.needsUpdate = true;
+    this.uniforms.farWhole.value = this.whole ? 1 : 0;
     const kx = this.uniforms.farKx.value as Float32Array;
     kx.fill(0);
     kx.set(profile.kx);
     this.uniforms.farTable.value = this.texture;
-    this.uniforms.farCount.value = profile.count;
+    this.uniforms.farCount.value = this.whole ? 0 : profile.count;
     this.uniforms.farShoreSamples.value = profile.shoreSamples;
     this.uniforms.farOffshoreSamples.value = profile.offshoreSamples;
     (this.uniforms.farZ.value as Float32Array).set([profile.shoreZ, profile.referenceZ, profile.offshoreZ]);
@@ -470,6 +484,10 @@ export class FarFieldOcean {
     if (!profile || seaTime === this.drawnTime) return;
     const temporal = this.uniforms.farTemporal.value as Float32Array;
     for (let c = 0; c < profile.count; c += 1) temporal[c] = (profile.omega[c] * seaTime) % (2 * Math.PI);
+    if (this.whole && this.texture) {
+      this.whole.update(seaTime);
+      this.texture.needsUpdate = true;
+    }
     this.uniforms.waterTime.value = seaTime;
     this.drawnTime = seaTime;
   }

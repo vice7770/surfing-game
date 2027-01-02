@@ -103,6 +103,8 @@ export class SkinnedSurfer {
     this.group.updateMatrixWorld(true);
   };
   private readonly bodies: SkinnedMesh[] = [];
+  /** The skin and the clothes, for the pressure map (`?pressure`). */
+  get painted(): readonly SkinnedMesh[] { return [...this.bodies, ...this.pieces.flatMap(({ mesh, cloth }) => (cloth ? [mesh] : [])), ...(this.kit ? [this.kit] : [])]; }
   private outfit: OutfitId = 'fullsuit';
   /** Beyond this camera distance the low-poly body is drawn, m (the graphics preset's level of detail). */
   lodDistance = LOD_DISTANCE;

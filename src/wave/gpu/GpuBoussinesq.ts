@@ -69,6 +69,12 @@ export function deviceStepRefusal(solver: BoussinesqSolver): string | undefined 
   return undefined;
 }
 
+/** Whether the solver's sea comes in whole waves (`SeaStateBoundary.whole`): the host then tells the shader the zone's water. */
+export function comesWhole(solver: BoussinesqSolver): boolean {
+  const boundary = solver.deviceLayout().zones[0];
+  return boundary instanceof SeaStateBoundary && boundary.whole !== undefined;
+}
+
 function zoneOf(solver: BoussinesqSolver, layout: BoussinesqDeviceLayout): DeviceZone | undefined {
   const boundary = layout.zones[0];
   if (!(boundary instanceof SeaStateBoundary)) return undefined;
@@ -160,9 +166,16 @@ export function packComponents(boundary: SeaStateBoundary, start: number, firstX
   return packed;
 }
 
-/** The Params uniform for one substep `dt` long ending `tau` seconds into the frame. */
+/** The zone's water for a frame of `substeps` substeps of `dt` s from solver time `start`, row by row, as the whole waves want it (`SeaStateBoundary.rowsAt`): surface and flux. */
+export function packRows(boundary: SeaStateBoundary, rows: number, start: number, dt: number, substeps: number, out?: Float32Array<ArrayBuffer>): Float32Array<ArrayBuffer> {
+  const packed = out && out.length >= 2 * rows * substeps ? out : new Float32Array(2 * rows * substeps);
+  for (let s = 0; s < substeps; s += 1) boundary.rowsAt(start + (s + 1) * dt, packed, 2 * rows * s);
+  return packed;
+}
+
+/** The Params uniform for one substep `dt` long ending `tau` seconds into the frame, its `substep`th. */
 export function writeParams(
-  solver: BoussinesqSolver, layout: BoussinesqDeviceLayout, zone: DeviceZone | undefined, dt: number, tau: number, out: ArrayBuffer,
+  solver: BoussinesqSolver, layout: BoussinesqDeviceLayout, zone: DeviceZone | undefined, dt: number, tau: number, out: ArrayBuffer, substep = 0,
 ): void {
   const words = new Uint32Array(out);
   const floats = new Float32Array(out);
@@ -173,7 +186,8 @@ export function writeParams(
   const breaking = layout.breaking;
   floats[10] = breaking?.onset ?? 0; floats[11] = breaking?.end ?? 0; floats[12] = breaking?.transition ?? 1; floats[13] = breaking?.mixing ?? 0;
   words[14] = layout.dispersive ? 1 : 0; words[15] = breaking ? 1 : 0;
-  words[16] = zone ? zone.boundary.sea.components.length : 0;
+  // With whole waves the zone reads its own substep's rows (`packRows`).
+  words[16] = zone ? (zone.boundary.whole ? substep : zone.boundary.sea.components.length) : 0;
   words[17] = zone?.firstRow ?? 0; words[18] = zone?.rows ?? 0;
   floats[19] = tau;
   const feed = zone?.feed?.deviceShape();
@@ -197,7 +211,7 @@ export class GpuBoussinesq {
   private readonly n: number;
   private readonly fields: GPUBuffer;
   private readonly grid: GPUBuffer;
-  private readonly sea: GPUBuffer;
+  private sea: GPUBuffer;
   /** One Params block per substep, each at its own dynamic offset, so a frame's substeps go in one submission. */
   private params: GPUBuffer;
   private paramSlots = 0;
@@ -208,7 +222,7 @@ export class GpuBoussinesq {
   private readonly paramBytes = new ArrayBuffer(PARAM_WORDS * 4);
   private readonly upload: Float32Array<ArrayBuffer>;
   private readonly field: Float32Array<ArrayBuffer>;
-  private readonly components: Float32Array<ArrayBuffer>;
+  private components: Float32Array<ArrayBuffer>;
   private readonly zone?: DeviceZone;
   /** The side feed's buffer (a placeholder word without one), its packed tables, and how many slots it steps. */
   private feedBuffer: GPUBuffer;
@@ -373,6 +387,17 @@ export class GpuBoussinesq {
     this.write(this.feedBuffer, 0, this.feedPacked);
   }
 
+  /** The whole waves' water of the zone for this frame's substeps, its buffer as long as the most substeps so far. */
+  private writeRows(zone: DeviceZone, start: number, dt: number, substeps: number): void {
+    this.components = packRows(zone.boundary, zone.rows, start, dt, substeps, this.components);
+    if (this.components.byteLength > this.sea.size) {
+      this.sea.destroy();
+      this.sea = this.device.createBuffer({ size: this.components.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+      this.bindGroup = this.bind();
+    }
+    this.write(this.sea, 0, this.components, 0, 2 * zone.rows * substeps);
+  }
+
   /** A device step for `solver`, or undefined where WebGPU or the solver's setup rules it out. */
   static async create(solver: BoussinesqSolver, gpu: GPU | undefined = globalThis.navigator?.gpu): Promise<GpuBoussinesq | undefined> {
     if (!gpu || deviceStepRefusal(solver)) return undefined;
@@ -384,7 +409,7 @@ export class GpuBoussinesq {
       requiredLimits: { maxStorageBufferBindingSize: size, maxBufferSize: size },
     });
     // The rows' cyclic solve only where the sea is periodic along shore (barrel-gpu): elsewhere the shader as before.
-    const module = device.createShaderModule({ code: boussinesqWgsl(solver.deviceLayout().xBoundary === PERIODIC, solver.sharpCrests) });
+    const module = device.createShaderModule({ code: boussinesqWgsl(solver.deviceLayout().xBoundary === PERIODIC, solver.sharpCrests, comesWhole(solver)) });
     const info = await module.getCompilationInfo();
     const errors = info.messages.filter((message) => message.type === 'error');
     if (errors.length) {
@@ -487,7 +512,7 @@ export class GpuBoussinesq {
           this.write(this.fields, (index * n + from) * 4, this.upload, k * n + from, count);
         });
       }
-      if (this.zone) {
+      if (this.zone && !this.zone.boundary.whole) {
         packComponents(this.zone.boundary, solver.time, solver.xCenters[0], this.components);
         this.write(this.sea, 0, this.components);
       }
@@ -508,9 +533,10 @@ export class GpuBoussinesq {
       // same kernels with the same parameters in the same order, but a single command buffer that a busy GPU (the
       // page's drawing) schedules once per frame instead of once per substep.
       this.reserveParams(substeps);
+      if (this.zone?.boundary.whole) this.writeRows(this.zone, solver.time, sub, substeps);
       const blocks = new Uint8Array(this.paramBlocks);
       for (let s = 0; s < substeps; s += 1) {
-        writeParams(solver, layout, this.zone, sub, (s + 1) * sub, this.paramBytes);
+        writeParams(solver, layout, this.zone, sub, (s + 1) * sub, this.paramBytes, s);
         blocks.set(new Uint8Array(this.paramBytes), s * this.paramStride);
       }
       this.write(this.params, 0, this.paramBlocks, 0, substeps * this.paramStride);

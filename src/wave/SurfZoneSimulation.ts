@@ -30,6 +30,7 @@ import { OPEN_EDGE_RAMP, OPEN_EDGE_REACH, ShallowWaterSolver, stretchedEdges } f
 import { riderBounds, sideMargin, type RiderBounds } from '../physics/riderBounds';
 import { BREAKER_INDEX, describeSwell, type BreakerType } from './SwellReadout';
 import { planSetRun, warmStart, type SetRunPlan } from './warmStart';
+import { wholeSeaOf, type WholeSea } from './wholeSea';
 import { BreakingFront, type FrontOptions } from './barrel/BreakingFront';
 import { BARREL_SPOTS, barrelSpotOf, tubeFootMax, type PoolReachSwitch } from './barrel/barrelSpots';
 import { tubeFaceOf, type TubeFace } from './barrel/faceAnchor';
@@ -730,6 +731,8 @@ export interface SurfZoneConfig {
    * `waterPicture: 'face'`. The `?slowBoard=square` dev switch, opt-in, to test; online rooms pin it off.
    */
   slowBoard?: 'square';
+  /** The ride's status tells where the feet press as well (`SurfZoneStatus.ride.press`), for the pressure map (`?pressure`). It only reads; online rooms pin it off. */
+  pressure?: true;
   /**
    * `RideSessionOptions.lying` (`docs/research/stability/lying-body/DESIGN.md`): the surfer's own body while they lie, get up and lie down again, held to the board by force. The
    * `?lying=body` dev switch, opt-in, to test; online rooms pin it off.
@@ -1037,6 +1040,11 @@ export interface SurfZoneConfig {
    * the waves is chosen. The `?seaSets=on` dev switch, off by default (docs/research/wave-sets-2026-12-31/README.md). Not on the test wave nor in the Wave Pool; online rooms pin it off.
    */
   seaSets?: 'on';
+  /**
+   * The Canyon's waves as whole waves that keep their form (`WholeSea`, `src/wave/wholeSea.ts`), in place of the sum of sines that falls apart into a crest and smaller ones behind it. The
+   * `?swellForm=whole` dev switch, off by default (docs/research/whole-waves-2027-01-01/README.md). Not on the test wave nor in the Wave Pool; online rooms pin it off.
+   */
+  swellForm?: 'whole';
   /**
    * The spilling lip drawn only off a face steep enough to throw one, its edge level with the crest (`?lipThrow=steep`, `src/scene/lipThrow.ts`). Drawn only, and
    * only while the foam engine's pieces are. Absent: as before. Online rooms pin it absent.
@@ -1839,6 +1847,24 @@ export function surfZoneSea(config: SurfZoneConfig): SeaState {
   return SeaState.fromSpectrum(spectrum, config.seed, waveNumberAt);
 }
 
+/** Whether the sea comes in whole waves: the Canyon's straight map alone, on the sea's own equations (stage 2), and never the test wave. */
+export function wholeSeaOn(config: SurfZoneConfig): boolean {
+  return config.swellForm === 'whole' && config.spot === 'canyon' && !config.testWave && solverStage(config.spot, config.stage) === 2 && canyonTerraceOn(canyonShapeOf(config));
+}
+
+/** Where the surfer waits, as a ride's first set is looked for. */
+function waitingPlace(config: SurfZoneConfig, takeOff: { x: number; z: number }): { x: number; z: number } {
+  return { x: takeOff.x + rideLineupAlong(config), z: takeOff.z - rideLineupOffset(config) };
+}
+
+/** The whole waves of `sea` (`?swellForm=whole`), told at the tank's inner edge, and the floor they run over to the surfer: pure, as `surfZoneSea`, so that the page draws the same ones far out. */
+export function surfZoneWholeSea(config: SurfZoneConfig, sea = surfZoneSea(config)): { whole: WholeSea; depthAt: (z: number) => number; place: { x: number; z: number } } {
+  const tank = tankLayout(config), place = waitingPlace(config, takeOffPoint(config));
+  const spot = createSpot('canyon', config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, canyonLine: config.canyonLine, canyonHeight: config.significantHeight });
+  const depthAt = (z: number) => tankDepth(spot, tank.edgeDepth, place.x, z, tank) + config.tide;
+  return { whole: wholeSeaOf(sea, depthAt, tank.zoneInner, tank.zoneInner - tank.offshore, place, config.peakPeriod, config.significantHeight, config.seaSets === 'on'), depthAt, place };
+}
+
 /**
  * How each spot finds its take-off transect: where its bed gathers the swell (a canyon's peak sits beside the
  * shadow it casts, as measured over the Scripps canyon, Magne et al. 2007, and
@@ -2394,14 +2420,15 @@ export class SurfZoneSimulation {
     this.sea = surfZoneSea(config);
     if (this.solver instanceof BoussinesqSolver) this.solver.onsetScale = windOnsetScale(config.windSpeed ?? 0, this.breakerDepth());
     const spinUp = (config.spinUpPeriods ?? 2) * config.peakPeriod;
+    const whole = wholeSeaOn(config) ? surfZoneWholeSea(config, this.sea) : undefined;
     if (config.seaSets === 'on' && config.spot === 'canyon' && !config.testWave && config.lead === undefined) {
-      const takeOff = this.breakPoint();
-      this.plan = planFirstSet(this.solver, this.sea, { x: takeOff.x + rideLineupAlong(config), z: takeOff.z - rideLineupOffset(config) }, tank.zoneInner, config.peakPeriod, spinUp);
+      this.plan = planFirstSet(this.solver, this.sea, waitingPlace(config, this.breakPoint()), tank.zoneInner, config.peakPeriod, spinUp, whole && ((from, to) => whole.whole.arriving(from, to)));
     } else this.plan = planSetRun(this.sea, 0, tank.zoneInner, 0, config.lead ?? 25, spinUp);
     this.seaTimeOffset = config.startSeaTime !== undefined ? config.startSeaTime - spinUp : this.plan.warmStartSeaTime;
-    warmStart(this.solver, this.sea, { referenceZ: tank.zoneInner, seaTime: this.seaTimeOffset });
+    if (whole) whole.whole.fill(this.solver, this.sea, this.seaTimeOffset, whole.depthAt);
+    else warmStart(this.solver, this.sea, { referenceZ: tank.zoneInner, seaTime: this.seaTimeOffset });
     this.boundary = new SeaStateBoundary(
-      this.solver, this.sea, this.solver.zoneWeightsAlongZ(tank.zoneInner, tank.offshore), this.seaTimeOffset,
+      this.solver, this.sea, this.solver.zoneWeightsAlongZ(tank.zoneInner, tank.offshore), this.seaTimeOffset, whole?.whole,
     );
     this.solver.addRelaxationZone(this.boundary);
     if (config.sideFeed ?? SIDE_FEED_SPOTS.includes(config.spot)) {

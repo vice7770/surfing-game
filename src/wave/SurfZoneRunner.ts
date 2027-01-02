@@ -209,6 +209,9 @@ export function frontPumpSwingNow(rider: Pick<AttachedRider, 'frontPumpProbe' | 
   return on ? (n % 2 === 1 ? 1 : -1) * frontPumpSwing(period > 0 ? (ck * FRONT_PUMP_TIME) / period : ck) : 0;
 }
 
+/** Where the feet press now, copied out of the ride (`SurfZoneConfig.pressure`). */
+const pressOf = ({ force, centreOfPressure, frontShare, load }: AttachedRider['contact']) => ({ force: force.toArray(), place: centreOfPressure.toArray(), front: frontShare, load });
+
 /**
  * The rider's snapshot (`RIDER_SNAPSHOT`) from a ride session, or all zeros with
  * no session: what the page draws the rider from (`fill`, and the body film).
@@ -325,6 +328,8 @@ export interface SurfZoneStatus {
     touch?: [number, number];
     /** `turnForce`: the stick has gone over to the other side, and the surfer hasn't ridden straight since (`TurnForce.back`): a steering key asks for the full stick there. Local only; absent without the switch. */
     turnBack?: boolean;
+    /** `pressure` only, on the board: the push on the surfer under the feet, N, where on the board it presses, m from its middle (x to its left, z to the nose), the front foot's share, and the step's highest load, body weights. */
+    press?: { force: [number, number, number]; place: [number, number, number]; front: number; load: number };
     /** How far a front pump's arm swing is, −1 to 1 (`frontPumpSwingNow`; 0 with none running, absent without `?frontPump`). For the drawing, local only. */
     pumpSwing?: number;
     /** When the rider's phase began, sea time, s; absent off the board. For the drawing, local only. */
@@ -1551,6 +1556,7 @@ export class SurfZoneRunner {
         ...(this.config.flows === 'three' ? { look: this.session.rider.attached ? this.session.rider.flowLook : 0 } : {}),
         touch: [this.session.rider.handTouch(0), this.session.rider.handTouch(1)],
         ...(this.config.turnForce ? { turnBack: this.session.rider.attached && this.session.rider.turnForce?.back === true } : {}),
+        ...(this.config.pressure && this.session.rider.attached ? { press: pressOf(this.session.rider.contact) } : {}),
         ...(this.config.frontPump ? { pumpSwing: frontPumpSwingNow(this.session.rider) } : {}),
         ...(this.session.rider.attached ? { phaseBegan: simulation.seaTime - this.session.rider.inPhase } : {}),
         stroke: this.session.rider.paddleStroke,

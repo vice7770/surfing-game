@@ -33,7 +33,8 @@ export async function filmMovie(hooks: RecordingHooks, settings: PhysicalSetting
     const { host } = hooks.mode;
     if (!(host instanceof LocalSurfZone)) throw new Error('Film with inpage and the processor\'s water');
     const mine = JSON.parse(JSON.stringify(host.config)), other = Object.keys({ ...mine, ...ride.config }).filter((key) => JSON.stringify(mine[key]) !== JSON.stringify(ride.config[key]));
-    host.restore(Uint8Array.from(atob(kept.sea), (c) => c.charCodeAt(0)));
+    // A sea without a kept moment starts as the game starts it (a film of the waves alone, whole-waves 2027-01-01).
+    if (kept.sea) host.restore(Uint8Array.from(atob(kept.sea), (c) => c.charCodeAt(0)));
     const { runner } = host, { solver } = runner.simulation as Any, idle = { paddle: false, popUp: false, steer: 0 } as Any;
     hooks.resize(W * scale, H * scale);
     const views = Object.entries(movie.views).map(([key, shots]) => ({ key, shots, camera: new PerspectiveCamera(30, W / H, 0.1, 3000) }));
@@ -79,6 +80,9 @@ export async function filmMovie(hooks: RecordingHooks, settings: PhysicalSetting
       for (let v = 0; v < views.length; v += 1) {
         if (v > 0) (hooks as Any).renderView(aim(views[v], n) ?? mode.camera.camera);
         ctx.drawImage(hooks.canvas, 0, 0, W, H);
+        // `?pressure`: the two soles of the corner lie beside the game's picture on the page; a film takes them in.
+        const soles = document.getElementById('pressure-soles') as HTMLCanvasElement | null, tall = H * 0.3;
+        if (soles && soles.style.display !== 'none') ctx.drawImage(soles, W - (tall * soles.width) / soles.height - H * 0.022, H - tall - H * 0.022, (tall * soles.width) / soles.height, tall);
         if (reels[v]) {
           const frame = new VideoFrame(sheet, { timestamp: Math.round((film * 1e6 * every) / 60), duration: Math.round((1e6 * every) / 60) });
           reels[v].encoder.encode(frame, { keyFrame: film % 60 === 0 }); frame.close();

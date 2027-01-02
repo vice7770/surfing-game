@@ -32,9 +32,10 @@ const f = (value: number) => (Number.isInteger(value) ? `${value}.0` : `${value}
  * The shader. `periodic` (a solver periodic along shore, barrel-gpu 2026-11-06) adds the rows' cyclic solve; without it the
  * text is the shader as before, so the spots with walls or open edges compile exactly what they did. `sharpCrests` (the
  * solver's own, canyon-reef 2026-12-23) reads the water's faces across shore to third order, unlimited where the cell
- * disperses; without it the text is again the shader as before.
+ * disperses; without it the text is again the shader as before. `whole`: the sea comes in whole waves (`WholeSea`) that run
+ * straight to the beach, and the host tells the zone's water row by row (`components`: which substep); without it, once more the text as before.
  */
-export function boussinesqWgsl(periodic = false, sharpCrests = false): string {
+export function boussinesqWgsl(periodic = false, sharpCrests = false, whole = false): string {
   const B = MADSEN_SORENSEN_B;
   const ALPHA = B + 1 / 3;
   // A field's half slope toward its cell's south and north face: one for both (`shz`), or each its own (`shS`, `shN`).
@@ -696,13 +697,14 @@ fn cyclicRow(iz: u32) {
   let i = P.zoneFirst * P.nx + local;
   let weight = at(${FIELD.WEIGHT}u, i);
   if (weight <= 0.0) { return; }
-  let x = xc(i % P.nx); let z = zcen(i / P.nx);
+${whole ? `  let o = 2u * (P.components * P.zoneRows + local / P.nx);
+  let eta = S[o]; let qx = 0.0; let qz = S[o + 1u];` : `  let x = xc(i % P.nx); let z = zcen(i / P.nx);
   var eta = 0.0; var qx = 0.0; var qz = 0.0;
   for (var c = 0u; c < P.components; c++) {
     let o = c * ${COMPONENT_STRIDE}u;
     let value = S[o] * cos(S[o + 1u] * x + S[o + 2u] * z + S[o + 5u] - S[o + 6u] * P.tau);
     eta += value; qx += S[o + 3u] * value; qz += S[o + 4u] * value;
-  }
+  }`}
   let bed = at(${FIELD.BED}u, i);
   let goal = max(0.0, eta - bed);
   var h = at(${FIELD.H}u, i);

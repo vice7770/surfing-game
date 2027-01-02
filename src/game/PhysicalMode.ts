@@ -10,6 +10,7 @@ import type { StanceName } from '../physics/riderPosture';
 import { buildBoardShape } from '../physics/boardShape';
 import { createBoardMesh } from '../scene/BoardMesh';
 import { BOARD_DESIGNS } from '../scene/board/boardDesigns';
+import { PressureMap } from '../scene/character/pressureMap';
 import { SurferView } from '../scene/character/SurferView';
 import { waterLightSwitch } from '../scene/water/waterLight';
 import { applyLookSwitches, lookSwitchState, lookSwitches } from '../scene/water/lookSwitches';
@@ -46,7 +47,7 @@ import { applyBoardGrooveConfig, BoardGrooveView, setGrooveFoam } from '../scene
 import { PaddleWaterView } from '../scene/water/paddleWaterView';
 import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
 import { RiderMotion } from '../scene/rig/riderMotion';
-import { RIG_SWITCHES, backShapeSwitch, bodyMovesSwitch, deepBodySwitch, duckDrawnSwitch, fallStartSwitch, restPoseSwitch, topBodySwitch, turnBodySwitches, turnOverSwitch } from '../scene/rig/stanceBlend';
+import { RIG_SWITCHES, backShapeSwitch, bodyMovesSwitch, deepBodySwitch, duckDrawnSwitch, fallStartSwitch, restPoseSwitch, topBodySwitch, turnStretchSwitch, turnBodySwitches, turnOverSwitch } from '../scene/rig/stanceBlend';
 import { SteadyFollow } from './steadyFollow';
 import { boardStepConfig, SnapshotTrack } from './snapshotTrack';
 import { NO_STROKE, NO_WHITE, POINT, createRiderVisualState, readRiderSnapshot } from '../scene/rig/riderVisualState';
@@ -81,6 +82,7 @@ import type { WaterLook } from '../scene/water/waterLook';
 import { CANYON_TERRACE, smoothstep, type BarBreakRule, type CanyonLine, type CanyonMiddle, type SpotName } from '../wave/Bathymetry';
 import { CANYON_HOLD } from '../wave/CanyonHold';
 import { FarFieldProfile } from '../wave/FarFieldProfile';
+import { FarWholeRows } from '../wave/FarWholeRows';
 import { MIXED_PEAK_FIT, skillForPeel } from '../wave/Breaking';
 import type { StormSwell } from '../wave/StormSwell';
 import type { ReadoutRow } from '../wave/SwellReadout';
@@ -88,13 +90,13 @@ import { RIDER_PHASES, RIDER_SNAPSHOT, type RideRequest, type SurfZoneStatus } f
 import { SPRAY_STRIDE, type SprayLook } from '../wave/SprayCloud';
 import { particleBudget, type ParticleLevel } from '../wave/particleBudget';
 import { RIDE_VIEWS, type RideView, type SpectatorView } from '../scene/SpectatorCamera';
-import { SEA_COMPONENTS, seaSpot, solverStage, surfZoneSea, sweptBarrelOn, sweptCrashOn, tankDepth, tankLayout, tubeFaceWith, withoutOldTubes, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
+import { SEA_COMPONENTS, seaSpot, solverStage, surfZoneSea, surfZoneWholeSea, sweptBarrelOn, sweptCrashOn, tankDepth, tankLayout, tubeFaceWith, wholeSeaOn, withoutOldTubes, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import type { TestWaveMode } from '../wave/testWave';
 import { SweptBarrel } from '../scene/barrel/SweptBarrel';
 import { LibraryZone } from '../scene/library/LibraryZone';
 import { loadWaveCaseBytes } from '../wave/library/libraryCases';
 import { SWEPT_BARREL_VIEWS, type SweptBarrelMesh } from '../scene/barrel/SweptBarrelMesh';
-import { DEV_TOOLS, devParam, gameSearch } from '../devTools';
+import { DEV_TOOLS, devFlag, devParam, gameSearch } from '../devTools';
 import type { LoftResult } from '../wave/barrel/sweptLoft';
 import { barrelCasesFor, libraryFromBytes, loadBarrelCaseBytes, poolTubeCaseOf, type PoolTubeCase, type TubeShape } from '../wave/barrel/barrelLibrary';
 import { BARREL_SPOTS } from '../wave/barrel/barrelSpots';
@@ -374,6 +376,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...(settings.spot === 'canyon' ? canyonFaceSwitch() : {}),
     // `?seaSets=on`: the Canyon's waves in sets with rests between them (wave-sets). The page's own list of switches has it on.
     ...(settings.spot === 'canyon' ? seaSetsSwitch() : {}),
+    // `?swellForm=whole`: and each of them one whole wave, without the smaller crests the sum of sines falls apart into (whole-waves).
+    ...(settings.spot === 'canyon' ? swellFormSwitch() : {}),
     // `?lipThrow=steep`: the drawn spilling lip only off a steep face, its edge level with the crest (canyon-bend); drawn only.
     ...(settings.spot === 'canyon' ? lipThrowSwitch() : {}),
     // `?canyonHold=on`: version B's outer arms' waves wait for their own white (canyon-hold), read on version B alone.
@@ -677,6 +681,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...fallBodySwitch(),
     // `?slowBoard=square`: on a slow board, with the stick centred, the surfer stands square to the water, opt-in, to test.
     ...slowBoardSwitch(),
+    // `?pressure`: the ride's status tells where the feet press, for the pressure map; the ride is the same.
+    ...pressureSwitch(),
     ...lyingSwitch(),
     // `?slipAim=loose|game|both`: the balance's slip — its cost relaxed, its aim at the game's, or both (step 3.6s),
     // opt-in, to ride.
@@ -765,6 +771,11 @@ export function canyonMiddleSwitch(search?: string): { canyonMiddle?: CanyonMidd
 export function canyonLineSwitch(search?: string): { canyonLine?: CanyonLine } {
   const line = devParam('canyonLine', search)?.trim().toLowerCase();
   return line === 'straight' || line === 'reef' ? { canyonLine: line } : {};
+}
+
+/** The `?swellForm=whole` dev switch (`SurfZoneConfig.swellForm`, whole-waves, 2027-01-01): the Canyon's waves as whole waves that keep their form. Off by default; anything else, nothing. */
+export function swellFormSwitch(search?: string): { swellForm?: 'whole' } {
+  return devParam('swellForm', search) === 'whole' ? { swellForm: 'whole' } : {};
 }
 
 /** The `?seaSets=on` dev switch (`SurfZoneConfig.seaSets`, wave-sets, 2026-12-31): the Canyon's waves come in sets. Off by default; anything else, nothing. */
@@ -2146,6 +2157,11 @@ export function turnHoldSwitch(search?: string): { turnHold?: 'free' } {
   return devParam('turnHold', search) === 'free' ? { turnHold: 'free' } : {};
 }
 
+/** The `?pressure` dev switch (`SurfZoneConfig.pressure`): the pressure map on the surfer and its two soles (`docs/research/pressure-map/README.md`). Drawing only; an online room never has it. */
+export function pressureSwitch(search?: string): { pressure?: true } {
+  return devFlag('pressure', search) ? { pressure: true } : {};
+}
+
 /**
  * The `?slowBoard=square` dev switch (`SurfZoneConfig.slowBoard`; `docs/research/stability/slow-square/BRIEF.md`): on a slow board, with the stick centred, the surfer stands square to
  * the water, and a small lean is answered at once instead of being left to grow. Only the one value, as written; anything else, the balance as it ships. Nothing without
@@ -2494,6 +2510,8 @@ export class PhysicalMode {
   private surferBody?: string;
   /** The rider's body, solved from the snapshot's seven points: a skinned surfer (G7), or the simple one until it loads. */
   readonly surfer = new SurferView();
+  /** `?pressure`: how hard each part of the surfer works, drawn on them, and the two soles in the corner. */
+  private pressureMap?: PressureMap;
   /** The leash (the wipeout spec), from the back foot to the tail plug. */
   private readonly leash = new LeashCord();
   private readonly riderState = createRiderVisualState();
@@ -2689,6 +2707,8 @@ export class PhysicalMode {
     RIG_SWITCHES.topBody = topBodySwitch(gameSearch(), DEV_TOOLS).topBody;
     // `?deepBody=on`: in a deep turn the inside hand and the knees stay out of the water beside the board (drawn only; the page's own surfer).
     RIG_SWITCHES.deepBody = deepBodySwitch(gameSearch(), DEV_TOOLS).deepBody;
+    // `?turnStretch=long`: the long turn back drawn stretched, the arms long (drawn only; every rider this page draws).
+    RIG_SWITCHES.turnStretch = turnStretchSwitch(gameSearch(), DEV_TOOLS).turnStretch;
     this.setFallView(fallViewSwitch().fallView);
     // `?turnTrunk=lean`, `?turnLead=on`, `?cutbackHand=back`, or `?turnBody=on` for all three: the turning body (drawn only;
     // every rider this page draws, another player's without the stick's lead: their stick is not on the wire).
@@ -2980,7 +3000,8 @@ export class PhysicalMode {
       leftDepth: (z) => tankDepth(spot, offshoreDepth, leftX, z, tank) + settings.tide,
       rightDepth: (z) => tankDepth(spot, offshoreDepth, rightX, z, tank) + settings.tide,
     });
-    this.farField.setProfile(profile, hole, this.focus, { extent: FAR_EXTENT });
+    const told = wholeSeaOn(config) ? surfZoneWholeSea(config) : undefined, whole = told && new FarWholeRows(told.whole, profile, { inner: tank.zoneInner, offshore: tank.offshore, place: told.place.z });
+    this.farField.setProfile(profile, hole, this.focus, { extent: FAR_EXTENT, ...(whole ? { whole } : {}) });
     this.farField.setChop(chopForWind(settings.windSpeed));
     // The edge band (the owner, 2026-10-09): past the open sides the tank's own waves, mirrored, handed over to the far
     // ocean, whose rim holds on the drawn tank offshore. None at the Wave Pool, walled in.
@@ -3021,6 +3042,7 @@ export class PhysicalMode {
     this.swept = false;
     this.sweptCrash = false;
     this.sweptBarrel?.setSpot(undefined);
+    this.pressureMap?.hide();
     this.board.visible = false;
     this.surfer.group.visible = false;
     this.leash.object.visible = false;
@@ -3289,6 +3311,7 @@ export class PhysicalMode {
       this.riderState.stroking = this.paddling && this.riderState.phase === 'prone' ? 1 : 0;
       this.riderState.clock = time;
       this.surfer.update(this.riderState, this.camera.camera.position);
+      if (host.config.pressure) (this.pressureMap ??= new PressureMap()).update(this.surfer.skinned, status.ride?.press, this.riderState, time);
       const { leash } = this.riderState;
       // The leash is on the back foot: the right regular, the left goofy (the stances spec's setting); reeling, it runs
       // from the hand on the cord (the drawn rider's hand over hand), or the back foot's side's hand.
@@ -3299,6 +3322,7 @@ export class PhysicalMode {
     } else {
       this.riderMotion.reset();
       this.holds.reset();
+      this.pressureMap?.hide();
     }
     this.paddle?.update(time, this.shown && riding && pose[7] > 0 ? this.riderState : undefined, this.surfer.skinned?.group, host, this.groove, this.fan, this.poolWave && this.surfaceAt);
   }
