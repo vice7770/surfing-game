@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-02T01:04:00+00:00',
+  updated: '2027-01-02T01:06:21+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -83,8 +83,8 @@ window.LINEUP = {
     { id: 'stick-film', area: 'Riding', state: 'now', agents: 1,
       title: 'Your clip rebuilt with a stick surfer',
       what: 'Your words of 2 January, 00:27 UTC: a film as long as the clip with just a stick and the board, the steepness of the wave from light blue to deep blue, and the speed and the speed gained in the animation.',
-      now: 'The first six stills are in the chat (about 01:00 UTC, 2 January): a test on one turn of the clip with the orange top. The way of working out the speed was proven on three rides of our own game whose speed is known: right to about 5 km/h, 10 at the worst; the steepness to 7 degrees. The body, board and wave of your 18-second clip are traced from beginning to end, and the whole film of it is being drawn.',
-      next: 'The whole film of 19.7 seconds, then our own surfer in the same film beside the strongest turn. Where the surfer is inside the foam (12.6 to 13.3 seconds) the film says so.',
+      now: 'The film of your 18-second clip is in the chat, whole, 19.7 seconds, at the clip’s own speed (01:07 UTC, 2 January). It shows the speed, whether it rises or falls, the steepness under the board, and for each section whether our game can do it. First thing it tells: this surfer comes out of a bottom turn 7 to 15 km/h faster than they go in, and spends 8 to 11 of it on the way up. Speed is right to about 5 km/h in most moments, 10 or more in the foam.',
+      next: 'Our own surfer in the same film beside the strongest turn. Then the film is there for every next clip.',
       crew: [
         { does: 'Works out the speed and draws the film', model: 'Opus 5.6', effort: 'high' },
       ] },
