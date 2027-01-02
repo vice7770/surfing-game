@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-02T01:06:21+00:00',
+  updated: '2027-01-02T01:06:51+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -83,7 +83,7 @@ window.LINEUP = {
     { id: 'stick-film', area: 'Riding', state: 'now', agents: 1,
       title: 'Your clip rebuilt with a stick surfer',
       what: 'Your words of 2 January, 00:27 UTC: a film as long as the clip with just a stick and the board, the steepness of the wave from light blue to deep blue, and the speed and the speed gained in the animation.',
-      now: 'The film of your 18-second clip is in the chat, whole, 19.7 seconds, at the clip’s own speed (01:07 UTC, 2 January). It shows the speed, whether it rises or falls, the steepness under the board, and for each section whether our game can do it. First thing it tells: this surfer comes out of a bottom turn 7 to 15 km/h faster than they go in, and spends 8 to 11 of it on the way up. Speed is right to about 5 km/h in most moments, 10 or more in the foam.',
+      now: 'The film of your 18-second clip is in the chat, whole, 19.7 seconds, at the clip’s own speed (01:06 UTC, 2 January). It shows the speed, whether it rises or falls, the steepness under the board, and for each section whether our game can do it. First thing it tells: in all four bottom turns the surfer gains speed, about 7 to 16 km/h, and every turn at the top costs 3 to 10. Speed is right to about 5 km/h in most moments, 10 or more in the foam.',
       next: 'Our own surfer in the same film beside the strongest turn. Then the film is there for every next clip.',
       crew: [
         { does: 'Works out the speed and draws the film', model: 'Opus 5.6', effort: 'high' },
