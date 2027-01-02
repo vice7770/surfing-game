@@ -934,7 +934,7 @@ export interface SurfZoneConfig {
   /** With `testWave`: 'on' (`?testFoam=on`) lets the foam push the board and the rider again (`foamFelt`); else it is drawn only. */
   testFoam?: 'on';
   /**
-   * The Wave Pool's kind of wave (the Surf screen's Waves row, the pool-barrel decisions of 2026-10-31): 'training', the
+   * The Wave Pool's kind of wave (the pool-barrel decisions of 2026-10-31): 'training', the
    * default, its A-frame for faces of 1.0–1.5 m (`POOL`); 'barrel', the same machine onto a floor that plunges a tube: the
    * straight reef its oblique wave peels along, a right-hander from the +x wall (`POOL_STRAIGHT`, pool-barrel-straight), or
    * step 1's A-frame (`poolBarrel` 'aframe'), each with its own take-off, start, ridden reef and breaking-age gate. Every

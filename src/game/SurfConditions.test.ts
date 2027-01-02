@@ -5,7 +5,7 @@ import skyManifest from '../../public/assets/skies/skies.json';
 import { nearestSky, sunElevationFromSlider, type SkyEntry } from '../scene/PhotoSky';
 import {
   DEFAULT_CONDITIONS, DEFAULT_SPOT, SURF_SPOTS, SWELLS, TIDES, TIMES, WINDS, backdropSettings,
-  physicalSettingsFor, poolBarrelSize, ridesAsPractice, spotNamed, surfForecastFor, surfForecastText, swellChoice, tideFor, windFor,
+  offeredPoolWaves, physicalSettingsFor, poolBarrelSize, ridesAsPractice, spotNamed, surfForecastFor, surfForecastText, swellChoice, tideFor, windFor,
 } from './SurfConditions';
 import { POOL_STRAIGHT_EDGE_HEIGHT } from '../wave/pool';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -16,6 +16,12 @@ import { surfName as describeName } from '../ui/surfHeight';
 const water = { stage: 2 as const, compute: 'auto' as const };
 
 describe('surf conditions', () => {
+  it.each([undefined, 'training', 'barrel', 'thrown', 'peeling'] as const)('offers the solo tube and online Training for %s', waves => {
+    expect(offeredPoolWaves(waves)).toBe('peeling');
+    expect(offeredPoolWaves(waves, false)).toBe('peeling');
+    expect(offeredPoolWaves(waves, true)).toBe('training');
+  });
+
   it('practises on the practice groundswell', () => {
     expect(physicalSettingsFor('canyon', DEFAULT_CONDITIONS, water)).toMatchObject({ spot: 'canyon', source: 'practice', tide: 0, windSpeed: 0 });
   });
@@ -169,7 +175,7 @@ describe('surf conditions', () => {
     }
   });
 
-  // The owner, 2026-12-02: the thrown lip as the Waves row's third choice, experimental, set through the config alone.
+  // The owner, 2026-12-02: the thrown lip experimental, set through the config alone.
   it("gives the Wave Pool's Thrown lip the Barrel's sea with the thrown lip and what it needs, and the Barrel nothing new", () => {
     const conditions = { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     const barrel = physicalSettingsFor('pool', { ...conditions, waves: 'barrel' }, water);
