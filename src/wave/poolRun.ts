@@ -1,25 +1,32 @@
-import type { TankLayout } from './SurfZoneSimulation';
+import type { SeaState } from './SeaState';
+import type { SurfZoneConfig, TankLayout } from './SurfZoneSimulation';
 import { solitaryShape } from './steadyWave';
-import { WholeSea } from './wholeSea';
+import { speedOf, WholeSea } from './wholeSea';
+
+export type PoolRunConfig = Pick<SurfZoneConfig, 'spot' | 'poolRun' | 'poolWaves' | 'peelingPool' | 'stage'>;
+
+export function poolRunOn(config: PoolRunConfig): boolean {
+  return config.spot === 'pool' && config.poolRun === 'on' && config.poolWaves !== 'barrel'
+    && !config.peelingPool && (config.stage ?? 2) === 2;
+}
 
 /** Lengths in metres. The crests run straight toward the beach (+z) on both sides of the tip. */
 export const POOL_RUN = {
   /** Seconds from crest to crest at the machine. */
   period: 10,
-  /** Seconds to the first crest at the edge on the bench clock. */
-  first: 4,
+  /** Seconds from hand-over to the first crest at the waiting surfer. */
+  first: 9,
   /** Still depth under the machine in wave heights. */
   floor: 2,
   /** Metres toward shore for each metre the reef climbs. */
-  climb: 30,
-  /** Still depth on the reef in wave heights. */
-  topDepth: 1.1,
-  /** Level run behind the break line. */
+  climb: 40,
+  /** Still depth at the break line, in the lagoon and at the breaking limit beyond the arms, in H. */
+  lineDepth: 1.2,
+  topDepth: 0.88,
+  /** Level run after the climb. */
   top: 14,
   /** Metres toward shore per metre down the back of the reef. */
   descent: 12,
-  /** Extra depth in the lagoon. */
-  drop: 0.4,
   /** Angle of either arm to a crest, degrees. */
   angle: 60,
   /** Half the length of the straight tip. */
@@ -46,10 +53,9 @@ export const POOL_RUN = {
   onset: 0.35,
   /** The bench's join threshold on free cells. Only held cells block diagonal inheritance. */
   join: 0,
-  /** Past either arm only water this shallow or shallower may break. */
-  shallow: 1,
-  /** The waiting column on the right arm. */
-  takeOffX: 12,
+  /** The surfer waits this far along from the straight tip and this far seaward of the line. */
+  startAlong: 11,
+  startOut: 17,
   /** Foam may start this far along either arm beyond the straight tip. */
   startPast: 2,
   /** White further in belongs to an older wave. */
@@ -66,7 +72,8 @@ export interface PoolRunShape {
   readonly height: number;
   readonly floor: number;
   readonly top: number;
-  readonly lagoon: number;
+  readonly lineDepth: number;
+  readonly climbBehind: number;
   readonly climb: number;
   readonly tipZ: number;
   readonly edge: number;
@@ -80,13 +87,13 @@ export function poolRunShape(height: number): PoolRunShape {
   const known = shapes.get(height);
   if (known) return known;
   const p = POOL_RUN;
-  const floor = p.floor * height, top = p.topDepth * height, lagoon = top + p.drop;
-  const climb = (floor - top) * p.climb;
+  const floor = p.floor * height, top = p.topDepth * height, lineDepth = p.lineDepth * height;
+  const climb = (floor - lineDepth) * p.climb, climbBehind = (lineDepth - top) * p.climb;
   // Lay out the straight arms first. Rounding the corner leaves a little more lagoon at their ends.
-  const innerZ = -lagoon * p.beach - p.inside - p.top;
+  const innerZ = -lineDepth * p.beach - p.inside - p.top - climbBehind;
   const tipZ = innerZ - (p.reach - p.half) * slope;
   const edge = Math.floor(tipZ - climb - p.quiet);
-  const shape = { height, floor, top, lagoon, climb, tipZ, edge };
+  const shape = { height, floor, top, lineDepth, climb, climbBehind, tipZ, edge };
   shapes.set(height, shape);
   return shape;
 }
@@ -101,13 +108,13 @@ export function poolRunDepth(x: number, z: number, shape: PoolRunShape): number 
   const p = POOL_RUN;
   if (z <= shape.tipZ - shape.climb) return shape.floor;
   const behind = z - poolRunLineZ(x, shape);
-  let depth = behind < 0
-    ? Math.min(shape.floor, shape.top - behind / p.climb)
-    : Math.min(shape.lagoon, shape.top + Math.max(0, behind - p.top) / p.descent);
+  let depth = behind < shape.climbBehind
+    ? Math.min(shape.floor, shape.lineDepth - behind / p.climb)
+    : Math.min(shape.lineDepth, shape.top + Math.max(0, behind - shape.climbBehind - p.top) / p.descent);
   if (Math.abs(x) > p.reach) {
     // Even at the very start of the fade the bench cuts the channel to at least lagoon depth.
     const t = Math.min(1, (Math.abs(x) - p.reach) / p.fade);
-    depth = Math.max(shape.lagoon, depth + (shape.floor - depth) * t * t * (3 - 2 * t));
+    depth = Math.max(shape.lineDepth, depth + (shape.floor - depth) * t * t * (3 - 2 * t));
   }
   return Math.min(depth, -z / p.beach);
 }
@@ -124,16 +131,16 @@ export function poolRunTank(shape: PoolRunShape): TankLayout {
 export function poolRunHeld(x: number, z: number, shape: PoolRunShape): boolean {
   return Math.abs(x) <= POOL_RUN.reach
     ? z < poolRunLineZ(x, shape)
-    : poolRunDepth(x, z, shape) > POOL_RUN.shallow;
+    : poolRunDepth(x, z, shape) > shape.lineDepth;
 }
 
 export function poolRunTakeOff(shape: PoolRunShape): { x: number; z: number } {
-  const x = POOL_RUN.takeOffX;
+  const x = POOL_RUN.half + POOL_RUN.startAlong;
   return { x, z: poolRunLineZ(x, shape) };
 }
 
 /** One lasting wave every period. The return stream lowers the water the next wave runs on. */
-export function poolRunMachine(shape: PoolRunShape): WholeSea {
+export function poolRunMachine(shape: PoolRunShape, at: number): WholeSea {
   const { height, floor, edge } = shape, { period, zone } = POOL_RUN;
   let form = solitaryShape(height, floor), rest = 0, back = 0;
   for (let round = 0; round < POOL_RUN.rounds; round += 1) {
@@ -147,9 +154,14 @@ export function poolRunMachine(shape: PoolRunShape): WholeSea {
     form = solitaryShape(height, floor - rest);
   }
   const speed = form.speed - back / (floor - rest);
-  // The travel time in the wave list is an estimate at the edge speed, before shoaling.
-  const way = (poolRunTakeOff(shape).z - edge) / speed;
-  const wave = { at: POOL_RUN.first, way, height, speed };
+  // Travel in seconds down the waiting column, including the last fraction of a metre.
+  const takeOff = poolRunTakeOff(shape), end = takeOff.z - POOL_RUN.startOut;
+  let way = 0;
+  for (let z = edge; z < end; z += 1) {
+    const dz = Math.min(1, end - z);
+    way += dz / speedOf(height, poolRunDepth(takeOff.x, z + dz / 2, shape) - rest);
+  }
+  const wave = { at, way, height, speed };
 
   // WholeSea reads seconds from the crest. Sample both halves alike, with exactly one period on each side.
   const count = Math.ceil(period / POOL_RUN.sample), step = period / count;
@@ -172,4 +184,20 @@ export function poolRunMachine(shape: PoolRunShape): WholeSea {
   // The form is unchanged across the level zone. WholeSea supplies the travel time between its two ends.
   const water = { way, speed, before: period, after: period, step, eta: [eta, eta], flux: [flux, flux] };
   return new WholeSea([wave], [water], period, edge, floor, zone);
+}
+
+/** A single sine has a flat envelope. Anchor the set clock to an actual edge crest. */
+export function poolRunPlan(shape: PoolRunShape, sea: SeaState, spinUp: number, requestedLead?: number) {
+  const { kz, phase, omega } = sea.components[0];
+  const { period } = POOL_RUN;
+  const at = ((kz * shape.edge + phase) / omega % period + period) % period;
+  const whole = poolRunMachine(shape, at);
+  // Three periods after the surfer's first wave, measured back to the edge.
+  const lead = requestedLead ?? (3 * period + POOL_RUN.first - whole.waves[0].way);
+  const setPeakSeaTime = at + Math.ceil((spinUp + lead - at) / period) * period;
+  const handOverSeaTime = setPeakSeaTime - lead;
+  const plan = { setPeakSeaTime, handOverSeaTime, warmStartSeaTime: handOverSeaTime - spinUp };
+  const { x } = poolRunTakeOff(shape);
+  const depthAt = (z: number) => poolRunDepth(x, z, shape) + (sea.depth - shape.floor);
+  return { whole, depthAt, plan };
 }

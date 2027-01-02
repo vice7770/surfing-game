@@ -1,6 +1,15 @@
-import type { BoussinesqSolver } from './BoussinesqSolver';
+import { HELD_ONSET, KENNEDY_END, type BoussinesqSolver, type KennedyOptions } from './BoussinesqSolver';
 import { CANYON_HOLD } from './CanyonHold';
 import { POOL_RUN, poolRunHeld, poolRunLineZ, type PoolRunShape } from './poolRun';
+
+export function poolRunBreaking(shape: PoolRunShape, onset: number = POOL_RUN.onset): KennedyOptions {
+  // holdBreak blocks new onsets and diagonal joins. A mature bore can still pass its age
+  // straight across the line, so keep its end threshold high on the fixed mask too.
+  return {
+    onset, onsetAt: () => onset, joinAt: () => POOL_RUN.join,
+    endAt: (x, z) => poolRunHeld(x, z, shape) ? HELD_ONSET * onset : KENNEDY_END,
+  };
+}
 
 /** The floor fixes the break line. The foam follows the water that actually breaks there. */
 export class PoolRunHold {

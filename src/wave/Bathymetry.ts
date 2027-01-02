@@ -1,4 +1,5 @@
 import { poolSpot, type PoolBarrelLayout, type PoolFloorFace, type PoolReefSwitch, type PoolSizeSwitch, type PoolWaves } from './pool';
+import type { PoolRunShape } from './poolRun';
 
 /** The game's two places (the owner, 2026-12-26); the Beach, the Point, the Reef and Padang Padang left it that day. */
 export type SpotName = 'canyon' | 'pool';
@@ -1311,9 +1312,9 @@ function canyon(c: CanyonShape): SurfSpot {
  * day's significant height `canyonHeight`, m), `poolWaves` the Wave Pool's (the training A-frame unless
  * 'barrel'), and every other spot ignores them.
  */
-export function createSpot(name: SpotName, _seed: number, options: { canyonBed?: CanyonBed; canyonMiddle?: CanyonMiddle; canyonLine?: CanyonLine; canyonHeight?: number; poolWaves?: PoolWaves; poolBarrel?: PoolBarrelLayout; poolFloor?: PoolFloorFace; poolSize?: PoolSizeSwitch; poolWindow?: number; poolReef?: PoolReefSwitch } = {}): SurfSpot {
+export function createSpot(name: SpotName, _seed: number, options: { canyonBed?: CanyonBed; canyonMiddle?: CanyonMiddle; canyonLine?: CanyonLine; canyonHeight?: number; poolWaves?: PoolWaves; poolBarrel?: PoolBarrelLayout; poolFloor?: PoolFloorFace; poolSize?: PoolSizeSwitch; poolWindow?: number; poolReef?: PoolReefSwitch; poolRun?: PoolRunShape } = {}): SurfSpot {
   switch (name) {
     case 'canyon': return canyon(canyonShape(options.canyonBed, options.canyonMiddle, options.canyonLine, options.canyonHeight));
-    case 'pool': return poolSpot(options.poolWaves, options.poolBarrel, options.poolFloor, options.poolSize, options.poolWindow, options.poolReef);
+    case 'pool': return poolSpot(options.poolWaves, options.poolBarrel, options.poolFloor, options.poolSize, options.poolWindow, options.poolReef, options.poolRun);
   }
 }

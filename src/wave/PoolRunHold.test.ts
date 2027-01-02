@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { BoussinesqSolver } from './BoussinesqSolver';
-import { PoolRunHold } from './PoolRunHold';
+import { PoolRunHold, poolRunBreaking } from './PoolRunHold';
 import { poolRunShape } from './poolRun';
 
 const shape = poolRunShape(1.8);
@@ -12,12 +12,20 @@ function patch(dx: number) {
     zEdges: Float64Array.from({ length: 34 }, (_, i) => shape.tipZ - 2.5 + i),
   };
   const solver = new BoussinesqSolver(grid, () => 2, {
-    breaking: { onset: 0.35, onsetAt: () => 0.35, joinAt: () => 0 },
+    breaking: poolRunBreaking(shape),
   });
   return { solver, hold: new PoolRunHold(solver, shape) };
 }
 
 describe('the pool break', () => {
+  it('holds a mature bore too, and honours the chosen onset on the free side', () => {
+    const { onsetAt, endAt, joinAt } = poolRunBreaking(shape, 0.42);
+    expect(onsetAt!(0, shape.tipZ)).toBe(0.42);
+    expect(joinAt!(0, shape.tipZ)).toBe(0);
+    expect(endAt!(0, shape.tipZ)).toBe(0.15);
+    expect(endAt!(0, shape.tipZ - 1)).toBeGreaterThan(1);
+  });
+
   it('tells both arms once, then tells every cell again on reset', () => {
     const { solver, hold } = patch(10);
     const tell = vi.spyOn(solver, 'holdBreak');

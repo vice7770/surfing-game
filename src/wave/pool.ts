@@ -1,6 +1,7 @@
 import type { SurfSpot } from './Bathymetry';
 import { waveKinematics, type WaveNumberFunction } from './dispersion';
 import { POOL, POOL_STRAIGHT_EDGE_HEIGHT, type PoolBarrelSize, type PoolWaves } from './poolSizes';
+import { poolRunDepth, type PoolRunShape } from './poolRun';
 import { SeaState } from './SeaState';
 
 // The pool as a whole, its measures, sizes and kinds of wave: `poolSizes.ts`.
@@ -593,7 +594,8 @@ export function poolStraightDirection(waveNumber: number, alongShore = POOL.alon
 }
 
 /** The pool's bed for its floor: the training A-frame (the default), the Barrel's straight reef or its A-frame. */
-export function poolSpot(waves: PoolWaves = 'training', barrel?: PoolBarrelLayout, face?: PoolFloorFace, size?: PoolSizeSwitch, window?: number, reef?: PoolReefSwitch): SurfSpot {
+export function poolSpot(waves: PoolWaves = 'training', barrel?: PoolBarrelLayout, face?: PoolFloorFace, size?: PoolSizeSwitch, window?: number, reef?: PoolReefSwitch, run?: PoolRunShape): SurfSpot {
+  if (run && waves !== 'barrel') return { name: 'pool', depthAt: (x, z) => poolRunDepth(x, z, run) };
   const floor = poolFloorOf({ poolWaves: waves, poolBarrel: barrel });
   // The reference size (`?poolSize=ref`, the straight floor's): its own shape, with the shallow inside if asked; never the
   // ledge. `window`: its wrapped window's width, m (`alongShoreOf`), read at this size alone; `reef`, its lengths along the line.

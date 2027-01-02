@@ -34,6 +34,8 @@ import { wholeSeaOf, type WholeSea } from './wholeSea';
 import { BreakingFront, type FrontOptions } from './barrel/BreakingFront';
 import { BARREL_SPOTS, barrelSpotOf, tubeFootMax, type PoolReachSwitch } from './barrel/barrelSpots';
 import { tubeFaceOf, type TubeFace } from './barrel/faceAnchor';
+import { POOL_RUN, poolRunHeld, poolRunLineZ, poolRunOn, poolRunPlan, poolRunShape, poolRunTakeOff, poolRunTank, type PoolRunConfig, type PoolRunShape } from './poolRun';
+import { PoolRunHold, poolRunBreaking } from './PoolRunHold';
 import { PoolWave } from './pool/PoolWave';
 import { poolTubeCaseOf, type PoolTubeCase, type TubeShape } from './barrel/barrelLibrary';
 import type { HeldRule } from './barrel/heldJetStep';
@@ -939,6 +941,8 @@ export interface SurfZoneConfig {
    * other spot ignores it; online rooms carry it in their conditions.
    */
   poolWaves?: PoolWaves;
+  /** The long reef and its regular train of solitary waves, for stage 2 training only. */
+  poolRun?: 'on';
   /**
    * The Wave Pool's Barrel layout (pool-barrel-straight): the straight reef the machine's oblique wave peels along, the
    * default (`POOL_STRAIGHT`), or 'aframe', step 1's mirrored A-frame (`POOL_BARREL`): the `?poolBarrel=aframe` dev switch,
@@ -1542,13 +1546,13 @@ export const SPILLING_CURL_FOAM_DECAY: FoamDecay = { dense: 3, residual: 6 };
  * Whether a sea draws the spilling lip: wherever its spilling front runs (no swept crash there: the Canyon's tubes leave
  * its spilling front, roller and curl as they were), unless the config says not.
  */
-export function spillingCurlOn(config: Pick<SurfZoneConfig, 'spot' | 'spillingFront' | 'spillingCurl' | 'sweptBarrel' | 'sweptCrash' | 'canyonBed' | 'poolWaves' | 'poolBarrel'>): boolean {
+export function spillingCurlOn(config: PoolRunConfig & Pick<SurfZoneConfig, 'spillingFront' | 'spillingCurl' | 'sweptBarrel' | 'sweptCrash' | 'canyonBed' | 'poolBarrel'>): boolean {
   return spillingFrontOn(config) && config.spillingCurl !== false && !sweptCrashOn(config);
 }
 
 /** Whether a sea's whitewater follows a spilling front: the config's say, else SPILLING_SPOTS. */
-export function spillingFrontOn(config: Pick<SurfZoneConfig, 'spot' | 'spillingFront'>): boolean {
-  return SPILLING_SPOTS.includes(config.spot) && config.spillingFront !== false;
+export function spillingFrontOn(config: PoolRunConfig & Pick<SurfZoneConfig, 'spillingFront'>): boolean {
+  return (poolRunOn(config) || SPILLING_SPOTS.includes(config.spot)) && config.spillingFront !== false;
 }
 
 /**
@@ -1630,7 +1634,8 @@ export function canyonShapeOf(config: Pick<SurfZoneConfig, 'canyonBed' | 'canyon
  * Pool's (its straight Barrel's at the reference size has its own, `POOL_REF.alongShore`: ruling 14), or the Canyon's
  * layout's (`CANYON.alongShore`, 400 m since canyon-beach-break, on either layout).
  */
-export function alongShoreOf(config: Pick<SurfZoneConfig, 'spot' | 'alongShore' | 'canyonBed' | 'poolWaves' | 'poolBarrel' | 'poolSize'>): number {
+export function alongShoreOf(config: PoolRunConfig & Pick<SurfZoneConfig, 'alongShore' | 'canyonBed' | 'poolBarrel' | 'poolSize'>): number {
+  if (poolRunOn(config)) return config.alongShore ?? 2 * POOL_RUN.halfWidth;
   return config.alongShore ?? (config.spot === 'pool' ? (poolRefOn(config) ? POOL_REF.alongShore : POOL.alongShore)
     : canyonShapeOf(config).alongShore);
 }
@@ -1716,7 +1721,20 @@ export interface TankLayout {
   edgeDepth: number;
 }
 
-/** The tank for a swell: the Canyon's own layout and the Wave Pool's own, the same on every day. */
+function runOf(config: SurfZoneConfig): PoolRunShape | undefined {
+  return poolRunOn(config) ? poolRunShape(config.significantHeight / Math.SQRT2) : undefined;
+}
+
+/** The bed shared by the solver and the page. */
+export function surfZoneSpot(config: SurfZoneConfig): SurfSpot {
+  return createSpot(config.spot, config.seed, {
+    canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, canyonLine: config.canyonLine, canyonHeight: config.significantHeight,
+    poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize,
+    poolWindow: alongShoreOf(config), poolReef: config.poolReef, poolRun: runOf(config),
+  });
+}
+
+/** The tank for this swell and floor. */
 export function tankLayout(config: SurfZoneConfig): TankLayout {
   // The Canyon (its straight-crest bed): its own zone and edge (CANYON.edgeDepth, deep enough for Big since the canyon-big
   // redesign), with 1 m cells from the zone in, so the waves shoaling onto its platform are resolved (on 4 m cells they
@@ -1726,6 +1744,8 @@ export function tankLayout(config: SurfZoneConfig): TankLayout {
     const zoneInner = c.zoneInner;
     return { offshore: zoneInner - c.zoneLength, zoneInner, blendEnd: zoneInner + c.blendLength, fineFrom: zoneInner, shore: TANK.shore, edgeDepth: c.edgeDepth };
   }
+  const run = runOf(config);
+  if (run) return poolRunTank(run);
   // The Wave Pool's machine: its own layout, fed where its regular wave is near linear (the movement-flow spec).
   return { ...poolTankLayout(TANK.shore, poolFloorOf(config)), edgeDepth: OFFSHORE_DEPTH[config.spot] };
 }
@@ -1820,7 +1840,7 @@ export function surfZoneSea(config: SurfZoneConfig): SeaState {
     const depth = tank.edgeDepth + config.tide;
     const direction = poolFloorOf(config) === 'straight'
       ? poolStraightDirection(madsenSorensenWaveNumber((2 * Math.PI) / poolPeriodOf(config), depth), alongShoreOf(config)) : 0;
-    return poolSea(edgeHeight(config, tank.edgeDepth), depth, madsenSorensenWaveNumber, direction, poolPeriodOf(config));
+    return poolSea(edgeHeight(config, tank.edgeDepth), depth, madsenSorensenWaveNumber, direction, poolRunOn(config) ? POOL_RUN.period : poolPeriodOf(config));
   }
   const deeper = tank.edgeDepth > OFFSHORE_DEPTH[config.spot] && solverStage(config.spot, config.stage) === 2;
   const waveNumberAt = deeper || STAGE_2_ONLY.includes(config.spot) ? madsenSorensenWaveNumber : shallowWaterWaveNumber;
@@ -1995,8 +2015,9 @@ export const CANYON_HALF_RIDE_LINEUP: readonly { readonly significantHeight: num
  * Where the rider starts and relaunches, m seaward of the take-off: the config's (`startOut`, the `?startOut` dev switch),
  * else the Canyon's for its size (`CANYON_RIDE_LINEUP`), else RIDE_LINEUP_OFFSET. Online spawns start here too.
  */
-export function rideLineupOffset(config: Pick<SurfZoneConfig, 'spot' | 'significantHeight' | 'startOut' | 'canyonBed' | 'canyonLine' | 'poolWaves' | 'poolBarrel' | 'poolSize'>): number {
+export function rideLineupOffset(config: PoolRunConfig & Pick<SurfZoneConfig, 'significantHeight' | 'startOut' | 'canyonBed' | 'canyonLine' | 'poolBarrel' | 'poolSize'>): number {
   if (config.startOut !== undefined && Number.isFinite(config.startOut)) return config.startOut;
+  if (poolRunOn(config)) return POOL_RUN.startOut;
   // The Wave Pool's Barrel floors: their own starts (`POOL_STRAIGHT.startOut`, `POOL_BARREL.startOut`, the catch probe's).
   if (config.spot === 'pool' && config.poolWaves === 'barrel') {
     return poolFloorOf(config) === 'aframe' ? POOL_BARREL.startOut : poolStraightStartOut(config.significantHeight / Math.SQRT2, poolRefOn(config) ? 'ref' : undefined);
@@ -2040,9 +2061,11 @@ export const TAKE_OFF_EDGE_MARGIN = 30;
  * line (`focusX`), inside the window's open edges.
  */
 export function takeOffPoint(config: SurfZoneConfig): { x: number; z: number } {
+  const run = runOf(config);
+  if (run) return poolRunTakeOff(run);
   // The straight Canyon map's waves all start in one patch, at one distance (`CanyonRun`), whatever their size.
   if (config.spot === 'canyon' && canyonTerraceOn(canyonShapeOf(config))) return { x: CANYON_TERRACE.tip, z: CANYON_TERRACE.takeOffZ };
-  const spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, canyonLine: config.canyonLine, canyonHeight: config.significantHeight, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
+  const spot = surfZoneSpot(config);
   const tank = tankLayout(config);
   const height = edgeHeight(config, tank.edgeDepth);
   // The Wave Pool's regular wave first breaks where its arm is poolBreakDepth deep (the size probe): the shoaled-breaker
@@ -2162,7 +2185,8 @@ export class SurfZoneSimulation {
   readonly steep?: SteepFaceTracker;
   private readonly steepSea?: SteepSea;
   /** The Canyon's held break (`SurfZoneConfig.canyonHold`), or the straight map's one run of the white (`CanyonRun`). */
-  readonly hold?: CanyonHold | CanyonRun;
+  readonly hold?: CanyonHold | CanyonRun | PoolRunHold;
+  private readonly poolRun?: PoolRunShape;
 
   /** The steep pocket's two arms along shore (from, to, m, and the way their foam runs), where the drawn foam is eased (`PocketBand`); none with `pocketBand` 'old'. */
   private readonly pocketArms?: (readonly [number, number, number])[];
@@ -2337,7 +2361,9 @@ export class SurfZoneSimulation {
 
   /** `barrel`: the swept barrel's profile library, at a swept spot (the page's cases): the crash runs on it (PR 5). */
   constructor(readonly config: SurfZoneConfig, start: SurfZoneStart = 'spun-up', barrel?: ProfileLibrary, waveLibrary?: WaveLibrary) {
-    this.spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, canyonLine: config.canyonLine, canyonHeight: config.significantHeight, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
+    const run = runOf(config);
+    this.poolRun = run;
+    this.spot = surfZoneSpot(config);
     const tank = tankLayout(config);
     this.tank = tank;
     const offshoreDepth = tank.edgeDepth;
@@ -2346,11 +2372,11 @@ export class SurfZoneSimulation {
     const grid = {
       // The Barrel's straight floor wraps its sides when its machine's wave fits the window (`POOL_STRAIGHT.periodicWaves`).
       nx: Math.round(alongShore / dx), xMin: -alongShore / 2, dx,
-      xBoundary: config.spot === 'pool' && poolFloorOf(config) === 'straight' && POOL_STRAIGHT.periodicWaves > 0 ? 'periodic' as const : 'open' as const,
+      xBoundary: run ? 'wall' as const : config.spot === 'pool' && poolFloorOf(config) === 'straight' && POOL_STRAIGHT.periodicWaves > 0 ? 'periodic' as const : 'open' as const,
       zEdges: stretchedEdges(tank.offshore, tank.shore, tank.fineFrom, config.fineSpacing ?? 1, config.coarseSpacing ?? 4),
     };
     const depthAt = (x: number, z: number) => tankDepth(this.spot, offshoreDepth, x, z, tank);
-    const onset = config.breakingOnset ?? BREAKING_ONSET[config.spot];
+    const onset = config.breakingOnset ?? (run ? POOL_RUN.onset : BREAKING_ONSET[config.spot]);
     // The Canyon's breaking age joins through the diagonals only on steep enough water (`CANYON.ageJoin`, canyon-wave-r2).
     // So does the Wave Pool's Barrel floor's (`POOL_BARREL.ageJoin`, pool-barrel); its training floor keeps rule A.
     const diagonalJoin = config.spot === 'canyon' ? config.canyonAgeJoin ?? canyonShapeOf(config).ageJoin
@@ -2375,13 +2401,17 @@ export class SurfZoneSimulation {
     const barEnd = barRule?.end;
     const endAt = barEnd !== undefined && config.breakingOnset === undefined && shape.beach
       ? (x: number, z: number) => canyonEnd(Math.min(inside, Math.max(-inside, x)), z, KENNEDY_END, barEnd, shape) : undefined;
-    const kennedy = {
+    const kennedy = run ? poolRunBreaking(run, onset) : {
       onset, ...(diagonalJoin > 0 ? { diagonalJoin } : {}), ...(onsetAt ? { onsetAt } : {}), ...(joinAt ? { joinAt } : {}), ...(endAt ? { endAt } : {}),
     };
     const fields = config.seaKernels === 'off' ? undefined : SeaFields.for(grid.nx * (grid.zEdges.length - 1));
     this.solver = solverStage(config.spot, config.stage) === 2
-      ? new BoussinesqSolver(grid, depthAt, { waterLevel: config.tide, breaking: kennedy, ...(terrace ? { sharpCrests: true } : {}), ...(fields ? { fields } : {}) })
+      ? new BoussinesqSolver(grid, depthAt, { waterLevel: config.tide, breaking: kennedy, ...(terrace || run ? { sharpCrests: true } : {}), ...(fields ? { fields } : {}) })
       : new ShallowWaterSolver(grid, depthAt, { waterLevel: config.tide, ...(fields ? { fields } : {}) });
+    if (run && this.solver instanceof BoussinesqSolver) {
+      this.hold = new PoolRunHold(this.solver, run);
+      this.hold.reset(this.solver.time);
+    }
     // The straight map's one run of the white (canyon-reef): the sea's own rule there, whatever is drawn.
     if (terrace && this.solver instanceof BoussinesqSolver) {
       const line = config.canyonRun === 'clock' ? undefined : (x: number) => canyonRunLineZ(x, shape.day);
@@ -2401,8 +2431,10 @@ export class SurfZoneSimulation {
     this.sea = surfZoneSea(config);
     if (this.solver instanceof BoussinesqSolver) this.solver.onsetScale = windOnsetScale(config.windSpeed ?? 0, this.breakerDepth());
     const spinUp = (config.spinUpPeriods ?? 2) * config.peakPeriod;
-    const whole = wholeSeaOn(config) ? surfZoneWholeSea(config, this.sea) : undefined;
-    if (config.seaSets === 'on' && config.spot === 'canyon' && !config.testWave && config.lead === undefined) {
+    const pool = run && poolRunPlan(run, this.sea, spinUp, config.lead);
+    const whole = pool ?? (wholeSeaOn(config) ? surfZoneWholeSea(config, this.sea) : undefined);
+    if (pool) this.plan = pool.plan;
+    else if (config.seaSets === 'on' && config.spot === 'canyon' && !config.testWave && config.lead === undefined) {
       this.plan = planFirstSet(this.solver, this.sea, waitingPlace(config, this.breakPoint()), tank.zoneInner, config.peakPeriod, spinUp, whole && ((from, to) => whole.whole.arriving(from, to)));
     } else this.plan = planSetRun(this.sea, 0, tank.zoneInner, 0, config.lead ?? 25, spinUp);
     this.seaTimeOffset = config.startSeaTime !== undefined ? config.startSeaTime - spinUp : this.plan.warmStartSeaTime;
@@ -2412,7 +2444,7 @@ export class SurfZoneSimulation {
       this.solver, this.sea, this.solver.zoneWeightsAlongZ(tank.zoneInner, tank.offshore), this.seaTimeOffset, whole?.whole,
     );
     this.solver.addRelaxationZone(this.boundary);
-    if (config.sideFeed ?? SIDE_FEED_SPOTS.includes(config.spot)) {
+    if (!run && (config.sideFeed ?? SIDE_FEED_SPOTS.includes(config.spot))) {
       this.sideFeed = new SideFeed(this.solver, this.sea, { referenceZ: tank.zoneInner, timeOffset: this.seaTimeOffset });
       this.solver.addRelaxationZone(this.sideFeed);
     }
@@ -2427,10 +2459,12 @@ export class SurfZoneSimulation {
     const xCenters = this.solver.xCenters;
     const canyon = canyonShapeOf(config);
     this.canyonShape = canyon;
-    const ridden = config.spot === 'pool' ? { training: poolRiddenAt, aframe: poolBarrelRiddenAt, straight: poolRefOn(config) ? ((line) => (x: number) => poolStraightRiddenAt(x, line))(poolRefLine(config.poolReef)) : (x: number) => poolStraightRiddenAt(x) }[poolFloorOf(config)]
+    const ridden = run ? (x: number) => x >= 0 && x <= POOL_RUN.reach
+      : config.spot === 'pool' ? { training: poolRiddenAt, aframe: poolBarrelRiddenAt, straight: poolRefOn(config) ? ((line) => (x: number) => poolStraightRiddenAt(x, line))(poolRefLine(config.poolReef)) : (x: number) => poolStraightRiddenAt(x) }[poolFloorOf(config)]
       : (x: number) => canyonArmAt(x, canyon);
     this.peel = new PeelTracker(xCenters, config.peakPeriod, undefined, (column) => ridden(xCenters[column]));
     // The Canyon's lagoon and its beach face behind the arm are not its wave (`CANYON.peelReach`; every break on the old layout).
+    if (run) this.peelOnsetAt = (column, z) => z <= poolRunLineZ(xCenters[column], run) + POOL_RUN.startBehind;
     if (config.spot === 'canyon' && Number.isFinite(canyon.peelReach)) this.peelOnsetAt = (column, z) => canyonPeelAt(xCenters[column], z, canyon);
     if (config.spot === 'canyon' && canyon.beach) {
       const span = canyonReefSpan(canyon);
@@ -2616,10 +2650,13 @@ export class SurfZoneSimulation {
       // so it rolls on between the hold's ticks and makes up what it loses (held to the pace itself it never did). The
       // hold tells the front where its white has come to (`CanyonHold.onWhite`, below): on the bar or past its end.
       const held = holdPace !== undefined && this.hold !== undefined;
-      const groups = held ? beachGroups.map((arm, i) => (terrace || CanyonPocket.onArm(i + 1) ? { ...arm, sameBreak: true, maxPeelSpeed: HELD_FRONT_SLACK * holdPace } : arm))
+      const groups = run ? [
+        { direction: -1 as const, ...CANYON_BEACH_LOOK, span: { from: -POOL_RUN.halfWidth, to: 0 }, sameBreak: true },
+        { direction: 1 as const, ...CANYON_BEACH_LOOK, span: { from: 0, to: POOL_RUN.halfWidth }, sameBreak: true },
+      ] : held ? beachGroups.map((arm, i) => (terrace || CanyonPocket.onArm(i + 1) ? { ...arm, sameBreak: true, maxPeelSpeed: HELD_FRONT_SLACK * holdPace } : arm))
         : pocketArms ? beachGroups.map((arm, i) => (CanyonPocket.onArm(i + 1) ? { ...arm, maxPeelSpeed: CanyonPocket.peelSpeed } : arm)) : beachGroups;
       this.spilling = new SpillingFront(this.solver, {
-        ...SPILLING_FRONT[config.spot],
+        ...(run ? { drawnEdges: true } : SPILLING_FRONT[config.spot]),
         // Versions B and A's reef bowl and reef peel +x (canyon-b and before).
         ...(config.spot === 'canyon' && !canyonBankOn(canyon) ? { direction: 1 as const } : {}),
         ...(config.drawnEdges === false ? { drawnEdges: false } : {}), ...(groups.length ? { groups } : {}),
@@ -2629,7 +2666,10 @@ export class SurfZoneSimulation {
       // peak's +x arm group 4): each joins the wave of that arm whose crest it lies on. Only white stepping onto the arm
       // beside the tip, further out than `HELD_START_Z`, may start a wave (a crest whose tip broke too weakly for the
       // simulation's own onset had no foam at all until a stronger column far along the arm started it).
-      if (held && this.hold) {
+      if (this.hold instanceof PoolRunHold) {
+        const front = this.spilling;
+        this.hold.onWhite = (arm, column, z, first) => front.observeOnset(column, this.solver.time, z, arm + 1, !first);
+      } else if (held && this.hold) {
         const front = this.spilling;
         this.hold.onWhite = (arm, column, z, first) => front.observeOnset(column, this.solver.time, z, arm === 0 ? 1 : 4, !(first && z < HELD_START_Z));
       }
@@ -2647,14 +2687,17 @@ export class SurfZoneSimulation {
         this.curl = new SpillingCurl(this.solver, {
           breakerDepth, breakerHeight: BREAKER_INDEX * breakerDepth,
           // The overturn fits' H0/h0, as the plunging lip's: the incoming sea's height over the tank's offshore depth.
-          nonlinearity: edgeHeight(config, tank.edgeDepth) / (tank.edgeDepth + config.tide),
+          nonlinearity: run ? run.height / run.floor : edgeHeight(config, tank.edgeDepth) / (tank.edgeDepth + config.tide),
           ...(config.curlLocal === false ? { local: false } : {}),
-          ...(terrace ? { raggedShoulder: true } : {}),
+          ...(terrace || run ? { raggedShoulder: true } : {}),
           ...(config.spot === 'canyon' && canyon.bowl ? { breakerDepthAt: (x: number) => (canyonArmAt(x, canyon) ? bowlDepth : breakerDepth) } : {}),
         });
         this.drawnWhitewater = this.field();
-        if (config.foamEngine === 'on' && config.spot === 'canyon') this.spilling.holdsNext = true;
-        if (config.foamEngine === 'on' && config.spot === 'canyon') this.foamEngine = { power: new BreakingPower(this.solver), sections: new FoamSections(this.solver, config.foamStart ?? FOAM_START, (x, z) => this.steep?.stripAt(x, z) ?? onSteepStrip(x, z)), ms: 0 };
+        if (config.foamEngine === 'on' && (run || config.spot === 'canyon')) {
+          this.spilling.holdsNext = true;
+          const strip = run ? undefined : (x: number, z: number) => this.steep?.stripAt(x, z) ?? onSteepStrip(x, z);
+          this.foamEngine = { power: new BreakingPower(this.solver), sections: new FoamSections(this.solver, config.foamStart ?? FOAM_START, strip), ms: 0 };
+        }
       }
     }
     // C2 step 3's library zone (`?wave=library`): in the 2 m pool's straight Barrel, with the library's cases.
@@ -3110,6 +3153,13 @@ export class SurfZoneSimulation {
     const { solver, foam } = this;
     const { power, sections } = this.foamEngine!;
     power.read(foam.breakingCells, foam.breakingCount, this.feltBreaking);
+    if (this.poolRun) {
+      // BreakingPower looks up to 6 m seaward for the crest. Keep its measured power,
+      // but when that crest is held, attach the foam to the first breaking row of the face.
+      for (let j = 0; j < power.count; j++) {
+        if (poolRunHeld(solver.xCenters[power.column[j]], power.z[j], this.poolRun)) power.z[j] = power.from[j];
+      }
+    }
     sections.update(solver.time, dt, power, this.breakerCelerity(), this.curl, this.surfaceCurrent, this.spilling);
     this.sectionsSince = 0;
     this.foamEngine!.ms = performance.now() - start;
@@ -3260,7 +3310,7 @@ export class SurfZoneSimulation {
 
   /** Still depth where the shoaled swell breaks, h_b = (Hs·D^¼/γ)^⅘, m. */
   breakerDepth(): number {
-    return breakerDepthFor(edgeHeight(this.config, this.tank.edgeDepth), this.sea.depth);
+    return this.poolRun?.lineDepth ?? breakerDepthFor(edgeHeight(this.config, this.tank.edgeDepth), this.sea.depth);
   }
 
   /** Bore speed at the break, √(g h_b), m/s. */
@@ -3290,7 +3340,7 @@ export class SurfZoneSimulation {
    */
   peelEstimate(x?: number): PeelEstimate | undefined {
     const peak = x === undefined ? undefined : this.beachPeakNear(x);
-    if (!peak) return this.peel.estimate(this.solver.time, this.breakerCelerity());
+    if (!peak) return this.peel.estimate(this.solver.time, this.breakerCelerity(), this.poolRun ? 0 : undefined);
     // Each arm's fit leaves out the open edge's levelled band, where the bed is no longer the bar's.
     const margin = OPEN_EDGE_RAMP / (this.solver.nx * this.solver.dx);
     const celerity = this.breakerCelerity();
@@ -3469,6 +3519,8 @@ export class SurfZoneSimulation {
    * waves'; with the beach look, on a beach peak's bar, its arm's group's (the −x arm's left of the tip, the +x arm's right).
    */
   private observeFront(column: number, z: number): void {
+    // PoolRunHold alone feeds the two arms. An ordinary onset would start a duplicate in group zero.
+    if (this.poolRun) return;
     const front = this.spilling;
     if (!front) return;
     const x = this.solver.xCenters[column];
@@ -3553,7 +3605,7 @@ export class SurfZoneSimulation {
     if (!(stillDepth >= 0.4 * this.breakerDepth()) || crestRow < 1 || crestRow > nz - 2) return;
     this.lastThrow[column] = solver.time;
     // A spilling spot's waves spill at every size: no lip, no tube (the canyon spilling prototype).
-    if (SPILLING_SPOTS.includes(this.config.spot) || this.config.lips === false) {
+    if (this.poolRun || SPILLING_SPOTS.includes(this.config.spot) || this.config.lips === false) {
       this.lipRollers += 1;
       return;
     }
