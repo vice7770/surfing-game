@@ -2,8 +2,8 @@ import type { FarFieldProfile } from './FarFieldProfile';
 import { GRAVITY } from './dispersion';
 import { speedOf, type WholeSea } from './wholeSea';
 
-/** Where the whole waves are told: the lines between which the tank is fed, z, m, and the day's surfer. */
-export interface WholeLines { inner: number; offshore: number }
+/** Where the whole waves are told: the lines between which the tank is fed, and the one the day's surfer waits on, z, m. */
+export interface WholeLines { inner: number; offshore: number; place: number }
 
 /** Beside the window a wave turns from the shape it enters with into a wave alone over so many metres past the edge. */
 const TURN = 60;
@@ -50,6 +50,9 @@ export class FarWholeRows {
       const z = profile.zAt(j), from = Math.max(lines.inner, profile.zAt(j + 1));
       way[j] = way[j + 1] + (z > from ? (z - from) / speedOf(height, 0.5 * (this.depth[side * samples + j] + this.depth[side * samples + j + 1])) : 0);
     }
+    // In the tank a wave is still growing on its way in, and comes to the surfer's line later than one as high from the start. Beside the window it is there at the same moment.
+    const alone = way[Math.floor(profile.rowFor(lines.place))], late = this.whole.waves[i].way / alone - 1;
+    for (let j = 0; j < shoreSamples; j += 1) way[j] += late * Math.min(way[j], alone);
     if (this.ways.size > 64) this.ways.clear();
     this.ways.set(key, way);
     return way;
@@ -78,7 +81,7 @@ export class FarWholeRows {
             const alone = Math.min(1, (z - lines.inner) / TURN), turned = alone * alone * (3 - 2 * alone);
             for (const [w, at] of coming) {
               const since = t - at - this.wayOf(w, side)[j];
-              if (Math.abs(since) > 15) continue;
+              if (since < -whole.before || since > whole.after) continue;
               here.eta = 0;
               if (turned < 1) whole.add(w, since, 0, here);
               const wanted = whole.waves[w].height, height = Math.min(BREAKER * d, wanted), cosh = Math.cosh(Math.min(20, Math.abs(Math.sqrt((3 * height) / (4 * d ** 3)) * speedOf(height, d) * since))), share = 1 / (cosh * cosh);

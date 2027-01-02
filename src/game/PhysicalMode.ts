@@ -2997,7 +2997,7 @@ export class PhysicalMode {
       leftDepth: (z) => tankDepth(spot, offshoreDepth, leftX, z, tank) + settings.tide,
       rightDepth: (z) => tankDepth(spot, offshoreDepth, rightX, z, tank) + settings.tide,
     });
-    const whole = wholeSeaOn(config) ? new FarWholeRows(surfZoneWholeSea(config).whole, profile, { inner: tank.zoneInner, offshore: tank.offshore }) : undefined;
+    const told = wholeSeaOn(config) ? surfZoneWholeSea(config) : undefined, whole = told && new FarWholeRows(told.whole, profile, { inner: tank.zoneInner, offshore: tank.offshore, place: told.place.z });
     this.farField.setProfile(profile, hole, this.focus, { extent: FAR_EXTENT, ...(whole ? { whole } : {}) });
     this.farField.setChop(chopForWind(settings.windSpeed));
     // The edge band (the owner, 2026-10-09): past the open sides the tank's own waves, mirrored, handed over to the far

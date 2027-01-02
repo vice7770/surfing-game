@@ -49,6 +49,17 @@ function split(t: number[], eta: number[], period: number, good: number, share: 
   return out;
 }
 
+/** The sea outside the tank: on the left of the window the day's floor, on the right one a little deeper. */
+function outside(config: SurfZoneConfig) {
+  const sea = surfZoneSea(config), { whole, depthAt, place } = surfZoneWholeSea(config, sea), tank = tankLayout(config);
+  const profile = new FarFieldProfile(sea, {
+    referenceZ: tank.offshore, shoreZ: tank.shore, offshoreZ: -1500, shoreSamples: 181, offshoreSamples: 391,
+    offshoreDepth: (z) => tank.edgeDepth + Math.max(0, tank.offshore - z) * 0.02, leftDepth: depthAt, rightDepth: (z) => 1.15 * depthAt(z),
+  });
+  const rows = new FarWholeRows(whole, profile, { inner: tank.zoneInner, offshore: tank.offshore, place: place.z });
+  return { whole, tank, profile, rows, place, height: (side: number, j: number) => rows.texels[4 * (side * profile.samples + j)] };
+}
+
 describe('a wave that keeps its form', () => {
   it('has the speed and the shape of the sea`s own equations: it runs 300 m over a level floor and is the same wave', () => {
     const depth = 5, form = solitaryShape(1.5, depth), solver = new BoussinesqSolver({ nx: 1, xMin: -0.5, dx: 1, xBoundary: 'periodic', zEdges: Float64Array.from({ length: 501 }, (_, i) => i) }, () => depth, { sharpCrests: true, manning: 0 });
@@ -197,9 +208,7 @@ describe('the Canyon in whole waves', () => {
 
   it('draws the sea outside the tank as the water that is fed into it, without a step at the tank`s edge', () => {
     for (const config of Object.values(SIZES)) {
-      const sea = surfZoneSea(config), { whole, depthAt } = surfZoneWholeSea(config, sea), tank = tankLayout(config);
-      const profile = new FarFieldProfile(sea, { referenceZ: tank.offshore, shoreZ: tank.shore, offshoreZ: -1500, shoreSamples: 181, offshoreSamples: 391, offshoreDepth: (z) => tank.edgeDepth + Math.max(0, tank.offshore - z) * 0.02, leftDepth: depthAt, rightDepth: depthAt });
-      const rows = new FarWholeRows(whole, profile, { inner: tank.zoneInner, offshore: tank.offshore }), t = whole.waves[4].at - 9, here = { eta: 0, q: 0 }, height = (side: number, j: number) => rows.texels[4 * (side * profile.samples + j)];
+      const { whole, tank, profile, rows, height } = outside(config), t = whole.waves[4].at - 9, here = { eta: 0, q: 0 };
       for (const side of [0, 1]) for (let j = 0; j < profile.samples; j += 1) expect(rows.texels[4 * (side * profile.samples + j) + 3]).toBeCloseTo(profile.depthAt(side, profile.zAt(j)), 5);
       let most = 0;
       for (let k = 0; k < 40; k += 1) {
@@ -210,6 +219,33 @@ describe('the Canyon in whole waves', () => {
         }
       }
       expect(most).toBeLessThan(0.02 * config.significantHeight);
+    }
+  });
+
+  it('lets no wave begin or end with a step outside the tank', () => {
+    // Where a wave that was cut 15 s before its crest began 0.25 m high, at the tank's edge.
+    const { whole, rows } = outside(SIZES.medium), from = whole.waves[1].at + 160;
+    let most = 0, before: Float32Array | undefined;
+    for (let n = 0; n < 10 * 30; n += 1) {
+      rows.update(from + n / 30);
+      if (before) for (let i = 0; i < before.length; i += 4) most = Math.max(most, Math.abs(rows.texels[i] - before[i]));
+      before = rows.texels.slice();
+    }
+    // The steepest front that runs by rises 0.10 m from one picture to the next.
+    expect(most).toBeLessThan(0.13);
+  });
+
+  it('has every wave on both sides of the window at the surfer`s line when it is told there in the tank', () => {
+    for (const config of Object.values(SIZES)) {
+      const { whole, profile, rows, place, height } = outside(config), line = Math.round(profile.rowFor(place.z));
+      for (const wave of whole.waves.slice(3, 7)) {
+        const top = [0, 0], high = [-1, -1];
+        for (let off = -5; off <= 5; off += 0.1) {
+          rows.update(wave.at + wave.way + off);
+          for (const side of [0, 1]) if (height(side, line) > high[side]) [high[side], top[side]] = [height(side, line), off];
+        }
+        for (const off of top) expect(Math.abs(off)).toBeLessThan(0.25);
+      }
     }
   });
 });
