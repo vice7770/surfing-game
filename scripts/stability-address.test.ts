@@ -37,6 +37,9 @@ describe('which switches of an address refuse a ride of the stability report', (
 
   it('leaves out what only the page reads, and knows a switch that is built as another value', () => {
     expect(names({ bodyMoves: { asked: 'clips', built: null }, canyonHold: { asked: 'on', built: '5' } })).toEqual([]);
+    // The Wave Pool's tube is no matter of a ride on the Canyon, and a Canyon that had one would be wrong.
+    expect(names({ tubeRun: { asked: 'on', built: null } })).toEqual([]);
+    expect(names({ tubeRun: { asked: 'on', built: 'on' } })).toEqual(['tubeRun']);
   });
 
   it('takes a word that means "as if it weren\'t there" for what it is, and no other word of that switch', () => {
