@@ -3209,7 +3209,7 @@ export class PhysicalMode {
     this.follow.heading = riding ? rider[RIDER_SNAPSHOT.heading] : 0;
     this.cutToNewPlace(moves);
     this.followMotion(host, time, fallen);
-    this.camera.update(host, this.focus, dt, pose[7] > 0 ? this.follow : undefined);
+    this.camera.update(this.poolWave?.tube ? this.tubeScene : host, this.focus, dt, pose[7] > 0 ? this.follow : undefined);
     if (refreshVisuals) {
       this.farField.update(status.seaTime);
       // Swept barrels draw the jet; foam and spray draw the splash water. Extra splash ribbons form detached white bands.
@@ -3628,6 +3628,12 @@ export class PhysicalMode {
     this.spray.mesh.visible = this.shown && visible;
     this.fan.group.visible = this.shown && visible && this.host?.config.boardSpray === undefined;
   }
+
+  // The snapshot grid rounds off the throwing crest under a lowered camera.
+  private readonly tubeScene = {
+    heightAt: (x: number, z: number) => this.cameraSurface(this.host!, x, z),
+    bedAt: (x: number, z: number) => this.host!.bedAt(x, z),
+  };
 
   private cameraSurface(host: SurfZoneHost, x: number, z: number): number {
     return this.poolWave?.tube ? this.poolWave.surfaceAt(x, z, host.snapshot.status.seaTime) : host.heightAt(x, z);
