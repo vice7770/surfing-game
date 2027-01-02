@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-02T11:30:14+00:00',
+  updated: '2027-01-02T12:49:44+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -75,10 +75,13 @@ window.LINEUP = {
       what: 'You asked on 1 January whether a roundhouse cutback is possible in the game, with the legs fully extended, and sent three clips. You also wrote that the film of 23 December is from before the new balance, and that it should be tried again with it, at high speed.',
       now: 'The body that stretches in the turn back is in your game since 03:26 UTC, 2 January. The tighter turn itself is a finished trial, off at first, and its film is in the chat. The board points at the beach about half a second sooner. Still up four seconds after the turn begins: on Medium 41 of 60 surfers (today 31), on Big 18 of 39 (today 22). On Big the board keeps turning by itself once you let the stick go, and its edge catches.',
       next: 'You can try it now: localhost:5193/?without=longturn. My advice: keep it out of the normal game until the board stops turning by itself. That is the next piece, after 5 January.' },
-    { id: 'canyon-bend', area: 'Waves', state: 'next', agents: 0, title: 'The Canyon wave bends the wrong way after the catch',
+    { id: 'canyon-bend', area: 'Waves', state: 'now', agents: 1, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
-      now: 'There are two bends, marked 1 and 2 in the picture in the chat. The new shape makes the top of the wave one straight line once the steep wall stands. That mends only the second bend, and from your camera you hardly see the difference. The rides stay about the same: of 76 pairs 15 ended sooner, 8 later and 53 alike, which chance can give as well. On High it costs up to 0.9 thousandths of a second a picture. The first bend shows for about a second just before the wall stands, in today’s game and in the new shape alike.',
-      next: 'I don’t suggest putting this shape in. The next piece takes the first bend, the one that shows most from your camera, after 5 January. If you mean the second one, tell me.' },
+      now: 'Your words of 12:47 UTC, 2 January: “lets remove the reef to not deform the waves, lets work on a reef section later”. The reef is being taken out, so that the sea floor is the same all along the beach. The steep wall stands on the reef: it goes with it and comes back with the reef section.',
+      next: 'You test it on your usual address. The same address with ?without=even brings the reef back to compare. It goes into main only after your word. The reef section gets its own work after 5 January.',
+      crew: [
+        { does: 'Takes the reef out of the Canyon', model: 'Opus 5.6', effort: 'high' },
+      ] },
     { id: 'game-style', area: 'Style', state: 'now', agents: 0, title: 'The style of the game, and a menu that is there at once',
       what: 'Your order of 28 December on your M1: like Gran Turismo, but for surfing, with calm surf and beach music, films behind the menus, and buttons with a style of their own. The main menu shows at once, and its buttons wake up when the game is ready.',
       now: 'The new menus are in your game and in the main version, with the surfing films behind them. Leave a page alone for 20 seconds and the film has the whole window. In your own game since 12:55 UTC on 30 December too: the stances under their new names Mid and Low, a balance bar that falls without delay, and repairs of the menus. The button that records your ride and the Controls page with the keyboard, the pad and your Steam Controller were there before.',
