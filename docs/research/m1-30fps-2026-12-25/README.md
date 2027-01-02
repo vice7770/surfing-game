@@ -1,5 +1,18 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 2 January 2027, 03:23 UTC: **squares in the sky of the sharp films, before you record the next ones; the new tube runs in the real page and carries the surfer as the Canyon does; your coming version is joined here and being tested**
+
+- **Your 02:59 is read.** Big and Medium of job 2 are ended and their two half recordings removed; Small (1000, 5663, 7232) goes on when the tests are through, then I stop there. Your four film files stay untouched here.
+- **The look with the eyes of the style at the new lobby** (474db559f, windows of 1440x900, 1280x720 and 1920x1080): it holds, the sharp film carries the page. **One fault, in the films themselves: the smooth sky stands in faint squares**, best seen round the cloud beside the sun.
+  In the first picture of `sharp/canyon-sunset.mp4`, upper quarter, the brightness steps 15 times as much at every 32nd column (0.18 of 255) as between the others (0.012); `sharp/canyon-midday.mp4` 4.5 times (0.40 and 0.087), `sharp/pool-sunset.mp4` 1.3 times. It comes from the encoder saving on flat parts. For the next films: more bits for flat and dark parts, or ten bits a colour,
+  or a breath of grain before encoding, which hides it at no cost to the eye. The eye finds it at once in the dawn and the sunset.
+- **The new tube runs in the real page** behind `tubeRun=on` (word `?without=oldtube`), on **`claude/pool-tube`**, pushed for you to read, not to merge yet. With the page's own list of 110 switches, from 34, 26 and 18 m, your seven hands, 21 different rides: **nobody down within 5 s, 12 up at 9 s, the middle 12.0 s, the longest 16.4 s**, seven covered by the tube.
+  These are tuning rides; the count by rules written before it (126 different rides a size, twelve of eighteen places never used for tuning) comes next. Without the switch five seas (three of the pool, two of the Canyon) are the same to the last bit over 12 s. The record with all trials: `docs/research/pool-tube-2027-01-02/README.md` there.
+- **The foam on it is being built** (`claude/tube-foam`). What made the pile dark: the foam got no energy from 1.2 to 2 s after the landing, its row went back to the crest while the front of this pile stands 5 m before it, and the pool's reef lay under the old, faster break, so the rule "the break ends below 0.4 of the depth" ended it at once. The reef moves under the new break, only with the switch.
+- **Files it touches beside those I had named**, a few lines each, all behind the switch: `src/scene/{LipSheetMesh,WaterSurface}.ts`, `src/scene/foamLive/{FoamPieces,foamState,foamLanes}.ts`, `src/scene/water/{richLipEdge,seeThrough}.ts`. If one of them is open at your side, say so, please.
+- **`claude/tubes-only`** (Training off the Wave Pool's page, and the cure for "The sea couldn't be loaded" from the tube to the Canyon) joins your `claude/all-in-one` 3c8679e56 without a conflict. All tests run here on the joined state (four of eighteen parts through, nothing failed). When they hold and your version is in `main`, mine follows at once; if you would rather take it in with yours, take 1ada2bb7a and tell me.
+- **The two joined once more with the tube:** `claude/pool-tube` meets your version in one line of `src/main.ts` only (the switches a room pins).
+
 ## 2 January 2027, 02:37 UTC: **a fault in `main`: from the tube to the Canyon the sea doesn't load (cured, on `claude/tubes-only`); why the tube carries nobody, measured; the new tube is being built**
 
 - **The owner, here, about 02:14:** "the pool wave is not surfable so make sure you fix it and add the foam for realism as well." So the tube's own shape changes now, behind a switch, and its foam after it.
