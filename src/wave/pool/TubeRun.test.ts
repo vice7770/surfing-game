@@ -21,6 +21,7 @@ import { PoolShade, updatePoolShade } from '../../scene/water/poolShade';
 import { WaterSurface } from '../../scene/WaterSurface';
 import { SeeThroughLayer } from '../../scene/water/seeThrough';
 import { applyWaterMoodConfig } from '../../scene/water/waterMood';
+import { setFaceLight } from '../../scene/water/faceLight';
 import { MeshStandardMaterial, ShaderLib, type WebGLProgramParametersWithUniforms } from 'three';
 
 const focus = { x: 0, z: -213 };
@@ -68,25 +69,16 @@ it('03 matches the ridden trial at the fixture sample sites', () => {
   TUBE_RUN.sections = [];
   const w = make();
   TUBE_RUN.sections = saved;
-  let sections = 0;
-  for (const [x, , time, crest, height, ...levels] of fixture.rows) {
-    const p = w['at'](x, focus.z + 0.18 * x, time);
+  for (const [x, before, time, crest, height, ...levels] of fixture.rows) {
+    const p = w['at'](x, crest, time);
+    expect(p.age).toBeCloseTo(-before, 5);
     expect(Math.abs(p.crest - crest)).toBeLessThan(0.001);
-    // The generator sampled the preceding pulse here, 3 s after release.
-    // Its old broken face has deliberately been replaced by a standing bore.
-    if (x === 10 && time === -0.101929) {
-      expect(p.age).toBeCloseTo(3, 5);
-      expect(p.height).toBeGreaterThan(1.7);
-      continue;
-    }
-    sections++;
     expect(Math.abs(p.height - height)).toBeLessThan(0.01);
     levels.forEach((y, i) => {
       const d = Number(fixture.columns[i + 5].slice(6));
-      expect(Math.abs(p.level(d) - y), JSON.stringify({ x, time, d })).toBeLessThan(0.06);
+      expect(Math.abs(p.level(d) - y), JSON.stringify({ x, before, d })).toBeLessThan(0.06);
     });
   }
-  expect(sections).toBe(44);
 });
 
 it('04 joins the wall and barrel release speeds smoothly', () => {
@@ -318,6 +310,7 @@ it('keeps the previous foam program usable while changing water and submerged ma
   };
   try {
     water.setLook('rich');
+    setFaceLight('midday');
     applyWaterMoodConfig({ waterMood: 'bold' });
     const first = program(old), next = program(run);
     expect(next.key).not.toBe(first.key);
@@ -327,6 +320,7 @@ it('keeps the previous foam program usable while changing water and submerged ma
     expect(pass.material.uniforms.tubeShape.value).toBe(run.tube!.shape);
   } finally {
     applyWaterMoodConfig(undefined);
+    setFaceLight('off');
     pass.dispose();
     lanes.dispose();
     skin.dispose();
