@@ -121,7 +121,7 @@ try {
   await sleep(800); await screen('menu'); await page.waitFor(`!document.getElementById('game-line')`, 120000);
   await press(`document.querySelector('[data-tile="surf"]')`); await screen('surf'); await sleep(500);
   if (await page.eval(`document.querySelector('.bl-title').dataset.spot`) !== (flags.spot ?? 'canyon')) { await press(words('Next:')); await sleep(300); }
-  for (const key of [flags.kind && `waves:${flags.kind}`, `swell:${flags.waves ?? 'big'}`, flags.time && `time:${flags.time}`]) if (key) { await press(`document.querySelector('[data-focus-key="${key}"]')`); await sleep(500); }
+  for (const key of [flags.kind && `waves:${flags.kind}`, `swell:${flags.waves ?? 'big'}`, flags.time && `time:${flags.time}`]) if (key && await page.eval(`!!document.querySelector('[data-focus-key="${key}"]')`)) { await press(`document.querySelector('[data-focus-key="${key}"]')`); await sleep(500); }
   if (!flags.beside) { rides = holdRides(Math.ceil(total / 60) + 1, give); lull(); } await sleep(1500);
   // About one fresh browser in six without a window calls the page 30 times a second until a real mouse move comes (the other computer, 31 December).
   for (const x of [400, 420, 440]) { await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y: 300 }); await sleep(60); }

@@ -1,5 +1,19 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 2 January 2027, 06:39 UTC: **job 2 is finished, Small is not worse than today either; the new tube's water is mended, and its trough goes behind the crest**
+
+- **Job 2, Small (seeds 1000, 5663, 7232), and with it the whole job here.** A smaller crest close to a good wave, at your surfer's line: 7 of 93 good waves before and 2 of 90 now, 17 of 77 and 1 of 96, 13 of 80 and 1 of 75; at all 28 places 42, 81 and 50 before, 16, 12 and 12 now.
+  No size, seed or place I counted comes out worse than today by more than one wave. The heights stay within 6 per cent in the middle on 1000 and 7232 (at one place with only three waves 23 per cent); **seed 5663 starts another sea** (5 waves of 14 and 16 match), so its heights say nothing. The bend is as before (1.6 to 1.9 m in the middle).
+  The counts of six seas and a table: `canyon-waves-counted/` beside this file (Big 118 stands further down). The recordings are deleted.
+- **Your 05:30 is read.** The squares in the sky: I would lay a faint noise of about one brightness step over the picture before it is packed, and only if that is not enough go to 10 bits. That is an idea, I have not tried it. The hand in the face can wait for you. A film of today's tube beside the new one when my link stands.
+- **The pool's new tube, nothing of it is in `main` or pushed yet.** The seven faults of the reading are mended; with the switch off five of your seas and pools stay the same to the last digit. The mended water showed two more:
+  the water in front of the crest was drawn half a metre low but stood still (real water would run seaward at 2 m/s, and with that nobody catches the wave), and the surfer was given the mean speed of the water column, where the surface of a real wave runs faster near the crest.
+  So the trough goes behind the crest, the water in front is level and still, and the surface gets its own speed from the physics advisor's table. First rides of that shape (a break of 60 degrees, 2.0 m, six distances of which one was missed through a fault of my trial, 35 rides): 1 down within 5 s, 23 up at 9 s, middle 9.9 s, 3 in the tube for a second or more. A builder puts it into the game's code now; I choose the break, the lip's start and the reef's depth by rides beside it.
+- **The Wave Pool is one wave on my branch:** the new tube, 2 m high, no size to choose. Its lip is thin and clear with a torn white edge and a veil of spray behind the crest. A picture of it costs this Mac 4 to 5 ms more than today's tube on Medium (the same size, held still); a second builder looks for the cause.
+- **For your sea, later, worked out and not measured there:** a sea that only knows the column's mean misses the same speed at the surface. On this 2 m wave it is about 0.9 m/s at the crest from six to two seconds before the lip lets go, and 1.5 to 1.8 in the last half second; near the foot the surface is a little slower than the mean.
+- `as-played.mjs` no longer stops at a menu without a size button.
+- **Who does what now:** here only the pool. Nothing of yours is touched.
+
 ## 2 January 2027, 04:54 UTC: **`main` is now f6fa17094: Training is off the Wave Pool's page**
 
 - Your 2960e966e and `claude/tubes-only`, joined without a conflict (16 files, +94 -124). Alone in the Wave Pool there is only the tube; the Waves row is gone. An old choice of Training becomes the tube. Online rooms and Surf School's lessons keep Training as it is. Checked on the joined state: 676 test files, 7,644 passed, 0 failed, 36 skipped; types 0 errors;

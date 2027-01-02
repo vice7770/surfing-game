@@ -1,0 +1,14 @@
+small-1000-whole good waves 12
+  wave at  15.0 s: most 1.9 m ahead, 12.2 s after it passed you, at x 0 z -96, top there 0.7 m, on the even floor 0.6 | never 2 m
+  wave at  24.2 s: most 2.0 m ahead, 12.2 s after it passed you, at x 0 z -96, top there 0.7 m, on the even floor 0.6 | never 2 m
+  wave at  33.6 s: most 2.1 m ahead, 12.0 s after it passed you, at x 0 z -98, top there 0.5 m, on the even floor 0.5 | 2 m from 11.8 s on, at x 0
+  wave at  42.4 s: most 1.9 m ahead, 12.2 s after it passed you, at x 0 z -98, top there 0.5 m, on the even floor 0.5 | never 2 m
+  wave at  78.2 s: most 1.8 m ahead, 14.8 s after it passed you, at x -15 z -86, top there 0.4 m, on the even floor 0.4 | never 2 m
+  wave at  85.8 s: most 1.9 m ahead, 8.2 s after it passed you, at x 15 z -116, top there 0.5 m, on the even floor 0.5 | never 2 m
+  wave at  93.4 s: most 1.7 m ahead, 8.0 s after it passed you, at x 20 z -116, top there 0.6 m, on the even floor 0.6 | never 2 m
+  wave at 101.6 s: most 1.9 m ahead, 13.8 s after it passed you, at x -25 z -73, top there 1.1 m, on the even floor 1.4 | never 2 m
+  wave at 114.0 s: most 1.9 m ahead, 14.4 s after it passed you, at x -15 z -85, top there 0.8 m, on the even floor 0.8 | never 2 m
+  wave at 124.0 s: most 2.6 m ahead, 13.4 s after it passed you, at x -5 z -93, top there 0.6 m, on the even floor 0.5 | 2 m from 13.0 s on, at x -5
+  wave at 131.6 s: most 1.7 m ahead, 8.8 s after it passed you, at x 15 z -112, top there 0.5 m, on the even floor 0.5 | never 2 m
+  wave at 140.0 s: most 1.4 m ahead, 9.2 s after it passed you, at x 5 z -112, top there 0.5 m, on the even floor 0.4 | never 2 m
+  middle 1.9 m, least 1.4, most 2.6

@@ -1,0 +1,8 @@
+small-1000-whole x 105 | waves at the start today 17 new 16 matched 16
+  at the start: 5s 0.47->0.50, 15s 0.80->0.80, 24s 0.77->0.87, 33s 0.72->0.76, 43s 0.75->0.76, 55s 0.44->0.42, 65s 0.40->0.40, 79s 0.52->0.57, 86s 0.68->0.64, 93s 0.97->0.81, 102s 1.14->1.24, 113s 1.06->1.11, 123s 0.62->0.88, 131s 0.68->0.73, 140s 0.59->0.63, 149s 0.38->0.47
+  z -215: 10 waves, today 0.81 m, new 0.83 m, new/today middle 1.00 (least 0.61, most 1.27)
+  z -155: 16 waves, today 0.69 m, new 0.73 m, new/today middle 1.06 (least 0.84, most 1.42)
+  z -130: 15 waves, today 0.70 m, new 0.71 m, new/today middle 1.00 (least 0.81, most 1.24)
+  z -105: 13 waves, today 0.71 m, new 0.72 m, new/today middle 1.03 (least 0.79, most 1.25)
+  z -80: 5 waves, today 0.72 m, new 0.75 m, new/today middle 1.01 (least 0.79, most 1.49)
+  z -55: 10 waves, today 0.63 m, new 0.65 m, new/today middle 1.02 (least 0.86, most 1.30)

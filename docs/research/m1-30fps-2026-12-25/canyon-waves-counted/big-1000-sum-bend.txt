@@ -1,0 +1,10 @@
+big-1000-sum good waves 8
+  wave at  14.6 s: most 1.6 m ahead, 12.0 s after it passed you, at x 50 z -142, top there 1.6 m, on the even floor 1.5 | never 2 m
+  wave at  27.2 s: most 1.9 m ahead, 14.6 s after it passed you, at x 30 z -127, top there 1.7 m, on the even floor 1.9 | never 2 m
+  wave at  40.0 s: most 3.7 m ahead, 11.2 s after it passed you, at x 50 z -140, top there 2.0 m, on the even floor 2.1 | 2 m from 10.0 s on, at x 55
+  wave at  54.6 s: most 4.5 m ahead, 14.8 s after it passed you, at x 35 z -120, top there 1.6 m, on the even floor 1.8 | 2 m from 11.0 s on, at x 55
+  wave at  60.8 s: most 0.6 m ahead, 14.8 s after it passed you, at x 80 z -143, top there 0.9 m, on the even floor 0.8 | never 2 m
+  wave at  71.0 s: most 2.4 m ahead, 2.8 s after it passed you, at x 5 z -203, top there 1.5 m, on the even floor 1.9 | 2 m from 2.0 s on, at x -40
+  wave at  87.0 s: most 3.1 m ahead, 12.6 s after it passed you, at x 50 z -138, top there 1.7 m, on the even floor 2.3 | 2 m from 11.6 s on, at x 50
+  wave at 137.2 s: most 0.3 m ahead, 9.2 s after it passed you, at x 75 z -169, top there 1.2 m, on the even floor 1.0 | never 2 m
+  middle 2.2 m, least 0.3, most 4.5

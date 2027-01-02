@@ -1,0 +1,12 @@
+small-7232-whole good waves 10
+  wave at  14.6 s: most 1.8 m ahead, 8.4 s after it passed you, at x 15 z -115, top there 0.5 m, on the even floor 0.6 | never 2 m
+  wave at  23.0 s: most 2.3 m ahead, 9.2 s after it passed you, at x 10 z -111, top there 0.7 m, on the even floor 0.6 | 2 m from 8.2 s on, at x 15
+  wave at  29.8 s: most 2.3 m ahead, 8.0 s after it passed you, at x 20 z -115, top there 0.7 m, on the even floor 0.7 | 2 m from 7.4 s on, at x 20
+  wave at  39.4 s: most 1.4 m ahead, 11.0 s after it passed you, at x 5 z -103, top there 0.5 m, on the even floor 0.5 | never 2 m
+  wave at  88.6 s: most 1.8 m ahead, 9.8 s after it passed you, at x 10 z -107, top there 0.6 m, on the even floor 0.6 | never 2 m
+  wave at  97.6 s: most 1.4 m ahead, 12.2 s after it passed you, at x 0 z -95, top there 0.7 m, on the even floor 0.6 | never 2 m
+  wave at 112.2 s: most 1.5 m ahead, 14.8 s after it passed you, at x -25 z -75, top there 0.9 m, on the even floor 0.9 | never 2 m
+  wave at 122.0 s: most 1.5 m ahead, 12.4 s after it passed you, at x -5 z -94, top there 0.7 m, on the even floor 0.7 | never 2 m
+  wave at 130.8 s: most 1.6 m ahead, 11.8 s after it passed you, at x 0 z -97, top there 0.7 m, on the even floor 0.5 | never 2 m
+  wave at 140.6 s: most 1.1 m ahead, 9.4 s after it passed you, at x 5 z -110, top there 0.7 m, on the even floor 0.7 | never 2 m
+  middle 1.6 m, least 1.1, most 2.3
