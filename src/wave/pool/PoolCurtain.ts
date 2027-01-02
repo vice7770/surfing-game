@@ -151,6 +151,8 @@ export class PoolCurtain implements LipParcelSource {
   private readonly up = new Float32Array(MAX_POINTS);
   private readonly forward = new Float32Array(MAX_POINTS);
   private readonly elapsed = new Float32Array(MAX_POINTS);
+  /** How thick the water is that strikes, m: as drawn, but for the new tube's while it drains (`update`). */
+  private readonly struck = new Float32Array(MAX_POINTS);
   private readonly parcelIds = new Float64Array(MAX_POINTS);
   private readonly last = new Map<number, number>();
   private pointCount = 0;
@@ -216,9 +218,10 @@ export class PoolCurtain implements LipParcelSource {
       for (let j = 0; j < ROWS; j++) {
         const i = this.pointCount++;
         const fraction = (ROWS - 1 - j) / (ROWS - 1);
-        const parcelTime = first + (last - first) * fraction;
         const t = last * fraction;
-        this.parcelIds[i] = station + 2 * Math.floor((s.age - parcelTime + 0.5 * step) * intervals);
+        // The new tube's rows are each the water that left the crest `t` ago. Those nearer to the crest than the last of it only close the picture.
+        const parcelTime = face ? t : first + (last - first) * fraction;
+        this.parcelIds[i] = station + 2 * Math.floor((s.age - parcelTime + 0.5 * (face ? last / (ROWS - 1) : step)) * intervals);
         if (face) {
           const forward = curlLaunch(speed, flight, front, Math.min(stop, s.age - t), stop, face.tube.tau);
           face.atSpeed(t, forward);
@@ -260,7 +263,13 @@ export class PoolCurtain implements LipParcelSource {
         const z = this.points[k + 2] - this.points[k + STRIDE + 2];
         const after = j + 1 === ROWS ? 0 : face ? Math.sqrt(y * y + z * z) : Math.hypot(y, z);
         const volume = face ? face.stripVolume(stop - hi, stop - lo) : flux * (fedTime(hi) - fedTime(lo));
-        this.points[k + 3] = before + after > 0 ? 2 * volume / (before + after) : 0;
+        this.points[k + 3] = this.struck[base + j] = before + after > 0 ? 2 * volume / (before + after) : 0;
+        if (face && first > 0) {
+          // The picture spreads what is left over the whole arc. What strikes is where that water is, and goes with its speed.
+          const row = last / (ROWS - 1), from = row * (ROWS - 1 - j);
+          const left = face.stripVolume(s.age - Math.min(last, from + row * 0.5), s.age - Math.max(0, from - row * 0.5));
+          this.struck[base + j] = before + after > 0 ? 2 * left / (before + after) : 0;
+        }
         before = after;
       }
       if (sealed) this.last.delete(s.id);
@@ -330,7 +339,7 @@ export class PoolCurtain implements LipParcelSource {
     if (!(reach > 0) || !Number.isFinite(center.x + center.y + center.z + reach)) return;
     const partArea = Math.PI * Math.max(0, reach - LIP_QUERY_MARGIN) ** 2;
     const strip = 6 * (ROWS - 1);
-    const p = this.points;
+    const { points: p, struck } = this;
     const t = this.triangle;
     const offer = this.parcel;
     const dv = this.velocityDelta;
@@ -344,7 +353,7 @@ export class PoolCurtain implements LipParcelSource {
         t.closestPointToPoint(center, offer.position);
         if (offer.position.distanceToSquared(center) > reach * reach || !t.getBarycoord(offer.position, this.bary)) continue;
         const { x: u, y: v, z: w } = this.bary;
-        const thick = (p[STRIDE * a + 3] + p[STRIDE * b + 3] + p[STRIDE * c + 3]) / 3;
+        const thick = (struck[a] + struck[b] + struck[c]) / 3;
         offer.volume = thick * t.getArea();
         if (!(offer.volume > 0)) continue;
         // Both triangles are tagged from the left (tipward) vertex of their quad.

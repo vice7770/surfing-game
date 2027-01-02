@@ -27,7 +27,7 @@ import { WaterSurface } from '../../scene/WaterSurface';
 import { SeeThroughLayer } from '../../scene/water/seeThrough';
 import { applyWaterMoodConfig } from '../../scene/water/waterMood';
 import { setFaceLight } from '../../scene/water/faceLight';
-import { MeshStandardMaterial, ShaderLib, type WebGLProgramParametersWithUniforms } from 'three';
+import { MeshStandardMaterial, ShaderLib, Vector3, type WebGLProgramParametersWithUniforms } from 'three';
 
 /** The page's own switches. */
 const PAGE = /name="breakline-switches"\s+content="([^"]*)"/.exec(readFileSync(new URL('../../../index.html', import.meta.url), 'utf8'))![1].trim().split(/\s+/).join('&');
@@ -205,6 +205,72 @@ it('08 releases, lands and seals the sheet, following water launched at a fixed 
       expect(r.forward).toBeCloseTo((after.z - before.z) / 2e-5, 2);
       expect(r.up).toBeCloseTo((after.y - before.y) / 2e-5, 2);
     });
+  }
+});
+
+it('strikes with the speed of the water it is made of, while it drains too, and its empty end strikes nobody', () => {
+  const w = make(), tube = w.tube!, flight = tube.flight(0), N = POOL_CURL_ROWS, dt = 1e-4;
+  const solver = new ShallowWaterSolver({ nx: 3, xMin: -150, dx: 100, zEdges: uniformEdges(-300, -50, 25), xBoundary: 'open' }, () => 3);
+  const breaking = new Float64Array(solver.h.length), foam = new FoamField(solver, FOAM_DECAY.pool), air = new AerationField(solver);
+  const c = w.curtain, points = c['points'], struck = c['struck'];
+  const write = (age: number) => {
+    solver.time = 5 + w.release(0) + age;
+    w.update(solver, breaking, foam, [], 0.001, air);
+    let i = 0;
+    while (points[4 * i] !== 0) i += N;
+    return i;
+  };
+  const at = (k: number) => new Vector3().fromArray(points, 4 * k);
+  /** Where the water is that left the crest at `birth`: as much of the sheet lies ahead of it as left before it and is still in the air. */
+  const find = (birth: number, age: number) => {
+    const i = write(age), p = section(w, age) as TubeProfile;
+    let ahead = p.stripVolume(Math.max(0, age - flight), birth);
+    for (let k = i; k < i + N - 1; k++) {
+      const a = at(k), b = at(k + 1), long = Math.hypot(a.y - b.y, a.z - b.z), m = struck[k], turn = struck[k + 1] - m;
+      const here = long * (m + turn / 2);
+      if (here < ahead) { ahead -= here; continue; }
+      const u = 2 * ahead / (long * (m + Math.sqrt(Math.max(0, m * m + 2 * turn * ahead / long))));
+      return a.lerp(b, u);
+    }
+    throw new Error('not in the sheet');
+  };
+  let followed = 0;
+  for (const age of [0.9, 1.1, 1.3, 1.5, 1.7, 1.8]) for (const share of [0.2, 0.5, 0.8]) {
+    const first = Math.max(0, age - tube.stop), birth = age - first - share * (flight - first);
+    const before = find(birth, age - dt), after = find(birth, age + dt), earlier = find(birth, age - 0.01), here = find(birth, age);
+    const way = after.sub(before).divideScalar(2 * dt);
+    let met = 0;
+    here.x += 0.02;
+    c.forEachContactNear(here, 0.05, (parcel) => {
+      if (parcel.position.distanceTo(here) > 0.01) return;
+      met++;
+      const said = `${age} s, left at ${birth.toFixed(2)} s`;
+      expect(Math.abs(parcel.velocity.z - way.z), said).toBeLessThan(0.5);
+      expect(Math.abs(parcel.velocity.y - way.y), said).toBeLessThan(0.5);
+      // And a step before it was where this water was.
+      expect(Math.hypot(parcel.previousPosition.y - earlier.y, parcel.previousPosition.z - earlier.z), said).toBeLessThan(0.012);
+    });
+    expect(met).toBeGreaterThan(0);
+    followed++;
+  }
+  expect(followed).toBe(18);
+  for (const age of [0.3, 1, 1.3, 1.5, 1.8, tube.stop + flight - 0.01]) {
+    const i = write(age), p = section(w, age) as TubeProfile, first = Math.max(0, age - tube.stop);
+    let mass = 0;
+    for (let k = i; k < i + N - 1; k++) mass += at(k).distanceTo(at(k + 1)) * (struck[k] + struck[k + 1]) / 2;
+    expect(mass, `${age} s`).toBeCloseTo(p.stripVolume(Math.max(0, age - flight), Math.min(age, tube.stop)), 4);
+    // The picture goes on to the crest without a hole. What lies there has all gone on, weighs nothing and is met by nobody.
+    expect(points[4 * (i + N - 1) + 2]).toBeCloseTo(p.crest, 4);
+    for (let k = i; k < i + N; k++) expect(points[4 * k + 3]).toBeGreaterThan(0);
+    for (let j = 0; j < N; j++) {
+      const elapsed = Math.min(age, flight) * (1 - j / (N - 1));
+      // The last of the water is known to a row, a row's weight reaches to the next, and the next lane's clock is one more row behind.
+      if (elapsed > first - 3.2 * flight / (N - 1)) continue;
+      expect(struck[i + j]).toBe(0);
+      const here = at(i + j);
+      here.x += 0.02;
+      c.forEachContactNear(here, 0.02, () => { throw new Error(`struck by nothing, ${age} s`); });
+    }
   }
 });
 

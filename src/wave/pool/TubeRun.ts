@@ -150,6 +150,9 @@ function climbed(d: number, width: number): number {
 const GAUSS = [-0.8611363115940526, -0.3399810435848563, 0.3399810435848563, 0.8611363115940526,
   0.3478548451374538, 0.6521451548625461, 0.6521451548625461, 0.3478548451374538];
 
+// How much of the sheet's water is exchanged ahead of a place, `q` half widths from the middle of the strip it is exchanged over.
+const beyond = (q: number): number => q <= -1 ? 1 : q >= 1 ? 0 : 1 - smooth((q + 1) / 2);
+
 // Area from the peak to a point on a smoothstep flank.
 function flank(d: number, width: number): number {
   if (d >= width) return width / 2;
@@ -172,6 +175,8 @@ export class TubeRun {
   readonly tau: number;
   readonly c: number;
   readonly fluxPerMetre: number;
+  /** Half the width, m, over which the crest gives up the sheet's water, and the water ahead of it takes it back. */
+  readonly strip: number;
   readonly speed: number;
   readonly width: number;
   readonly end: number;
@@ -247,6 +252,9 @@ export class TubeRun {
     this.forward = a.throw * this.tau;
     this.up = a.rise * Math.sqrt(GRAVITY * height);
     this.fluxPerMetre = a.root * Math.hypot(this.forward, this.up);
+    // The sheet leaves at a slant. Cut level it is as wide as this at its root, 0.58 m on the 2 m wave: its flux over the speed it rises
+    // with. Where it lands the same cut is from 0.15 to over a metre wide, by how steeply it falls.
+    this.strip = this.fluxPerMetre * height / this.up / 2;
     this.boreK = Math.acosh(2 + a.boreForm) / (a.boreHalf * this.s);
     this.boreArea = (1 + a.boreForm) * integral(a.boreForm) / this.boreK;
     this.boreHigh = share(a.boreForm, this.boreK * this.lead);
@@ -526,6 +534,8 @@ export class TubeProfile {
 
   // Fixed sheet stations revisit the same launch history every period.
   private emitted(age: number): number {
+    // Well before the release nothing is known of the lip yet: no table is made of that.
+    if (!this.releaseLip) return 0;
     const n = TubeProfile.intervals, dt = this.tube.stop / n;
     if (!this.history) {
       const table = this.history = new Float64Array(2 * (n + 1));
@@ -656,10 +666,10 @@ export class TubeProfile {
   // Integrate the rate of change ahead of d, subtracting what the sheet supplies.
   gridFlow(d: number): number {
     const t = this.tube;
-    let y = 0, rate = 0;
+    let y = 0, rate = this.launched && d < t.strip ? this.launched * beyond(d / t.strip) : 0;
     if (d < 0) {
       const r = -d;
-      rate = this.heightPart + this.launched;
+      rate += this.heightPart;
       if (r < this.back) {
         const u = r / this.back, v = 1 - u;
         y = this.height * v * v * (1 + 2 * u);
@@ -679,7 +689,7 @@ export class TubeProfile {
       // For form one, the area ahead is 4 z / k per metre of height.
       const u = Math.exp(-this.k * d), z = u / (1 + u);
       y = 4 * this.height * z * (1 - z);
-      rate = 4 * z * (this.wallChange + this.height * this.breadthRate * d * (1 - z));
+      rate += 4 * z * (this.wallChange + this.height * this.breadthRate * d * (1 - z));
     } else {
       y = this.height * this.wallAt(d);
       const a = this.minus!, b = this.plus!;
@@ -708,7 +718,7 @@ export class TubeProfile {
       y += this.bore * (1 - smooth(Math.abs(q) / width));
     }
     this.gridLevel = y;
-    return rate - (d < this.strikes ? this.landed : 0);
+    return this.landed ? rate - this.landed * beyond((d - this.strikes) / t.strip) : rate;
   }
 
   extraFlow(d: number): number {
@@ -727,6 +737,7 @@ export class TubeProfile {
     const p = dt < 0 ? this.earlier ??= new TubeProfile(this.tube, true) : this.later ??= new TubeProfile(this.tube, true);
     const pass = this.age + this.release;
     const origin = this.crest - this.speed * pass - this.tube.spec.skew * this.lane;
+    this.rowsReady = false;
     p.set(this.lane, pass + dt + POOL.period * (this.id + 0.5), this.id, this.tube.height, this.front, origin);
     return p;
   }

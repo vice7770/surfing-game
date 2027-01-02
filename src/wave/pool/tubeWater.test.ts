@@ -10,7 +10,7 @@ import { ShallowWaterSolver, uniformEdges } from '../ShallowWaterSolver';
 import type { LipImpact } from '../SprayCloud';
 import { FOAM_DECAY } from '../SurfZoneSimulation';
 import { POOL } from '../pool';
-import { curlFeed } from './PoolCurtain';
+import { curlFeed, curlLaunch } from './PoolCurtain';
 import { PoolWave } from './PoolWave';
 import { TUBE_RUN, TubeProfile, TubeRun, tubeFloor } from './TubeRun';
 
@@ -252,11 +252,27 @@ function up(p: TubeProfile, s: number): number {
   return lo;
 }
 
-it('runs at the surface as much faster than the mean of its column as the table says, and lies still ahead', () => {
+/**
+ * What the surface runs faster than the mean of its column, in crest speeds: the advisor's numbers, by s before the release of
+ * a 2.0 m wave and by share of the crest's height (docs/research/pool-tube-2027-01-02/over.json), not the code's own table.
+ */
+const ADVISED: Record<number, Record<number, number>> = {
+  6: { 1: 0.166, 0.9: 0.161, 0.75: 0.119, 0.5: 0.033, 0.25: -0.042, 0.1: -0.044 },
+  4: { 1: 0.148, 0.9: 0.143, 0.75: 0.104, 0.5: 0.027, 0.25: -0.037, 0.1: -0.036 },
+  3: { 1: 0.137, 0.9: 0.136, 0.75: 0.098, 0.5: 0.024, 0.25: -0.036, 0.1: -0.032 },
+  2: { 1: 0.144, 0.9: 0.151, 0.75: 0.108, 0.5: 0.029, 0.25: -0.037, 0.1: -0.034 },
+  1.5: { 1: 0.169, 0.9: 0.189, 0.75: 0.145, 0.5: 0.048, 0.25: -0.04, 0.1: -0.039 },
+  1: { 1: 0.197, 0.9: 0.224, 0.75: 0.18, 0.5: 0.071, 0.25: -0.042, 0.1: -0.044 },
+  0.5: { 1: 0.262, 0.9: 0.285, 0.75: 0.234, 0.5: 0.1, 0.25: -0.052, 0.1: -0.049 },
+  0.3: { 1: 0.296, 0.9: 0.32, 0.75: 0.276, 0.5: 0.138, 0.25: -0.054, 0.1: -0.055 },
+  0: { 1: 0.307, 0.9: 0.351, 0.75: 0.331, 0.5: 0.214, 0.25: -0.044, 0.1: -0.072 },
+};
+
+it('runs at the surface as much faster than the mean of its column as the advisor says, and lies still ahead', () => {
   for (const height of [1.8, 2]) {
-    const { wave, tube, section } = tank(height), { share, until, over } = tube.spec, lane = -30;
+    const { wave, tube, section } = tank(height), lane = -30;
     const c = wave.speed / (1 + wave.skew ** 2), out = createWaterSample();
-    for (const before of [6, 4, 3, 2, 1, 0.3, 0]) {
+    for (const before of [6, 4, 3, 2, 1.5, 1, 0.5, 0.3, 0]) {
       const time = 5 + wave.release(lane) - before * Math.sqrt(height / 2);
       for (const s of [1, 0.9, 0.75, 0.5, 0.25, 0.1]) {
         const p = section(lane, time), d = up(p, s), { crest } = p;
@@ -265,7 +281,7 @@ it('runs at the surface as much faster than the mean of its column as the table 
         out.bedY = -1.8;
         wave.sampleSurface(lane, eta, crest + d, out, time);
         const said = `${height} m, ${before} s, ${s} up`;
-        expect(Math.abs(out.flowZ - mean - c * over[until.indexOf(before)][share.indexOf(s)]), said).toBeLessThan(0.03);
+        expect(Math.abs(out.flowZ - mean - c * ADVISED[before][s]), said).toBeLessThan(0.03);
       }
       // Past its own foot, and before the trough of the wave ahead begins.
       const { crest } = section(lane, time), still = (tube.lead + POOL.period * wave.speed - tube.end) / 2;
@@ -278,7 +294,6 @@ it('runs at the surface as much faster than the mean of its column as the table 
 
 it('keeps that speed after the release, loses it by 0.3 s after the landing, and has always the same little of it behind the crest', () => {
   const { wave, tube, section } = tank(2), lane = -30, c = wave.speed / (1 + wave.skew ** 2), out = createWaterSample();
-  const { share, over } = tube.spec;
   const extra = (age: number, place: number | 'face') => {
     const time = 5 + wave.release(lane) + age, p = section(lane, time), d = place === 'face' ? up(p, 0.75) : place, { crest } = p;
     p.prepareFlow();
@@ -287,9 +302,10 @@ it('keeps that speed after the release, loses it by 0.3 s after the landing, and
     wave.sampleSurface(lane, 0, crest + d, out, time);
     return (out.flowZ - mean) / c;
   };
-  const face = over[0][share.indexOf(0.75)], flight = tube.flight(lane);
+  const face = ADVISED[0][0.75], flight = tube.flight(lane);
   for (const age of [0, 0.2, 0.5, flight]) expect(extra(age, 'face')).toBeCloseTo(face, 2);
   expect(extra(flight + 0.15, 'face')).toBeCloseTo(face / 2, 1);
+  for (const age of [0, 0.2, 0.5]) expect(extra(age, 0)).toBeCloseTo(ADVISED[0][1], 2);
   for (const age of [flight + 0.3, flight + 1, flight + 4]) for (const place of ['face', -3] as const) expect(extra(age, place)).toBeCloseTo(0, 6);
   for (const age of [-6, -2, 0, flight - 0.05]) {
     expect(extra(age, -1e-6)).toBeCloseTo(extra(age, 1e-6), 5);
@@ -347,8 +363,8 @@ it('moves no more water than its level changes, from the end of its trough to th
       p.prepareFlow();
       for (let j = 0; j < n; j++) {
         const d = tube.lead - j * long;
-        // The sheet leaves the crest and strikes ahead of it: those two places give and take water of their own.
-        if ((d >= 0 && d - long <= 0) || (d >= p.landing && d - long <= p.landing)) continue;
+        // The sheet leaves the crest and strikes ahead of it: those two strips give and take water of their own.
+        if ([0, p.landing].some((line) => d > line - 0.31 && d - long < line + 0.31)) continue;
         const rises = (later[j] - sooner[j] - wave.skew * c * (right[j] - left[j])) / (2 * e);
         const missing = (rises - p.gridFlow(d - long) + p.gridFlow(d)) / long;
         expect(Math.abs(missing), `${height} m, ${age} s, ${d} m`).toBeLessThan(0.01);
@@ -390,7 +406,7 @@ it('has no step in its level, its flow or their rates at the release, the landin
   // Seen from the crest: what the throw and the strike do to one place on the wave. At the release the wall comes to rest with
   // a jerk of 0.8 m/s². At the end of the pour the void begins to fill at once and its flow with it: there only steps count.
   for (const [name, age, jerk] of [['release', 0, 1], ['landing', flight, 1], ['end of the pour', tube.stop, 15], ['last water', tube.stop + flight, 15]] as const) {
-    for (const d of [-35, -12, -5, -1, 1, 2, 5, 8, 14]) {
+    for (const d of [-35, -12, -5, -1, -0.15, 0, 0.15, 1, 2, 3.6, 3.75, 3.9, 5, 8, 14]) {
       const time = 5 + wave.release(lane) + age;
       say(`${name}, ${d} m`, run((t) => read(section(lane, t).crest + d, t), time), 0.005, jerk);
     }
@@ -556,4 +572,100 @@ it('draws at every node the height and the white that are there', () => {
       }
     }
   }
+});
+
+it('ends its face over the last four metres of its own water', () => {
+  // Worked out by hand for the 1.8 m wave 5.81 s before the release: 0.922 of 1.8 m times the advisor's face, 2 / (1 + cosh kd), at half
+  // of it 3.10 m ahead (k = 0.56863 per m), and from it the cubic that takes its height and its slope away over the last 4 of 14.733 m.
+  const { section } = tank(), p = section(-30, 5 + tank().wave.release(-30) - 5.81);
+  for (const [left, mm] of [[6, 45.645], [5, 26.005], [4, 14.777], [3, 7.983], [2, 3.557], [1, 0.918], [0.5, 0.235], [0, 0]]) {
+    expect(1000 * p.level(14.7330275 - left), `${left} m before its end`).toBeCloseTo(mm, 2);
+  }
+});
+
+it('gives up and takes back the sheet\'s water over the sheet\'s own width, in the samples and in the grid', () => {
+  const out = createWaterSample();
+  for (const height of [1.5, 2]) {
+    const { wave, tube, solver, write, section } = tank(height), c = wave.speed / (1 + wave.skew ** 2);
+    const read = (x: number, z: number, t: number) => {
+      out.bedY = -1.6;
+      wave.sampleSurface(x, 0, z, out, t);
+      return out.flowZ;
+    };
+    let most = 0;
+    for (const lane of [20, 0, -33, -75, -108]) for (const age of [0.05, 0.4, 0.8, 1, 1.25, 1.6, 1.9]) {
+      const time = 5 + wave.release(lane) + age, p = section(lane, time), { crest, flight } = p;
+      const strikes = flight * curlLaunch(tube.jet(lane), flight, tube.toe, Math.max(0, Math.min(tube.stop, age - flight)), tube.stop, tube.tau);
+      for (const line of [0, strikes]) for (let d = line - 0.5; d < line + 0.5; d += 0.02) {
+        most = Math.max(most, Math.abs(read(lane, crest + d + 0.0005, time) - read(lane, crest + d - 0.0005, time)));
+      }
+    }
+    expect(most, `between two places 1 mm apart, ${height} m`).toBeLessThan(0.01);
+    // A grid cell's mean holds what the sample of its middle does, in the two strips too.
+    for (let n = 0; n < 40; n++) {
+      const time = 5 + wave.release(0) + 0.9 + n * 0.01;
+      write(time);
+      const { crest, flight } = section(0, time);
+      for (const d of [0, flight * tube.jet(0)]) {
+        const i = solver.cellIndex(0, crest + d), z = solver.zCenters[Math.floor(i / solver.nx)], p = section(0, time);
+        p.prepareFlow();
+        expect(solver.qz[i]).toBeCloseTo(c * p.level(z - p.crest) + p.gridFlow(z - p.crest), 9);
+      }
+    }
+    // Half of it is gone in the middle of the strip, where it all left before, and all of it on the other side.
+    const time = 5 + wave.release(0) + 0.9, q = new TubeProfile(tube);
+    q.set(0, time, 0, height, tube.toe, focus.z);
+    q.prepareFlow();
+    const places = [-0.35, 0, 0.35], launched = q['launched'], whole = places.map((d) => q.gridFlow(d));
+    q['launched'] = 0;
+    const gone = places.map((d, k) => whole[k] - q.gridFlow(d));
+    expect(launched).toBeGreaterThan(0.4);
+    [1, 0.5, 0].forEach((part, k) => expect(gone[k]).toBeCloseTo(part * launched, 9));
+  }
+});
+
+it('feels a board\'s push by its size, however slowly the pile runs under it', () => {
+  const { wave, solver, write, section } = tank(2), out = createWaterSample();
+  const water = new PhysicalSurfWater(solver, { peakPeriod: POOL.period, poolWave: wave, breaking: solver.h.map(() => 0) });
+  const ix = 1, x = solver.xCenters[ix];
+  let tried = 0;
+  for (const age of [0.9, 1.3, 1.8, 2.5]) {
+    const time = 5 + wave.release(x) + age;
+    for (let d = 0.5; d < 8; d += 1) {
+      wave['reactions'].clear();
+      write(time);
+      const i = solver.cellIndex(x, section(x, time).crest + d), z = solver.zCenters[Math.floor(i / solver.nx)];
+      const surface = wave.surfaceAt(x, z, time), before = solver.qz[i];
+      const read = (y: number) => water.sampleAt(x, y, z, out).flowZ;
+      water.sampleAt(x, surface, z, out);
+      if (out.breaking < 0.3) continue;
+      tried++;
+      water.addReaction(x, z, 0, 0, 1);
+      // The push that leaves the column running so across its way that the roller is just carried ashore, and a hair more.
+      const each = solver.qz[i] - before, wanted = Math.abs(solver.qx[i]) / Math.sqrt(3);
+      water.addReaction(x, z, 0, 0, (wanted - solver.qz[i]) / each - 0.005);
+      const below = [0.05, 0.3, 0.6, 0.9, 1].map((t) => read(-1.6 + t * (surface + 1.6)));
+      water.addReaction(x, z, 0, 0, 0.01);
+      const above = [0.05, 0.3, 0.6, 0.9, 1].map((t) => read(-1.6 + t * (surface + 1.6)));
+      above.forEach((v, k) => expect(Math.abs(v - below[k]), `${age} s, ${d} m`).toBeLessThan(0.0001));
+      // And all the push is in the column, no more and no less.
+      let sum = 0;
+      for (let j = 0; j < 200; j++) sum += read(-1.6 + (j + 0.5) / 200 * (surface + 1.6)) / 200;
+      expect(sum, `${age} s, ${d} m`).toBeCloseTo(solver.qz[i] / solver.h[i], 2);
+    }
+  }
+  expect(tried).toBeGreaterThan(10);
+});
+
+it('gives the same answer in whatever order it is asked', () => {
+  const { wave, tube } = tank(2), p = new TubeProfile(tube);
+  const set = (age: number) => p.set(0, 5 + wave.release(0) + age, 0, 2, tube.toe, focus.z);
+  set(-3);
+  expect(p.stripVolume(0, 0.5)).toBe(0);
+  set(0.5);
+  expect(p.stripVolume(0, 0.5)).toBeCloseTo(p.poured(0, 0.5), 6);
+  set(1.02);
+  const rise = p.parcelRise(0.65, tube.jet(0));
+  p.nearby(1 / 120);
+  expect(p.parcelRise(0.65, tube.jet(0))).toBe(rise);
 });

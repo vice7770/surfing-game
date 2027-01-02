@@ -352,7 +352,9 @@ export class PoolWave {
       const column = this.columns.get(out), extra = column?.extra ?? 0;
       // What the surface runs faster than the mean dies down with the depth, and sums to nothing over it.
       const layer = column ? (Math.exp((t - 1) / column.deep) - column.mean) / (1 - column.mean) : 0;
-      const wake = 0.25 * horizontal + 0.75 * (1 - shear + bed);
+      // A board's push keeps its size over the depth. What the roller makes of the water's speed (`horizontal`) grows without limit where the
+      // water stands still, and is not for it.
+      const wake = 0.25 + 0.75 * (1 - shear + bed);
       out.flowX = -this.skew * mean * (1 + bed) + (out.flowX + this.skew * mean) * layer + wakeX * wake;
       out.flowZ = (mean + extra) * (1 + bed) + (out.flowZ - mean - extra) * layer + wakeZ * wake;
       return;
