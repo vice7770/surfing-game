@@ -42,7 +42,8 @@ export const TUBE_RUN = {
     [0, -0.036, -0.037, 0.027, 0.104, 0.143, 0.148],
     [0, -0.044, -0.042, 0.033, 0.119, 0.161, 0.166],
   ],
-  after: [6, 0.04, 12], // m behind the crest of a 2.0 m wave, what is left of that there, and m to nothing
+  after: [0, 1, 3, 6, 10], // m behind the crest of a 2.0 m wave
+  behind: [0.12, 0.11, 0.07, 0.04, 0], // the same there, at all times; over the first metre the crest's own value runs into it
   mixes: 0.3, // s after the landing of a 2.0 m wave, until the rollers carry the white layer alone
   layer: [1 / 4, 1 / 3], // of the depth, in which it falls by e: up to half of the height, and from three quarters
   throw: 4.5, // m/s over the crest, headroom target
@@ -197,6 +198,7 @@ export class TubeRun {
   readonly left: (since: number) => number;
   /** The columns of `over`, by the seconds before the release. */
   readonly over: ((before: number) => number)[];
+  readonly behind: (r: number) => number;
   private readonly wall: number;
   private readonly sections: number[][];
   private readonly hollowK: number;
@@ -223,6 +225,7 @@ export class TubeRun {
       return left(since * q * (2 - q));
     };
     this.over = a.share.map((_, j) => curve(a.until, a.over.map((row) => row[j])));
+    this.behind = curve(a.after, a.behind);
     this.hollowK = Math.acosh(2 + a.form[0]) / (a.half[0] * this.s);
     this.width = a.width * this.s;
     this.end = a.end * this.s;
@@ -745,12 +748,11 @@ export class TubeProfile {
     const t = this.tube, a = t.spec, size = t.height / 2, tau = Math.sqrt(size);
     // Where the wave runs out on the beach this goes with its height; where no lip is thrown nothing strikes it either.
     const still = this.beach * (1 - this.open * smooth((this.age - this.flight) / (a.mixes * tau)));
-    if (!still || d <= -a.after[2] * size) return 0;
+    if (!still || d <= -a.after[a.after.length - 1] * size) return 0;
     const before = this.before * t.tau / tau;
     if (d >= 0) return still * between(a.share, face, (j) => t.over[j](before));
-    const [near, left, none] = a.after, r = -d / size;
-    if (r >= near) return still * left * (1 - smooth((r - near) / (none - near)));
-    return still * (left + (t.over[a.share.length - 1](before) - left) * (1 - smooth(r / near)));
+    const r = -d / size;
+    return still * (t.behind(r) + (t.over[a.share.length - 1](before) - a.behind[0]) * (1 - smooth(r / a.after[1])));
   }
 
   level(d: number): number {

@@ -266,7 +266,7 @@ it('runs at the surface as much faster than the mean of its column as the table 
   }
 });
 
-it('keeps that speed after the release, loses it by 0.3 s after the landing, and has little of it behind the crest', () => {
+it('keeps that speed after the release, loses it by 0.3 s after the landing, and has always the same little of it behind the crest', () => {
   const { wave, tube, section } = tank(2), lane = -30, c = wave.speed / (1 + wave.skew ** 2), out = createWaterSample();
   const { share, over } = tube.spec;
   const extra = (age: number, place: number | 'face') => {
@@ -281,12 +281,11 @@ it('keeps that speed after the release, loses it by 0.3 s after the landing, and
   for (const age of [0, 0.2, 0.5, flight]) expect(extra(age, 'face')).toBeCloseTo(face, 2);
   expect(extra(flight + 0.15, 'face')).toBeCloseTo(face / 2, 1);
   for (const age of [flight + 0.3, flight + 1, flight + 4]) for (const place of ['face', -3] as const) expect(extra(age, place)).toBeCloseTo(0, 6);
-  for (const age of [-6, -2, 0]) {
+  for (const age of [-6, -2, 0, flight - 0.05]) {
     expect(extra(age, -1e-6)).toBeCloseTo(extra(age, 1e-6), 5);
-    expect(extra(age, -6)).toBeCloseTo(0.04, 6);
-    for (const d of [-12, -20, -40]) expect(extra(age, d)).toBeCloseTo(0, 6);
+    for (const [d, most] of [[-1, 0.11], [-3, 0.07], [-6, 0.04], [-10, 0], [-12, 0], [-20, 0], [-40, 0]]) expect(extra(age, d), `${age} s, ${d} m`).toBeCloseTo(most, 6);
     let last = extra(age, 0);
-    for (let d = -0.5; d >= -13; d -= 0.5) { const now = extra(age, d); expect(now).toBeLessThanOrEqual(last + 1e-9); last = now; }
+    for (let d = -0.1; d >= -11; d -= 0.1) { const now = extra(age, d); expect(now).toBeLessThanOrEqual(last + 1e-9); last = now; }
   }
 });
 
