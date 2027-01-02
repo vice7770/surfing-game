@@ -74,7 +74,7 @@ export function withFoamLanes(source: string, run = false): string {
     if (found > 1) throw new Error(`Foam lanes: expected once at most: ${reader}`);
     if (found === 1) to = to.replace(reader, () => run ? lanes
       .replace(POOL_PROFILE, TUBE_PROFILE)
-      .replace('>= 19.0', '>= tubeShape[0].w')
+      .replace('abs( ahead ) >= 19.0', '! tubeOwn( ahead )')
       .replace('  b.w = ( to.x - from.x ) / foamLanesFrom.y;', '  tubeLump = mix( texelFetch( foamLanes, ivec2( 2, i ), 0 ), texelFetch( foamLanes, ivec2( 2, i + 1 ), 0 ), t );\n  tubeAt = xz;')
       .replace('- b.w * down', '- tubeShape[2].w * down')
       .replace('- b.z * down', '- tubeShape[2].z * down') : lanes);

@@ -28,7 +28,8 @@ describe.each([1.5, 1.8, 2])('the new tube\'s broken wave, %s m', (height) => {
     for (const lane of [0, -30]) {
       const { power, steps } = follow(lane);
       const paid = steps.reduce((sum, s) => sum + (s.lip + s.bore) * DT, 0);
-      expect(paid / power.loses[0]).toBeGreaterThan(0.8);
+      // Over level water, all of its depth, a bore gives less than over a trough: 0.75 to 0.79 of it.
+      expect(paid / power.loses[0]).toBeGreaterThan(0.7);
       expect(paid / power.loses[0]).toBeLessThan(1.1);
       const most = Math.max(...steps.map((s) => s.bore));
       for (const s of steps) {
@@ -65,6 +66,8 @@ describe.each([1.5, 1.8, 2])('the new tube\'s broken wave, %s m', (height) => {
     line.step(lands(-30) + 2, DT);
     const c = Math.round((focus.x - 30 - line.columns.from) / line.columns.dx), { power } = line;
     const row = Array.from({ length: line.count }, (_, n) => line.rows.subarray(n * BREAK_LINE_STRIDE, (n + 1) * BREAK_LINE_STRIDE)).find((r) => r[F.x] === Math.fround(power.grid.xCenters[c]))!;
+    // The water ahead of the wave lies level: its whole depth is there.
+    expect(row[F.depth]).toBeCloseTo(depth(row[F.x], power.now[c].crest + power.now[c].front), 2);
     expect(row[F.z] - power.now[c].crest).toBeCloseTo(pileRow(run, 2, power.furthest[c], power.now[c].height), 1);
   });
 

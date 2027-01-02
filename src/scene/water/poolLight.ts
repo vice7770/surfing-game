@@ -1,5 +1,7 @@
 import { Vector3, Vector4 } from 'three';
+import { POOL } from '../../wave/pool';
 import type { PoolWave } from '../../wave/pool/PoolWave';
+import { TUBE_RUN } from '../../wave/pool/TubeRun';
 import { TUBE_LUMPS_GLSL } from '../../wave/pool/tubeLumps';
 import { THIN_LIP_LINES, THIN_LIP_PARS } from './thinLip';
 import { POOL_SHADE_LIGHT } from './poolShade';
@@ -107,6 +109,7 @@ float poolLevel( float d, vec4 a, vec4 b ) {
   }
   return y - a.w * ( 1.0 - smoothstep( 15.0, ${REACH.toFixed(1)}, abs( d ) ) );
 }`;
+const LEAD = `${(TUBE_RUN.ahead * POOL.period).toFixed(4)} * tubeShape[2].z`, FOOT = TUBE_RUN.foot.toFixed(4);
 /** New lanes keep the same eight floats. The steady pace, skew and ridge location
  * belong to the whole sea, leaving b.yzw for form, inverse length and bore mix.
  * Whoever reads a lane also leaves its third four and the place for the lumps (`TUBE_LUMPS_GLSL`). */
@@ -118,12 +121,17 @@ float tubeShare( float f, float q ) {
   float e = exp( -q );
   return 2.0 * e * ( 1.0 + f ) / ( 1.0 + e * ( 2.0 * f + e ) );
 }
+// A wave's own water: its trough behind the crest, and a quarter of its period ahead (PoolWave.ownerAt). Past it the map tells the next wave's.
+bool tubeOwn( float d ) { return d > - tubeShape[0].w && d < ${LEAD}; }
 float poolLevel( float d, vec4 a, vec4 b ) {
   vec4 face = tubeShape[0];
   vec4 ridge = tubeShape[1];
   vec4 lobe = tubeShape[2];
   float h = d < 0.0 ? 1.0 - smoothstep( 0.0, a.z, -d ) : tubeShare( b.y, b.z * d );
   if ( d >= 0.0 && b.w > 0.0 ) h += b.w * ( tubeShare( face.x, face.y * d ) - h );
+  float trough = d < 0.0 ? ( 1.0 - h ) * ( 1.0 - smoothstep( face.z, face.w, - d ) ) : 0.0;
+  float foot = ${FOOT} * tubeShape[3].z, u = 1.0 + ( d - ${LEAD} ) / foot;
+  if ( u > 0.0 ) h -= ( 1.0 - b.w ) * tubeShare( b.y, b.z * ${LEAD} ) * u * u * ( 3.0 - 2.0 * u + foot * b.z * ( 1.0 - u ) );
   float y = a.y * h;
   float near = tubeLump.y > 0.0 || tubeLump.z != 0.0 ? tubeNear() : 0.0;
   float bore = b.x + near * tubeLump.z;
@@ -132,11 +140,11 @@ float poolLevel( float d, vec4 a, vec4 b ) {
     float q = d - ridge.x;
     y += bore * ( 1.0 - smoothstep( 0.0, q < 0.0 ? ridge.y : ridge.z, abs( q ) ) - ridge.w * ( 1.0 - smoothstep( 0.0, lobe.y, abs( d - lobe.x ) ) ) );
   }
-  return y - a.w * ( 1.0 - smoothstep( face.z, face.w, abs( d ) ) );
+  return y - a.w * trough;
 }`;
 
 /** The same, and the lane it is read from. */
-const laneReader = (reach: string, each = 2) => /* glsl */ `
+const laneReader = (own: string, each = 2) => /* glsl */ `
 uniform vec4 poolLanes[ ${each * LANES} ];
 uniform float poolLaneFrom;
 bool poolLane( vec2 xz, out vec4 a, out vec4 b ) {
@@ -151,10 +159,10 @@ bool poolLane( vec2 xz, out vec4 a, out vec4 b ) {
   b = mix( poolLanes[ ${each} * i + 1 ], poolLanes[ ${each} * i + ${each + 1} ], t );${each > 2 ? `
   tubeLump = mix( poolLanes[ ${each} * i + 2 ], poolLanes[ ${each} * i + ${each + 2} ], t );
   tubeAt = xz;` : ''}
-  return abs( xz.y - a.x ) < ${reach};
+  return ${own};
 }`;
-export const POOL_LEVEL = laneReader(REACH.toFixed(1)) + POOL_PROFILE;
-export const TUBE_LEVEL = TUBE_PROFILE + laneReader('tubeShape[0].w', 3);
+export const POOL_LEVEL = laneReader(`abs( xz.y - a.x ) < ${REACH.toFixed(1)}`) + POOL_PROFILE;
+export const TUBE_LEVEL = TUBE_PROFILE + laneReader('tubeOwn( xz.y - a.x )', 3);
 
 const cornerPars = /* glsl */ `${POOL_LEVEL}
 varying float vPoolSun;

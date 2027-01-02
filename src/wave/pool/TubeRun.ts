@@ -21,9 +21,27 @@ export const TUBE_RUN = {
   form: [-0.9, -0.3, 0.25, 1, 1, 1, 1], // dimensionless F, trial wall
   half: [0.85, 1.43, 1.95, 2.60, 3.08, 3.10, 3.36], // m to half height, trial wall
   tall: [1, 0.978, 0.95, 0.922, 0.922, 0.922, 0.922], // share of H, trial wall
-  width: 24, // m, trial pulse of equal area
-  shoulder: 21, // m, flat part of trial trough each side
-  end: 27, // m, trial trough limit
+  width: 16, // m, pulse of equal area, caught and ridden trial
+  shoulder: 26, // m behind the crest, flat part of the trough, which begins with the crest's back; the water in front is level
+  end: 41, // m behind the crest, its gentle end before the next wave's share begins
+  ahead: 0.25, // of a period: the water ahead of its crest that is a wave's own; the rest lies behind it
+  foot: 4, // m, the last of that water, over which the face runs out to nothing
+  share: [0, 0.1, 0.25, 0.5, 0.75, 0.9, 1], // of the crest's height over the water there, the columns of `over`
+  until: [0, 0.3, 0.5, 1, 1.5, 2, 3, 4, 6], // s before the release of a 2.0 m wave, the rows of `over`
+  over: [ // what the surface runs faster than the mean of its column, in crest speeds, advice-surface.md, second question
+    [0, -0.072, -0.044, 0.214, 0.331, 0.351, 0.307],
+    [0, -0.055, -0.054, 0.138, 0.276, 0.320, 0.296],
+    [0, -0.049, -0.052, 0.100, 0.234, 0.285, 0.262],
+    [0, -0.044, -0.042, 0.071, 0.180, 0.224, 0.197],
+    [0, -0.039, -0.040, 0.048, 0.145, 0.189, 0.169],
+    [0, -0.034, -0.037, 0.029, 0.108, 0.151, 0.144],
+    [0, -0.032, -0.036, 0.024, 0.098, 0.136, 0.137],
+    [0, -0.036, -0.037, 0.027, 0.104, 0.143, 0.148],
+    [0, -0.044, -0.042, 0.033, 0.119, 0.161, 0.166],
+  ],
+  after: [6, 0.04, 12], // m behind the crest of a 2.0 m wave, what is left of that there, and m to nothing
+  mixes: 0.3, // s after the landing of a 2.0 m wave, until the rollers carry the white layer alone
+  layer: [1 / 4, 1 / 3], // of the depth, in which it falls by e: up to half of the height, and from three quarters
   throw: 4.5, // m/s over the crest, headroom target
   ripple: [0.0075, 3.2, 0.0045, 5.3], // shares and rad/m, existing jet
   rise: 0.35, // share of sqrt(gH), lab rise
@@ -53,6 +71,8 @@ export const TUBE_RUN = {
 };
 
 const smooth = (t: number) => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+// The same from rest without a jerk, for what moves much water at once.
+const swell = (t: number) => t <= 0 ? 0 : t >= 1 ? 1 : t * t * t * (10 + t * (6 * t - 15));
 const rate = (t: number) => t <= 0 || t >= 1 ? 0 : 6 * t * (1 - t);
 
 // Fritsch–Carlson limiter, horizontal at both constant continuations.
@@ -72,6 +92,20 @@ function curve(x: readonly number[], y: readonly number[]) {
     const h = x[i + 1] - x[i], t = (b - x[i]) / h;
     return y[i] + h * t * (m[i] + t * (3 * d[i] - 2 * m[i] - m[i + 1] + t * (m[i] + m[i + 1] - 2 * d[i])));
   };
+}
+
+// A curve through given points, for the weights of four neighbours: what it gives follows the values evenly, so a table that
+// changes smoothly in time is read smoothly in time. Level at the last point.
+function between(x: readonly number[], at: number, value: (i: number) => number): number {
+  const n = x.length - 1;
+  if (at <= x[0]) return value(0);
+  if (at >= x[n]) return value(n);
+  let i = 0;
+  while (at >= x[i + 1]) i++;
+  const a = value(i), b = value(i + 1), h = x[i + 1] - x[i], t = (at - x[i]) / h, d = b - a;
+  const from = i ? h * (b - value(i - 1)) / (x[i + 1] - x[i - 1]) : d;
+  const to = i + 1 < n ? h * (value(i + 2) - a) / (x[i + 2] - x[i]) : 0;
+  return a + t * (from + t * (3 * d - 2 * from - to + t * (from + to - 2 * d)));
 }
 
 function share(f: number, q: number): number {
@@ -121,12 +155,18 @@ export class TubeRun {
   readonly width: number;
   readonly end: number;
   readonly shoulder: number;
+  /** How far ahead of its crest a wave's own water reaches, m, and over how much of the last of it the face runs out. */
+  readonly lead: number;
+  readonly foot: number;
   readonly stop: number;
   readonly toe: number;
   readonly forward: number;
   readonly up: number;
   readonly boreK: number;
   readonly boreArea: number;
+  /** What the broken wave's form still has at the end of the wave's own water, of its height, and how steep it is there, 1/m. */
+  readonly boreHigh: number;
+  readonly boreSteep: number;
   readonly center: number;
   readonly rise: number;
   readonly fall: number;
@@ -139,10 +179,13 @@ export class TubeRun {
   readonly tall: (b: number) => number;
   /** The share of its height a broken section has left, by seconds since its landing. */
   readonly left: (since: number) => number;
+  /** The columns of `over`, by the seconds before the release. */
+  readonly over: ((before: number) => number)[];
   private readonly wall: number;
   private readonly sections: number[][];
   private readonly hollowK: number;
   private readonly flights = new Map<number, number>();
+  private readonly usual: number = 0;
 
   constructor(readonly height: number) {
     const a = this.spec;
@@ -157,11 +200,19 @@ export class TubeRun {
     this.form = curve(a.before, a.form);
     this.half = curve(a.before, a.half);
     this.tall = curve(a.before, a.tall);
-    this.left = curve(a.since, a.left);
+    // It goes down from the landing without a jerk.
+    const left = curve(a.since, a.left);
+    this.left = (since) => {
+      const q = Math.max(0, Math.min(1, since / a.since[1]));
+      return left(since * q * (2 - q));
+    };
+    this.over = a.share.map((_, j) => curve(a.until, a.over.map((row) => row[j])));
     this.hollowK = Math.acosh(2 + a.form[0]) / (a.half[0] * this.s);
     this.width = a.width * this.s;
     this.end = a.end * this.s;
     this.shoulder = a.shoulder * this.s;
+    this.lead = a.ahead * POOL.period * this.speed;
+    this.foot = a.foot * this.s;
     this.stop = a.pour * this.tau;
     this.toe = a.toe * this.s;
     this.forward = a.throw * this.tau;
@@ -169,12 +220,15 @@ export class TubeRun {
     this.fluxPerMetre = a.root * Math.hypot(this.forward, this.up);
     this.boreK = Math.acosh(2 + a.boreForm) / (a.boreHalf * this.s);
     this.boreArea = (1 + a.boreForm) * integral(a.boreForm) / this.boreK;
+    this.boreHigh = share(a.boreForm, this.boreK * this.lead);
+    this.boreSteep = -derivative(a.boreForm, this.boreK, this.lead);
     this.rise = a.flank[0] * this.s;
     this.fall = a.flank[1] * this.s;
     this.radius = a.returnRadius * this.s;
     this.middle = a.returnCenter * this.s;
     this.returned = (this.rise + this.fall) / (2 * this.radius);
-    this.center = this.forward * this.flight(0) + this.rise;
+    this.usual = this.flight(0);
+    this.center = this.forward * this.usual + this.rise;
     // Four vec4s per sea; the last is the surfer's place, round whom the drawn pile is the ridden one, this wave's scale and its focus.
     // The three vec4s per lane are shared by the light and live foam.
     this.shape = new Float32Array([a.boreForm, this.boreK, this.shoulder, this.end,
@@ -205,14 +259,15 @@ export class TubeRun {
     if (known !== undefined) return known;
     const f = this.spec.form[0], k = this.hollowK;
     let lo = this.up / GRAVITY, hi = lo + Math.sqrt(lo * lo + 2 * this.height / GRAVITY);
-    let t = hi;
+    // One lane's flight is within a hundredth of another's.
+    let t = this.usual || hi;
     const v = curlLaunch(this.jet(x), t, this.toe, 0, this.stop, this.tau);
     for (let i = 0; i < 6; i++) {
-      const d = v * t;
-      const gap = (this.up - 0.5 * GRAVITY * t) * t + this.height * (1 - share(f, k * d));
+      const e = Math.exp(-k * v * t), whole = 1 + e * (2 * f + e), left = 2 * e * (1 + f) / whole;
+      const gap = (this.up - 0.5 * GRAVITY * t) * t + this.height * (1 - left);
       if (Math.abs(gap) < 1e-10) break;
       if (gap > 0) lo = t; else hi = t;
-      const next = t - gap / (this.up - GRAVITY * t - this.height * v * derivative(f, k, d));
+      const next = t - gap / (this.up - GRAVITY * t + this.height * v * k * left * (1 - e * e) / whole);
       t = next > lo && next < hi ? next : (lo + hi) / 2;
     }
     if (this.flights.size >= 4096) this.flights.clear();
@@ -227,10 +282,23 @@ export class TubeRun {
   volume(p: TubeProfile): number {
     const r = this.spec.round * this.tau;
     if (p.age <= -r || p.age >= this.stop + p.flight + r) return 0;
-    // Round only the trough displacement at the four flux changes.
-    const positive = (v: number) => v <= -r ? 0 : v >= r ? v : (v + r) ** 2 / (4 * r);
-    const bound = (age: number) => this.stop - positive(this.stop - positive(age));
-    return p.poured(bound(p.age - p.flight), bound(p.age));
+    return p.poured(this.sheet(p.age - p.flight), this.sheet(p.age));
+  }
+
+  // Round only the trough displacement at the four flux changes, and the fluxes with it.
+  sheet(age: number): number {
+    const r = this.spec.round * this.tau;
+    const positive = (v: number) => {
+      if (v <= -r || v >= r) return Math.max(0, v);
+      const u = (v + r) / (2 * r);
+      return 2 * r * u * u * u * (1 - u / 2);
+    };
+    return this.stop - positive(this.stop - positive(age));
+  }
+  /** How much of the flux runs, from none to all over the same frames. */
+  sheetRate(age: number): number {
+    const r = this.spec.round * this.tau;
+    return smooth((age + r) / (2 * r)) * smooth((this.stop - age + r) / (2 * r));
   }
 }
 
@@ -260,6 +328,12 @@ export class TubeProfile {
   k = 0;
   back = 0;
   mix = 0;
+  /** What the face would still have at the end of the wave's own water, for each metre of height: how high and how steep, 1/m; and the area, m, it loses in all by running out before it. */
+  private high = 0;
+  private steep = 0;
+  private lost = 0;
+  /** s before the release, of a 1.8 m wave, as its wall has it: at the two ends of the pool, where no lip is thrown, far off for ever. */
+  private before = 0;
   flight = 0;
   private lane = NaN;
   private open = 0;
@@ -328,11 +402,15 @@ export class TubeProfile {
       const q = before / a.round;
       before *= q * (2 - q);
     }
-    const b = far - open * (far - before);
+    const b = this.before = far - open * (far - before);
     const form = t.form(b), half = t.half(b);
     const f = this.f = form + old * (a.oldForm - form);
     const k = this.k = Math.acosh(2 + f) / ((half + old * (a.oldHalf - half)) * t.s);
-    this.back = t.width - 2 * ((1 - w) * (1 + f) * integral(f) / k + w * t.boreArea);
+    const e = Math.exp(-k * t.lead), whole = 1 + e * (2 * f + e), high = (1 - w) * 2 * e * (1 + f) / whole;
+    this.high = high + w * t.boreHigh;
+    this.steep = high * k * (1 - e * e) / whole + w * t.boreSteep;
+    this.lost = high / k + w * t.boreHigh / t.boreK + t.foot * (this.high / 2 + t.foot * this.steep / 12);
+    this.back = t.width - 2 * ((1 - w) * (1 + f) * integral(f) / k + w * t.boreArea - this.lost);
     // A section whose lip is thrown only in part, at the two ends, breaks only in part.
     const left = 1 - open * (1 - t.left(since));
     const tall = height * t.tall(b);
@@ -345,7 +423,7 @@ export class TubeProfile {
     this.releaseZ = this.crest - this.speed * age;
     this.releaseLip = age < -a.round * t.tau ? 0 : open * (age >= 0 ? tall : height * t.tall(far - open * far));
     this.airborne = t.volume(this);
-    this.depression = (this.height * t.width / 2 + this.airborne) / (t.end + t.shoulder);
+    this.depression = (this.height * t.width / 2 + this.airborne) * 2 / (t.end + t.shoulder - this.back);
     this.foam = this.lip / height * smooth(since / a.foam[0]) * (1 - smooth((since - a.foam[1]) / a.foam[2]));
     this.spread = smooth((since - a.pour) / a.spread);
     this.landing = this.foam || (since >= 0 && this.airborne) ? this.flight * curlLaunch(t.jet(x), this.flight, t.toe, Math.max(0, Math.min(t.stop, age - this.flight)), t.stop, t.tau) : 0;
@@ -357,7 +435,7 @@ export class TubeProfile {
     if (since > 0 && this.spread < 1 && open) {
       const r = a.ripples;
       const ripple = 1 + r[0] * Math.sin(r[1] * x + r[2] * since) + r[3] * Math.sin(r[4] * x + r[5] * since);
-      this.bore = a.ridge * this.height * open * smooth(since / a.build) * (1 - this.spread) * ripple / (1 + r[0] + r[3]);
+      this.bore = a.ridge * this.height * open * swell(since / a.build) * (1 - this.spread) * ripple / (1 + r[0] + r[3]);
       this.bare = this.bore / ripple - this.bore;
     }
   }
@@ -474,19 +552,24 @@ export class TubeProfile {
     this.mixRate = (plus.height * plus.mix - minus.height * minus.mix) * scale;
     this.simpleWall = minus.f === 1 && plus.f === 1 && !minus.mix && !plus.mix && !this.mix;
     this.breadthRate = (minus.k - plus.k) * scale / this.k;
-    this.troughArea = (t.end + t.shoulder) / 2;
     this.heightPart = this.heightRate * t.width / 2;
-    this.backPart = this.height * (plus.back - minus.back) * scale / 2;
+    this.backRate = (plus.back - minus.back) * scale;
+    this.backPart = this.height * this.backRate / 2;
+    this.lostRate = (plus.height * plus.lost - minus.height * minus.lost) * scale;
     this.wallPart = this.heightRate * this.back / 2;
     this.wallChange = (this.heightRate + this.height * this.breadthRate) / this.k;
     const launch = this.age - this.flight;
-    this.launched = this.age >= 0 && this.age < t.stop ? this.launchFlux(this.age) : 0;
-    this.landed = launch >= 0 && launch < t.stop ? this.launchFlux(launch) : 0;
+    const leaves = t.sheetRate(this.age), lands = t.sheetRate(launch);
+    this.launched = leaves ? leaves * this.launchFlux(t.sheet(this.age)) : 0;
+    this.landed = lands ? lands * this.launchFlux(t.sheet(launch)) : 0;
+    this.strikes = lands ? this.flight * curlLaunch(t.jet(this.lane), this.flight, t.toe, Math.max(0, Math.min(t.stop, launch)), t.stop, t.tau) : 0;
     this.imbalance = this.launched - this.landed - (plus.airborne - minus.airborne) * scale;
   }
 
   gridLevel = 0;
-  private troughArea = 0;
+  private strikes = 0;
+  private lostRate = 0;
+  private backRate = 0;
   private heightPart = 0;
   private backPart = 0;
   private wallPart = 0;
@@ -494,33 +577,39 @@ export class TubeProfile {
 
   // Integrate the rate of change ahead of d, subtracting what the sheet supplies.
   gridFlow(d: number): number {
-    const t = this.tube, r = Math.abs(d);
-    let trough = this.troughArea - d;
-    let down = this.depression;
-    if (r > t.shoulder) {
-      const width = t.end - t.shoulder;
-      const q = Math.min(1, (r - t.shoulder) / width), v = 1 - q;
-      down *= v * v * (1 + 2 * q);
-      const tail = width * v * v * v * (1 + q) / 2;
-      trough = d < 0 ? t.end + t.shoulder - tail : tail;
-    }
-    let y = -down, rate = -this.depressionRate * trough;
+    const t = this.tube;
+    let y = 0, rate = 0;
     if (d < 0) {
-      rate += this.heightPart;
+      const r = -d;
+      let trough: number;
+      rate = this.heightPart + this.launched;
       if (r < this.back) {
-        const u = r / this.back, v = 1 - u;
-        y += this.height * v * v * (1 + 2 * u);
+        // The crest goes down into the trough over its back.
+        const u = r / this.back, v = 1 - u, left = v * v * (1 + 2 * u), u3 = u * u * u;
+        y = this.height * left - this.depression * (1 - left);
         rate -= v * v * (this.wallPart * v * (1 + u) + this.backPart * (1 + 2 * u + 3 * u * u));
+        rate += u3 * this.depression * this.backRate * (2 - 1.5 * u);
+        trough = this.back * u3 * (1 - u / 2);
+      } else {
+        let down = 1;
+        trough = r - this.back / 2;
+        if (r > t.shoulder) {
+          const width = t.end - t.shoulder, q = Math.min(1, (r - t.shoulder) / width), v = 1 - q;
+          down = v * v * (1 + 2 * q);
+          trough = t.shoulder + (width - this.back - width * v * v * v * (1 + q)) / 2;
+        }
+        y = -this.depression * down;
+        rate += this.depression * this.backRate / 2;
       }
-      if (this.imbalance) rate -= this.imbalance * smooth(r / t.end);
-      rate += this.launched;
+      // The water in the air does not run along the crest as the trough does that gave it. What that leaves is spread evenly behind it.
+      rate -= trough * this.depressionRate + this.imbalance * Math.min(1, r / t.end);
     } else if (this.simpleWall) {
       // For form one, the area ahead is 4 z / k per metre of height.
       const u = Math.exp(-this.k * d), z = u / (1 + u);
-      y += 4 * this.height * z * (1 - z);
-      rate += 4 * z * (this.wallChange + this.height * this.breadthRate * d * (1 - z));
+      y = 4 * this.height * z * (1 - z);
+      rate = 4 * z * (this.wallChange + this.height * this.breadthRate * d * (1 - z));
     } else {
-      y += this.height * this.face(d);
+      y = this.height * this.wallAt(d);
       const a = this.minus!, b = this.plus!;
       if (b.f === a.f && b.k === a.k) {
         const h = this.heightRate - this.mixRate;
@@ -531,6 +620,15 @@ export class TubeProfile {
       }
       if (this.mixRate) rate += this.mixRate * ahead(t.spec.boreForm, t.boreK, d);
     }
+    if (d >= 0) {
+      const u = 1 + (d - t.lead) / t.foot;
+      if (u <= 0) rate -= this.lostRate;
+      else {
+        const a = this.minus!, b = this.plus!;
+        y -= this.height * this.runOut(d);
+        rate -= (b.height * b.lostAhead(u) - a.height * a.lostAhead(u)) / (2 * TubeProfile.step);
+      }
+    }
     if (this.bore || this.boreRate) {
       const q = d - this.boreCenter, back = d - t.middle;
       const width = q < 0 ? t.rise : t.fall;
@@ -540,7 +638,7 @@ export class TubeProfile {
       y += this.bore * (1 - smooth(Math.abs(q) / width) - t.returned * (1 - smooth(Math.abs(back) / t.radius)));
     }
     this.gridLevel = y;
-    return rate - (d < this.landing ? this.landed : 0);
+    return rate - (d < this.strikes ? this.landed : 0);
   }
 
   extraFlow(d: number): number {
@@ -589,7 +687,7 @@ export class TubeProfile {
     const d = this.rowD = v * elapsed;
     // The parabola keeps its launch tangent and meets the moving floor at touchdown.
     const launch = this.launchSpeed;
-    const root = this.height - this.depression;
+    const root = this.height;
     const q = elapsed / flight;
     if (v !== this.tipSpeed) {
       this.tipSpeed = v;
@@ -599,20 +697,49 @@ export class TubeProfile {
     this.rowY = this.closure ? free + this.closure * (this.level(d) - free) : free;
   }
 
-  face(d: number): number {
+  private wallAt(d: number): number {
     const y = share(this.f, this.k * d);
     return this.mix ? y + this.mix * (share(this.tube.spec.boreForm, this.tube.boreK * d) - y) : y;
   }
 
+  // What the face gives up over the last metres of the wave's own water, so that level and slope end there at nothing.
+  private runOut(d: number): number {
+    const t = this.tube, u = 1 + (d - t.lead) / t.foot;
+    return u <= 0 ? 0 : u * u * (this.high * (3 - 2 * u) + t.foot * this.steep * (1 - u));
+  }
+  // The area of that ahead of there, with the end of the face itself past the wave's own water. `u`: 0 to 1 over those metres.
+  private lostAhead(u: number): number {
+    const n = this.tube.foot, q = n * this.steep, v = Math.min(1, u);
+    return this.lost - n * v * v * v * (this.high + q / 3 - v * (this.high / 2 + q / 4));
+  }
+
+  /** The share of the crest's height over the water there, without the pile. */
+  face(d: number): number {
+    return d < 0 ? 1 - smooth(-d / this.back) : d < this.tube.lead ? this.wallAt(d) - this.runOut(d) : 0;
+  }
+
+  /** What the surface runs faster than the mean of its column there, in crest speeds; `face`: the share of the height there. */
+  over(d: number, face: number): number {
+    const t = this.tube, a = t.spec, size = t.height / 2, tau = Math.sqrt(size);
+    // Where the wave runs out on the beach this goes with its height; where no lip is thrown nothing strikes it either.
+    const still = this.beach * (1 - this.open * smooth((this.age - this.flight) / (a.mixes * tau)));
+    if (!still || d <= -a.after[2] * size) return 0;
+    const before = this.before * t.tau / tau;
+    if (d >= 0) return still * between(a.share, face, (j) => t.over[j](before));
+    const [near, left, none] = a.after, r = -d / size;
+    if (r >= near) return still * left * (1 - smooth((r - near) / (none - near)));
+    return still * (left + (t.over[a.share.length - 1](before) - left) * (1 - smooth(r / near)));
+  }
+
   level(d: number): number {
-    const t = this.tube;
-    let y = this.height * (d < 0 ? 1 - smooth(-d / this.back) : this.face(d));
+    const t = this.tube, part = this.face(d);
+    let y = this.height * part;
     if (this.bore) {
       const q = d - this.boreCenter;
       y += this.bore * (1 - smooth(Math.abs(q) / (q < 0 ? t.rise : t.fall))
         - t.returned * (1 - smooth(Math.abs(d - t.middle) / t.radius)));
     }
-    return y - this.drawdown(Math.abs(d));
+    return d < 0 ? y - this.depression * (1 - part) * (1 - smooth((-d - t.shoulder) / (t.end - t.shoulder))) : y;
   }
 
   /** The height that is drawn there, in lane x and z of the sea: the ridden pile with its lumps and without its ripples, and the ridden one itself round the surfer. */
@@ -629,16 +756,18 @@ export class TubeProfile {
     return 1 - smooth(Math.abs(q) / (q < 0 ? t.rise : t.fall)) - t.returned * (1 - smooth(Math.abs(d - t.middle) / t.radius));
   }
 
-  drawdown(r: number): number {
-    const t = this.tube;
-    return this.depression * (1 - smooth((r - t.shoulder) / (t.end - t.shoulder)));
-  }
-
   slope(d: number): number {
     const t = this.tube;
-    let m = d < 0 ? rate(-d / this.back) / this.back :
-      (1 - this.mix) * derivative(this.f, this.k, d) + this.mix * derivative(t.spec.boreForm, t.boreK, d);
-    m = m * this.height + this.depression * Math.sign(d) * rate((Math.abs(d) - t.shoulder) / (t.end - t.shoulder)) / (t.end - t.shoulder);
+    let m = 0;
+    if (d < 0) {
+      const long = t.end - t.shoulder, q = (-d - t.shoulder) / long;
+      m = (this.height + this.depression) * rate(-d / this.back) / this.back - this.depression * rate(q) / long;
+    } else if (d < t.lead) {
+      m = (1 - this.mix) * derivative(this.f, this.k, d) + this.mix * derivative(t.spec.boreForm, t.boreK, d);
+      const u = 1 + (d - t.lead) / t.foot;
+      if (u > 0) m -= u * (6 * this.high * (1 - u) / t.foot + this.steep * (2 - 3 * u));
+      m *= this.height;
+    }
     if (this.bore) {
       const q = d - this.boreCenter, width = q < 0 ? t.rise : t.fall;
       m += this.bore * (t.returned * Math.sign(d - t.middle) * rate(Math.abs(d - t.middle) / t.radius) / t.radius
@@ -672,7 +801,7 @@ export class TubeProfile {
       }
       front += 2 * w * (1 - w) * sum * dx / 3;
     }
-    return (front + step * this.back) * h * h - t.width * h * y + 2 * (t.shoulder + step * (t.end - t.shoulder)) * y * y;
+    return (front + step * this.back) * h * h - 9 / 35 * this.back * h * y + (t.shoulder - this.back + step * (this.back + t.end - t.shoulder)) * y * y;
   }
 }
 

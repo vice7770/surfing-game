@@ -199,7 +199,8 @@ export class PoolWave {
   private readonly sections: PoolSection[] = [];
   private readonly front: number;
   private solver?: ShallowWaterSolver;
-  private readonly extraCurrent = new WeakMap<WaterSample, number>();
+  /** The new tube's column at each sample: its grid's extra current, m/s, how deep its surface's own speed goes, of the depth, and the mean of that. */
+  private readonly columns = new WeakMap<WaterSample, { extra: number; deep: number; mean: number }>();
   private readonly reactions = new Map<number, { x: number; z: number }>();
 
   /** The wave's height at the break, m, for the pool's sea. */
@@ -251,14 +252,28 @@ export class PoolWave {
     return this.tube ? this.tube.release(x) : lag(this.height) - Math.max(-123, x) / PEEL;
   }
 
+  /** The wave whose crest is nearest to the place: for the light, the white and the clocks, which follow a wave from ahead. */
   pulseAt(dx: number, z: number, time: number): number {
     return Math.floor((time - (z - this.focus.z - this.skew * dx) / this.speed) / PERIOD);
+  }
+
+  /** The wave whose water lies there: the new tube's goes a quarter of a period ahead of its crest and, with its trough, three quarters behind. */
+  ownerAt(dx: number, z: number, time: number): number {
+    if (!this.tube) return this.pulseAt(dx, z, time);
+    return Math.floor((time - (z - this.focus.z - this.skew * dx) / this.speed) / PERIOD - 0.5 + this.tube.spec.ahead);
   }
 
   private at(x: number, z: number, time: number): Profile | TubeProfile {
     const dx = x - this.focus.x;
     const id = this.pulseAt(dx, z, time);
     this.profile.set(dx, time, id, this.height, this.front, this.focus.z);
+    return this.profile;
+  }
+
+  /** The cross-section of the water there. */
+  private waterAt(x: number, z: number, time: number): Profile | TubeProfile {
+    const dx = x - this.focus.x;
+    this.profile.set(dx, time, this.ownerAt(dx, z, time), this.height, this.front, this.focus.z);
     return this.profile;
   }
 
@@ -272,7 +287,7 @@ export class PoolWave {
     return this.sheetClosure(this.at(x, z, time), x - this.focus.x);
   }
 
-  private sheetClosure(p: Profile, lane: number): number {
+  private sheetClosure(p: Profile | TubeProfile, lane: number): number {
     if (p.feed === 1 || p.closure === 0) return p.closure;
     // The shorter sheet touches down before the original bore finishes
     // filling the trough. Match the seal drawn by PoolCurtain.update.
@@ -280,13 +295,13 @@ export class PoolWave {
   }
 
   surfaceAt(x: number, z: number, time = this.time): number {
-    const p = this.at(x, z, time);
+    const p = this.waterAt(x, z, time);
     return p.level(z - p.crest);
   }
 
   /** The surface that is drawn: the new tube's pile has lumps there (`tubeLumps.ts`), but not round the surfer; else the one ridden. */
   drawnAt(x: number, z: number, time = this.time): number {
-    const p = this.at(x, z, time), d = z - p.crest;
+    const p = this.waterAt(x, z, time), d = z - p.crest;
     return p instanceof TubeProfile ? p.drawn(d, x - this.focus.x, z) : p.level(d);
   }
 
@@ -331,10 +346,12 @@ export class PoolWave {
     const bed = (bedFactor - 1) * base;
     if (this.tube) {
       // The grid mean belongs to the last full step. Use the same time as the surface.
-      const extra = this.extraCurrent.get(out) ?? 0;
+      const column = this.columns.get(out), extra = column?.extra ?? 0;
+      // What the surface runs faster than the mean dies down with the depth, and sums to nothing over it.
+      const layer = column ? (Math.exp((t - 1) / column.deep) - column.mean) / (1 - column.mean) : 0;
       const wake = 0.25 * horizontal + 0.75 * (1 - shear + bed);
-      out.flowX = -this.skew * mean * (1 + bed) + (out.flowX + this.skew * mean) * shear + wakeX * wake;
-      out.flowZ = (mean + extra) * (1 + bed) + (out.flowZ - mean - extra) * shear + wakeZ * wake;
+      out.flowX = -this.skew * mean * (1 + bed) + (out.flowX + this.skew * mean) * layer + wakeX * wake;
+      out.flowZ = (mean + extra) * (1 + bed) + (out.flowZ - mean - extra) * layer + wakeZ * wake;
       return;
     }
     const carrier = mean + (out.flowZ - mean) * shear;
@@ -348,7 +365,7 @@ export class PoolWave {
 
   /** Exact surface, surface current and cover at a body substep. Return ∂η/∂t (m/s). */
   sampleSurface(x: number, y: number, z: number, out: WaterSample, time = this.time): number {
-    const p = this.at(x, z, time);
+    const p = this.waterAt(x, z, time);
     const d = z - p.crest;
     const surface = p.level(d);
     const slope = p.slope(d);
@@ -357,25 +374,32 @@ export class PoolWave {
     // A flat triangle between stations can sit millimetres above the
     // curved face even after the local pocket has fully closed.
     out.covered = nearLip && this.curtain.covers(x, y, z) && this.sheetClosure(p, x - this.focus.x) < 1;
-    // The machine draws down the whole section for volume balance. The
-    // upper layer travels with the positive pulse until the lip mixes it.
     const h = Math.max(0, surface - out.bedY);
-    const lift = surface + p.drawdown(Math.abs(d));
-    const depth = this.tube ? Math.max(0.01, -out.bedY) : POOL.terraceDepth;
-    const pulse = this.speed * lift / ((depth + lift) * (1 + this.skew * this.skew));
-    const mean = this.speed * surface / (Math.max(this.tube ? 0.01 : 0.7, h) * (1 + this.skew * this.skew));
-    const mixed = 0.22 * smooth((p.age + 0.85) / 0.8);
-    out.flowZ = pulse + (mean - pulse) * mixed;
-    out.flowX = -this.skew * out.flowZ;
     if (p instanceof TubeProfile) {
+      const c = this.speed / (1 + this.skew * this.skew), face = p.face(d), { layer } = p.tube.spec;
+      const mean = c * surface / Math.max(0.01, h), over = c * p.over(d, face);
       p.prepareFlow();
-      const extra = h > 0.01 ? p.extraFlow(d) / h : 0;
-      this.extraCurrent.set(out, extra);
-      out.flowZ += extra;
+      let column = this.columns.get(out);
+      if (!column) this.columns.set(out, column = { extra: 0, deep: 0, mean: 0 });
+      const extra = column.extra = h > 0.01 ? p.extraFlow(d) / h : 0;
+      const deep = column.deep = layer[0] + (layer[1] - layer[0]) * smooth(4 * face - 2);
+      column.mean = deep * (1 - Math.exp(-1 / deep));
+      out.flowX = -this.skew * (mean + over);
+      out.flowZ = mean + over + extra;
+    } else {
+      // The machine draws down the whole section for volume balance. The
+      // upper layer travels with the positive pulse until the lip mixes it.
+      const lift = surface + p.drawdown(Math.abs(d));
+      const pulse = this.speed * lift / ((POOL.terraceDepth + lift) * (1 + this.skew * this.skew));
+      const mean = this.speed * surface / (Math.max(0.7, h) * (1 + this.skew * this.skew));
+      const mixed = 0.22 * smooth((p.age + 0.85) / 0.8);
+      out.flowZ = pulse + (mean - pulse) * mixed;
+      out.flowX = -this.skew * out.flowZ;
     }
     const eps = this.tube ? 0.00001 : 0.002;
-    const across = (this.surfaceAt(x + eps, z, time) - this.surfaceAt(x - eps, z, time)) / (2 * eps);
+    // First what stays in this lane, whose clocks are still at hand.
     const rise = (this.surfaceAt(x, z, time + eps) - this.surfaceAt(x, z, time - eps)) / (2 * eps);
+    const across = (this.surfaceAt(x + eps, z, time) - this.surfaceAt(x - eps, z, time)) / (2 * eps);
     out.waterDepth = h;
     out.wet = h > 0.01;
     out.surfaceY = Math.max(surface, out.bedY);
@@ -394,23 +418,23 @@ export class PoolWave {
 
   private writeTube(tube: TubeRun, solver: ShallowWaterSolver, breaking: Float64Array): void {
     const { nx, nz, h, qx, qz, bed, xCenters, zCenters } = solver;
-    const c = this.speed / (1 + this.skew * this.skew), half = this.speed * PERIOD / 2;
+    const c = this.speed / (1 + this.skew * this.skew), { lead } = tube;
     // All unchanging pulses share one profile, sampled at 1 mm intervals.
-    const middle = Math.ceil(half * 1000);
+    const middle = Math.ceil((this.speed * PERIOD - lead) * 1000);
     if (!this.approach) {
       const approach = new TubeProfile(tube);
       approach.set(tube.spec.banks[0], 0, 0, this.height, this.front, -tube.spec.beach[0] - tube.spec.beach[1]);
-      this.approach = Float64Array.from({ length: 2 * middle + 2 }, (_, i) => approach.level((i - middle) / 1000));
+      this.approach = Float64Array.from({ length: middle + Math.ceil(lead * 1000) + 2 }, (_, i) => approach.level((i - middle) / 1000));
     }
     const table = this.approach;
     breaking.fill(0);
     for (let ix = 0; ix < nx; ix++) {
       const lane = xCenters[ix] - this.focus.x;
       const p = this.lanes[ix] ??= new TubeProfile(tube);
-      let id = this.pulseAt(lane, zCenters[0], this.time), iz = 0;
+      let id = this.ownerAt(lane, zCenters[0], this.time), iz = 0;
       while (iz < nz) {
         p.startPulse(lane, this.time, id--, this.focus.z);
-        const edge = p.crest + half;
+        const edge = p.crest + lead;
         if (p.steady) {
           const offset = middle - 1000 * p.crest;
           const flat = p.steady === 'flat';
@@ -576,7 +600,7 @@ export class PoolWave {
       for (let iz = 0; iz < grid.nz; iz++) {
         const z = grid.zMin + (offsets?.[iz] ?? iz * grid.spacing);
         if (z > -25) break;
-        const id = this.pulseAt(dx, z, this.time);
+        const id = this.ownerAt(dx, z, this.time);
         if (previous !== id) {
           p.set(dx, this.time, id, this.height, this.front, this.focus.z);
           previous = id;

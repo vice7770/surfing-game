@@ -110,7 +110,7 @@ export class TubeLine implements BreakingLine {
         rows[o + F.normalZ] = normalZ;
         rows[o + F.pace] = pace;
         rows[o + F.height] = height;
-        rows[o + F.depth] = Math.max(0.3, this.depth(xCenters[c], now.crest + now.front) - now.depression);
+        rows[o + F.depth] = Math.max(0.3, this.depth(xCenters[c], now.crest + now.front) - (this.shape ? 0 : now.depression));
         rows[o + F.forward] = pace;
         rows[o + F.width] = dx / normalZ;
         n += 1;

@@ -272,7 +272,7 @@ export class TubePower {
   private boreOf(x: number, since: number, now: Lane): number {
     const eased = Math.min(1, since / now.stop);
     // Of a lip thrown in part only that part of the wave breaks.
-    return eased * eased * (3 - 2 * eased) * borePower(now.speed, now.open * now.height, this.depth(x, now.crest + now.front) - now.depression);
+    return eased * eased * (3 - 2 * eased) * borePower(now.speed, now.open * now.height, this.depth(x, now.crest + now.front));
   }
 
   /** How long a section breaks at most, s. */

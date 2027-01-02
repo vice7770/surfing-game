@@ -6,7 +6,7 @@ import { physicalSettingsFor } from '../../game/SurfConditions';
 import { SurfZoneRunner } from '../SurfZoneRunner';
 import { PoolWave, TUBE_RUN } from './PoolWave';
 import fixture from './fixture.json';
-import { PoolLanes, LANES, TUBE_PROFILE } from '../../scene/water/poolLight';
+import { PoolLanes, LANES, TUBE_LEVEL, TUBE_PROFILE } from '../../scene/water/poolLight';
 import { PoolPulses, pulseAt } from '../../scene/water/poolPulse';
 import { TubeLine } from '../foamEngine/tubeLine';
 import { pulseEnergy, tubeWaveOf } from '../foamEngine/tubePower';
@@ -87,7 +87,8 @@ it('03 matches the ridden trial at the fixture sample sites', () => {
     expect(Math.abs(p.height - height)).toBeLessThan(0.01);
     levels.forEach((y, i) => {
       const d = Number(fixture.columns[i + 5].slice(6));
-      expect(Math.abs(p.level(d) - y), JSON.stringify({ x, before, d })).toBeLessThan(0.06);
+      // That trial's water lay lower in front of the crest and behind it alike: its wall is compared, from the crest down.
+      if (d >= 0) expect(Math.abs(p.level(0) - p.level(d) - levels[3] + y), JSON.stringify({ x, before, d })).toBeLessThan(0.06);
     });
   }
 });
@@ -116,7 +117,7 @@ it('05 differentiates both sides, the ridge and the trough', () => {
     const w = make(h);
     for (let n = -100; n <= 120; n++) {
       const p = section(w, n / 10);
-      for (let j = -300; j <= 300; j++) {
+      for (let j = -500; j <= 190; j++) {
         const d = j / 10;
         error = Math.max(error, Math.abs(p.slope(d) - (p.level(d + 1e-5) - p.level(d - 1e-5)) / 2e-5));
       }
@@ -132,20 +133,20 @@ it('06 balances each pulse with the water in flight', () => {
     for (let n = -100; n <= 120; n++) {
       const p = section(w, n / 10);
       let area = w.tube!.volume(p as TubeProfile);
-      for (let d = -31; d <= 31; d += 0.02) area += p.level(d) * 0.02;
+      for (let d = 0.01 - w.end; d < w.tube!.lead; d += 0.02) area += p.level(d) * 0.02;
       error = Math.max(error, Math.abs(area) / (p.height * 12 * h / 1.8));
     }
   }
-  expect(error).toBeLessThan(0.01);
+  expect(error).toBeLessThan(0.001);
 });
 
 it('07 has no leaps in the rate at fixed distances from the crest, every ms', () => {
-  const w = make(), prev = new Float64Array(161), rate = prev.slice();
+  const w = make(), prev = new Float64Array(241), rate = prev.slice();
   let jump = 0;
   for (let n = -10000; n <= 12000; n++) {
     const p = section(w, n / 1000);
     for (let j = 0; j < prev.length; j++) {
-      const y = p.level(j / 4 - 20), v = (y - prev[j]) * 1000;
+      const y = p.level(j / 4 - 44), v = (y - prev[j]) * 1000;
       if (n > -9999) jump = Math.max(jump, Math.abs(v - rate[j]));
       prev[j] = y;
       rate[j] = v;
@@ -212,7 +213,7 @@ it('09 holds a bore from crest to three metres after closure', () => {
   for (const x of [0, -12, -32]) for (let n = 150; n <= 200; n++) {
     const p = section(w, w.tube!.flight(x) + n / 100, x);
     for (let i = 0; i <= 30; i++) {
-      const h = (p.level(i / 10) + p.depression) / p.height;
+      const h = p.level(i / 10) / p.height;
       expect(h).toBeGreaterThanOrEqual(0.8);
       expect(h).toBeLessThanOrEqual(1.15);
     }
@@ -224,9 +225,9 @@ it('10 draws one surface on the page, on the lighting lanes and on the foam texe
   const vec = (a: Float32Array, k: number) => ({ x: a[k], y: a[k + 1], z: a[k + 2], w: a[k + 3] });
   const shader = TUBE_PROFILE, shape = [0, 4, 8, 12].map(() => ({ x: 0, y: 0, z: 0, w: 0 }));
   const program = shader.slice(shader.indexOf('vec4 tubeLump')).replace(/vec4 tubeLump[^;]*;\s*vec2 tubeAt[^;]*;/, '').replace(/vec2 tubeFlow\([^]*?\n}/, '')
-    .replaceAll(/float (\w+)\( (?=float)/g, 'function $1( ').replace('float tubeNear(', 'function tubeNear(')
+    .replaceAll(/(?:float|bool) (\w+)\( (?=float)/g, 'function $1( ').replace('float tubeNear(', 'function tubeNear(')
     .replaceAll(/(float|vec4) (\w+)(?= \)|,(?! \w+ =))/g, '$2').replaceAll(/(float|vec4) /g, 'let ');
-  const level = new Function('smoothstep', 'abs', 'exp', 'floor', 'sqrt', 'cos', 'mod', 'tubeShape', `let tubeLump, tubeAt; ${program}\nreturn ( lump, at, d, a, b ) => { tubeLump = lump; tubeAt = at; return poolLevel( d, a, b ); };`)(
+  const [level, own] = new Function('smoothstep', 'abs', 'exp', 'floor', 'sqrt', 'cos', 'mod', 'tubeShape', `let tubeLump, tubeAt; ${program}\nreturn [ ( lump, at, d, a, b ) => { tubeLump = lump; tubeAt = at; return poolLevel( d, a, b ); }, tubeOwn ];`)(
     (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); },
     Math.abs, Math.exp, Math.floor, Math.sqrt, Math.cos, (a: number, b: number) => a - b * Math.floor(a / b), shape);
   const foam = new FoamLanes(line.lanes, line.columns);
@@ -234,8 +235,11 @@ it('10 draws one surface on the page, on the lighting lanes and on the foam texe
   expect(moved).toContain(shader);
   expect(moved).not.toContain('b.w =');
   expect(moved).toContain('- tubeShape[2].z * down');
+  // Past the wave's own water the map tells the trough of the wave ahead.
+  expect(moved).toContain('if ( ! tubeOwn( ahead ) ) return false;');
+  expect(TUBE_LEVEL).toContain('return tubeOwn( xz.y - a.x );');
   foam.dispose();
-  let error = 0, lifted = 0;
+  let error = 0, plain = 0, lifted = 0;
   for (const age of [-7, -1, 0.1, 1, 1.6, 2.4, 4, 6]) for (const near of [false, true]) {
     const time = 5 + w.release(0) + age;
     if (near) w.rider(focus.x + 1, section(w, age).crest + 2); else w.rider();
@@ -248,16 +252,35 @@ it('10 draws one surface on the page, on the lighting lanes and on the foam texe
       for (let i = 0; i < count; i += 3) {
         const a = vec(data, 12 * i), b = vec(data, 12 * i + 4), lump = vec(data, 12 * i + 8), x = from + i * dx;
         const p = w['at'](x, a.x, time);
-        for (let d = -27; d <= 27; d += 0.25) {
+        for (const [d, mine] of [[0.01 - w.end, true], [-0.01 - w.end, false], [w.tube!.lead - 0.01, true], [w.tube!.lead + 0.01, false]] as const) expect(own(d)).toBe(mine);
+        for (let d = 0.01 - w.end; d < w.tube!.lead; d += 0.25) {
           const drawn = (p as TubeProfile).drawn(d, x - focus.x, a.x + d);
-          error = Math.max(error, Math.abs(drawn - level(lump, { x, y: a.x + d }, d, a, b)));
+          const off = Math.abs(drawn - level(lump, { x, y: a.x + d }, d, a, b));
+          error = Math.max(error, off);
+          if (age < 0) plain = Math.max(plain, off);
           lifted = Math.max(lifted, drawn - p.level(d));
         }
       }
     }
   }
   expect(error).toBeLessThan(0.02);
+  expect(plain).toBeLessThan(0.0005);
   expect(lifted).toBeGreaterThan(0.2);
+});
+
+it('holds the coming wave for the light and the white, for an eye 30 m ahead of it', () => {
+  const w = make(2), lanes = new PoolLanes(), x = focus.x - 30;
+  for (const age of [-3, 0.4, 2]) {
+    const time = 5 + w.release(-30) + age, { crest, height, id } = section(w, age, -30), pulses = new PoolPulses().begin(w, time);
+    lanes.update(w, x, crest + 30, time);
+    const { poolLanes, poolLaneFrom } = lanes.uniforms, o = 12 * (x - poolLaneFrom.value);
+    expect(poolLanes.value[o]).toBeCloseTo(crest, 4);
+    expect(poolLanes.value[o + 1]).toBeCloseTo(height, 5);
+    expect(pulseAt(w, x, crest + 30, time)).toBe(id);
+    pulses.read(x, crest + 30);
+    expect(pulses.age).toBeCloseTo(age, 9);
+    expect(w.crestSpeedAt(x, crest + 30, time)).toBe(w.speed);
+  }
 });
 
 it('draws lumps on the pile alone, and under the surfer the water they stand on', () => {
@@ -333,7 +356,7 @@ it('11 integrates the pulse without its borrowed ridge', () => {
     const p = section(w, n / 10);
     p.bore = 0;
     let sum = 0;
-    for (let d = -30; d <= 30; d += 0.02) sum += p.level(d) ** 2 * 0.02;
+    for (let d = 0.01 - w.end; d < w.tube!.lead; d += 0.02) sum += p.level(d) ** 2 * 0.02;
     expect(Math.abs(pulseEnergy(p.height, p.depression, p) / (1025 * 9.81 * sum) - 1)).toBeLessThan(0.02);
   }
 });
@@ -360,9 +383,9 @@ it('13 stands four seconds after the cue, hands off', () => {
     if (cue < 0 && runner.status().ride!.cue) cue = f;
     const frame = runner.waveFrame;
     const ahead = frame?.valid ? frame.aheadOfCrest : Infinity;
-    // The trial starts paddling 18 m out and sprints with three seconds to the crest:
-    // two were enough for the 1.8 m wave, under the 2 m one they end at 5.49 m/s, just short of the cue's 5.50.
-    if (frame && ahead > 0 && ahead <= 3 * (frame.crestSpeed - frame.speedShoreward)) sprint = true;
+    // The trial starts paddling 18 m out and sprints with two seconds to the crest. Under the 2 m wave three were needed
+    // while its trough lay before it; over level water two are enough, and three stand up too.
+    if (frame && ahead > 0 && ahead <= 2 * (frame.crestSpeed - frame.speedShoreward)) sprint = true;
     runner.advance(1, { paddle: cue < 0 && (sprint || (ahead > 0 && ahead < 18)), sprint: cue < 0 && sprint, popUp: f === cue, steer: 0, crouch: 0, trim: 0, compress: 0, retry: false });
     if (cue >= 0 && f === cue + 240) break;
   }
