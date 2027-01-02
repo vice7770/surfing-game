@@ -68,10 +68,10 @@ Clip 65's turn back (14.4–16.3 s, a fourth turn, traced but not fitted) was us
 
 ## What was compared
 
-- Off is today to the last digit (0.000000 mm) on all 53 rides looked at.
-- On, 18 of the 53 change nowhere, the Snaps and the gentle turn at half stick among them. The rides with a turn at the top change only in their short turn back before it (the one above).
+- Off is today to the last digit (0.000000 mm) on all 56 rides looked at.
+- On, 18 of the 56 change nowhere, the Snaps and the gentle turn at half stick among them. The rides with a turn at the top change only in their short turn back before it (the one above).
 - No upper arm or forearm turns more than 37° from one picture to the next in the turn back at 60, 30 and 20 pictures a second. The most, 36.6° at 20, comes in the last 0.1 s before a fall and is the same with the switch off.
-- Held with the key, with a pad's trembling stick, let go early and late, with Crouch or Low kept, Regular and Goofy, and a turn back that ends in a fall.
+- Held with the key, with a pad's trembling stick, let go early and late, with Crouch or Low kept, Regular and Goofy, and a turn back that ends in a fall. Two turns back in a row only in the unit test: in the ride meant for it the surfer falls before the second one.
 
 ## Known limits
 
