@@ -70,7 +70,7 @@ const SHAPES: Record<Side, { reach: Shape; throw: Shape; /** The arms alone. */ 
     // 20.35-20.45 and 18.05-18.15.
     home: {
       front: { nose: 42, toes: -62, reach: 0.96, elbow: { nose: -0.2, up: 0.7, toes: -0.7 }, hand: soft },
-      rear: { nose: 2, toes: 46, reach: 0.86, elbow: { nose: -0.9, up: 0.2, toes: 0.4 }, hand: low },
+      rear: { nose: -8, toes: 61, reach: 0.94, elbow: { nose: -0.85, up: 0.5, toes: 0.1 }, hand: low },
     },
   },
   toes: {

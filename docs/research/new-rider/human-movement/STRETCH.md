@@ -43,7 +43,9 @@ Headings are counted in the turn's own way: −90 is along the wave, 0 the beach
 
 From the crouch to the longest stretch takes 0.3 to 0.6 s in these three turns.
 
-One thing was changed by eye. On the way home toward the heels the fit had the rear hand in front of the belly. In the clip's pictures it hangs clear of the trunk, outside the rear hip, with the elbow out. How far something is toward the camera is what a trace tells least, so the pictures decided.
+One thing was changed by eye. On the way home toward the heels the fit had the rear hand in front of the belly. In the clip's pictures it hangs clear of the trunk, with the elbow away from the body. How far something is toward the camera is what a trace tells least, so the pictures decided. In the game the hand is now 61° out over the toe side. In Mid and Crouch it stays more than a hand's width off the shorts on all five people. In Low the least gap is about 7 cm, on the smallest.
+
+Clip 65's turn back (14.4–16.3 s, a fourth turn, traced but not fitted) was used as a check. It has the same order: the rear arm goes round over the head to the front, the front hand goes down to the water, then that arm goes out long and level. The legs are longest together 0.3 s after the crouch, and the front leg 0.6 s after it.
 
 ## How it goes in the game
 
@@ -55,6 +57,8 @@ One thing was changed by eye. On the way home toward the heels the fit had the r
 4. **It goes home as the board comes flat**, also with the stick let go. A board more than 32 to 44° over keeps the body in the turn though it comes round no further.
 5. **The legs push out** by up to 7 % of their length where the stance is tall. A stance held low stays low.
 6. **The elbows** come to 11 to 16° from straight on the long arm. The rig held every arm at 97 % of its length, which alone is a bend of about 30°.
+
+**A short correction changes too, a little.** A turn back that begins with the nose more than 35° from the beach gets a share of the shape from about 6° of lean, all of it from 24° with the stick out the whole way. So a turn of 0.3 s at 63 % of the stick, with the board 24° over, moves the hands by up to 23 cm. Seen in motion, the arms stay as low as before; they aren't thrown up. At half the stick nothing changes.
 
 **Turns at the top keep their own drawing.** With the nose 10 to 13° up as the turn begins, or 17 to 23° up at any time in it, `LipTurn` has the turn. A turn at the top that is under way isn't taken over at its end.
 
