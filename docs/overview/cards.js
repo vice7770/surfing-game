@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-02T04:45:25+00:00',
+  updated: '2027-01-02T05:00:08+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -89,13 +89,10 @@ window.LINEUP = {
       what: 'You asked on 1 January whether a roundhouse cutback is possible in the game, with the legs fully extended, and sent three clips. You also wrote that the film of 23 December is from before the new balance, and that it should be tried again with it, at high speed.',
       now: 'The body that stretches in the turn back is in your game since 03:26 UTC, 2 January. The tighter turn itself is a finished trial, off at first, and its film is in the chat. The board points at the beach about half a second sooner. Still up four seconds after the turn begins: on Medium 41 of 60 surfers (today 31), on Big 18 of 39 (today 22). On Big the board keeps turning by itself once you let the stick go, and its edge catches.',
       next: 'The link to try it comes together with the new lobby films, on one address. My advice: keep it out of the normal game until the board stops turning by itself. That is the next piece, after 5 January.' },
-    { id: 'canyon-bend', area: 'Waves', state: 'now', agents: 1, title: 'The Canyon wave bends the wrong way after the catch',
+    { id: 'canyon-bend', area: 'Waves', state: 'next', agents: 0, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
-      now: 'The new shape leaves the corner and the steep wall as they are and brings the rest of the wave forward: seen from above its top is one straight line. But beside the wall it was a little worse than today: two seconds after meeting it 11 surfers were still up, today 14, out of 36 rides each. That is too few to be sure, so the same count runs again on the new waves.',
-      next: 'If the rides are no worse than today, you get a film of both and decide. If they are, I stop it and tell you why.',
-      crew: [
-        { does: 'Builds the straight line at the reef', model: 'Opus 5.6', effort: 'xhigh' },
-      ] },
+      now: 'There are two bends, marked 1 and 2 in the picture in the chat. The new shape makes the top of the wave one straight line once the steep wall stands. That mends only the second bend, and from your camera you hardly see the difference. The rides stay about the same: of 76 pairs 15 ended sooner, 8 later and 53 alike, which chance can give as well. On High it costs up to 0.9 thousandths of a second a picture. The first bend shows for about a second just before the wall stands, in today’s game and in the new shape alike.',
+      next: 'I don’t suggest putting this shape in. The next piece takes the first bend, the one that shows most from your camera, after 5 January. If you mean the second one, tell me.' },
     { id: 'game-style', area: 'Style', state: 'now', agents: 0, title: 'The style of the game, and a menu that is there at once',
       what: 'Your order of 28 December on your M1: like Gran Turismo, but for surfing, with calm surf and beach music, films behind the menus, and buttons with a style of their own. The main menu shows at once, and its buttons wake up when the game is ready.',
       now: 'The new menus are in your game and in the main version, with the surfing films behind them. Leave a page alone for 20 seconds and the film has the whole window. In your own game since 12:55 UTC on 30 December too: the stances under their new names Mid and Low, a balance bar that falls without delay, and repairs of the menus. The button that records your ride and the Controls page with the keyboard, the pad and your Steam Controller were there before.',
