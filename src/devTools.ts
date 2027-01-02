@@ -45,6 +45,8 @@ export const PIECES: Readonly<Record<string, Readonly<Record<string, string | un
   light: { riderLight: undefined, suitSurface: undefined },
   // The other way round, a trial the list has off: water climbs the tilted board, so it rolls more easily with the body.
   stiff: { railWet: 'on' },
+  // Another trial the list has off: in the long turn back the surfer's body is drawn stretched, both arms long.
+  longturn: { turnStretch: 'long' },
   // And another trial, on a Medium wave: the surfer waits 15 m further along it, where the long steep wall runs, and the Snap makes its turn for steep walls there.
   along: { canyonStart: 'along', snapMove: 'wall', snapLine: undefined },
 };

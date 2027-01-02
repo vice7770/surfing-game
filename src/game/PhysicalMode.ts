@@ -46,7 +46,7 @@ import { applyBoardGrooveConfig, BoardGrooveView, setGrooveFoam } from '../scene
 import { PaddleWaterView } from '../scene/water/paddleWaterView';
 import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
 import { RiderMotion } from '../scene/rig/riderMotion';
-import { RIG_SWITCHES, backShapeSwitch, bodyMovesSwitch, deepBodySwitch, duckDrawnSwitch, fallStartSwitch, restPoseSwitch, topBodySwitch, turnBodySwitches, turnOverSwitch } from '../scene/rig/stanceBlend';
+import { RIG_SWITCHES, backShapeSwitch, bodyMovesSwitch, deepBodySwitch, duckDrawnSwitch, fallStartSwitch, restPoseSwitch, topBodySwitch, turnStretchSwitch, turnBodySwitches, turnOverSwitch } from '../scene/rig/stanceBlend';
 import { SteadyFollow } from './steadyFollow';
 import { boardStepConfig, SnapshotTrack } from './snapshotTrack';
 import { NO_STROKE, NO_WHITE, POINT, createRiderVisualState, readRiderSnapshot } from '../scene/rig/riderVisualState';
@@ -2688,6 +2688,8 @@ export class PhysicalMode {
     RIG_SWITCHES.topBody = topBodySwitch(gameSearch(), DEV_TOOLS).topBody;
     // `?deepBody=on`: in a deep turn the inside hand and the knees stay out of the water beside the board (drawn only; the page's own surfer).
     RIG_SWITCHES.deepBody = deepBodySwitch(gameSearch(), DEV_TOOLS).deepBody;
+    // `?turnStretch=long`: the long turn back drawn stretched, the arms long (drawn only; every rider this page draws).
+    RIG_SWITCHES.turnStretch = turnStretchSwitch(gameSearch(), DEV_TOOLS).turnStretch;
     this.setFallView(fallViewSwitch().fallView);
     // `?turnTrunk=lean`, `?turnLead=on`, `?cutbackHand=back`, or `?turnBody=on` for all three: the turning body (drawn only;
     // every rider this page draws, another player's without the stick's lead: their stick is not on the wire).
