@@ -1,6 +1,6 @@
 import type { BoussinesqSolver } from './BoussinesqSolver';
 import {
-  LANE_HEIGHT_FROM, STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_LEAST, STEEP_SLOTS, STEEP_SLOT_FLOATS, SteepMap,
+  LANE_HEIGHT_FROM, STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_LEAST, STEEP_SLOTS, STEEP_SLOT_FLOATS, WALL_LANES, SteepMap,
   emptyLane, readLane, smooth, steepForward, steepReach, steepTarget, writeLane, type SteepLane,
 } from './steepMap';
 import { SteepOrder } from './steepOrder';
@@ -128,9 +128,10 @@ const BIRTH = 1.2;
 /** Metres of lanes kept behind and ahead of the white: more than is sent, so that a lane has settled before it is asked for any of the shape. */
 const KEPT_BEHIND = 22;
 const KEPT_AHEAD = 36;
-/** What is sent of them (`STEEP_LANES`): from this far behind the leading end. */
+/** What is sent of them (`STEEP_LANES`): from this far behind the leading end, and so far ahead of it; the wall's own lanes end at `WALL_AHEAD`. */
 const SENT_BEHIND = 18;
-const SENT_AHEAD = (STEEP_LANES - 1) * STEEP_LANE_SPACING - SENT_BEHIND;
+const WALL_AHEAD = (WALL_LANES - 1) * STEEP_LANE_SPACING - SENT_BEHIND;
+const sentAhead = (): number => (STEEP_LANES - 1) * STEEP_LANE_SPACING - SENT_BEHIND;
 /** The share changes by no more than this from one lane to the next, so that the wall ends in a slope along the shore and not in a corner. */
 const ALONG = 0.3;
 /**
@@ -194,6 +195,11 @@ const LINE = {
   reef: 8,
   /** A crest is taken back no faster than this, m/s slower than its line runs: else the face falls away under a surfer as the line takes hold (by 2.5 to 3.7 m/s on every Big wave). The waves' own tops slow down by 0.3 to 1.4 at times. */
   slower: 0.8,
+  /**
+   * With `reach` (`?reefLine=35`) the corner at the white stays where it is, and the shoulder comes forward to it: one straight line from the corner down to the shoulder's own, `reach` m ahead. The corner's lead is read from
+   * `corner` m behind the white's end to `corners` m ahead of it, and smoothed over `settles` s; a crest is held to the line from nothing at the white's end to all `into` m ahead. The far end is round over twice `soft` m.
+   */
+  corner: 2, corners: 6, settles: 0.1, into: 4, soft: 7,
 } as const;
 /** The share that a lane has at least where its crest is taken back: the map moves nothing with none. It shapes nothing (under a hundredth of a millimetre). */
 const SHIFTS = 1e-3;
@@ -336,6 +342,8 @@ class SteepWave {
   /** When it first stood, s; and how far it gives way to each other wave where the two are on one crest, 0 to 1, by that wave's number (`GIVES`). */
   stoodAt = Infinity;
   readonly gives = new Map<number, number>();
+  /** With `reach`: the same for its crest's line, which the white that has run furthest has the say over. */
+  readonly yields = new Map<number, number>();
   /** Its place in what is sent (-1: nothing of it has been steep yet). */
   slot = -1;
 
@@ -360,6 +368,9 @@ class SteepWave {
   /** How much of its life is left once its white is lost, 1 to 0; and how much it is held to its line, 0 (no place yet) to 1. */
   lives = 1;
   held = 0;
+  /** How far its corner at the white stands ahead of its line, m (`LINE.corner`; NaN: not read yet), and how fast that grows, m/s. */
+  corner = Number.NaN;
+  grows = 0;
 
   constructor(readonly id: number, readonly way: 1 | -1, x: number, z: number, public born: number) {
     this.front = x;
@@ -454,10 +465,17 @@ export class SteepFaceTracker {
   facePace = false;
   /** `?reefLine=straight`: the wall's crest, and the sea's beside it, stand on the wave's own line (`LINE`), and the whole face with it. How much of their lead is taken back: 0 (none, as without it) to 1 (all). */
   line = 0;
-  /** With it, by slot and lane: how far the sea's own top stands ahead of it, m, and how much the lane is held to it, 0 to 1. */
+  /**
+   * `?reefLine=35`, in place of `line`: the corner and the wall stay as they are, and the crest from there to so many metres ahead of the white stands on one straight line between the corner and the shoulder. 0: none. Today's
+   * bow is what lets a surfer out of the wall: its top runs in at 9 m/s, and falls back to 5 once the white has passed; held on the shoulder's line it kept 6 to 7 and ran them down (README of reef-line-2027-01-01).
+   */
+  reach = 0;
+  /** With either, by slot and lane: how far the sea's own top stands ahead of where it is held, m, and how much the lane is held to it, 0 to 1. */
   private readonly over = new Float64Array(STEEP_SLOTS * STEEP_LANES);
   private readonly held = new Float64Array(STEEP_SLOTS * STEEP_LANES);
   private readonly late = new Float64Array(STEEP_SLOTS * STEEP_LANES);
+  /** Whether crests are held to a line at all. */
+  private get lined(): boolean { return this.line > 0 || this.reach > 0; }
   earlier: Float32Array = this.before;
   past = 0;
   private readonly kept: { lanes: Float32Array; since: number }[] = [];
@@ -494,7 +512,7 @@ export class SteepFaceTracker {
     this.follow(sea, time);
     for (let n = this.waves.length - 1; n >= 0; n -= 1) {
       const wave = this.waves[n];
-      if (time - wave.seen > LOST.gone) { this.waves.splice(n, 1); for (const { gives } of this.waves) gives.delete(wave.id); }
+      if (time - wave.seen > LOST.gone) { this.waves.splice(n, 1); for (const { gives, yields } of this.waves) { gives.delete(wave.id); yields.delete(wave.id); } }
       else this.step(wave, sea, time, dt);
     }
     this.before.set(this.lanes);
@@ -573,7 +591,7 @@ export class SteepFaceTracker {
     const life = smooth((time - wave.born) / BIRTH) * (1 - smooth((time - wave.seen - LOST.hold) / LOST.fade));
     wave.lives = life;
     const middle = Math.round(wave.front / STEEP_LANE_SPACING);
-    const back = Math.round(KEPT_BEHIND / STEEP_LANE_SPACING), ahead = Math.round((this.line ? LINE.to : KEPT_AHEAD) / STEEP_LANE_SPACING);
+    const back = Math.round(KEPT_BEHIND / STEEP_LANE_SPACING), ahead = Math.round((this.lined ? LINE.to : KEPT_AHEAD) / STEEP_LANE_SPACING);
     wave.lanes.keep(middle - (way > 0 ? back : ahead), middle + (way > 0 ? ahead : back));
     const { first, last } = wave.lanes;
     wave.running += (wave.speed - wave.running) * Math.min(1, dt / RUNS.tau);
@@ -596,7 +614,7 @@ export class SteepFaceTracker {
     for (let index = middle + 1; index <= last; index += 1) z = this.measure(wave, index, z, own, sea, dt);
     z = start;
     for (let index = middle - 1; index >= first; index -= 1) z = this.measure(wave, index, z, own, sea, dt);
-    if (this.line) this.draw(wave, dt);
+    if (this.lined) this.draw(wave, dt);
   }
 
   /** The wave's own line, from the crests of its shoulder (`LINE`). */
@@ -642,8 +660,22 @@ export class SteepFaceTracker {
   private hold(wave: SteepWave, lane: Lane, off: number): number {
     if (!(wave.lineZ === wave.lineZ)) return 0;
     const { way } = wave, ahead = (lane.x - wave.front) * way;
-    return wave.lives * (off > 0 ? smooth((ahead + LINE.gone) / (LINE.gone - LINE.whole)) : smooth((ahead + LINE.on) / LINE.on)) * smooth((SENT_AHEAD - 5 - ahead) / LINE.end)
+    const near = this.reach ? smooth(ahead / LINE.into) : off > 0 ? smooth((ahead + LINE.gone) / (LINE.gone - LINE.whole)) : smooth((ahead + LINE.on) / LINE.on);
+    return wave.lives * near * smooth((sentAhead() - 5 - ahead) / LINE.end)
       * smooth(((lane.x - this.run.reef) * way) / LINE.reef) * smooth((lane.top - lane.low - FACE.from) / FACE.span) * smooth((-lane.zc - SHORE.from) / SHORE.span);
+  }
+
+  /** With `reach`: how much the wave has the say over its crest's line so far ahead of its white's end, 0 to 1: as much as it is held to one, on its wall and over its corner too. */
+  private says(wave: SteepWave, ahead: number): number { return wave.stays * smooth(wave.held) * wave.lives * smooth((ahead + SENT_BEHIND - 5) / 4) * smooth((sentAhead() - 5 - ahead) / LINE.end); }
+
+  /** With `reach`: what is left of the corner's lead so far ahead of the white's end, 1 there and 0 on the shoulder; and how fast it falls, for each metre. */
+  private leads(ahead: number): number {
+    const { reach } = this, { soft } = LINE, to = reach + soft - ahead;
+    return ahead < reach - soft ? 1 - ahead / reach : to > 0 ? (to * to) / (4 * soft * reach) : 0;
+  }
+  private falls(ahead: number): number {
+    const { reach } = this, { soft } = LINE;
+    return ahead < reach - soft ? 1 / reach : Math.max(0, reach + soft - ahead) / (2 * soft * reach);
   }
 
   /** The sea's surface along the lane at `x`, for a crest that is due at `z`. */
@@ -836,7 +868,7 @@ export class SteepFaceTracker {
         has = Math.max(has, before[o + 6]);
         moves = Math.max(moves, before[o + 6] * before[o + 1]);
         // What follows the same crest under another number takes it over as this one goes, and its line lies up to 1.5 m off this one's.
-        if (this.line) moves = Math.max(moves, 1.5 * wave.stays, Math.abs(before[o + 5]));
+        if (this.lined) moves = Math.max(moves, 1.5 * wave.stays, Math.abs(before[o + 5]));
       }
       return { wave, has, step: moves > 0 ? (PLACES.run * dt * wave.stays) / moves : 1 };
     });
@@ -848,7 +880,7 @@ export class SteepFaceTracker {
       if (slot === STEEP_SLOTS) {
         const least = leftovers[0];
         // (A crest that is only held to its line leaves for any wall.)
-        if (!least || (!(this.line && least.has <= 2 * SHIFTS) && (least.has > PLACES.least || least.has > wave.asks - PLACES.over))) break;
+        if (!least || (!(this.lined && least.has <= 2 * SHIFTS) && (least.has > PLACES.least || least.has > wave.asks - PLACES.over))) break;
         leftovers.shift();
         least.wave.stays -= least.step;
         if (least.wave.stays > 0) { leaves.add(least.wave); continue; }
@@ -910,7 +942,7 @@ export class SteepFaceTracker {
       crests[n] = lane.zc;
       // The outer three lanes on each side carry nothing, whatever is still fading there: the strip's end is drawn from them.
       const ahead = (lane.x - wave.front) * wave.way;
-      shares[n] = lane.g * smooth((ahead + SENT_BEHIND - 5) / 3) * smooth((SENT_AHEAD - 5 - ahead) / 3);
+      shares[n] = lane.g * smooth((ahead + SENT_BEHIND - 5) / 3) * smooth((WALL_AHEAD - 5 - ahead) / 3);
       if (left < 1) shares[n] *= left;
       if (shares[n] > wave.comes) long = Math.max(long, lane.L);
       if (shares[n] > most) shares[n] = most;
@@ -959,8 +991,38 @@ export class SteepFaceTracker {
   /** Whether the wave's white is just coming to the reef, where its crest is held before any wall stands (`LINE.first`). */
   private comesOn(wave: SteepWave): boolean {
     const over = (wave.front - this.run.reef) * wave.way;
-    if (!this.line || Math.abs(over) > LINE.first) return false;
+    if (!this.lined || Math.abs(over) > LINE.first) return false;
     return wave.lanes.some((lane) => lane.live && this.hold(wave, lane, this.off(wave, lane, lane.zc + lane.tip)) > LINE.holds);
+  }
+
+  /** Lane `n` of the ones that go out, into `sent`, with the wall's own step forward. */
+  private take(wave: SteepWave, first: number, n: number): Lane {
+    const lane = wave.lanes.get(first + n)!, { sent, shares, crests } = this;
+    sent.zc = crests[n]; sent.L = lane.L; sent.m = lane.m; sent.top = lane.top; sent.low = lane.low; sent.c = lane.c;
+    sent.g = shares[n];
+    sent.d = steepForward(sent, KEEP);
+    return lane;
+  }
+
+  /** How far the lane's top as it is drawn stands ahead of the line, m, without the wall's step: the sea's own highest water; ahead of the lane's crest only as long as the height is not the lane's own (`steepPlace`'s `w`). */
+  private topOff(wave: SteepWave, lane: Lane, crest: number, share: number): number {
+    return this.off(wave, lane, crest + (lane.tip < 0 ? lane.tip : lane.tip * (1 - smooth(share / LANE_HEIGHT_FROM))));
+  }
+
+  /** How far the corner at the white's end stands ahead of the line now, with its wall (`LINE.corner`): the lead whose straight line down to the shoulder runs through the tops there. */
+  private readCorner(wave: SteepWave, first: number): void {
+    let all = 0, lead = 0;
+    for (let n = 0; n < STEEP_LANES; n += 1) {
+      const ahead = (wave.lanes.get(first + n)!.x - wave.front) * wave.way, weight = smooth((ahead + LINE.corner) / LINE.corner) * smooth((LINE.corners - ahead) / 3);
+      if (!(weight > 0)) continue;
+      const lane = this.take(wave, first, n);
+      all += weight * this.leads(ahead);
+      lead += weight * (this.topOff(wave, lane, this.crests[n], this.shares[n]) + this.sent.d);
+    }
+    const now = all > 0 ? limit(lead / all, 0, LINE.to / 8) : 0, was = wave.corner;
+    if (!(now === now)) { if (!(was === was)) wave.corner = 0; wave.grows = 0; return; }
+    wave.corner = was === was ? was + (now - was) * Math.min(1, this.since / LINE.settles) : now;
+    wave.grows = was === was && this.since > 0 ? (wave.corner - was) / this.since : 0;
   }
 
   /** The lanes round the white into the wave's slot; none while nothing of it is steep. */
@@ -987,19 +1049,19 @@ export class SteepFaceTracker {
     const { sent, shares, crests, over, held, late } = this;
     // Held to its line while it has a wall, or is about to get one.
     wave.held = limit(wave.held + (shares.some((share) => share > 0) || this.comesOn(wave) ? this.since : -this.since) / LINE.comes, 0, 1);
+    if (this.reach) this.readCorner(wave, first);
+    const all = this.line || 1;
     for (let n = 0; n < STEEP_LANES; n += 1) {
-      const lane = wave.lanes.get(first + n)!;
-      sent.zc = crests[n]; sent.L = lane.L; sent.m = lane.m; sent.top = lane.top; sent.low = lane.low; sent.c = lane.c;
-      sent.g = shares[n];
-      sent.d = steepForward(sent, KEEP);
-      if (this.line) {
-        // Its top as it is drawn: the sea's own highest water; ahead of the lane's crest only as long as the height is not the lane's own (`steepPlace`'s `w`).
-        const k = wave.slot * STEEP_LANES + n, off = this.off(wave, lane, crests[n] + (lane.tip < 0 ? lane.tip : lane.tip * (1 - smooth(shares[n] / LANE_HEIGHT_FROM))));
+      const lane = this.take(wave, first, n);
+      if (this.lined) {
+        const k = wave.slot * STEEP_LANES + n, ahead1 = (lane.x - wave.front) * wave.way, lead = this.reach ? wave.corner * this.leads(ahead1) : 0;
+        const off = this.topOff(wave, lane, crests[n], shares[n]) - lead;
         over[k] = off;
         held[k] = wave.stays * smooth(wave.held) * this.hold(wave, lane, off + sent.d);
-        sent.c += this.line * held[k] * (wave.linePace - sent.c);
+        // (Where the shoulder comes forward its top runs in faster than the line: with the corner's lead, and as the white comes nearer.)
+        sent.c += all * held[k] * (wave.linePace + (this.reach ? wave.grows * this.leads(ahead1) + wave.corner * wave.speed * this.falls(ahead1) : 0) - sent.c);
         const ahead = off + sent.d, { d } = sent;
-        putOnLine(sent, off, this.line * held[k]);
+        putOnLine(sent, off, all * held[k]);
         // No more of it than the top has run on since the last step, and the little by which it may be slower than the line; nothing yet where none was taken back.
         // Where the line lets go again, what is taken back falls in the same measure.
         const whole = Math.max(0, d - sent.d), seen = lane.heldAt === this.steps - 1, more = (seen ? Math.max(0, ahead - lane.ahead) : 0) + LINE.slower * this.since;
@@ -1018,7 +1080,7 @@ export class SteepFaceTracker {
       }
     }
     // Nothing of it is steep any more: its place is free (`count` 0 tells a reader to look no further).
-    if (!(zMin < zMax)) { wave.slot = -1; wave.held = 0; if (this.line) wave.stays = 1; return; }
+    if (!(zMin < zMax)) { wave.slot = -1; wave.held = 0; if (this.lined) wave.stays = 1; return; }
     lanes[head] = first * STEEP_LANE_SPACING;
     lanes[head + 1] = STEEP_LANES;
     lanes[head + 2] = zMin;
@@ -1042,14 +1104,22 @@ export class SteepFaceTracker {
       const own = stood(wave), its = stood(other), gives = own === its ? other.id < wave.id : its < own;
       const was = wave.gives.get(other.id), way = was === undefined ? (gives ? 1 : 0) : limit(was + (gives ? dt : -dt) / GIVES.over, 0, 1);
       wave.gives.set(other.id, way);
-      if (way === 0) continue;
+      // With `reach` a crest's corner is at the white that has run furthest along it: what stands behind that has no say in its line, on its wall neither.
+      let yields = way;
+      if (this.reach) {
+        const ahead = (other.front - wave.front) * this.way, behind = ahead > 0 || (ahead === 0 && other.id < wave.id), before = wave.yields.get(other.id);
+        wave.yields.set(other.id, (yields = before === undefined ? (behind ? 1 : 0) : limit(before + (behind ? dt : -dt) / GIVES.over, 0, 1)));
+      }
+      if (way === 0 && yields === 0) continue;
       const head = wave.slot * STEEP_SLOT_FLOATS, there = other.slot * STEEP_SLOT_FLOATS, shift = Math.round((lanes[head] - lanes[there]) / STEEP_LANE_SPACING);
       for (let n = Math.max(0, -shift); n < STEEP_LANES && n + shift < STEEP_LANES; n += 1) {
         const o = head + STEEP_HEAD + n * STEEP_LANE_STRIDE, p = there + STEEP_HEAD + (n + shift) * STEEP_LANE_STRIDE;
         const near = onOneCrest(lanes[o] - lanes[p]);
         if (!(near > 0) || !(lanes[o + 6] > 0) || !(lanes[p + 6] > 0)) continue;
         // One crest is put on its line once.
-        if (this.line) alone[wave.slot * STEEP_LANES + n] *= 1 - way * near * held[other.slot * STEEP_LANES + n + shift];
+        if (this.reach) alone[wave.slot * STEEP_LANES + n] *= 1 - yields * near * this.says(other, ((lanes[there] + (n + shift) * STEEP_LANE_SPACING) - other.front) * this.way);
+        else if (this.lined) alone[wave.slot * STEEP_LANES + n] *= 1 - way * near * held[other.slot * STEEP_LANES + n + shift];
+        if (way === 0) { any = true; continue; }
         left[wave.slot * STEEP_LANES + n] *= 1 - way * near * smooth(lanes[p + 6] / GIVES.half);
         any = true;
       }
@@ -1061,7 +1131,7 @@ export class SteepFaceTracker {
       readLane(lanes, o, sent);
       sent.g *= left[n];
       sent.d = steepForward(sent, KEEP);
-      if (this.line) { putOnLine(sent, over[n], this.line * held[n], late[n]); sent.d *= alone[n]; }
+      if (this.lined) { putOnLine(sent, over[n], (this.line || 1) * held[n], late[n]); sent.d *= alone[n]; }
       writeLane(lanes, o, sent);
     }
   }

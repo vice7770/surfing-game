@@ -54,7 +54,7 @@ import { PocketBand } from './pocketBand';
 import { CanyonHold, CanyonRun } from './CanyonHold';
 import { CanyonPocket } from './CanyonPocket';
 import { SteepFaceTracker, solverSteepSea, type SteepSea } from './SteepFaceTracker';
-import { setSteepTop } from './steepMap';
+import { lanesFor, setSteepLanes, setSteepTop } from './steepMap';
 import { BAND_LOOK_STRIDE, SPILLING_CURL, SpillingCurl } from './SpillingCurl';
 import { BreakingPower } from './foamEngine/breakingPower';
 import { FOAM_SECTIONS, FoamSections } from './foamEngine/foamSections';
@@ -1037,6 +1037,12 @@ export interface SurfZoneConfig {
    * switch, off by default; docs/research/reef-line-2027-01-01/README.md). Online rooms pin it off.
    */
   reefLine?: number;
+  /**
+   * In its place: the corner at the white stays, and the shoulder comes forward to it, so that the top runs straight from the white to this many metres ahead (`SteepFaceTracker.reach`; `?reefLine=35`). Online rooms pin it off.
+   */
+  reefReach?: number;
+  /** The steep map's size that the page was built with (`setSteepLanes`), where that is not the wall's own: a room's sea is told it too, and nothing else changes with it. */
+  steepLanes?: number;
   /**
    * The Canyon's waves in sets, 4 to 7 good ones and then a rest of small ones (`seaInSets`, `src/wave/seaSets.ts`): the spectrum, the heights and the periods stay, only the order of
    * the waves is chosen. The `?seaSets=on` dev switch, off by default (docs/research/wave-sets-2026-12-31/README.md). Not on the test wave nor in the Wave Pool; online rooms pin it off.
@@ -2396,12 +2402,14 @@ export class SurfZoneSimulation {
     // The steep face beside the white (canyon-steep): a wave's starts on the beach part and lasts as far as its white may run.
     if (terrace && config.canyonFace === 'steep' && this.solver instanceof BoussinesqSolver) {
       setSteepTop(config.canyonFaceTop);
+      setSteepLanes(config.steepLanes ?? lanesFor(config.reefReach));
       const { reefFrom, reefFade, tip, end } = CANYON_TERRACE;
       const way = end < tip ? -1 : 1;
       this.steep = new SteepFaceTracker(way, { from: reefFrom + 15 * way, reef: reefFrom - reefFade * way, to: end + 10 * way });
       this.steep.halfPace = config.steepPace !== undefined;
       this.steep.facePace = config.steepPace === 'face';
       this.steep.line = config.reefLine ?? 0;
+      this.steep.reach = config.reefReach ?? 0;
       this.steepSea = solverSteepSea(this.solver, tank.offshore);
     }
     this.sea = surfZoneSea(config);

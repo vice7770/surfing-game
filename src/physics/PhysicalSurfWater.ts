@@ -773,6 +773,7 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
       this.steepPatch.halfPace = steep.halfPace;
       this.steepPatch.facePace = steep.facePace;
       this.steepPatch.line = steep.line;
+      this.steepPatch.reach = steep.reach > 0;
       this.steepPatch.set(steep.lanes, steep.before, steep.since, steep.earlier, steep.past);
     }
     return this.steepPatch;

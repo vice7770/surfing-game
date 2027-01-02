@@ -26,6 +26,6 @@ float waterHeightAt( vec2 xz ) {
 
 /** A program that asks the water's own texture for its height, with the drawn wall in it. */
 export function withSteepHeights(program: string): string {
-  if (program.includes(steepPars) || program.split(waterHeightPars).length !== 2) throw new Error('The steep face needs the water\'s height in the foam\'s program once');
-  return program.replace(waterHeightPars, () => waterHeightPars.replace('float waterHeightAt(', 'float waterSeaHeightAt(') + steepPars + steepOwnPars + steepHeights);
+  if (program.includes(steepPars()) || program.split(waterHeightPars).length !== 2) throw new Error('The steep face needs the water\'s height in the foam\'s program once');
+  return program.replace(waterHeightPars, () => waterHeightPars.replace('float waterHeightAt(', 'float waterSeaHeightAt(') + steepPars() + steepOwnPars + steepHeights);
 }

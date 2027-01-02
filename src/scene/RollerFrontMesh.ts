@@ -754,7 +754,7 @@ export class RollerFrontMesh {
       // The steep face: the same, up or down with it, and what stands off the water turned with its surface: straight up
       // from a wall, the front would lie in it.
       if (steepLook.on) {
-        shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\n${steepPars}`);
+        shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\n${steepPars()}`);
         shader.vertexShader = afterLine(shader.vertexShader, 'vec3 rfPosition = vec3( 0.0, -1.0e4, 0.0 );', 'vec2 rfSteepBy = vec2( 0.0 ), rfSteepTurn = vec2( 1.0, 0.0 );\nvec3 rfSteepFrom = vec3( 0.0 );');
         shader.vertexShader = afterLine(shader.vertexShader, 'vec3 rfWater = waterCubic( vec2( rfX, rfZ0 ) );', `rfSteepBy = steepMove( vec2( rfX, rfZ0 ), rfWater.x );
 rfSteepFrom = vec3( rfX, rfWater.x, rfZ0 );

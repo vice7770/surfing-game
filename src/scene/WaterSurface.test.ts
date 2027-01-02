@@ -10,7 +10,7 @@ import { SurfZoneSimulation } from '../wave/SurfZoneSimulation';
 import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE } from '../wave/SpillingRoller';
 import type { SurfaceSource } from './WaterSurface';
 import { PATCH_SIZE } from './water/richPatch';
-import { INDICES } from './SteepStripMesh';
+import { corners } from './SteepStripMesh';
 import { ReadyPrograms } from './readyPrograms';
 import { SPOT_OPTICS } from './waterOptics';
 import { STRIP_ROWS } from './water/steepGlsl';
@@ -722,8 +722,8 @@ describe('the ride\'s deep water, solid and first', () => {
     // The waves drawn, by slot; 'nothing' for the last triangle of the list, which has its corners in one point.
     const waves = (mesh?: Strip) => mesh?.geometry.groups.map(({ start, count }) => {
       if (count === 3 && start === mesh.geometry.index!.count - 3) return 'nothing';
-      expect(count).toBe(INDICES);
-      return start / INDICES;
+      expect(count).toBe(corners());
+      return start / corners();
     });
     return { open, hard, waves: () => [waves(open), waves(hard)] };
   };
@@ -776,7 +776,7 @@ describe('the ride\'s deep water, solid and first', () => {
     expect(open.renderOrder).toBe(water.mesh.renderOrder);
     // The same corners and the same triangles, the foot's first, wave by wave.
     for (const name of ['position', 'onPatch', 'skirt']) expect(hard!.geometry.getAttribute(name)).toBe(open.geometry.getAttribute(name));
-    const today = triangles(open.geometry), now = triangles(hard!.geometry), one = INDICES / 3;
+    const today = triangles(open.geometry), now = triangles(hard!.geometry), one = corners() / 3;
     for (let slot = 0; slot < 3; slot += 1) expect(now.slice(slot * one, (slot + 1) * one).sort()).toEqual(today.slice(slot * one, (slot + 1) * one).sort());
     expect(hard!.geometry.getAttribute('position').getY(Number(triangles(hard!.geometry)[0].split(' ')[1]))).toBe(STRIP_ROWS - 1);
     // Its flat water ahead of the foot reaches 0.4 m deep at row 101 (z = -19). The other wave is not asked.
@@ -812,8 +812,8 @@ describe('the ride\'s deep water, solid and first', () => {
       const view = new Frustum().setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
       return [piece.start, piece.count, view.intersectsObject(open)];
     };
-    expect(seen(20)).toEqual([0, INDICES, true]);
-    expect(seen(120)).toEqual([0, INDICES, true]);
+    expect(seen(20)).toEqual([0, corners(), true]);
+    expect(seen(120)).toEqual([0, corners(), true]);
     expect(seen(60, true)).toEqual([0, 0, false]);
     // The sea's own pixels are told that no wall stands in such a picture; whoever else asks (the foam's pieces, the layer under the water) is told of it all the same.
     const { steepShown, steepHead } = water['steepUniforms'], sea = water['steepSeen'], away = new PerspectiveCamera(50, 16 / 9, 0.1, 3000);
@@ -833,7 +833,7 @@ describe('the ride\'s deep water, solid and first', () => {
       return shader.uniforms.steepShown;
     };
     expect([told(false) === sea, told(true) === steepShown]).toEqual([true, true]);
-    expect(seen(20)).toEqual([0, INDICES, true]);
+    expect(seen(20)).toEqual([0, corners(), true]);
     water.dispose();
   });
 
@@ -914,7 +914,7 @@ describe('the ride\'s deep water, solid and first', () => {
     const draw = () => {
       const sent = open.visible ? [open, hard!].map((mesh) => (mesh.frustumCulled && !view.intersectsObject(mesh) ? [] : mesh.geometry.groups).map((wave) => {
         mesh.onBeforeRender(renderer as never, undefined as never, camera, mesh.geometry, mesh.material[0], wave as never);
-        return [wave.start / INDICES, wave.count];
+        return [wave.start / corners(), wave.count];
       })) : [];
       water.mesh.onBeforeRender(undefined as never, undefined as never, camera, water.mesh.geometry, water.mesh.material, null as never);
       return sent;
@@ -935,7 +935,7 @@ describe('the ride\'s deep water, solid and first', () => {
     // Then the wall alone.
     look(-10);
     next([1, -80], undefined, [3, -76]);
-    expect(draw()).toEqual([[], [[0, INDICES], [2, INDICES]]]);
+    expect(draw()).toEqual([[], [[0, corners()], [2, corners()]]]);
     water.dispose();
   });
 

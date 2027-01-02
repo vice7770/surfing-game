@@ -22,7 +22,7 @@ export const MOOD_MAP_SHEETS = 5;
 /** Places of the fine part, a side. */
 const FINE = Math.round(PATCH_SIZE / PATCH_SPACING) + 1;
 /** The strip's part under it: stations across, the rows of one wave after another down. */
-const WALL = { across: STRIP.stations, down: STRIP_ROWS * STEEP_SLOTS } as const;
+const WALL = { get across(): number { return STRIP.stations; }, down: STRIP_ROWS * STEEP_SLOTS } as const;
 const f1 = (value: number) => value.toFixed(1);
 
 export const moodMapUniforms = {

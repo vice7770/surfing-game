@@ -2,19 +2,23 @@
  * The steep wall on a recorded sea (`record.ts`), as the game has it today and with the wave's own line (`?reefLine=straight`): where the top, the half height and the foot of the
  * drawn wave stand in every column, how steep it is, and how even the top goes from step to step.
  *
- *   env REC=<recording> MODE=sea|today|line OUT=<file.json> [EVERY=6] [FROM= TO=] [LANES=<file.bin>] node replay.mjs
+ *   env REC=<recording> MODE=sea|today|line|<metres of reach> OUT=<file.json> [EVERY=6] [FROM= TO=] [LANES=<file.bin>] node replay.mjs
  *
  * `sea`: the sea's own water, no wall. The crest of each wave is followed in the sea's own water, apart from the wall's follower.
  */
 import { openSync, writeFileSync, writeSync } from 'node:fs';
 import { SteepFaceTracker } from '../../../../src/wave/SteepFaceTracker';
-import { STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, STEEP_SLOTS, STEEP_SLOT_FLOATS, SteepStack, type SteepSpot } from '../../../../src/wave/steepMap';
+import { STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, STEEP_SLOTS, STEEP_SLOT_FLOATS, SteepStack, lanesFor, setSteepLanes, type SteepSpot } from '../../../../src/wave/steepMap';
 import { RecordedSea } from './sea';
 
 const E = process.env, sea = new RecordedSea(E.REC!), MODE = E.MODE ?? 'today', EVERY = Number(E.EVERY ?? 6), { x0, w, d, z0 } = sea.head;
+/** `MODE=35`: the corner stays and the shoulder comes forward to it over 35 m (`?reefLine=35`). */
+const REACH = Number(MODE) > 1 ? Number(MODE) : 0;
+setSteepLanes(lanesFor(REACH));
 const tracker = new SteepFaceTracker(-1, { from: 40, reef: 67, to: -70 });
 tracker.halfPace = true;
-tracker.line = MODE === 'line' ? 1 : Number(MODE) || 0;
+tracker.line = MODE === 'line' ? 1 : REACH ? 0 : Number(MODE) || 0;
+tracker.reach = REACH;
 const stack = new SteepStack(), spot: SteepSpot = { z: 0, y: 0 }, r = (v: number, n = 2) => (Number.isFinite(v) ? Number(v.toFixed(n)) : null);
 /** One column's front as drawn, from the sea's crest at zc: its top, its half height, its foot (a tenth), the steepest place, and how far its places fold. */
 function front(x: number, zc: number, wall: boolean) {

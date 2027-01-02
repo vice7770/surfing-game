@@ -53,9 +53,10 @@ export function withPlainWall(shader: { fragmentShader: string }, kind: typeof W
 const ALONG = STEEP_LANE_SPACING / STRIP.apart;
 /** The rows the bands of tiles begin at, and the last row: behind the crest, on the face (closer together toward the crest, as its rows are), ahead of the foot. */
 const BANDS = [0, STRIP.back / 2, ...[0, 1, 2, 3, 4].map((n) => STRIP.back + (n * STRIP.face) / 4), STRIP_ROWS - 1 - STRIP.ahead / 2, STRIP_ROWS - 1];
-const DEEP = BANDS.length - 1, WIDE = (STRIP.stations - 1) / ALONG;
-/** Tiles of a wave. */
-export const WALL_TILES = DEEP * WIDE;
+const DEEP = BANDS.length - 1;
+/** Tiles along a wave, and all of them. */
+const wide = (): number => (STRIP.stations - 1) / ALONG;
+export const wallTiles = (): number => DEEP * wide();
 /** How far ahead of its crest a band's first row is: so many metres, and so much of the face's length. */
 const ROW = BANDS.map((row) => { const u = stripRow(row, 0); return [u, stripRow(row, 1) - u] as const; });
 
@@ -72,14 +73,14 @@ const partOf = (band: number): number => (band < FACE ? band : band < DEEP - 2 ?
 const before = (band: number, footFirst: boolean): number => 6 * (STRIP.stations - 1) * (footFirst ? STRIP_ROWS - 1 - BANDS[band + 1] : BANDS[band]);
 const cornersOf = (band: number): number => 6 * ALONG * (BANDS[band + 1] - BANDS[band]);
 /** Corners of a wave. */
-const WAVE = 6 * (STRIP.stations - 1) * (STRIP_ROWS - 1);
+const cornersOfWave = (): number => 6 * (STRIP.stations - 1) * (STRIP_ROWS - 1);
 
 /** The strip's triangles, wave by wave, band by band and tile by tile: from behind the crest to the foot, or with `footFirst` from the foot back. The see-through strip has them after its own. */
 export function wallTriangles(footFirst = false): number[] {
   const { stations } = STRIP, indices: number[] = [];
   for (let slot = 0; slot < STEEP_SLOTS; slot += 1) for (let k = 0; k < DEEP; k += 1) {
     const band = footFirst ? DEEP - 1 - k : k, [first, end] = [BANDS[band], BANDS[band + 1]];
-    for (let tile = 0; tile < WIDE; tile += 1) for (let n = 0; n < end - first; n += 1) {
+    for (let tile = 0; tile < wide(); tile += 1) for (let n = 0; n < end - first; n += 1) {
       const from = (slot * STRIP_ROWS + (footFirst ? end - 1 - n : first + n)) * stations;
       for (let s = tile * ALONG; s < (tile + 1) * ALONG; s += 1) {
         const a = from + s, b = a + 1, c = a + stations, d = c + 1;
@@ -146,6 +147,9 @@ export interface WallView extends Pick<CalmView, 'camera'> {
 
 /** The wall's tiles: what lies on each, from a snapshot, and the runs of them a picture draws, solid and see-through. */
 export class WallTiles {
+  /** Tiles along a wave, and all of them: the map's size as this strip was built. */
+  private readonly wide = wide();
+  private readonly tiles = wallTiles();
   /** What three draws. Kept, and changed in place. */
   readonly solid: GeometryGroup[] = [];
   readonly open: GeometryGroup[] = [];
@@ -160,15 +164,15 @@ export class WallTiles {
   readonly told = { whole: 0, calm: 0, white: 0, open: 0, board: 0, rim: 0, shared: 0, runs: 0 };
   private readonly runs = [WALL_WHOLE, WALL_CALM, WALL_WHITE].map((program) => new Runs(program));
   private readonly thin = new Runs(0);
-  private readonly holds = new Uint8Array(STEEP_SLOTS * WALL_TILES);
+  private readonly holds = new Uint8Array(STEEP_SLOTS * this.tiles);
   /** 0 not asked, 1 deep, 2 thin. */
-  private readonly depth = new Uint8Array(STEEP_SLOTS * WALL_TILES);
+  private readonly depth = new Uint8Array(STEEP_SLOTS * this.tiles);
   /** The place of each tile's own water, z; and of the water as drawn (x is the same), for the tiles of a part together: z, y; low and high. */
-  private readonly own = new Float64Array(2 * STEEP_SLOTS * WALL_TILES);
-  private readonly drawn = new Float64Array(4 * STEEP_SLOTS * PARTS.length * WIDE);
-  private readonly kinds = new Uint8Array(STEEP_SLOTS * WALL_TILES);
+  private readonly own = new Float64Array(2 * STEEP_SLOTS * this.tiles);
+  private readonly drawn = new Float64Array(4 * STEEP_SLOTS * PARTS.length * this.wide);
+  private readonly kinds = new Uint8Array(STEEP_SLOTS * this.tiles);
   /** Which parts of the wave that is asked now the picture can hold. */
-  private readonly inView = new Uint8Array(PARTS.length * WIDE);
+  private readonly inView = new Uint8Array(PARTS.length * this.wide);
   /** Where the foot of the face is drawn at each station, z. */
   private readonly feet = new Float64Array(STEEP_SLOTS * STRIP.stations);
   /** Each wave's lanes at its stations. */
@@ -201,9 +205,9 @@ export class WallTiles {
       known[k] = this.map.laneAt(slot, this.xOf(slot, s), lanes[k]) ? 1 : 0;
       if (known[k]) this.feet[k] = steepPlace(lanes[k], lanes[k].L, at).z;
     }
-    this.drawn.fill(Number.NaN, 4 * slot * PARTS.length * WIDE, 4 * (slot + 1) * PARTS.length * WIDE);
-    for (let tile = 0, t = slot * WALL_TILES; tile < WALL_TILES; tile += 1, t += 1) {
-      const band = Math.floor(tile / WIDE), from = slot * STRIP.stations + (tile % WIDE) * ALONG, [near, far] = [ROW[band], ROW[band + 1]];
+    this.drawn.fill(Number.NaN, 4 * slot * PARTS.length * this.wide, 4 * (slot + 1) * PARTS.length * this.wide);
+    for (let tile = 0, t = slot * this.tiles; tile < this.tiles; tile += 1, t += 1) {
+      const band = Math.floor(tile / this.wide), from = slot * STRIP.stations + (tile % this.wide) * ALONG, [near, far] = [ROW[band], ROW[band + 1]];
       let z0 = Infinity, z1 = -Infinity;
       for (let k = from; k <= from + ALONG; k += 1) {
         // Without a lane nothing of it is known.
@@ -220,7 +224,7 @@ export class WallTiles {
   /** Which tiles of a wave another one's strip lies on, or could move. */
   private part(slot: number): void {
     const { own, other } = this;
-    for (let tile = 0; tile < WIDE; tile += 1) {
+    for (let tile = 0; tile < this.wide; tile += 1) {
       const span = [Infinity, -Infinity], lie: [number, number][] = [];
       for (let next = 0; next < STEEP_SLOTS; next += 1) if (next !== slot && this.map.count(next) > 0) {
         let low = Infinity, high = -Infinity;
@@ -235,20 +239,20 @@ export class WallTiles {
         span[1] = Math.max(span[1], high + MOVED_MOST);
       }
       for (let band = 0; band < DEEP; band += 1) {
-        const t = slot * WALL_TILES + band * WIDE + tile, z0 = own[2 * t], z1 = own[2 * t + 1];
+        const t = slot * this.tiles + band * this.wide + tile, z0 = own[2 * t], z1 = own[2 * t + 1];
         const lost = !Number.isFinite(z0) || lie.some(([low, high]) => z1 > low && z0 < high);
         this.holds[t] = lost ? SHARED : UNREAD;
         // Two shapes one on the other: where it stands is not worked out here.
-        if (lost || (z1 > span[0] && z0 < span[1])) this.drawn.set([-Infinity, Infinity, -Infinity, Infinity], 4 * ((slot * PARTS.length + partOf(band)) * WIDE + tile));
+        if (lost || (z1 > span[0] && z0 < span[1])) this.drawn.set([-Infinity, Infinity, -Infinity, Infinity], 4 * ((slot * PARTS.length + partOf(band)) * this.wide + tile));
       }
     }
   }
 
   /** What lies on tile t's own water. */
   private on(slot: number, tile: number): number {
-    const t = slot * WALL_TILES + tile;
+    const t = slot * this.tiles + tile;
     if (this.holds[t] === UNREAD) {
-      this.lieOver(t, t, this.xOf(slot, (tile % WIDE) * ALONG));
+      this.lieOver(t, t, this.xOf(slot, (tile % this.wide) * ALONG));
       const { b0, c0, b1, c1 } = this.over, blocks = this.blocks!;
       let on = PLAIN;
       // Off the grid the sea is its mirror.
@@ -266,7 +270,7 @@ export class WallTiles {
 
   /** Whether foam or air is on a node that a tile's own water takes it from: its points mix the four round each. */
   private foams(slot: number, tile: number): boolean {
-    const { xMin, zMin, spacing } = this.grid!, t = slot * WALL_TILES + tile, x = this.xOf(slot, (tile % WIDE) * ALONG) - xMin;
+    const { xMin, zMin, spacing } = this.grid!, t = slot * this.tiles + tile, x = this.xOf(slot, (tile % this.wide) * ALONG) - xMin;
     return this.blocks!.foams(Math.floor(x / spacing + 1e-6), Math.floor((this.own[2 * t] - zMin) / spacing), Math.ceil((x + STEEP_LANE_SPACING) / spacing - 1e-6), Math.ceil((this.own[2 * t + 1] - zMin) / spacing));
   }
 
@@ -284,9 +288,9 @@ export class WallTiles {
    * its own water lies on a steep wall: so the lowest water the tile can have there, over the highest sand. Another wave can carry it anywhere.
    */
   private isThin(slot: number, tile: number): boolean {
-    const t = slot * WALL_TILES + tile;
+    const t = slot * this.tiles + tile;
     if (this.depth[t] === 0) {
-      this.stands(slot, partOf(Math.floor(tile / WIDE)), tile % WIDE);
+      this.stands(slot, partOf(Math.floor(tile / this.wide)), tile % this.wide);
       this.depth[t] = this.holds[t] !== SHARED && box.min.y - this.sandUnder(box) > DEEP_LEAST ? 1 : 2;
     }
     return this.depth[t] === 2;
@@ -307,9 +311,9 @@ export class WallTiles {
    * place and the foot's, and beside them the water is moved by no more than they are. Its height is the lane's, the sea's, or between them.
    */
   private stands(slot: number, n: number, tile: number): void {
-    const { drawn, heights, lanes, feet, over } = this, k = 4 * ((slot * PARTS.length + n) * WIDE + tile), x = this.xOf(slot, tile * ALONG);
+    const { drawn, heights, lanes, feet, over } = this, k = 4 * ((slot * PARTS.length + n) * this.wide + tile), x = this.xOf(slot, tile * ALONG);
     if (Number.isNaN(drawn[k])) {
-      const first = slot * WALL_TILES + PARTS[n][0] * WIDE + tile, last = slot * WALL_TILES + (PARTS[n][1] - 1) * WIDE + tile, from = slot * STRIP.stations + tile * ALONG, blocks = this.blocks!;
+      const first = slot * this.tiles + PARTS[n][0] * this.wide + tile, last = slot * this.tiles + (PARTS[n][1] - 1) * this.wide + tile, from = slot * STRIP.stations + tile * ALONG, blocks = this.blocks!;
       let z0 = this.own[2 * first], z1 = this.own[2 * last + 1], down = 0, up = 0;
       this.lieOver(first, last, x);
       heights.low = Infinity;
@@ -349,18 +353,18 @@ export class WallTiles {
       const all = reach(slot);
       if (!seen.all && !view.intersectsBox(all)) continue;
       inView.fill(1);
-      if (!seen.all) for (let part = 0; part < PARTS.length; part += 1) for (let n = 0; n < WIDE; n += 1) {
+      if (!seen.all) for (let part = 0; part < PARTS.length; part += 1) for (let n = 0; n < this.wide; n += 1) {
         this.stands(slot, part, n);
-        inView[part * WIDE + n] = view.intersectsBox(box.intersect(all)) ? 1 : 0;
+        inView[part * this.wide + n] = view.intersectsBox(box.intersect(all)) ? 1 : 0;
       }
       // Foot first.
-      for (let band = DEEP - 1; band >= 0; band -= 1) for (let n = 0; n < WIDE; n += 1) {
-        const tile = band * WIDE + n, t = slot * WALL_TILES + tile;
-        if (inView[partOf(band) * WIDE + n] === 0) continue;
+      for (let band = DEEP - 1; band >= 0; band -= 1) for (let n = 0; n < this.wide; n += 1) {
+        const tile = band * this.wide + n, t = slot * this.tiles + tile;
+        if (inView[partOf(band) * this.wide + n] === 0) continue;
         const kind = !seen.deep(slot) && this.isThin(slot, tile) ? OPEN : this.kind(slot, tile, seen);
         if (kind === NONE) continue;
         if (kind === CUT) { kinds[t] = CUT; this.cut(slot, tile, seen); continue; }
-        const start = slot * WAVE + before(band, true) + n * cornersOf(band), count = cornersOf(band);
+        const start = slot * cornersOfWave() + before(band, true) + n * cornersOf(band), count = cornersOf(band);
         // A run too few: the whole program can draw any solid tile, and the see-through one any at all.
         const drawn = kind !== OPEN && runs[kind].add(start, count) ? kind : kind !== OPEN && runs[WALL_WHOLE].add(start, count) ? WALL_WHOLE : OPEN;
         kinds[t] = drawn;
@@ -369,8 +373,8 @@ export class WallTiles {
       }
     }
     // From behind the crest on, as see-through water has to be drawn.
-    if (open) for (let slot = 0; slot < STEEP_SLOTS; slot += 1) for (let tile = 0; tile < WALL_TILES; tile += 1) if (kinds[slot * WALL_TILES + tile] === OPEN) {
-      const band = Math.floor(tile / WIDE), start = (STEEP_SLOTS + slot) * WAVE + before(band, false) + (tile % WIDE) * cornersOf(band), count = cornersOf(band);
+    if (open) for (let slot = 0; slot < STEEP_SLOTS; slot += 1) for (let tile = 0; tile < this.tiles; tile += 1) if (kinds[slot * this.tiles + tile] === OPEN) {
+      const band = Math.floor(tile / this.wide), start = (STEEP_SLOTS + slot) * cornersOfWave() + before(band, false) + (tile % this.wide) * cornersOf(band), count = cornersOf(band);
       if (thin.add(start, count)) continue;
       // What lies between is drawn twice in one place: the same picture.
       const last = thin.all[thin.used - 1];
@@ -394,7 +398,7 @@ export class WallTiles {
   }
 
   private kind(slot: number, tile: number, { over, ready, fine }: WallView): number {
-    const { told } = this, x0 = this.xOf(slot, (tile % WIDE) * ALONG), t = slot * WALL_TILES + tile;
+    const { told } = this, x0 = this.xOf(slot, (tile % this.wide) * ALONG), t = slot * this.tiles + tile;
     if (fine) {
       const lies = onFine(fine, x0, this.own[2 * t], x0 + STEEP_LANE_SPACING, this.own[2 * t + 1]);
       // Not a pixel of it is left.
@@ -415,7 +419,7 @@ export class WallTiles {
 
   /** Shares out the cells of a tile that the board's water has part of. */
   private cut(slot: number, tile: number, { fine, ready }: WallView): void {
-    const { lanes, cells, told } = this, band = Math.floor(tile / WIDE), from = (tile % WIDE) * ALONG, plain = this.plain(slot, tile, ready);
+    const { lanes, cells, told } = this, band = Math.floor(tile / this.wide), from = (tile % this.wide) * ALONG, plain = this.plain(slot, tile, ready);
     for (let row = BANDS[band + 1] - 1; row >= BANDS[band]; row -= 1) {
       const [near, far] = [ROWS[row], ROWS[row + 1]], first = (slot * STRIP_ROWS + row) * STRIP.stations;
       for (let s = from; s < from + ALONG; s += 1) {

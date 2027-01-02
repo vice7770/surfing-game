@@ -50,7 +50,7 @@ export function stripTriangles(): number[] {
 interface Part { readonly mesh: Mesh<BufferGeometry, MeshPhysicalMaterial[]>; readonly material: MeshPhysicalMaterial; readonly waves: GeometryGroup[]; normals: boolean; version: number }
 
 /** A wave's corners in the list of triangles. */
-export const INDICES = 6 * (STRIP.stations - 1) * (STRIP_ROWS - 1);
+export const corners = (): number => 6 * (STRIP.stations - 1) * (STRIP_ROWS - 1);
 /** The water of a wave's strip is no higher or lower than this, and stands no further outside its reach, m. */
 const BOX = { low: -8, high: 12, beside: 3 };
 const ALL = new Box3(), THIN = new Box3(), ONE = new Box3(), SPHERE = new Sphere(), VIEW = new Frustum(), CLIP = new Matrix4();
@@ -59,7 +59,7 @@ function part(material: MeshPhysicalMaterial, geometry: BufferGeometry): Part {
   const mesh = new Mesh(geometry, [material]);
   geometry.groups = [];
   geometry.boundingSphere = new Sphere();
-  return { mesh, material, waves: Array.from({ length: STEEP_SLOTS }, (_, slot) => ({ start: slot * INDICES, count: INDICES, materialIndex: 0 })), normals: false, version: -1 };
+  return { mesh, material, waves: Array.from({ length: STEEP_SLOTS }, (_, slot) => ({ start: slot * corners(), count: corners(), materialIndex: 0 })), normals: false, version: -1 };
 }
 
 /** Before the deep rows (-1): what the wall hides of them is not worked out. */
@@ -254,7 +254,7 @@ export class SteepStripMesh {
     if (this.tiled) return;
     const slot = Math.max(this.open.waves.indexOf(piece), this.solid?.waves.indexOf(piece) ?? -1);
     if (slot < 0 || !(this.map.count(slot) > 0)) return;
-    piece.count = this.holds(camera, slot) ? INDICES : 0;
+    piece.count = this.holds(camera, slot) ? corners() : 0;
   }
 
   /** Whether the camera's picture can hold any water of the strip in `slot`. */

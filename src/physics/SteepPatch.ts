@@ -260,6 +260,10 @@ export class SteepPatch {
    * water comes at that pace too; and where the map takes the sea's own face along without a wall on it, the water there goes with its surface.
    */
   line = 0;
+  /** `?reefLine=35` (`SteepFaceTracker.reach`): the same where the map only takes the sea's face along, on the shoulder; where a wall stands its water is as without the switch. */
+  reach = false;
+  /** How much of a lane with the share `g` travels as its crest does, step and all: 0 to 1. */
+  byCrest(g: number): number { return this.line || (this.reach ? 1 - smooth(g / 0.3) : 0); }
   readonly map: SteepMap;
   private readonly now: Float64Array;
   private readonly before: Float64Array;
@@ -356,7 +360,7 @@ export class SteepPatch {
       for (let n = 0; n < now[head + 1]; n += 1) {
         const o = head + STEEP_HEAD + n * STEEP_LANE_STRIDE, k = old < 0 ? -1 : n + Math.round((now[head] - earlier![old]) / STEEP_LANE_SPACING), from = old + STEEP_HEAD + k * STEEP_LANE_STRIDE;
         // Of the half height; of the crest where it stands, as far as that is held (`line`).
-        const { line } = this, seen = k >= 0 && k < earlier![old + 1], half = seen ? (now[o] + now[o + 2] - earlier![from] - earlier![from + 2]) / past : rates[o] + rates[o + 2];
+        const line = this.byCrest(now[o + 6]), seen = k >= 0 && k < earlier![old + 1], half = seen ? (now[o] + now[o + 2] - earlier![from] - earlier![from + 2]) / past : rates[o] + rates[o + 2];
         rates[o + 7] = line ? half + line * ((seen ? (now[o] + now[o + 5] - earlier![from] - earlier![from + 5]) / past : rates[o] + rates[o + 5]) - half) : half;
         if (this.facePace) rates[o + 7] = Math.min(rates[o + 7], this.faceRuns(head / STEEP_SLOT_FLOATS, now[head] + n * STEEP_LANE_SPACING, o));
       }
@@ -866,7 +870,7 @@ export class SteepPatch {
     out.sourceX = x;
     out.sourceZ = lane.zc + u;
     out.share = share;
-    const moved = this.root.line ? Math.max(smooth(lane.g / 0.1), smooth(Math.abs(lane.d) / 0.3)) : smooth(lane.g / 0.1);
+    const moved = this.root.line || this.root.reach ? Math.max(smooth(lane.g / 0.1), smooth(Math.abs(lane.d) / 0.3)) : smooth(lane.g / 0.1);
     out.moved = moved * smooth((u + STEEP_BACK) / 3) * smooth((lane.L + STEEP_AHEAD - u) / 4);
     out.y = at.y;
     out.z = at.z;
@@ -882,7 +886,7 @@ export class SteepPatch {
     // `apply` takes none of the flow then, but 0 times whatever an earlier place left there need not be 0.
     if (here && share === 0) { out.flowX = out.flowY = out.flowZ = 0; this.close(out, known); return; }
     // The wall's own travel at this place along the shore. (The lane's `c` follows the middle of the face and lags where the wave speeds up: by 2 m/s on Big.)
-    out.pace = Math.max(3, this.rate.zc + this.root.line * this.rate.d);
+    out.pace = Math.max(3, this.rate.zc + this.root.byCrest(lane.g) * this.rate.d);
     // What the water is reckoned from: that, or the travel of the wall's half height, over whose water the crest then runs at its own speed.
     const { halfPace } = this.root, c = halfPace ? Math.max(3, this.rate.c) : out.pace;
     out.runs = c;

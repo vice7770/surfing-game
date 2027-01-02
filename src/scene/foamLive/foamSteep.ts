@@ -88,7 +88,7 @@ const CONTACT: readonly (readonly [line: string, wall: string])[] = [
 export function withSteepFoam(program: string): string {
   if (!program.includes(ASKS)) return program;
   if (program.split(ASKS).length !== 2 || program.split(ENDS).length !== 2) throw new Error('The steep face needs the foam\'s look at the water once');
-  let drawn = program.replace(ASKS, () => `${steepPars}${steepOwnPars}\n${ASKS.replace('foamWaterAt', 'foamSeaAt')}`).replace(ENDS, () => ENDS + steepWater);
+  let drawn = program.replace(ASKS, () => `${steepPars()}${steepOwnPars}\n${ASKS.replace('foamWaterAt', 'foamSeaAt')}`).replace(ENDS, () => ENDS + steepWater);
   // The program that moves the pieces, and no other.
   if (program.includes(CONTACT[0][0])) for (const [line, wall] of CONTACT) {
     if (drawn.split(line).length !== 2) throw new Error(`The steep face needs this line of the foam's motion once: ${line.trim()}`);

@@ -683,7 +683,7 @@ export class SpillingCurlMesh {
       // The steep face: the curl goes with its crest, whole.
       if (steepLook.on) {
         shader.vertexShader = shader.vertexShader
-          .replace('#include <common>', `#include <common>\n${steepPars}`)
+          .replace('#include <common>', `#include <common>\n${steepPars()}`)
           .replace(curlBeginVertex(detailed), `${curlBeginVertex(detailed)}\ntransformed.z += steepCrestMove( vWaterWorld.xz );`);
       }
       shader.fragmentShader = shader.fragmentShader

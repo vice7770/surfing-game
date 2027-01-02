@@ -4,14 +4,14 @@ import {
   STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_SLOTS, STEEP_SLOT_FLOATS, SteepMap, SteepStack, emptyLane, writeLane,
 } from '../../wave/steepMap';
 import { ROLLER_SLOTS, ROLLER_STRIDE } from '../../wave/SpillingRoller';
-import { INDICES, stripTriangles, type SteepStripMesh } from '../SteepStripMesh';
+import { corners as cornersOfWave, stripTriangles, type SteepStripMesh } from '../SteepStripMesh';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { SPOT_OPTICS } from '../waterOptics';
 import { applyBoardGrooveConfig } from './boardGrooveGlsl';
 import { CalmBlocks, FOAM_LEAST } from './calmWater';
 import { deepCoarseRows } from './deepWater';
 import { STRIP, STRIP_ROWS, steepLook, stripRow } from './steepGlsl';
-import { WALL_CALM, WALL_TILES, WALL_WHITE, WALL_WHOLE, WallTiles, onFine, wallTriangles } from './wallTiles';
+import { WALL_CALM, WALL_WHITE, WALL_WHOLE, WallTiles, onFine, wallTiles, wallTriangles } from './wallTiles';
 
 let seed = 11;
 const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -36,7 +36,7 @@ describe('the steep wall\'s tiles', () => {
   it('hold each of a wave\'s triangles once, whichever way round, and a wave stays one piece of the list', () => {
     const today = names(stripTriangles());
     for (const footFirst of [false, true]) {
-      const now = names(wallTriangles(footFirst)), one = INDICES / 3;
+      const now = names(wallTriangles(footFirst)), one = cornersOfWave() / 3;
       expect(now).toHaveLength(today.length);
       for (let slot = 0; slot < STEEP_SLOTS; slot += 1) expect(now.slice(slot * one, (slot + 1) * one).sort()).toEqual(today.slice(slot * one, (slot + 1) * one).sort());
     }
@@ -111,7 +111,7 @@ describe('the steep wall\'s tiles', () => {
         const corners = [solid, open].map((list, which) => {
           const index = indices[which], out = new Map<number, number>();
           // The see-through strip has whole waves first.
-          for (const { start, count: many, materialIndex } of list) for (let k = start - which * STEEP_SLOTS * INDICES; k < start - which * STEEP_SLOTS * INDICES + many; k += 6) {
+          for (const { start, count: many, materialIndex } of list) for (let k = start - which * STEEP_SLOTS * cornersOfWave(); k < start - which * STEEP_SLOTS * cornersOfWave() + many; k += 6) {
             const a = index[k], r = Math.floor(a / STRIP.stations) % STRIP_ROWS, s = a % STRIP.stations, slot = Math.floor(a / STRIP.stations / STRIP_ROWS), cell = (slot * (STRIP_ROWS - 1) + r) * (STRIP.stations - 1) + s;
             expect(out.has(cell)).toBe(false);
             out.set(cell, which ? 3 : materialIndex!);
@@ -179,13 +179,13 @@ describe('the steep wall\'s tiles', () => {
     tiles.read(blocks, bed, grid);
     const settled = (more: object) => { for (let k = 0; k < 2; k += 1) look(more); return look(more); };
     const { calm, white, whole, open } = look({}), corners = (list: GeometryGroup[]) => list.reduce((sum, piece) => sum + piece.count, 0);
-    expect(calm + white + whole + open).toBe(WALL_TILES);
+    expect(calm + white + whole + open).toBe(wallTiles());
     expect(open).toBeGreaterThan(60);
     // The first time few runs stood ready; now there are enough.
     const later = settled({});
     expect(later.whole).toBe(0);
     expect(later.calm).toBeGreaterThan(calm);
-    expect(corners(tiles.solid) + corners(tiles.open)).toBeGreaterThanOrEqual(INDICES);
+    expect(corners(tiles.solid) + corners(tiles.open)).toBeGreaterThanOrEqual(cornersOfWave());
     expect(settled({ ready: (program: number) => program === WALL_CALM })).toMatchObject({ white: 0, calm: later.calm, whole: later.white });
     expect(settled({ deep: () => true })).toMatchObject({ open: 0 });
     expect(settled({ over: false })).toMatchObject({ calm: 0, white: 0, open: later.open });
@@ -323,7 +323,7 @@ describe('the plain wall\'s programs', () => {
     expect(now.every(([which, program]) => which === 'solid' && program === WALL_CALM)).toBe(true);
     water.wallApart = false;
     next();
-    expect(picture()).toEqual([['solid', 0, INDICES]]);
+    expect(picture()).toEqual([['solid', 0, cornersOfWave()]]);
     water.wallApart = true;
     // Another look: whole until its programs are there.
     water.mesh.material.needsUpdate = true;
@@ -350,7 +350,7 @@ describe('the plain wall\'s programs', () => {
     // Without the lace nothing is known of the foam.
     water.setFoamLace(false);
     next();
-    expect(solid.geometry.groups).toEqual([{ start: INDICES, count: INDICES, materialIndex: 0 }]);
+    expect(solid.geometry.groups).toEqual([{ start: cornersOfWave(), count: cornersOfWave(), materialIndex: 0 }]);
     water.dispose();
   });
 });

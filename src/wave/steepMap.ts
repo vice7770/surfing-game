@@ -21,14 +21,24 @@
 export const STEEP_SLOTS = 3;
 /** Metres along shore between two lanes: every lane lies on the drawn water's own nodes. */
 export const STEEP_LANE_SPACING = 2;
-/** Lanes a wave sends: from 18 m behind the white's leading end to 26 m ahead of it, the outer three on each side always share 0. */
-export const STEEP_LANES = 23;
+/** Lanes that a wall asks for: from 18 m behind the white's leading end to 26 m ahead of it, the outer three on each side always share 0. */
+export const WALL_LANES = 23;
+/** Lanes a wave sends: the wall's, and with `?reefLine=<metres>` as many more ahead of it as its straight line asks for (`setSteepLanes`). */
+export let STEEP_LANES = WALL_LANES;
 /** Floats per slot's head: lane 0's x, the number of lanes (0: none), the least and the greatest z the map moves, the white's leading end, which way it runs, the wave's number, its rank. */
 export const STEEP_HEAD = 8;
 /** Floats per lane: `SteepLane`'s, in its order. */
 export const STEEP_LANE_STRIDE = 8;
-export const STEEP_SLOT_FLOATS = STEEP_HEAD + STEEP_LANES * STEEP_LANE_STRIDE;
-export const STEEP_FLOATS = STEEP_SLOTS * STEEP_SLOT_FLOATS;
+export let STEEP_SLOT_FLOATS = STEEP_HEAD + STEEP_LANES * STEEP_LANE_STRIDE;
+export let STEEP_FLOATS = STEEP_SLOTS * STEEP_SLOT_FLOATS;
+/** The map's size, one for the page and its sea (`SurfZoneConfig.steepLanes`): set before either is built. */
+export function setSteepLanes(lanes = WALL_LANES): void {
+  STEEP_LANES = lanes;
+  STEEP_SLOT_FLOATS = STEEP_HEAD + lanes * STEEP_LANE_STRIDE;
+  STEEP_FLOATS = STEEP_SLOTS * STEEP_SLOT_FLOATS;
+}
+/** Lanes for a straight line that reaches `reach` m ahead of the white: 10 m more than that, in which it is let go. None: the wall's own. */
+export function lanesFor(reach = 0): number { return reach > 0 ? Math.max(WALL_LANES, Math.ceil((18 + reach + 10) / STEEP_LANE_SPACING) + 1) : WALL_LANES; }
 
 /**
  * The target is two arcs that meet in one tangent: an even hollow bend from the flat water up to its steepest angle, and a

@@ -52,7 +52,7 @@ const lane = (L: number, middle: number, H: number, g: number, d?: number): Stee
 
 describe('the sea\'s own place on the steep face, on the card', () => {
   it('is a text this test reads whole', () => {
-    expect(steepPars).toContain('vec3 steepPlace( vec4 a, vec4 b, float u )');
+    expect(steepPars()).toContain('vec3 steepPlace( vec4 a, vec4 b, float u )');
     expect(text.split('steepOwnOf(').length).toBe(2);
     // Every loop ends at a number.
     for (const [, end] of text.matchAll(/for \( int i = 0; i < ([^;]+);/g)) expect(end).toBe('3');

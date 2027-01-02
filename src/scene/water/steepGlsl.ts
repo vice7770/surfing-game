@@ -59,7 +59,7 @@ const BOTH_DRAW = 0.05;
 /** The strip's shape in stations along shore and rows across it (`SteepStripMesh` builds it, the vertex shader places it). */
 export const STRIP = {
   /** Stations every half metre between a wave's second lane and its last but one. */
-  apart: 0.5, stations: ((STEEP_LANES - 3) * STEEP_LANE_SPACING) / 0.5 + 1,
+  apart: 0.5, get stations(): number { return ((STEEP_LANES - 3) * STEEP_LANE_SPACING) / 0.5 + 1; },
   /** Rows behind the crest, on the face (closer together toward the crest) and over the flat water ahead of the foot. */
   back: 14, face: 48, ahead: 20,
   /** The strip runs this far past the hole's edges, so the two overlap, m. */
@@ -83,7 +83,7 @@ export function stripRow(r: number, L: number): number {
  * height `sea`: how far across shore and how far up it goes; `steepCrestMove` how far across shore the crest goes, for what
  * stands on the crest and hangs over the face (the curl, the spray): moved with the face under it, it would be squashed.
  */
-export const steepPars = /* glsl */ `
+export const steepPars = (): string => /* glsl */ `
 uniform vec4 steepHead[ ${STEEP_SLOTS * 2} ];
 uniform vec4 steepLane[ ${STEEP_SLOTS * STEEP_LANES * 2} ];
 uniform float steepShown;
@@ -350,7 +350,7 @@ export function withSteepGroove(shader: { uniforms: Record<string, { value: unkn
  * the pixels where the map moves the water; toward the strip's edges they take the sea's own again, so the two meet.
  */
 export function withSteepWater(shader: { vertexShader: string; fragmentShader: string }): void {
-  let vertex = once(shader.vertexShader, '#include <common>', `#include <common>\n${steepPars}`);
+  let vertex = once(shader.vertexShader, '#include <common>', `#include <common>\n${steepPars()}`);
   // After the water's own functions, which the strip's points read.
   vertex = once(vertex, 'void main() {', `${stripVertexPars}\nvoid main() {`);
   vertex = once(vertex, PLACE_LINE, `${PLACE_LINE}
@@ -407,7 +407,7 @@ vSteepOwn = waterXZ;`);
   vertex = once(vertex, BEGIN_LINE, `${BEGIN_LINE}\nif ( onSteep ) transformed = vec3( waterXZ.x, 0.0, waterXZ.y );`);
   // A slot without a wave: all its points in one place, nothing drawn.
   vertex = once(vertex, SKIRT_LINE, `${SKIRT_LINE}\nif ( onSteep ) transformed = steepDrawn ? steepAt : vec3( 0.0, -50.0, 0.0 );`);
-  let fragment = once(shader.fragmentShader, '#include <common>', `#include <common>\n${steepPars}\n${holePars}`);
+  let fragment = once(shader.fragmentShader, '#include <common>', `#include <common>\n${steepPars()}\n${holePars}`);
   // After the patch's own early ends, whole as they are: the deep rows leave those out of theirs (`createDeepMaterial`), and keep these.
   fragment = once(fragment, richPatchDiscard, `${richPatchDiscard}if ( steepShown > 0.5 && vPatch < ${ON_STRIP} && steepHole( vSteepOwn ) ) discard;\nif ( vPatch > ${ON_STRIP} && steepOther( int( vPatch - ${ON_STRIP} ), vSteepOwn ) ) discard;\n`);
   if (!fragment.includes(SLOPE_LINE)) throw new Error('The steep face needs the water\'s slope line');
@@ -539,7 +539,7 @@ export interface FaceSearch { leastCosine: number; by: number; grows: number; st
  * the drawn water, the point is lifted square to the face there, and once more along the line to where that puts it. Points without a share of the wall keep the layer's own lift.
  */
 export function withSteepLayer(vertex: string, { leastCosine, by, grows, steps, closer }: FaceSearch): string {
-  const cured = once(once(vertex, 'void main() {', `${steepPars}${steepOwnPars}
+  const cured = once(once(vertex, 'void main() {', `${steepPars()}${steepOwnPars}
 /** \`waterCubic\` with the wall: the height and the slopes of the water that is drawn at xz. */
 vec3 steepCubic( vec2 xz ) {
   vec4 a[ ${STEEP_SLOTS} ], b[ ${STEEP_SLOTS} ];
@@ -621,7 +621,7 @@ export function moveSteepSprites(material: ShaderMaterial, { line, point, xz, se
     before(shader, renderer);
     if (!steepLook.on) return;
     const move = sea ? `  { vec2 steepBy = steepMove( ${xz}, ${sea} ); ${point}.z += steepBy.x; ${point}.y += steepBy.y; }` : `  ${point}.z += steepCrestMove( ${xz} );`;
-    shader.vertexShader = afterLine(shader.vertexShader, line, move).replace('void main() {', () => `${steepPars}\nvoid main() {`);
+    shader.vertexShader = afterLine(shader.vertexShader, line, move).replace('void main() {', () => `${steepPars()}\nvoid main() {`);
   };
   material.customProgramCacheKey = () => `${key()}${steepProgramKey()}`;
 }
