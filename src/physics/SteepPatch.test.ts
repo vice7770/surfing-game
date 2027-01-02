@@ -279,6 +279,13 @@ describe('the steep face as a body feels it', () => {
       expect(patch.touch(-3, patch.heightAt(-3, z), z, 0, touch)).toBe(true);
       expect(touch.pace, `line ${line}, half ${half}`).toBeCloseTo(pace, 1);
     }
+    // With the shoulder alone brought forward (`reach`) a whole wall's water is as without it.
+    const patch = new SteepPatch(sea), before = put(0.4 - dt), now = put(0.4);
+    patch.reach = true;
+    patch.set(now, before, dt);
+    const z = sea.crest(-3) + now[STEEP_HEAD + 8 * STEEP_LANE_STRIDE + 5] + 1.5;
+    expect(patch.touch(-3, patch.heightAt(-3, z), z, 0, touch)).toBe(true);
+    expect(touch.pace).toBeCloseTo(C, 1);
   });
 
   it('with `line` also where the map takes the sea\'s own face along without a wall on it, as it does where a crest is put back on its line', () => {
@@ -288,9 +295,9 @@ describe('the steep face as a body feels it', () => {
       for (let o = STEEP_HEAD + 3 * STEEP_LANE_STRIDE; o < STEEP_HEAD + (STEEP_LANES - 3) * STEEP_LANE_STRIDE; o += STEEP_LANE_STRIDE) { data[o + 5] = -1 - 1.5 * sea.time; data[o + 6] = 1e-3; }
       return data;
     };
-    const off = (line: number): number => {
+    const off = (line: number, reach = false): number => {
       const patch = new SteepPatch(sea), feel = asked(sea, patch), touch = emptyTouch(), point = { z: 0, q: 0, w: 0 }, lane = emptyLane();
-      patch.line = line;
+      patch.line = line; patch.reach = reach;
       sea.time = 0.4 - dt; const before = lanes();
       sea.time = 0.4; patch.set(lanes(), before, dt);
       let most = 0;
@@ -303,6 +310,8 @@ describe('the steep face as a body feels it', () => {
       return most;
     };
     expect(off(1)).toBeLessThan(0.005);
+    // With the shoulder alone brought forward it is the same there.
+    expect(off(0, true)).toBeLessThan(0.005);
     expect(off(0)).toBeGreaterThan(0.2);
   });
 

@@ -1131,7 +1131,11 @@ export class SteepFaceTracker {
       readLane(lanes, o, sent);
       sent.g *= left[n];
       sent.d = steepForward(sent, KEEP);
-      if (this.lined) { putOnLine(sent, over[n], (this.line || 1) * held[n], late[n]); sent.d *= alone[n]; }
+      if (this.lined) {
+        const own = this.reach ? sent.d : 0;
+        putOnLine(sent, over[n], (this.line || 1) * held[n], late[n]);
+        sent.d = own + alone[n] * (sent.d - own);
+      }
       writeLane(lanes, o, sent);
     }
   }

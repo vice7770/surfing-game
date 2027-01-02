@@ -2910,6 +2910,9 @@ describe('PhysicalMode', () => {
     expect(canyonFaceSwitch('?canyonFace=steep&reefLine=0.5')).toEqual({ canyonFace: 'steep', reefLine: 0.5 });
     for (const search of ['?canyonFace=steep&reefLine=on', '?canyonFace=steep&reefLine', '?canyonFace=steep&reefLine=0', '?canyonFace=steep&reefLine=1.5', '?canyonFace=steep&reefLine=-1']) expect(canyonFaceSwitch(search), search).toEqual({ canyonFace: 'steep' });
     expect(canyonFaceSwitch('?reefLine=straight')).toEqual({});
+    // A number from 20 to 60 in its place: over so many metres the shoulder comes forward to the corner, and the map reaches as far.
+    expect(canyonFaceSwitch('?canyonFace=steep&reefLine=50')).toEqual({ canyonFace: 'steep', reefReach: 50, steepLanes: 40 });
+    for (const metres of ['19', '61']) expect(canyonFaceSwitch(`?canyonFace=steep&reefLine=${metres}`)).toEqual({ canyonFace: 'steep' });
     for (const search of ['', '?canyonFace', '?canyonFace=on', '?canyonface=steep']) expect(canyonFaceSwitch(search), search).toEqual({});
     const canyon = physicalSettingsFor('canyon', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
     const pool = physicalSettingsFor('pool', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
@@ -2922,10 +2925,15 @@ describe('PhysicalMode', () => {
       expect(surfZoneConfigFor(canyon, 5, false).reefLine).toBe(1);
       expect('reefLine' in surfZoneConfigFor(pool, 5, false)).toBe(false);
       expect(surfZoneConfigFor(canyon, 5, false, { canyonBed: 'reef', canyonLine: undefined, canyonFace: undefined, reefLine: undefined }).reefLine).toBeUndefined();
+      vi.stubGlobal('location', { search: '?canyonLine=reef&canyonFace=steep&reefLine=50' });
+      expect(surfZoneConfigFor(canyon, 5, false)).toMatchObject({ reefReach: 50, steepLanes: 40 });
+      expect('reefReach' in surfZoneConfigFor(pool, 5, false)).toBe(false);
+      // In a room without the line, but the sea still writes a map of the size the page was built for.
+      expect(surfZoneConfigFor(canyon, 5, false, { reefReach: undefined })).toMatchObject({ reefReach: undefined, steepLanes: 40 });
       vi.stubGlobal('location', { search: '?canyonFace=steep&reefLine=straight' });
       expect('reefLine' in surfZoneConfigFor(canyon, 5, false)).toBe(false);
       // main.ts's room overrides name it, and they win over the address.
-      expect(readFileSync(new URL('../main.ts', import.meta.url), 'utf8')).toMatch(/steepPace: undefined, reefLine: undefined,/);
+      expect(readFileSync(new URL('../main.ts', import.meta.url), 'utf8')).toMatch(/steepPace: undefined, reefLine: undefined, reefReach: undefined,/);
       vi.stubGlobal('location', { search: '?canyonLine=reef&canyonFace=steep&canyonPocket=on' });
       const both = surfZoneConfigFor(canyon, 5, false);
       expect([both.canyonFace, 'canyonPocket' in both]).toEqual(['steep', false]);

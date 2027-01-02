@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { STEEP_AHEAD, STEEP_BACK, emptyLane, steepForward, steepPlace, steepTop, type SteepLane, type SteepPoint } from '../../wave/steepMap';
-import { HALVINGS, steepOwnPars, steepPars } from './steepGlsl';
+import { STEEP_AHEAD, STEEP_BACK, emptyLane, lanesFor, setSteepLanes, steepForward, steepPlace, steepTop, type SteepLane, type SteepPoint } from '../../wave/steepMap';
+import { HALVINGS, STRIP, createSteepUniforms, steepOwnPars, steepPars } from './steepGlsl';
 
 /** `steepOwnOf` as the card has it, its own text read as JavaScript. What goes in is in the card's single precision; what the text works out is not. */
 const text = steepOwnPars.slice(steepOwnPars.indexOf('float steepOwnOf('), steepOwnPars.indexOf('/** `SteepStack.own`'));
@@ -54,6 +54,14 @@ describe('the sea\'s own place on the steep face, on the card', () => {
   it('is a text this test reads whole', () => {
     expect(steepPars()).toContain('vec3 steepPlace( vec4 a, vec4 b, float u )');
     expect(text.split('steepOwnOf(').length).toBe(2);
+    // The card's lists, and the drawn strip over them, are as long as the map that the sea sends.
+    expect(steepPars()).toContain('uniform vec4 steepLane[ 138 ];');
+    expect(STRIP.stations).toBe(81);
+    setSteepLanes(lanesFor(50));
+    expect(steepPars()).toContain('uniform vec4 steepLane[ 240 ];');
+    expect(steepPars()).toContain('slot * 40 + int( i ) - 1');
+    expect([STRIP.stations, createSteepUniforms().steepLane.value.length]).toEqual([149, 960]);
+    setSteepLanes();
     // Every loop ends at a number.
     for (const [, end] of text.matchAll(/for \( int i = 0; i < ([^;]+);/g)) expect(end).toBe('3');
   });

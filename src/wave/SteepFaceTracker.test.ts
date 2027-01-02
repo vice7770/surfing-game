@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { SteepFaceTracker, holdLine, type SteepSea } from './SteepFaceTracker';
-import { STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS, SteepStack, emptyLane, smooth, steepPlace } from './steepMap';
+import { STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS, SteepStack, emptyLane, lanesFor, setSteepLanes, smooth, steepPlace } from './steepMap';
 
 /**
  * A wave made by hand: it runs in at 6 m/s with its crest at an angle to the shore, its own face `face` m long, its white running
@@ -638,8 +638,9 @@ describe('the steep face follows the white', () => {
 });
 
 /** The wave above, with a crest that the reef hurries on: up to `lead` m ahead of its own line from 15 m ahead of the white to 10 m behind its end, as on the Canyon's reef. */
-function hurried(lead = 3, { line = 1, height = 2 } = {}) {
-  const sea = { time: 0, front: 60, whites: true, lead }, own = (x: number) => -150 + 6.5 * sea.time + 0.02 * (x - 60);
+function hurried(lead = 3, { line = 1, height = 2, reach = 0 } = {}) {
+  setSteepLanes(lanesFor(reach));
+  const sea = { time: 0, front: 60, whites: true, lead, patch: Number.NaN, back: 0 }, own = (x: number) => -150 + 6.5 * sea.time + 0.02 * (x - 60);
   const over = (x: number) => { const ahead = sea.front - x; return sea.lead * smooth((ahead + 20) / 15) * smooth((17 - ahead) / 10) * smooth((sea.time - 1) / 2); };
   const crest = (x: number) => own(x) + over(x);
   const eta = (x: number, z: number) => { const u = z - crest(x); return u < 0 ? height * (1 - smooth(-u / 14)) : height * (1 - smooth((u / 8) ** 0.9)); };
@@ -647,10 +648,11 @@ function hurried(lead = 3, { line = 1, height = 2 } = {}) {
     nodeZ: -300,
     column: (x, z, into) => { for (let k = 0; k < into.length; k += 1) into[k] = eta(x, z + k); },
     stillDepthAt: (x, z) => Math.max(0.2, 1.5 - (z - crest(x)) / 20),
-    whites: (visit) => { if (sea.whites) for (let x = 65.5; x >= sea.front; x -= 1) visit(x, crest(x) + 1); },
+    whites: (visit) => { if (sea.whites) for (let x = 65.5; x >= sea.front; x -= 1) visit(x, crest(x) + 1); if (sea.patch === sea.patch) visit(sea.patch, crest(sea.patch) + 1 - sea.back); },
   };
   const tracker = new SteepFaceTracker(-1, { from: 40, reef: 67, to: -70 });
   tracker.line = line;
+  tracker.reach = reach;
   const run = (seconds: number, each?: () => void) => {
     for (let n = 0; n < Math.round(seconds * 60); n += 1) { sea.time += 1 / 60; if (sea.whites) sea.front -= 6.5 / 60; tracker.update(source, sea.time, 1 / 60); each?.(); }
   };
@@ -703,5 +705,60 @@ describe('the wave\'s own line (`line`, ?reefLine=straight)', () => {
       today.stands(ahead); held.stands(ahead);
       for (const key of ['g', 'L', 'm', 'top', 'low'] as const) expect(Math.abs(held.lane[key] - today.lane[key]), `${key} ${ahead} m ahead`).toBeLessThan(0.05);
     }
+  });
+});
+
+describe('the shoulder brought forward to the corner (`reach`, ?reefLine=50)', () => {
+  afterEach(() => setSteepLanes());
+  /** One wave after the other, for the map has one size at a time. */
+  const ridden = <T>(reach: number, seconds: number, look: (wave: ReturnType<typeof hurried>) => T, lead = 3): T => { const wave = hurried(lead, { line: 0, reach }); wave.run(seconds); return look(wave); };
+
+  it('has the lanes it asks for: to the end of the line, 10 m in which it is let go, and the three at the edge', () => {
+    expect([0, 20, 35, 50, 60].map(lanesFor)).toEqual([23, 25, 33, 40, 45]);
+  });
+
+  it('leaves the corner and the wall where they stand, and runs straight from there to the shoulder 50 m ahead, with no corner at either end', () => {
+    const at = (reach: number) => ridden(reach, 7, (wave) => Array.from({ length: 74 }, (_, n) => wave.stands(n - 6))), today = at(0), now = at(50);
+    for (let n = 0; n <= 6; n += 1) expect(Math.abs(now[n] - today[n]), `${n - 6} m ahead`).toBeLessThan(0.05);
+    const [near, far] = [now[6], now[56]];
+    for (let n = 6; n <= 56; n += 1) expect(Math.abs(now[n] - (near + ((far - near) * (n - 6)) / 50)), `${n - 6} m ahead`).toBeLessThan(0.6);
+    for (let n = 66; n < 74; n += 1) expect(Math.abs(now[n]), `${n - 6} m ahead`).toBeLessThan(0.1);
+    const turn = (tops: number[]) => Math.max(...tops.slice(8, -2).map((_, n) => Math.abs(Math.atan((tops[n + 10] - tops[n + 6]) / 4)) * 180 / Math.PI));
+    expect(turn(today)).toBeGreaterThan(15);
+    // No more than a few degrees past the line's own slant.
+    expect(turn(now)).toBeLessThan((Math.atan((near - far) / 50) * 180) / Math.PI + 6);
+  });
+
+  it('keeps the wall at the white as high, as steep and as whole as it is without it', () => {
+    const at = (reach: number) => ridden(reach, 7, (wave) => [0, 2, 4].map((ahead) => { wave.stands(ahead); return { ...wave.lane }; })), today = at(0), now = at(50);
+    for (let n = 0; n < 3; n += 1) for (const key of ['g', 'L', 'm', 'top', 'low'] as const) expect(Math.abs(now[n][key] - today[n][key]), `${key} ${2 * n} m ahead`).toBeLessThan(0.05);
+  });
+
+  it('brings no lane of the shoulder forward by more than 3 cm a step beyond what the crest runs', () => {
+    let most = 0, was: Map<number, number> | undefined;
+    const wave = hurried(3, { line: 0, reach: 50 });
+    wave.run(3);
+    wave.run(5, () => {
+      const { lanes } = wave.tracker, now = new Map<number, number>();
+      for (let n = 3; n < STEEP_LANES - 3; n += 1) { const o = STEEP_HEAD + n * STEEP_LANE_STRIDE; if (lanes[o + 6] > 0 && wave.tracker.read()[0].front - lanes[0] - 2 * n > 20) now.set(lanes[0] + 2 * n, lanes[o] + lanes[o + 5]); }
+      if (was) for (const [x, z] of now) if (was.has(x)) most = Math.max(most, Math.abs(z - was.get(x)! - 6.5 / 60));
+      was = now;
+    });
+    expect(was!.size).toBeGreaterThan(12);
+    expect(most).toBeLessThan(0.03);
+  });
+
+  it('lets a second patch of white that stays behind on the same crest have no say: the corner is at the white that has run furthest', () => {
+    // It is white first 14 m out at sea, and then on the crest.
+    const at = (reach: number, patch: number) => {
+      const wave = hurried(4, { line: 0, reach });
+      wave.run(2); wave.sea.patch = patch; wave.sea.back = 14; wave.run(0.5); wave.sea.back = 6; wave.run(2.5);
+      return { tops: [-4, -2, 0, 2, 6, 12, 20].map(wave.stands), waves: wave.tracker.read().length };
+    };
+    const today = at(0, 61.5), alone = at(50, Number.NaN), two = at(50, 61.5);
+    expect([alone.waves, two.waves]).toEqual([1, 2]);
+    // The corner as today; and the line to the shoulder as with the one patch.
+    for (let n = 0; n < 4; n += 1) expect(Math.abs(two.tops[n] - today.tops[n]), `place ${n}`).toBeLessThan(0.2);
+    for (let n = 3; n < 7; n += 1) expect(Math.abs(two.tops[n] - alone.tops[n]), `place ${n}`).toBeLessThan(0.5);
   });
 });

@@ -1,16 +1,18 @@
 /**
- * How long and along which stretch a wall of 45 degrees or more stands within 5 m of the white's end, wave by wave, on a recorded sea with today's wall (`LINE=1`: with the line). 20 looks a second.
+ * How long and along which stretch a wall of 45 degrees or more stands within 5 m of the white's end, wave by wave, on a recorded sea with today's wall (`LINE=1`: with the line; `REACH=35`: with the shoulder brought forward over 35 m). 20 looks a second.
  * Env: RECS (recordings, with a space between).
  */
 import { SteepFaceTracker } from '../../../../src/wave/SteepFaceTracker';
-import { emptyLane, steepHeight, steepPlace } from '../../../../src/wave/steepMap';
+import { emptyLane, lanesFor, setSteepLanes, steepHeight, steepPlace } from '../../../../src/wave/steepMap';
 import { RecordedSea } from './sea';
 
 const E = process.env, DEG = 180 / Math.PI, lane = emptyLane(), point = { z: 0, q: 0, w: 0 }, med = (v: number[]) => [...v].sort((a, b) => a - b)[v.length >> 1] ?? NaN;
+setSteepLanes(lanesFor(Number(E.REACH ?? 0)));
 for (const rec of E.RECS!.split(' ')) {
   const sea = new RecordedSea(rec), tracker = new SteepFaceTracker(-1, { from: 40, reef: 67, to: -70 }), { map } = tracker, waves = new Map<number, { t: number[]; x: number[]; H: number[]; top: number[] }>();
   tracker.halfPace = true;
   tracker.line = Number(E.LINE ?? 0);
+  tracker.reach = Number(E.REACH ?? 0);
   let last = NaN;
   for (let n = 0; n < sea.count; n += 1) {
     sea.load(n); tracker.update(sea, sea.time, n ? sea.time - last : 1 / 60); last = sea.time;
