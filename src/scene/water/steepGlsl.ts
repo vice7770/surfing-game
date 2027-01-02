@@ -64,8 +64,13 @@ export const STRIP = {
   back: 14, face: 48, ahead: 20,
   /** The strip runs this far past the hole's edges, so the two overlap, m. */
   lap: 0.5,
-  /** Over that lap the strip crosses the grid, from this far under it to this far over it, m. */
+  /** Over that lap the strip crosses the grid, from this far under it to this far over it, m: */
   cross: 0.01,
+  /**
+   * but never further than this part of the picture's height. A centimetre is 6 pixels of a 4K picture for a lens 6 m off: the ripples of the two waters stood that
+   * far apart, along two lines over the whole wave at the strip's end.
+   */
+  crossSeen: 1 / 4000,
 } as const;
 export const STRIP_ROWS = STRIP.back + STRIP.face + STRIP.ahead + 1;
 
@@ -234,6 +239,8 @@ float steepRow( float r, float L ) {
   if ( r <= ${f(STRIP.back + STRIP.face)} ) { float t = ( r - ${f(STRIP.back)} ) / ${f(STRIP.face)}; return L * t * t * ( 1.35 - 0.35 * t ); }
   return L + ${f(STEEP_AHEAD + STRIP.lap)} * pow( ( r - ${f(STRIP.back + STRIP.face)} ) / ${f(STRIP.ahead)}, 1.2 );
 }
+/** How far under or over the sea's grid the strip lies at its rim, m, \`far\` m from an eye whose lens is \`lens\` (the projection's second number: a program of pixels reads this text too and has none). */
+float steepCross( float far, float lens ) { return min( ${f(STRIP.cross)}, far * ${f(2 * STRIP.crossSeen)} / lens ); }
 /** The dense patch's height at xz: flat between the three corners of its half-metre triangle. */
 float steepSeaMesh( vec2 xz ) {
   vec2 g = ( xz - waterGrid.xy ) / ${f(PATCH_SPACING)}, c = floor( g ), t = g - c;
@@ -381,7 +388,10 @@ if ( onSteep ) {
   }
   float rimX = min( position.x, ${f(STRIP.stations - 1)} - position.x ), rimZ = min( position.y, ${f(STRIP_ROWS - 1)} - position.y );
   // (The outer rows are twice as far apart as the lap is wide.)
-  if ( alone && min( rimX, rimZ ) < 1.5 ) at.y = steepSeaMesh( waterXZ ) + ( min( rimX, rimZ ) < 0.5 ? ${f(STRIP.cross)} : ( rimX < 1.5 ? - ${f(STRIP.cross)} : - ${f(3 * STRIP.cross)} ) );
+  if ( alone && min( rimX, rimZ ) < 1.5 ) {
+    at.y = steepSeaMesh( waterXZ );
+    at.y += steepCross( distance( cameraPosition, vec3( x, at.y, waterXZ.y ) ), projectionMatrix[ 1 ][ 1 ] ) * ( min( rimX, rimZ ) < 0.5 ? 1.0 : ( rimX < 1.5 ? -1.0 : -3.0 ) );
+  }
   steepAt = vec3( x, at.y, at.x );
   vSteepAt = steepAt;
   // Its tangents: a little up and down the section, and along the shore with the crest, at the same u.
