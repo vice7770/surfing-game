@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { Quaternion, Scene, Vector3 } from 'three';
+import { Quaternion, Scene, Texture, Vector3 } from 'three';
 import { WaterSurface } from '../scene/WaterSurface';
 import { RIG_SWITCHES } from '../scene/rig/stanceBlend';
+import { readPieces, type PiecesInfo } from '../scene/foamLive/piecesAsset';
 import { FlatSurfaceSource } from '../scene/FlatSurfaceSource';
 import { SPOT_OPTICS } from '../scene/waterOptics';
 import { stormSwell } from '../wave/StormSwell';
@@ -3630,6 +3631,30 @@ describe('PhysicalMode', () => {
     }
     mode.stop();
     water.dispose();
+  });
+
+  it('lets the tube\'s live foam go as another sea takes over, before anything draws it', async () => {
+    vi.stubGlobal('location', { search: '?poolSea=new' });
+    const scene = new Scene(), water = new WaterSurface(new FlatSurfaceSource()), mode = new PhysicalMode(scene);
+    const info = JSON.parse(readFileSync('public/assets/foam-engine/pieces.json', 'utf8')) as PiecesInfo;
+    const picture = () => Object.assign(new Texture(), { image: { width: info.cells[0] * info.pixels, height: info.cells[1] * info.pixels } });
+    Object.assign(mode, { poolPieces: Promise.resolve(readPieces(info, picture(), picture())) });
+    try {
+      const tube = physicalSettingsFor('pool', { waves: 'peeling', swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
+      expect(await mode.start(tube, 5, water, quick)).toBe(true);
+      mode.setVisible(true);
+      mode.fetchFoam();
+      await mode.foamFetched;
+      const { mesh } = mode.liveFoam!.pieces;
+      expect(mesh.parent).toBe(scene);
+      // The page takes the sky's light from the scene right after this, with the Canyon's steep face on: a program of the tube's foam can't be made then.
+      expect(await mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'canyon' }, 5, water, quick)).toBe(true);
+      expect([mesh.parent === null, mode.liveFoam === undefined]).toEqual([true, true]);
+    } finally {
+      vi.unstubAllGlobals();
+      mode.stop();
+      water.dispose();
+    }
   });
 
   it('begins the water round a paddler anew after R', async () => {

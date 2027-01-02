@@ -2932,6 +2932,8 @@ export class PhysicalMode {
     };
     this.focus = { ...init.focus };
     this.poolWave = config.peelingPool === true ? PoolWave.forPool(this.focus, config.significantHeight) : undefined;
+    // The last tube's foam goes with its wave: the page draws the scene for the sky's light before the next picture, and its programs are none for a Canyon.
+    this.dropPoolFoam();
     this.poolDepth = bedDepth;
     // The far ocean's hole takes in the edge band past each side edge.
     const hole = { xMin: windowMin - band, xMax: windowMax + band, zMin: tank.offshore, zMax: tank.shore };
@@ -3438,13 +3440,15 @@ export class PhysicalMode {
   private takePoolFoam(): FoamLive | undefined {
     const wave = poolFoamOf(this.config) ? this.poolWave : undefined;
     const water = this.rollerFront?.water;
-    if (this.poolFoam && this.poolFoam.wave !== wave) {
-      this.poolFoam.foam?.dispose();
-      this.poolFoam = undefined;
-    }
+    if (this.poolFoam && this.poolFoam.wave !== wave) this.dropPoolFoam();
     if (!wave || !water) return undefined;
     if (!this.poolFoam) this.loadPoolFoam(wave, water);
     return this.poolFoam?.foam?.live;
+  }
+
+  private dropPoolFoam(): void {
+    this.poolFoam?.foam?.dispose();
+    this.poolFoam = undefined;
   }
 
   private drawPoolFoam(view: PerspectiveCamera, renderer: WebGLRenderer): void {
