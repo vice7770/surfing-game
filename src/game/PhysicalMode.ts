@@ -2675,7 +2675,7 @@ export class PhysicalMode {
     const { follow } = this, wave = host.snapshot.status.ride?.wave;
     if (wave?.valid) {
       const { position } = follow;
-      const surface = host.heightAt(position.x, position.z);
+      const surface = this.cameraSurface(host, position.x, position.z);
       this.followCrest.x = position.x - wave.aheadOfCrest * wave.directionX;
       this.followCrest.z = position.z - wave.aheadOfCrest * wave.directionZ;
       this.followCrest.y = surface + (1 - wave.faceFraction) * wave.faceHeight;
@@ -3623,12 +3623,16 @@ export class PhysicalMode {
     this.fan.group.visible = this.shown && visible && this.host?.config.boardSpray === undefined;
   }
 
+  private cameraSurface(host: SurfZoneHost, x: number, z: number): number {
+    return this.poolWave?.tube ? this.poolWave.surfaceAt(x, z, host.snapshot.status.seaTime) : host.heightAt(x, z);
+  }
+
   cameraBelowSurface(margin = 0.1, position = this.camera.camera.position): boolean {
     if (!this.host) return false;
     const drawn = this.libraryOn && this.libraryZone
       ? this.libraryZone.waterAt(position.x, position.y, position.z, margin) : this.sweptBarrel?.waterAt(position.x, position.y, position.z, margin);
     if (drawn !== undefined) return drawn;
-    return position.y < this.host.heightAt(position.x, position.z) - margin;
+    return position.y < this.cameraSurface(this.host, position.x, position.z) - margin;
   }
 
   setVisible(visible: boolean): void {

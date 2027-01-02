@@ -15,7 +15,7 @@ import { FoamField } from '../FoamField';
 import { ShallowWaterSolver, uniformEdges } from '../ShallowWaterSolver';
 import { FOAM_DECAY } from '../SurfZoneSimulation';
 import { POOL_CURL_ROWS } from './PoolCurtain';
-import { tubeFloor } from './TubeRun';
+import { TubeProfile, tubeFloor } from './TubeRun';
 import { POOL, poolStraightDepth } from '../pool';
 import { createSpot } from '../Bathymetry';
 import { SurfZoneSimulation, alongShoreOf, seaSpot, takeOffPoint, tankDepth, tankLayout } from '../SurfZoneSimulation';
@@ -125,7 +125,7 @@ it('06 balances each pulse with the water in flight', () => {
     const w = make(h);
     for (let n = -100; n <= 120; n++) {
       const p = section(w, n / 10);
-      let area = w.tube!.volume(p.lip, p.age, w.tube!.flight(0));
+      let area = w.tube!.volume(p as TubeProfile);
       for (let d = -31; d <= 31; d += 0.02) area += p.level(d) * 0.02;
       error = Math.max(error, Math.abs(area) / (p.height * 12 * h / 1.8));
     }
@@ -148,7 +148,7 @@ it('07 has no leaps in the rate at fixed distances from the crest, every ms', ()
   expect(jump).toBeLessThan(0.15);
 });
 
-it('08 releases, lands and seals the sheet, moving its rows with the surface', () => {
+it('08 releases, lands and seals the sheet, following water launched at a fixed time', () => {
   const w = make();
   const solver = new ShallowWaterSolver({ nx: 3, xMin: -150, dx: 100, zEdges: uniformEdges(-300, -50, 25), xBoundary: 'open' }, () => 3);
   const breaking = new Float64Array(solver.h.length), foam = new FoamField(solver, FOAM_DECAY.pool), air = new AerationField(solver);
@@ -167,7 +167,7 @@ it('08 releases, lands and seals the sheet, moving its rows with the surface', (
     });
   }
   const flight = w.tube!.flight(0);
-  for (const age of [0.2, flight, 0.9, 1.35, 1.7, flight + w.tube!.stop + 0.005]) {
+  for (const age of [0.2, flight, 0.9, 0.95, 1.35, 1.7, flight + w.tube!.stop + 0.005]) {
     const row = rows(age), p = section(w, age);
     const root = row.at(-1)!;
     expect(root.z).toBeCloseTo(p.crest, 4);
@@ -186,11 +186,17 @@ it('08 releases, lands and seals the sheet, moving its rows with the surface', (
       const a = row[j - 1], b = row[j];
       expect(a.y + (b.y - a.y) * (p.crest + d - a.z) / (b.z - a.z) - p.level(d)).toBeGreaterThanOrEqual(1.1);
     }
-    const before = rows(age - 0.0005), after = rows(age + 0.0005);
+    const face = p as TubeProfile;
     row.forEach((r, j) => {
-      for (const [v, axis] of [[r.up, 'y'], [r.forward, 'z']] as const) {
-        expect(Math.abs(v - 1000 * (after[j][axis] - before[j][axis]))).toBeLessThan(Math.max(0.05, 0.02 * Math.abs(v)));
-      }
+      const elapsed = Math.min(age, flight) * (1 - j / (row.length - 1));
+      const position = (dt: number) => {
+        const q = face.nearby(dt);
+        q.row((elapsed + dt) / Math.min(q.age, flight), w.tube!.jet(0));
+        return { y: q.rowY, z: q.crest + q.rowD };
+      };
+      const before = position(-1e-5), after = position(1e-5);
+      expect(r.forward).toBeCloseTo((after.z - before.z) / 2e-5, 2);
+      expect(r.up).toBeCloseTo((after.y - before.y) / 2e-5, 2);
     });
   }
 });

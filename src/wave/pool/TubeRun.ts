@@ -1,6 +1,6 @@
 import { GRAVITY } from '../dispersion';
 import { POOL, POOL_STRAIGHT, poolRampFootZ, poolStraightPlatformZ } from '../pool';
-import { curlClosure, curlLaunch, fedTime } from './PoolCurtain';
+import { curlClosure, curlFeed, curlLaunch, DRAIN, fedTime } from './PoolCurtain';
 
 // Bench inputs. Each machine snapshots them, including the table and barrel sections.
 export const TUBE_RUN = {
@@ -94,11 +94,28 @@ function square(f: number, k: number): number {
   return (1 + f) ** 2 / k * j;
 }
 
+// Area from the peak to a point on a smoothstep flank.
+function flank(d: number, width: number): number {
+  if (d >= width) return width / 2;
+  const u = d / width;
+  return d * (1 - u * u * (1 - 0.5 * u));
+}
+
+// Integral of the face from d to quiet water, with u = exp(-k d).
+function ahead(f: number, k: number, d: number): number {
+  if (k * d > 20) return 0;
+  const u = Math.exp(-k * d), z = u / (1 + f * u);
+  const a = Math.sqrt(Math.abs(1 - f * f));
+  const area = a === 0 ? z : (f < 1 ? Math.atan(a * z) : Math.atanh(a * z)) / a;
+  return 2 * (1 + f) * area / k;
+}
+
 export class TubeRun {
   readonly spec = structuredClone(TUBE_RUN);
   readonly s: number;
   readonly tau: number;
   readonly c: number;
+  readonly fluxPerMetre: number;
   readonly speed: number;
   readonly width: number;
   readonly end: number;
@@ -124,8 +141,7 @@ export class TubeRun {
   private readonly wall: number;
   private readonly sections: number[][];
   private readonly hollowK: number;
-  private lastX = NaN;
-  private lastFlight = 0;
+  private readonly flights = new Map<number, number>();
 
   constructor(readonly height: number) {
     const a = this.spec;
@@ -149,6 +165,7 @@ export class TubeRun {
     this.toe = a.toe * this.s;
     this.forward = a.throw * this.tau;
     this.up = a.rise * Math.sqrt(GRAVITY * height);
+    this.fluxPerMetre = a.root * Math.hypot(this.forward, this.up);
     this.boreK = Math.acosh(2 + a.boreForm) / (a.boreHalf * this.s);
     this.boreArea = (1 + a.boreForm) * integral(a.boreForm) / this.boreK;
     this.rise = a.flank[0] * this.s;
@@ -181,7 +198,8 @@ export class TubeRun {
   }
 
   flight(x: number): number {
-    if (this.lastX === x) return this.lastFlight;
+    const known = this.flights.get(x);
+    if (known !== undefined) return known;
     const f = this.spec.form[0], k = this.hollowK;
     let lo = this.up / GRAVITY, hi = lo + Math.sqrt(lo * lo + 2 * this.height / GRAVITY);
     let t = hi;
@@ -194,20 +212,22 @@ export class TubeRun {
       const next = t - gap / (this.up - GRAVITY * t - this.height * v * derivative(f, k, d));
       t = next > lo && next < hi ? next : (lo + hi) / 2;
     }
-    this.lastX = x;
-    return this.lastFlight = t;
+    if (this.flights.size >= 4096) this.flights.clear();
+    this.flights.set(x, t);
+    return t;
   }
 
   flux(lip: number): number {
-    return this.spec.root * lip * Math.hypot(this.forward, this.up);
+    return this.fluxPerMetre * lip;
   }
 
-  volume(lip: number, age: number, flight: number): number {
-    // Smooth only the displacement of the trough near a step in the sheet's flux.
+  volume(p: TubeProfile): number {
     const r = this.spec.round * this.tau;
-    if (age <= -r || age >= this.stop + flight + r || !lip) return 0;
+    if (p.age <= -r || p.age >= this.stop + p.flight + r) return 0;
+    // Round only the trough displacement at the four flux changes.
     const positive = (v: number) => v <= -r ? 0 : v >= r ? v : (v + r) ** 2 / (4 * r);
-    return this.flux(lip) * (fedTime(positive(this.stop - positive(age - flight)), this.tau) - fedTime(positive(this.stop - positive(age)), this.tau));
+    const bound = (age: number) => this.stop - positive(this.stop - positive(age));
+    return p.poured(bound(p.age - p.flight), bound(p.age));
   }
 }
 
@@ -238,6 +258,11 @@ export class TubeProfile {
   private lane = NaN;
   private open = 0;
   private release = 0;
+  private launchSpeed = 0;
+  beach = 1;
+  private releaseZ = 0;
+  private releaseLip = 0;
+  airborne = 0;
 
   constructor(readonly tube: TubeRun) {
     this.speed = tube.speed;
@@ -245,14 +270,41 @@ export class TubeProfile {
     this.boreCenter = tube.center;
   }
 
-  set(x: number, time: number, id: number, height: number, _front: number, origin: number): void {
+  steady: 'approach' | 'flat' | undefined;
+
+  private selectLane(x: number): void {
     const t = this.tube, a = t.spec;
     if (this.lane !== x) {
+      this.history = undefined;
       this.lane = x;
       this.release = t.release(x);
       this.open = smooth((x - a.banks[0]) / a.taper[0]) * smooth((a.banks[1] - x) / a.taper[1]);
       this.flight = t.flight(x);
     }
+  }
+
+  startPulse(x: number, time: number, id: number, origin: number): void {
+    this.selectLane(x);
+    const t = this.tube, a = t.spec, pass = time - POOL.period * (id + 0.5);
+    this.id = id;
+    this.crest = origin + a.skew * x + this.speed * pass;
+    const age = pass - this.release;
+    const spent = this.open === 1 && age > this.flight + a.since[a.since.length - 1] * t.tau;
+    if (spent || (this.crest >= -a.beach[0] && (age < 0 || age > t.stop + this.flight + a.round * t.tau))) {
+      this.steady = 'flat';
+    } else if ((!this.open || age < -a.before[a.before.length - 1] * t.tau) && this.crest <= -a.beach[0] - a.beach[1]) {
+      this.steady = 'approach';
+    } else {
+      this.steady = undefined;
+      this.set(x, time, id, t.height, t.toe, origin);
+      this.prepareFlow();
+      if (!this.changing) this.steady = 'flat';
+    }
+  }
+
+  set(x: number, time: number, id: number, height: number, _front: number, origin: number): void {
+    const t = this.tube, a = t.spec;
+    this.selectLane(x);
     this.id = id;
     const pass = time - POOL.period * (id + 0.5);
     this.crest = origin + a.skew * x + this.speed * pass;
@@ -277,12 +329,20 @@ export class TubeProfile {
     this.back = t.width - 2 * ((1 - w) * (1 + f) * integral(f) / k + w * t.boreArea);
     // A section whose lip is thrown only in part, at the two ends, breaks only in part.
     this.left = 1 - open * (1 - t.left(since));
-    this.height = height * t.tall(b) * this.left * smooth((-this.crest - a.beach[0]) / a.beach[1]);
+    const tall = height * t.tall(b);
+    this.beach = smooth((-this.crest - a.beach[0]) / a.beach[1]);
+    this.height = tall * this.left * this.beach;
+    this.rowsReady = false;
+    this.tipSpeed = NaN;
     this.lip = this.height * open;
-    this.depression = (this.height * t.width / 2 + t.volume(this.lip, age, this.flight)) / (t.end + t.shoulder);
-    this.foam = open * smooth(since / a.foam[0]) * (1 - smooth((since - a.foam[1]) / a.foam[2]));
+    this.launchSpeed = t.up * Math.sqrt(this.lip / t.height);
+    this.releaseZ = this.crest - this.speed * age;
+    this.releaseLip = age < -a.round * t.tau ? 0 : open * (age >= 0 ? tall : height * t.tall(far - open * far));
+    this.airborne = t.volume(this);
+    this.depression = (this.height * t.width / 2 + this.airborne) / (t.end + t.shoulder);
+    this.foam = this.lip / height * smooth(since / a.foam[0]) * (1 - smooth((since - a.foam[1]) / a.foam[2]));
     this.spread = smooth((since - a.pour) / a.spread);
-    this.landing = this.foam ? this.flight * curlLaunch(t.jet(x), this.flight, t.toe, Math.max(0, Math.min(t.stop, age - this.flight)), t.stop, t.tau) : 0;
+    this.landing = this.foam || (since >= 0 && this.airborne) ? this.flight * curlLaunch(t.jet(x), this.flight, t.toe, Math.max(0, Math.min(t.stop, age - this.flight)), t.stop, t.tau) : 0;
     this.bore = 0;
     if (since > 0 && this.spread < 1 && open) {
       const r = a.ripples;
@@ -291,6 +351,194 @@ export class TubeProfile {
     }
   }
 
+  private launchLip(age: number): number {
+    const t = this.tube, beach = t.spec.beach;
+    const left = 1 - this.open * (1 - t.left((age - this.flight) / t.tau));
+    return this.releaseLip * left * smooth((-this.releaseZ - this.speed * age - beach[0]) / beach[1]);
+  }
+
+  private launchFlux(age: number): number {
+    const t = this.tube;
+    return t.flux(this.launchLip(age)) * curlFeed((t.stop - age) / t.tau);
+  }
+
+  private history?: Float64Array;
+  private static readonly intervals = 120;
+
+  // Fixed sheet stations revisit the same launch history every period.
+  private emitted(age: number): number {
+    const n = TubeProfile.intervals, dt = this.tube.stop / n;
+    if (!this.history) {
+      const table = this.history = new Float64Array(2 * (n + 1));
+      table[1] = dt * this.launchFlux(0);
+      for (let i = 1; i <= n; i++) {
+        table[2 * i] = table[2 * i - 2] + this.poured((i - 1) * dt, i * dt);
+        table[2 * i + 1] = dt * this.launchFlux(i * dt);
+      }
+    }
+    const a = this.history;
+    if (age <= 0) return 0;
+    if (age >= this.tube.stop) return a[2 * n];
+    const x = age / dt, i = Math.min(n - 1, x | 0), u = x - i, k = 2 * i;
+    const h = a[k + 2] - a[k];
+    return a[k] + u * (a[k + 1] + u * (3 * h - 2 * a[k + 1] - a[k + 3] + u * (a[k + 1] + a[k + 3] - 2 * h)));
+  }
+
+  stripVolume(from: number, to: number): number {
+    return Math.max(0, this.emitted(to) - this.emitted(from));
+  }
+
+  // Integrate the launch flux in m², splitting at the bends in the feed and height curves.
+  poured(from: number, to: number): number {
+    const t = this.tube, a = t.spec;
+    let lo = Math.max(0, from);
+    const hi = Math.min(t.stop, to);
+    if (lo >= hi || !this.releaseLip) return 0;
+    const beach = (-a.beach[0] - a.beach[1] - this.releaseZ) / this.speed;
+    if (hi <= this.flight && hi <= beach) {
+      if (hi <= t.stop - DRAIN * t.tau) return t.flux(this.releaseLip) * (hi - lo);
+      return t.flux(this.releaseLip) * (fedTime(t.stop - lo, t.tau) - fedTime(t.stop - hi, t.tau));
+    }
+    const drain = t.stop - DRAIN * t.tau;
+    let sum = 0;
+    while (lo < hi) {
+      let end = lo < drain ? Math.min(hi, drain) : hi;
+      if (lo < beach) end = Math.min(end, beach);
+      const dry = beach + a.beach[1] / this.speed;
+      if (lo >= dry) break;
+      end = Math.min(end, dry);
+      for (const since of a.since) {
+        const knot = this.flight + since * t.tau;
+        if (knot > lo) { end = Math.min(end, knot); break; }
+      }
+      const m = (lo + end) / 2, h = (end - lo) / 2;
+      if (end <= beach && end <= drain) {
+        const d = h / Math.sqrt(3);
+        sum += h * (this.launchFlux(m - d) + this.launchFlux(m + d));
+        lo = end;
+        continue;
+      }
+      // Five Gauss points integrate the product of three cubics exactly.
+      const u = h * 0.5384693101056831, v = h * 0.906179845938664;
+      sum += h * (0.5688888888888889 * this.launchFlux(m)
+        + 0.4786286704993665 * (this.launchFlux(m - u) + this.launchFlux(m + u))
+        + 0.2369268850561891 * (this.launchFlux(m - v) + this.launchFlux(m + v)));
+      lo = end;
+    }
+    return sum;
+  }
+
+  private minus?: TubeProfile;
+  private plus?: TubeProfile;
+  private changing = false;
+  private launched = 0;
+  private landed = 0;
+  private depressionRate = 0;
+  private heightRate = 0;
+  private simpleWall = false;
+  private breadthRate = 0;
+  private boreRate = 0;
+  private mixRate = 0;
+  private imbalance = 0;
+  private static readonly step = 0.00005;
+
+  prepareFlow(): void {
+    const t = this.tube, a = t.spec, dt = TubeProfile.step;
+    // Follow the cross-lane discharge while holding distance from the crest fixed.
+    const dx = -this.speed * a.skew / (1 + a.skew ** 2) * dt;
+    const pass = this.age + this.release, time = pass + POOL.period * (this.id + 0.5);
+    const origin = this.crest - this.speed * pass - a.skew * this.lane;
+    this.changing = false;
+    if (!this.height && !this.airborne) return;
+    if ((!this.open || this.age < -a.before[a.before.length - 1] * t.tau - dt) &&
+        this.crest < -a.beach[0] - a.beach[1] - this.speed * dt) return;
+    const minus = this.minus ??= new TubeProfile(t), plus = this.plus ??= new TubeProfile(t);
+    minus.set(this.lane - dx, time - dt, this.id, t.height, this.front, origin);
+    plus.set(this.lane + dx, time + dt, this.id, t.height, this.front, origin);
+    this.changing = true;
+    const scale = 1 / (2 * dt);
+    this.depressionRate = (plus.depression - minus.depression) * scale;
+    this.heightRate = (plus.height - minus.height) * scale;
+    this.boreRate = (plus.bore - minus.bore) * scale;
+    this.mixRate = (plus.height * plus.mix - minus.height * minus.mix) * scale;
+    this.simpleWall = minus.f === 1 && plus.f === 1 && !minus.mix && !plus.mix && !this.mix;
+    this.breadthRate = (minus.k - plus.k) * scale / this.k;
+    this.troughArea = (t.end + t.shoulder) / 2;
+    this.heightPart = this.heightRate * t.width / 2;
+    this.backPart = this.height * (plus.back - minus.back) * scale / 2;
+    this.wallPart = this.heightRate * this.back / 2;
+    this.wallChange = (this.heightRate + this.height * this.breadthRate) / this.k;
+    const launch = this.age - this.flight;
+    this.launched = this.age >= 0 && this.age < t.stop ? this.launchFlux(this.age) : 0;
+    this.landed = launch >= 0 && launch < t.stop ? this.launchFlux(launch) : 0;
+    this.imbalance = this.launched - this.landed - (plus.airborne - minus.airborne) * scale;
+  }
+
+  gridLevel = 0;
+  private troughArea = 0;
+  private heightPart = 0;
+  private backPart = 0;
+  private wallPart = 0;
+  private wallChange = 0;
+
+  // Integrate the rate of change ahead of d, subtracting what the sheet supplies.
+  gridFlow(d: number): number {
+    const t = this.tube, r = Math.abs(d);
+    let trough = this.troughArea - d;
+    let down = this.depression;
+    if (r > t.shoulder) {
+      const width = t.end - t.shoulder;
+      const q = Math.min(1, (r - t.shoulder) / width), v = 1 - q;
+      down *= v * v * (1 + 2 * q);
+      const tail = width * v * v * v * (1 + q) / 2;
+      trough = d < 0 ? t.end + t.shoulder - tail : tail;
+    }
+    let y = -down, rate = -this.depressionRate * trough;
+    if (d < 0) {
+      rate += this.heightPart;
+      if (r < this.back) {
+        const u = r / this.back, v = 1 - u;
+        y += this.height * v * v * (1 + 2 * u);
+        rate -= v * v * (this.wallPart * v * (1 + u) + this.backPart * (1 + 2 * u + 3 * u * u));
+      }
+      if (this.imbalance) rate -= this.imbalance * smooth(r / t.end);
+      rate += this.launched;
+    } else if (this.simpleWall) {
+      // For form one, the area ahead is 4 z / k per metre of height.
+      const u = Math.exp(-this.k * d), z = u / (1 + u);
+      y += 4 * this.height * z * (1 - z);
+      rate += 4 * z * (this.wallChange + this.height * this.breadthRate * d * (1 - z));
+    } else {
+      y += this.height * this.face(d);
+      const a = this.minus!, b = this.plus!;
+      if (b.f === a.f && b.k === a.k) {
+        const h = this.heightRate - this.mixRate;
+        if (h) rate += h * ahead(this.f, this.k, d);
+      } else if (b.mix < 1 || a.mix < 1) {
+        rate += (b.height * (1 - b.mix) * ahead(b.f, b.k, d)
+          - a.height * (1 - a.mix) * ahead(a.f, a.k, d)) / (2 * TubeProfile.step);
+      }
+      if (this.mixRate) rate += this.mixRate * ahead(t.spec.boreForm, t.boreK, d);
+    }
+    if (this.bore || this.boreRate) {
+      const q = d - this.boreCenter, back = d - t.middle;
+      const width = q < 0 ? t.rise : t.fall;
+      const ridge = t.fall / 2 - Math.sign(q) * flank(Math.abs(q), width);
+      const returned = t.radius / 2 - Math.sign(back) * flank(Math.abs(back), t.radius);
+      rate += this.boreRate * (ridge - t.returned * returned);
+      y += this.bore * (1 - smooth(Math.abs(q) / width) - t.returned * (1 - smooth(Math.abs(back) / t.radius)));
+    }
+    this.gridLevel = y;
+    return rate - (d < this.landing ? this.landed : 0);
+  }
+
+  extraFlow(d: number): number {
+    return this.changing ? this.gridFlow(d) : 0;
+  }
+
+  private rowsReady = false;
+  private tipHeight = 0;
+  private tipSpeed = NaN;
   private earlier?: TubeProfile;
   private later?: TubeProfile;
   rowY = 0;
@@ -304,18 +552,40 @@ export class TubeProfile {
     return p;
   }
 
+  // Keep the launch instant and throw speed fixed, even at the tip and root.
+  parcelRise(elapsed: number, forward: number): number {
+    const dt = TubeProfile.step;
+    if (!this.rowsReady) {
+      this.nearby(-dt);
+      this.nearby(dt);
+      this.rowsReady = true;
+    }
+    const a = this.earlier!, b = this.later!;
+    a.atSpeed(elapsed - dt, forward);
+    b.atSpeed(elapsed + dt, forward);
+    return (b.rowY - a.rowY) / (2 * dt);
+  }
+
   row(fraction: number, speed: number): void {
-    const t = this.tube, age = Math.max(0, this.age), flight = this.flight;
-    const elapsed = Math.min(age, flight) * fraction;
+    const t = this.tube, age = this.age, flight = this.flight;
+    const elapsed = Math.min(Math.max(0, age), flight) * fraction;
     const v = curlLaunch(speed, flight, t.toe, Math.min(t.stop, age - elapsed), t.stop, t.tau);
+    this.atSpeed(elapsed, v);
+  }
+
+  atSpeed(elapsed: number, v: number): void {
+    const flight = this.flight;
     const d = this.rowD = v * elapsed;
-    // The clock is fixed at the first throw. Correct later throws for the
-    // different floor at their own landing, preserving the initial tangent.
-    const launch = t.up * Math.sqrt(this.lip / t.height);
+    // The parabola keeps its launch tangent and meets the moving floor at touchdown.
+    const launch = this.launchSpeed;
     const root = this.height - this.depression;
-    const miss = this.level(v * flight) - root - (launch - 0.5 * GRAVITY * flight) * flight;
-    const free = root + (launch - 0.5 * GRAVITY * elapsed) * elapsed + miss * (elapsed / flight) ** 2;
-    this.rowY = free + this.closure * (this.level(d) - free);
+    const q = elapsed / flight;
+    if (v !== this.tipSpeed) {
+      this.tipSpeed = v;
+      this.tipHeight = this.level(v * flight);
+    }
+    const free = root + launch * elapsed * (1 - q) + (this.tipHeight - root) * q * q;
+    this.rowY = this.closure ? free + this.closure * (this.level(d) - free) : free;
   }
 
   face(d: number): number {

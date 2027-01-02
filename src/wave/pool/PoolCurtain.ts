@@ -80,7 +80,7 @@ export function curlClosure(age: number, stop: number, flight: number): number {
 
 // As the feed drains, the last parcels thin over about a metre of sheet.
 // A narrow film remains until it falls into the impact foam.
-const DRAIN = 0.24;
+export const DRAIN = 0.24;
 export const CURL_FILM = 0.16;
 
 export function curlFeed(remaining: number): number {
@@ -213,25 +213,20 @@ export class PoolCurtain implements LipParcelSource {
       // its wet seam out to the bore would bridge air over the curved face.
       const seamSpeed = sealed && s.landing !== undefined
         ? Math.min(s.landing / flight, curlLaunch(speed, flight, front, stop, stop)) : undefined;
-      // Rows are geometric samples, not fixed parcels. Differentiate the very same
-      // construction through touchdown and the rising floor, including drawdown.
-      const dt = 0.0005;
-      const earlier = face?.nearby(-dt), later = face?.nearby(dt);
       for (let j = 0; j < ROWS; j++) {
         const i = this.pointCount++;
         const fraction = (ROWS - 1 - j) / (ROWS - 1);
         const parcelTime = first + (last - first) * fraction;
         const t = last * fraction;
         this.parcelIds[i] = station + 2 * Math.floor((s.age - parcelTime + 0.5 * step) * intervals);
-        if (face && earlier && later) {
-          face.row(fraction, speed);
-          earlier.row(fraction, speed);
-          later.row(fraction, speed);
+        if (face) {
+          const forward = curlLaunch(speed, flight, front, Math.min(stop, s.age - t), stop, face.tube.tau);
+          face.atSpeed(t, forward);
           this.points[STRIDE * i] = s.x;
           this.points[STRIDE * i + 1] = face.rowY;
           this.points[STRIDE * i + 2] = s.z + face.rowD;
-          this.up[i] = (later.rowY - earlier.rowY) / (2 * dt);
-          this.forward[i] = s.speed + (later.rowD - earlier.rowD) / (2 * dt);
+          this.up[i] = face.parcelRise(t, forward);
+          this.forward[i] = s.speed + forward;
           this.elapsed[i] = t;
           continue;
         }
@@ -261,9 +256,11 @@ export class PoolCurtain implements LipParcelSource {
         const t = first + step * (ROWS - 1 - j);
         const lo = remaining + Math.max(first, t - step * 0.5);
         const hi = remaining + Math.min(last, t + step * 0.5);
-        const after = j + 1 === ROWS ? 0 : Math.hypot(this.points[k + 1] - this.points[k + STRIDE + 1],
-          this.points[k + 2] - this.points[k + STRIDE + 2]);
-        this.points[k + 3] = before + after > 0 ? 2 * flux * (fedTime(hi, tube?.tau) - fedTime(lo, tube?.tau)) / (before + after) : 0;
+        const y = this.points[k + 1] - this.points[k + STRIDE + 1];
+        const z = this.points[k + 2] - this.points[k + STRIDE + 2];
+        const after = j + 1 === ROWS ? 0 : face ? Math.sqrt(y * y + z * z) : Math.hypot(y, z);
+        const volume = face ? face.stripVolume(stop - hi, stop - lo) : flux * (fedTime(hi) - fedTime(lo));
+        this.points[k + 3] = before + after > 0 ? 2 * volume / (before + after) : 0;
         before = after;
       }
       if (sealed) this.last.delete(s.id);

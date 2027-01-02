@@ -1,4 +1,3 @@
-import { GRAVITY } from '../dispersion';
 import { TubeRun, TubeProfile } from './TubeRun';
 export { TUBE_RUN } from './TubeRun';
 import type { WaterSample } from '../../physics/SurfWater';
@@ -198,6 +197,7 @@ export class PoolWave {
   private readonly sections: PoolSection[] = [];
   private readonly front: number;
   private solver?: ShallowWaterSolver;
+  private readonly extraCurrent = new WeakMap<WaterSample, number>();
   private readonly reactions = new Map<number, { x: number; z: number }>();
 
   /** The wave's height at the break, m, for the pool's sea. */
@@ -311,9 +311,17 @@ export class PoolWave {
     const bump = 60 * q * q * (1 - q) ** 2;
     const base = smooth(q) - 0.25 * bump; // 1 at bed, zero mean
     const shear = 1 - 4 * (1 - t) ** 3 + 3 * q * q - 0.5 * bump;
-    const mean = this.speed * out.surfaceY / (Math.max(0.7, out.waterDepth) * (1 + this.skew * this.skew));
-    const carrier = mean + (out.flowZ - mean) * shear;
+    const mean = this.speed * out.surfaceY / (Math.max(this.tube ? 0.01 : 0.7, out.waterDepth) * (1 + this.skew * this.skew));
     const bed = (bedFactor - 1) * base;
+    if (this.tube) {
+      // The grid mean belongs to the last full step. Use the same time as the surface.
+      const extra = this.extraCurrent.get(out) ?? 0;
+      const wake = 0.25 * horizontal + 0.75 * (1 - shear + bed);
+      out.flowX = -this.skew * mean * (1 + bed) + (out.flowX + this.skew * mean) * shear + wakeX * wake;
+      out.flowZ = (mean + extra) * (1 + bed) + (out.flowZ - mean - extra) * shear + wakeZ * wake;
+      return;
+    }
+    const carrier = mean + (out.flowZ - mean) * shear;
     // Keep the grid correction below the riding layer. A quarter of a
     // board impulse follows the ocean profile, the rest mixes downwards.
     const correction = base + bump;
@@ -337,12 +345,19 @@ export class PoolWave {
     // upper layer travels with the positive pulse until the lip mixes it.
     const h = Math.max(0, surface - out.bedY);
     const lift = surface + p.drawdown(Math.abs(d));
-    const pulse = this.speed * lift / ((POOL.terraceDepth + lift) * (1 + this.skew * this.skew));
-    const mean = this.speed * surface / (Math.max(0.7, h) * (1 + this.skew * this.skew));
+    const depth = this.tube ? Math.max(0.01, -out.bedY) : POOL.terraceDepth;
+    const pulse = this.speed * lift / ((depth + lift) * (1 + this.skew * this.skew));
+    const mean = this.speed * surface / (Math.max(this.tube ? 0.01 : 0.7, h) * (1 + this.skew * this.skew));
     const mixed = 0.22 * smooth((p.age + 0.85) / 0.8);
     out.flowZ = pulse + (mean - pulse) * mixed;
     out.flowX = -this.skew * out.flowZ;
-    const eps = 0.002;
+    if (p instanceof TubeProfile) {
+      p.prepareFlow();
+      const extra = h > 0.01 ? p.extraFlow(d) / h : 0;
+      this.extraCurrent.set(out, extra);
+      out.flowZ += extra;
+    }
+    const eps = this.tube ? 0.00001 : 0.002;
     const across = (this.surfaceAt(x + eps, z, time) - this.surfaceAt(x - eps, z, time)) / (2 * eps);
     const rise = (this.surfaceAt(x, z, time + eps) - this.surfaceAt(x, z, time - eps)) / (2 * eps);
     out.waterDepth = h;
@@ -357,13 +372,67 @@ export class PoolWave {
     return rise;
   }
 
+  private readonly stations: TubeProfile[] = [];
+  private readonly lanes: TubeProfile[] = [];
+  private approach?: Float64Array;
+
+  private writeTube(tube: TubeRun, solver: ShallowWaterSolver, breaking: Float64Array): void {
+    const { nx, nz, h, qx, qz, bed, xCenters, zCenters } = solver;
+    const c = this.speed / (1 + this.skew * this.skew), half = this.speed * PERIOD / 2;
+    // All unchanging pulses share one profile, sampled at 1 mm intervals.
+    const middle = Math.ceil(half * 1000);
+    if (!this.approach) {
+      const approach = new TubeProfile(tube);
+      approach.set(tube.spec.banks[0], 0, 0, this.height, this.front, -tube.spec.beach[0] - tube.spec.beach[1]);
+      this.approach = Float64Array.from({ length: 2 * middle + 2 }, (_, i) => approach.level((i - middle) / 1000));
+    }
+    const table = this.approach;
+    breaking.fill(0);
+    for (let ix = 0; ix < nx; ix++) {
+      const lane = xCenters[ix] - this.focus.x;
+      const p = this.lanes[ix] ??= new TubeProfile(tube);
+      let id = this.pulseAt(lane, zCenters[0], this.time), iz = 0;
+      while (iz < nz) {
+        p.startPulse(lane, this.time, id--, this.focus.z);
+        const edge = p.crest + half;
+        if (p.steady) {
+          const offset = middle - 1000 * p.crest;
+          const flat = p.steady === 'flat';
+          for (; iz < nz && zCenters[iz] <= edge; iz++) {
+            const i = iz * nx + ix;
+            let eta = 0;
+            if (!flat) {
+              const u = 1000 * zCenters[iz] + offset, j = u | 0;
+              eta = table[j] + (u - j) * (table[j + 1] - table[j]);
+            }
+            h[i] = Math.max(0, eta - bed[i]);
+            const travel = h[i] > 0.01 ? c * eta : 0;
+            qz[i] = travel;
+            qx[i] = -this.skew * travel;
+          }
+        } else {
+          for (; iz < nz && zCenters[iz] <= edge; iz++) {
+            const i = iz * nx + ix, d = zCenters[iz] - p.crest;
+            const extra = p.gridFlow(d);
+            const depth = h[i] = Math.max(0, p.gridLevel - bed[i]);
+            const travel = depth > 0.01 ? c * p.gridLevel : 0;
+            qz[i] = depth > 0.01 ? travel + extra : 0;
+            qx[i] = -this.skew * travel;
+            if (p.foam) breaking[i] = p.white(d);
+          }
+        }
+      }
+    }
+  }
+
   update(solver: ShallowWaterSolver, breaking: Float64Array, foam: FoamField, impacts: LipImpact[], dt: number, aeration: AerationField): void {
     if (!dt) this.reactions.clear();
     this.time = solver.time;
     this.solver = solver;
     const { nx, nz, h, qx, qz, bed, xCenters, zCenters } = solver;
     const p = this.profile;
-    for (let ix = 0; ix < nx; ix++) {
+    if (p instanceof TubeProfile) this.writeTube(p.tube, solver, breaking);
+    else for (let ix = 0; ix < nx; ix++) {
       const dx = xCenters[ix] - this.focus.x;
       let previous = NaN;
       for (let iz = 0; iz < nz; iz++) {
@@ -379,16 +448,17 @@ export class PoolWave {
         h[i] = Math.max(0, eta - bed[i]);
         qz[i] = h[i] > 0.01 ? this.speed * eta / (1 + this.skew * this.skew) : 0;
         qx[i] = -this.skew * qz[i];
-        const white = breaking[i] = p.white(d);
-        // Seed an already-running machine once. Subsequent foam, bubbles and
-        // turbulence travel with the flow between impacts, just as at sea.
-        if (!dt) {
-          foam.dense[i] = white;
-          foam.residual[i] = 0;
-          const depth = aeration.depth[i] = Math.min(h[i], 0.55 * this.height * white);
-          aeration.air[i] = 0.12 * white * depth;
-          aeration.turbulence[i] = 0;
-        }
+        breaking[i] = p.white(d);
+      }
+    }
+    if (!dt) {
+      for (let i = 0; i < h.length; i++) {
+        const white = breaking[i];
+        foam.dense[i] = white;
+        foam.residual[i] = 0;
+        const depth = aeration.depth[i] = Math.min(h[i], 0.55 * this.height * white);
+        aeration.air[i] = 0.12 * white * depth;
+        aeration.turbulence[i] = 0;
       }
     }
     const relax = Math.exp(-dt / 0.65);
@@ -404,7 +474,13 @@ export class PoolWave {
     const end = tube ? Math.floor(tube.spec.banks[1] / SPAN) : 120;
     for (let lane = start; lane <= end; lane++) {
       const dx = lane * SPAN;
-      const id = tube ? Math.floor((this.time - tube.release(dx)) / PERIOD - 0.5) : Math.floor((this.time + dx / PEEL - lag(this.height)) / PERIOD - 0.5);
+      const p = tube ? this.stations[lane - start] ??= new TubeProfile(tube) : this.profile;
+      const release = tube ? tube.release(dx) : 0;
+      const id = tube ? Math.floor((this.time - release) / PERIOD - 0.5) : Math.floor((this.time + dx / PEEL - lag(this.height)) / PERIOD - 0.5);
+      if (tube) {
+        const age = this.time - (id + 0.5) * PERIOD - release;
+        if (age >= 2.6 && (lane % 2 !== 0 || age > tube.flight(dx) + (tube.spec.foam[1] + tube.spec.foam[2]) * tube.tau)) continue;
+      }
       p.set(dx, this.time, id, this.height, this.front, this.focus.z);
       const x = this.focus.x + dx;
       // The mixed air and water rolls outward from the impact, then subsides
@@ -417,13 +493,22 @@ export class PoolWave {
           dirX: 0, dirZ: 1, speed: p.speed * 0.48, area: Math.PI * radius * radius, width: 2 * SPAN,
         };
       }
-      if (p.age <= 0 || p.age >= 2.6 || p.lip < 0.01) continue;
+      if (p.age <= 0 || p.age >= 2.6) continue;
+      if (p instanceof TubeProfile && dt > 0) {
+        const launch = p.age - p.flight, volume = p.poured(launch - dt, launch) * SPAN;
+        if (volume > 0) {
+          const t = p.tube, at = Math.min(t.stop, launch);
+          const forward = curlLaunch(t.jet(dx), p.flight, p.front, at, t.stop, t.tau);
+          const reach = p.flight * forward;
+          // Return all launched water even if the wave has faded on the beach.
+          impacts.push({ x, y: p.level(reach), z: p.crest + reach, volume, vx: 0,
+            vy: p.parcelRise(p.flight, forward) * p.beach, vz: (p.speed + forward) * p.beach, height: p.lip });
+        }
+      }
+      if (p.lip < 0.01 && (!(p instanceof TubeProfile) || !p.airborne)) continue;
       const y = p.level(0);
       const section: PoolSection = this.sections[count] ??= { id, x, y, z: p.crest, age: p.age, height: p.lip, speed: p.speed };
-      if (p instanceof TubeProfile) {
-        const face = section.face ??= new TubeProfile(p.tube);
-        face.set(dx, this.time, id, this.height, this.front, this.focus.z);
-      }
+      if (p instanceof TubeProfile) section.face = p;
       section.nominalHeight = this.height;
       section.lane = dx;
       section.feed = p.feed;
@@ -439,17 +524,18 @@ export class PoolWave {
       section.height = p.lip;
       section.speed = p.speed;
       count++;
-      const flight = section.face?.flight ?? curlFlight(p.lip, dx, p.height, p.front);
-      const stop = tube?.stop ?? curlStop(this.height, dx);
+      if (tube) continue;
+      const flight = curlFlight(p.lip, dx, p.height, p.front);
+      const stop = curlStop(this.height, dx);
       const remaining = stop + flight - p.age;
       if (p.age < flight || remaining <= 0 || !(dt > 0)) continue;
-      const forward = curlLaunch(tube?.jet(dx) ?? curlSpeed(dx), flight, p.front, p.age - flight, stop, tube?.tau);
+      const forward = curlLaunch(curlSpeed(dx), flight, p.front, p.age - flight, stop);
       const reach = flight * forward;
       // The leading bore keeps its original clock. The impact and local
       // stirring end with the actual sheet, just as in PoolCurtain.update.
       const open = 1 - curlClosure(p.age, stop, flight);
-      const fluxShare = p.feed * curlFeed(remaining / (tube?.tau ?? 1));
-      const volume = fluxShare * (tube?.flux(p.lip) ?? curlFlux(p.lip)) * dt * SPAN;
+      const fluxShare = p.feed * curlFeed(remaining);
+      const volume = fluxShare * curlFlux(p.lip) * dt * SPAN;
       if (p.feed < 1) {
         // A shorter throw can touch down behind the leading bore. Stir
         // that cell on contact, once even when two strips share a cell.
@@ -457,7 +543,7 @@ export class PoolWave {
         breaking[cell] = Math.max(breaking[cell], fluxShare * open);
       }
       impacts.push({ x, y: p.level(reach), z: p.crest + reach, volume, vx: 0,
-        vy: (tube ? tube.up - GRAVITY * flight : curlImpactY(p.lip, dx, p.height, p.front)) * open, vz: p.speed + forward, height: p.lip });
+        vy: curlImpactY(p.lip, dx, p.height, p.front) * open, vz: p.speed + forward, height: p.lip });
     }
     this.rollers.length = rollerCount;
     this.sections.length = count;
