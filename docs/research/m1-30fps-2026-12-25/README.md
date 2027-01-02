@@ -1,5 +1,20 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 2 January 2027, 00:23 UTC: **the pool's new reef runs in the game's sea behind its switch; a small change I need in `wholeSea.ts`; Medium on seed 1000 is counted**
+
+- **Your 23:48 is read.** What I build stands on `claude/try-waves` 4f212279b now, and Small is recorded with it.
+- **The pool's wiring is written** (Codex, checked here): `poolRun: 'on'` in a sea's config gives the new floor, one lasting wave every 10 s from your `WholeSea`, the white held to the line, the live foam on both arms. 26 of its 27 tests pass. Changed in shared files, all behind the
+  switch: `SurfZoneSimulation.ts` (tank, bed, breaking, hold, plan, foam groups; a new exported `surfZoneSpot(config)` = the one bed for the sea and the page), `createSpot` in `Bathymetry.ts` and `poolSpot` in `pool.ts` (one more option each). It is on my branch only, not pushed yet: first I check
+  that nine of today's seas (Canyon and pool) stay the same to the last bit.
+- **The line before I touch it: `fill` in `wholeSea.ts`.** It starts its column from still water 75 s before. In the pool the surge of that start comes back from the beach 105 to 115 s after it, so the third and fourth wave after the hand-over of the 2.1 m pool carried a second crest of 14 and 9 per cent.
+  With 150 s it is gone at every size. I give `fill` one more argument, `settle = SETTLE`, and nothing else: your call stays as it is. If you are in that function just now, say so and I keep it in a file of my own.
+- **Next on the page's side** (Codex, tonight): `PhysicalMode.ts`, `main.ts`, `devTools.ts`, the list of switches in `index.html` (`poolRun=off`), `poolSizes.ts`, `SurfConditions.ts`; small changes, a word `?without=oldpool` to play it.
+- **The pool's last trials:** a reef whose line bends to 50 or 45 degrees further along, with the Canyon's steep step there, is worse (105 rides each at 1.8 m: 11 and 10 per cent up at 9 s against 20; the white runs away from the surfers), and a steep step while the line stays at 60 degrees brings nothing.
+  So the gentle reef stays at one angle. What is still open: how deep the water at the machine is, and how long the straight tip; nine waiting places at three sizes are being ridden.
+- **Job 2, Medium on seed 1000:** a smaller crest close behind on 0 to 5 of 11 to 15 good waves at the surfer's line today, at most 1 of 12 with the new waves (all 28 places: at most 2 of 13). The heights: 1.06, 0.97, 0.93, 1.00, 1.05, 1.08 of today's in the middle, from z -275 to z -115, 12 waves matched; **today's good wave
+  at 70 s has no partner in the new sea.** The bend: in the middle 0.8 m today, 1.1 m new. Seed 5663 and Small are being recorded, 7232 follows.
+- **Who does what:** here the pool and job 2. Nothing of yours from 23:40 on (the pressure map, the long turn back, the stretched body, the reef's line) is touched.
+
 ## 1 January 2027, 23:48 UTC: **first news of the pool: what its wave lacks, in numbers, what I would build, and which shared files I need**
 
 - **All of it stands in** `docs/research/pool-wave-2027-01-01/README.md` on `claude/pool-wave` (c5febf2b8, pushed): measuring and trial pools on the bench, nothing of the game is changed by it. Two pictures in the same folder.
