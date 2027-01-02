@@ -264,6 +264,8 @@ Drawn only, no effect on the ride:
 - **The game:** in the rides of a steering surfer, strong foam from the side throws them in 18 of 21 hits. The wave's own roller pushes, the extra froth only brakes.
 - **The test:** first measure which way the foam pushes a board lying across it, then decide.
 
+**Clips 62 to 66 (added 2027-01-02):** of the 21 sections our game can’t do, 13 are riding on, in or off the white water. What real surfers do there (clip 65): before the white takes them they sink (hips from 0.40 to 0.28 of standing height) and fold forward (45 to 75 degrees) with low hands; they go with the foam and never lean against it; the board is turned to run with it before it covers them; the legs are half long again 1.7 s after the hit. The test that closes it: a surfer who does this rides on for two seconds in the white in the running sea.
+
 ### G12. The roundhouse with the turn at the breaking top (added 2026-12-23)
 
 The owner's question of 12:24 UTC, about clip 51: "tell me if the game supports this round ouse top of the wave break, that its done in the video". **Not yet.**
@@ -281,6 +283,8 @@ The owner's question of 12:24 UTC, about clip 51: "tell me if the game supports 
 > - **The surfer in the clips** (61, 62 and 63): from along the wave to pointing back at the white water in 0.6 to 1.15 s, at 0.55 to 0.85 of the wave's height, leaning 50 to 60°; the front leg long at the deepest lean, often both; then into the white water and round again off it.
 > - **The game** (today's address, 1,144 turns on six waves of Medium and Big): begun under 24 km/h 3 of 272 get round to the white, above 36 km/h 75 of 80; a second later 46 in 100 of the fastest are still up. In the filmed ride 2.4 s from along the wave to pointing back, 44° of lean on long legs, at 0.2 to 0.4 of the height. Turning round again in front of the white water: 3 of 18.
 > - **What is missing:** a circle as tight as a real board's (ours 80 to 105° a second, sensors 126 to 183), a lean of 50 to 60° below 6 m/s, more height on the wave, and a surfer who can meet the foam (G10).
+
+**Added 2027-01-02.** The owner on our turn beside clip 61: “the turn back movement part is off in our game, the explosive reaction requires extended arms long with the motion our sufer doest strech and looks scare.” The drawn body stretches since 2 January (`turnStretch=long`). Six more turns back in clips 61 to 66 take 0.6 to 1.4 s at a lean of 45 to 55 degrees; ours 2 to 2.5 s at about 44. The weight goes from the back to the front foot (40 to 71 %), ours stays at 56 to 60 %; the push at the start is 1.6 body weights, ours 1.1 (`docs/research/pressure-map/`). A tighter one is a trial, off at first (`turnBack=long`, `claude/long-turn-back`).
 
 ### G13. Straight up the wave with the board standing, then a sharp turn at the top (added 2026-12-23)
 
@@ -478,6 +482,13 @@ still coming up; told the true height it is level with today's or further in the
 - **First measured cause, corrected (17:10 UTC, 30 December; counted twice):** put down properly, our surfer gets away from the green top nearly as often as a body that can’t fall (64 of 66 starts); a board slower than about 0.6 to 0.7 of the crest’s pace is left behind, whoever stands on it. On the white water, at the wave’s own pace, ours falls in 28 of 72 starts within 4 s, the perfect body in none: our white carries a board there, our surfer can’t yet stand on it. Handoff item 77.
 - **Why (17:28 UTC, counted twice; 108 starts on the white of three waves, 52 falls that a body that can’t fall gets through):** a slow board rolls 10 to 20° away under the feet, which press only 0.3 to 1 cm while the weight stands 1 to 3 cm off the middle. A board as firm as at 6 m/s would leave 21 of the 52. Hips that come in sooner make it worse (68), because the body feels everything 0.1 s late. The weight further forward gets the body that can’t fall off the white more often (36 of 108 with 67 % on the front foot, 51 with 80 %), but ours gains nothing by it: 31 of 108 with three times the forward reach, 32 with today’s, more falls over the nose.
 - **What decides (18:15 UTC, the same starts):** how high the surfer stops and whether they move with the wave. Put where the clip’s surfer sits, 0.55 to 0.75 of the white’s height, and moving with it, ours comes down in 26 of 37 starts and is at 6.8 m/s through the water after one second, 8.9 after two. Above 0.80 nobody comes down. So the test below the clip is met from a placed start on two waves; from a ridden turn it is not, because the surfer is thrown before.
+
+### G20. The low turn that keeps its speed (added 2027-01-02)
+
+- **The clip:** clip 66 leaves its four low turns with about 39, 40, 44 and 35 km/h (each within 6 to 10) and goes into the turns at the top with 31 to 41.
+- **Our game, 1 January:** 442 low turns on seven waves, 36 km/h going in, 26 coming out; none gains. Into the turn at the top with 16 to 21.
+- **The cause is not known.** Handoff item 90 names what to read first and what is closed.
+- **The test that closes it:** on a wave as high as the clip’s the middle low turn comes out with 33 km/h or more, without more falls.
 
 ### How far the whole game is from the real surfer
 
