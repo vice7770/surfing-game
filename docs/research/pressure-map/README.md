@@ -128,7 +128,7 @@ Back, they go because they are asked to, and they get there in about 0.3 s. Forw
 
 ## If they went forward on purpose
 
-The bench of the long turns, each turn ridden twice: as today, and with the surfer going 8, 14 or 20 cm toward the front foot from the moment the nose is 45° off the wave's line until the turn comes to rest. Same sea, same wave, same hand, the same ride up to that moment. 471 turns on seven waves (Big seas 2 and 3, Medium seas 1 and 2); 122 more were left out because their ask began too early. Exact numbers of our game (`tools/forward.ts`; nothing of it is in the game).
+The bench of the long turns, each turn ridden twice: as today, and with the surfer going 8, 14 or 20 cm toward the front foot from the moment the nose is 45° off the wave's line until the turn comes to rest. Same sea, same wave, same hand, the same ride up to that moment. 471 turns on seven waves (Big seas 2 and 3, Medium seas 1 and 2). One wave is left out whole, wave 6 of Big sea 2, with its 122 turns: in the low turn before, the nose had already pointed past the beach, so the ask began there and not at the 45° of the turn back. Those pairs are not the same ride up to the turn. Exact numbers of our game (`tools/forward.ts`; nothing of it is in the game).
 
 | | Today | 8 cm | 14 cm |
 | --- | --- | --- | --- |
@@ -152,21 +152,34 @@ Falls after the turn has come round to 135°, today and with 14 cm, only turns t
 
 Within 2 s the numbers of turns are smaller because some rides were not recorded that long. The bench's hand lets the stick go after the turn and does nothing else; a player may do better.
 
-**20 cm** is ridden on one clean Big wave so far (123 turns): the same way, further. 14 turns no longer came round, 3 more did, and it was 0.4 m/s slower after 1 s.
+**20 cm**, stopped before its last two sets (359 turns on five waves): up 2 s later 252 and 259, but fewer come round (226 and 209; lost 25, won 8), 0.12 s slower to the beach, 0.2 m/s faster after 1 s. Further the same way, and the turn suffers more.
 
-**Tried before, on older rules of the game:**
+**How the moments are found.** The nose's angle is taken from the board's own turn in space (columns `qx qy qz qw`): 0° along the wave's line, 90° straight at the beach. Counting starts when the stick goes over for the turn. "45°" and "135°" are the first stored picture (60 a second) at or past that angle. The load is the column `load`, in body weights. The front foot's share is worked out from the column `copz`, the place of the pressure along the board in metres: 100 × (`copz` + 0.589) / 0.63. Both are the mean of 13 pictures, 0.1 s to each side.
 
-- **Standing 5, 10 or 15 cm further forward for the whole ride** ([the study of 3 and 4 December](../stability/stance-forward/README.md), three Big seas, 36 turns in Low per arm). It turned 2, 6 and 9 degrees further by half a second after letting go, and kept more speed on Medium. Its price: falls out of balance in Low went from 9 to 12, 15 and 20 of 36. 41 of those 47 falls came after the turn was let go, because the board kept its rail while the surfer stood up. So "forward" for the whole ride is closed. What is left to ask is forward only in the second half of the turn, where the clips have it.
-- **The slow way to move the weight** ([carve-release](../stability/carve-release/README.md)): 10 cm take 1.4 to 1.6 s. The quick way the Snap uses takes about 0.3 s.
+**Where the raw rides lie.** Outside the repository (they are large), in this round's working folder `pressure/ask/`: ten sets, each as `<set>-f0` (today), `-f0.08` and `-f0.14`, eight also as `-f0.20`, with a `.jsonl` (the rides) and a `.f32` (the numbers, 140 columns). `askcount.py` beside them makes the tables.
 
 ## What the balance would have to allow
 
-1. **More load early in the turn.** At 45° the clips carry 1.6 body weights or more in five of five turns (±0.3), ours 1.1 (middle of 418; 8 in 10 between 0.9 and 1.3). *Clips estimated, ours measured.* A clip's load is read from how far the surfer leans, so it also says: they are laid over further by then. In a level, steady turn it is a sideways pull of about 1.2 g or more against 0.4 g. *Worked out.* That more load there would make our turn sharper is *likely*, not tried here.
-2. **Weight that comes forward in the second half of the turn, and only there.** Clips 40 to 71 % (±9), ours 56 to 60 %, and nothing asks for it. With 14 cm asked ours ends at 72 %: no fall within 2 s that wasn't there before, 18 fewer of 471, but 0.08 s slower to the beach. *Measured.* By itself it is worth little. Forward for the whole ride was tried in December and costs falls.
-3. **Something that holds the surfer after the turn.** Of our turns that come round to 135°, 132 of 147 in Mid, 23 of 24 in Crouch and 141 of 170 in Low are down 2 s later, nearly all out of balance. *Measured, with a hand that lets go.* The weight forward doesn't change it.
-4. **In the turn at the top, the way from the rear to the front foot as part of the move.** Six clips go 43 points in 0.2 to 0.8 s (±14, and the reading makes it smaller than it is), our 289 Snaps 18. The Snap asks for the way back, then only for the middle. *Clips estimated, ours measured; that it would turn sharper is only likely.*
-5. **A low turn that a person could hold.** Held for 3 s, Low asks 73 to 124 % of what the rear thigh can give. *Worked out, one ride.* Clip 64 asks 89 % of it at its lowest moment, clip 65 no more than 48 % of any joint.
-6. **Two feet.** The game has one place of pressure for both feet together, so the front foot can't press with the heel while the rear foot presses with the toes. *Read in the code.* Whether surfers do that, a clip can't show. *Only likely.*
+M = measured in our game, E = estimated from a clip, W = worked out, L = only likely.
+
+1. **More load early in the turn.** At 45° the clips carry 1.6 body weights or more in five of five turns (±0.3), ours 1.1 (middle of 418; 8 in 10 between 0.9 and 1.3). **(clips E, ours M)** A clip's load is read from how far the surfer leans, so it also says: they are laid over further by then. In a level, steady turn it is a sideways pull of about 1.2 g or more against 0.4 g. **(W)** That more load there would make our turn sharper is not tried. **(L)**
+2. **Weight that comes forward in the second half of the turn, and only there.** Clips 40 to 71 % (±9), ours 56 to 60 %, and nothing asks for it. With 14 cm asked ours ends at 72 %: no fall within 2 s that wasn't there before, 18 fewer of 471, but 0.08 s slower to the beach. **(M)** By itself it is worth little. Forward for the whole ride was tried in December and costs falls.
+3. **Something that holds the surfer after the turn.** Of our turns that come round to 135°, 132 of 147 in Mid, 23 of 24 in Crouch and 141 of 170 in Low are down 2 s later, nearly all out of balance. **(M, with a hand that lets go)** The weight forward doesn't change it.
+4. **In the turn at the top, the way from the rear to the front foot as part of the move.** Six clips go 43 points in 0.2 to 0.8 s (±14, and the reading makes it smaller than it is), our 289 Snaps 18. The Snap asks for the way back, then only for the middle. **(clips E, ours M; that it would turn sharper: L)**
+5. **A low turn that a person could hold.** Held for 3 s, Low asks 73 to 124 % of what the rear thigh can give. **(W, one ride)** Clip 64 asks 89 % of it at its lowest moment, clip 65 no more than 48 % of any joint.
+6. **Two feet.** The game has one place of pressure for both feet together, so the front foot can't press with the heel while the rear foot presses with the toes. **(read in the code)** Whether surfers do that, a clip can't show. **(L)**
+
+**The one question:** shall the turn back next be tried with much more push early, at 45°, and the weight coming forward after it, as one movement?
+
+## Not checked
+
+- **The 26 stability rides** were not ridden for this page alone. The coordinator reports that the joined version, with this in it, rode them the same night, all the same as today's game. The switch only reads and draws; of the physics and the wave only the runner's status has one reading line more, with its type.
+- **More load at 45°** was not tried in our game.
+- **A hand that catches the surfer after the turn** was not tried: the bench lets the stick go.
+- **The step-by-step table of the turn back's true force** was not made, and the three filmed turns with the weight forward were not ridden again after the recorder's clock was mended. Nothing on this page comes from the faulty ones.
+- **The pump** rests on one ride of ours.
+- **The film of our turn back with the map** was not made.
+- **Clip 66's pressure sheet** waits for the next round: its points and stills are set up, the fit to the skeleton was not run.
 
 ## What this can't say
 
