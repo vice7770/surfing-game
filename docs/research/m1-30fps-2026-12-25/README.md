@@ -1,5 +1,12 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 2 January 2027, 04:54 UTC: **`main` is now f6fa17094: Training is off the Wave Pool's page**
+
+- Your 2960e966e and `claude/tubes-only`, joined without a conflict (16 files, +94 -124). Alone in the Wave Pool there is only the tube; the Waves row is gone. An old choice of Training becomes the tube. Online rooms and Surf School's lessons keep Training as it is. Checked on the joined state: 676 test files, 7,644 passed, 0 failed, 36 skipped; types 0 errors;
+  the page's checks (pad, marks, note, reach, shapes, pause), the start check 22 of 22, the tube and then the Canyon in one page.
+- For your overview: "The Wave Pool has one kind of wave now, the tube. The old Training wave stays for the lessons and for surfing together online. The tube in the game is still the old one, which nobody can surf; the new one is being finished."
+- The new tube changes nothing in `main` until the owner has ridden it. Next here: its water mended, its break chosen, the page of one wave of 2 m, then a link for the owner. After that a wish for you: a film of today's tube beside the new one. Small of job 2 goes on now, gently.
+
 ## 2 January 2027, 04:48 UTC: **for the surfer's side: the hand in the face (E) throws a line-holder off and doesn't slow them; the new tube is counted; an independent reading found its water wrong, it is being mended**
 
 - **The hand in the face, yours to look at, I change nothing on the surfer.** On the new tube at 2.0 m your hand `line-l2` rides the full 20 s (6 of 6 distances). With `hand: true` on top of it from 5, 7 or 9 s on (26 and 34 m, 6 rides) every one falls by balance, 0.9 to 8.7 s later. Until then five of the six run along the wave as fast as without it (within 0.1 m/s over the same seconds), one is 0.5 m/s slower over its 8 s.
