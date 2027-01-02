@@ -9,10 +9,11 @@ The tube is a wave written by formulas (`src/wave/pool/PoolWave.ts`), not one th
 Everything here stands behind one switch, `tubeRun=on`. Without it the game is as it was. It goes into the owner's game only at their word.
 
 - **Today's tube throws its surfer.** Of 42 test surfers who stood up on the big one 38 were down within 5 seconds and none was up at 9 (section 7). Three causes: the lower part of the face is too short, the wave keeps changing its speed, and the break runs along it faster than a surfer.
-- **The new one is a single wave, 2 m high,** whose crest goes 6.1 m/s, with a long hollow face, and breaks at 60 degrees, so that the break runs over the ground at 7.0 m/s (sections 8 and 9). Counted from 18 waiting places, 126 rides: 8 % down within 5 s, 46 % up at 9 s, 13 % in the tube for a second or more. All three lines, written before, are kept.
+- **The new one is a single wave, 2 m high,** whose crest goes 6.1 m/s, with a long hollow face, and breaks at 60 degrees, so that the break runs over the ground at 7.0 m/s (sections 8 and 9). Counted from 18 waiting places, 126 rides: 9 % down within 5 s, 46 % up at 9 s, 13 % in the tube for a second or more. All three lines, written before, are kept. With seven hands at the keyboard: 10, 52 and 20 %.
 - **The foam** is the Canyon's engine, fitted to this wave: a tall white pile right behind the tube, a clear lip with a white edge, a veil over it (section 6).
 - **The speed on the M1:** 30 real FPS on Medium and 60 on Low, without a slow second. The picture is cheaper than today's tube, a step of the sea is dearer (section 11).
 - **A calm surfer rides it to the end:** steering and a crouch, nothing else, from the game's start, 24 of 24 rides of 20 s, always in front of the tube. From 6 to 9 m nearer the break 14 of 48 rides were in the tube for a second or more, the longest 4.8 s, and 6 came out in front of it again (section 10). None of the seven hands of the count ever did.
+- **Two independent readings** called it "not sound", with nine points each. All are mended but for two small things: the tube's state is lost when a sea is saved and loaded, and at half steps the cover is 9 cm off (section 8).
 
 ## 1. Today's tube, measured
 
@@ -189,6 +190,18 @@ The trough must rise again gently: ending within 5.5 m it made a small second wa
 
 **The reef** was ridden at two depths, 1.78 m of water under the break and 1.41 m (60 degrees, the lip's start at 4.7 and 3.4 s, 42 rides each). The rule was written before: more rides up at 9 s. 35 of 84 against 32: it stays as built.
 
+**The second reading** (Codex, xhigh, of 400e614e8, [reading-wave-2.md](reading-wave-2.md)) said "not sound" once more, again with nine points. All nine are mended; what could be tested has a test that failed before.
+
+1. *The draining lip still struck with the wrong speed.* Once it has stopped pouring, its rows were stretched back to the crest, so one row was not the same water from one moment to the next: water that was followed at 22 m/s struck with 10. Now a row is the water that left the crest at one moment, and strikes with 10.3 where that water goes 10.3. What is drawn behind the last of it weighs nothing and strikes nobody. (In the last tenth of a second, when three rows are left, the two can still differ by about 1 m/s.)
+2. *A board's push could turn the water round under it at once,* by up to 4.1 m/s, because it was multiplied by the roller's factor. It is not any more.
+3. *The sheet's water left the crest and came back at a line,* a step of 0.48 m/s between two places a millimetre apart. It now goes and comes over 0.58 m, the sheet's own width at its root. The largest step of the flow across the wave is 0.005 m/s (7.3 million places; before 0.481). The crest's curvature still changes at a line: height and slope do not, and no force in the pool uses the curvature.
+4. *Without the switch the Wave Pool's page was not today's* (its sizes, the help on Practice). It is: 240 questions to the menu's code are answered as `main` answers them.
+5. *The light read another wave between the lanes,* up to 23.6 cm off. It reads its sections every 20 cm where the wave breaks now: 2.8 cm at the most.
+6. *The camera kept its distance from the sea's coarse picture,* not from the crest: 0.52 m where 0.8 was meant.
+7. *The foam felt a shape that stood still:* 0.12 m/s of rise where the water rose 2.76. It reads 2.759 now.
+8. *Two stores depended on who asked first.* Nothing in the game asked in that order.
+9. *Two tests would have let a wrong table pass.* They hold the advisor's own numbers now.
+
 ## 9. The break of the 2 m wave
 
 Two numbers are left to choose: the angle of the break, and how long after the crest's passage the lip lets go at the focus (`lag`, the wave's own time at 1.8 m; it grows with the root of the height, so 4.2 is 4.43 s on the clock at 2.0 m). The nearer the lip, the sooner the tube and the shorter the ride.
@@ -229,6 +242,8 @@ Two numbers are left to choose: the angle of the break, and how long after the c
 - The other way of steering, reported beside it as the rule wants: the two hands that hold a course by the crest itself, 36 rides, none down by 5 s, 75 % up at 9 s, 5 covered for 1 s or more. All seven hands with these two in place of the first two: 8, 45 and 9.5 % (12 of 126), so in this way the third line is missed by one ride.
 - The break runs over the ground at 7.0 m/s; the owner had asked for 7 to 8 m/s on 11 November, after riding beside the clip from Surf Abu Dhabi. At 55 degrees and 4.0 s more than twice as many rides get a second in the tube, but only 35 per cent are up at 9 s: a wave for who wants the tube at once.
 
+**Counted again after the second reading's repairs.** The rule was written at 10:17 UTC, before the repaired water was ridden: the same wave, the same 18 places and seven hands, the same three lines; a missed line would have sent the repairs back one by one. 126 rides, all stood: **11 down within 5 s = 9 %, 58 up at 9 s = 46 %, 17 covered for 1 s or more = 13 %**, longest 2.4 s. All three lines are kept. On the 84 rides from places never used for tuning: 13, 45 and 13 %.
+
 ## 10. What a ride on it is like
 
 **The seven hands of the count swing, and nobody of them came out of the tube again:** in all the rides of section 9 not one surfer over whom the lip had let go stood in front of it again. So I looked for the cause in the wave first, and then in the hand.
@@ -264,6 +279,28 @@ A board in this trim loses about 0.2 g. So from half a metre to two metres in fr
 
 Stretches where the break runs slower and faster in turns (12 and 18 m long, 48 or 50 and 68 to 72 degrees) were tried as a way out as well, 24 rides each: nobody came out because of them, and fewer stayed up.
 
+**With a keyboard.** All rides above have a stick's steering. The game's keys are another thing: a steering key grows over 0.2 s to three quarters of the stick, and held on from 0.7 to 1.3 s to all of it (`keyTurn`); the nose goes on turning for a while after it is let go. The first ten rides in the real page with real key events, the calm hand's steering typed on keys, were all down after 2.9 to 4.2 s. So the bench learnt the game's own keyboard (`#press`, `#hold`, `#tap` in `scripts/pool-wave.ts`).
+
+- **One single press of the key along the wave, then nothing, crouched** (the game's start, 6 rides each):
+
+| held for, s | 0.4 | 0.6 | 0.8 | **1.0** | 1.2 | 1.4 | 1.7 |
+|---|---|---|---|---|---|---|---|
+| middle of the rides, s | 5.7 | 5.8 | 6.3 | **9.7** | 7.8 | 5.2 | 4.2 |
+| down within 5 s | 0 | 0 | 0 | **0** | 1 | 3 | 6 |
+
+  About one second and then let go is what the wave wants. 1.7 s carves up over the crest. From 6 m nearer the break it is the same: best at 1.0 s (8.3 s), all six down within 5 s at 1.4 s.
+- **The count with seven keyboard hands** (three that press once and then give short taps, four that steer as a person does: a look every 0.2 s, 0.2 s late, whole presses), the same 18 places, `CREST=1`, on the repaired water: 126 rides, all stood, **13 down within 5 s = 10 %, 65 up at 9 s = 52 %, 25 covered for 1 s or more = 20 %**, middle 9.1 s, longest in the tube 2.6 s. So at the keys the wave keeps the three lines too. (Before the repairs: 13, 65 and 24 rides.)
+
+| waiting place | rides | down by 5 s | up at 9 s | middle | covered, 1 s or more |
+|---|---|---|---|---|---|
+| 6 m nearer the break | 42 | 9 | 11 | 7.5 s | 13 |
+| the start of the game | 42 | 0 | 26 | 9.4 s | 4 |
+| 6 m further along the wave | 42 | 4 | 28 | 11.0 s | 8 |
+
+- **It is the game's turn, not this wave's.** The Canyon beside it (Medium, seed 118, 3 rides each): a line held 16.2 s with a stick is held 6.0 with keys; of the single presses 1.2 s rides longest (13.2 s) and 1.7 s gives 7.9.
+- **In the real page with real keys** rides are a little shorter than on the bench: nine rides from 6 m nearer the break with three of these hands 4.1 to 12.9 s, middle 6.9, where the bench gives 9.7, 8.8 and 8.5 for the same hands. The nose swings further there, to 86 or 88 degrees in place of 70, because a reaction comes a picture or two later.
+- **In the real page with a stick's steering** nothing is lost: nine rides from 11 m nearer the break all lasted the whole 25 s, in front of the tube. From 12.5 m nearer, ten rides: five lasted the whole 25 s in front of it, three were in the tube for 2.1, 2.4 and 4.0 s. Two of these came out in front of the lip again, at 8 to 9 m/s, and lost the wave within about a second: the hand turned them too far along, up over the crest (the nose at 115 degrees). (These rides are from before the second reading's repairs.)
+
 ## 11. The price of a picture
 
 Held at second 21 of a ride, big, Medium, on the M1, in milliseconds a picture at three sizes:
@@ -274,27 +311,31 @@ Held at second 21 of a ride, big, Medium, on the M1, in milliseconds a picture a
 | the new one before the cure | 39.1 | 33.7 | 22.1 |
 | **the new one now** | **29.4** | **24.6** | **17.0** |
 
+Once more with all repairs, three rounds in turns on a warmer machine (so all are dearer than above): today's tube 37.6, 32.0 and 21.9 ms; the new one before its light read a texture 31.9, 26.3 and 18.9; **as it is now 31.7, 26.4 and 18.7**.
+
 What helped, in the new tube's own water only:
 1. Its triangles are put in order by strips four squares wide (`TILE_STRIP` in `waterTiles.ts`). The card keeps the last few corners it worked out; along a whole row of a tile each was forgotten before the next row asked for it, and worked out twice. About 5 ms.
 2. The rows of tiles nearest to the camera are drawn first, so that the water behind the wave is not coloured and then covered. About 4 ms.
 3. The lumps of the pile are not worked out in the light, where nobody can see them, and corners more than 2 to 3 m outside the picture are left dark. 1 to 2 ms.
 
-**Real FPS in the page** (M1, before the step of the sea was made cheaper, nothing else running, whole rides with a surfer from the first picture after "Paddle out"; pictures a second times the speed of the game):
+**Real FPS in the page, with the cheaper step and all repairs** (e432b6816, M1, nothing else running, whole rides with a surfer from the first picture after "Paddle out"; pictures a second times the speed of the game):
 
-| | rides | real FPS | lowest second | slow seconds | the page's work a picture | a step of the sea, middle (95 of 100 under) |
+| | rides | real FPS | lowest second | slow seconds | the page's work a picture | a step of the sea while somebody stands, middle (95 of 100 under) |
 |---|---|---|---|---|---|---|
-| the new tube, Medium at 30 | 3 of 100 s | 30.1, 30.1, 30.0 | 30 | 0 of 300 | 16.4 to 16.5 ms | 10.1 to 10.4 (13.6) ms |
-| today's tube, Medium at 30 | 2 of 100 s | 30.0, 30.0 | 30 | 0 of 198 | 12.0 ms | 6.7 (7.3) ms |
-| the new tube, Low at 60 | 2 of 60 s | 60.0, 60.0 | 60 | 0 of 120 | 2.8 ms | 13.3 (14.1) ms |
-| today's tube, Low at 60 | 2 of 60 s | 60.0, 60.0 | 60 | 0 of 120 | 2.6 ms | 7.4 (7.9) ms |
+| **the new tube, Medium at 30** | 3 of 100 s | 30.1, 30.1, 30.1 | 30 | 0 of 300 | 15.8 to 16.0 ms | 10.6 to 10.7 (11.4 to 11.5) ms |
+| the same before (0011610e9) | 3 of 100 s | 30.1, 30.1, 30.0 | 30 | 0 of 300 | 16.4 to 16.5 ms | 12.5 to 12.6 (13.6 to 14.2) ms |
+| today's tube, Medium at 30 | 3 of 100 s | 30.0, 30.0, 30.0 | 30 | 0 of 297 | 11.7 to 12.0 ms | nobody stood; over the whole ride 6.7 to 6.8 (7.3) ms |
+| **the new tube, Low at 60** | 2 of 60 s | 60.0, 60.0 | 60 | 0 of 120 | 2.9 ms | 11.6 (12.3 to 12.5) ms |
+| the same before | 2 of 60 s | 60.0, 60.0 | 60 | 0 of 120 | 2.8 ms | 13.6 (14.2) ms |
+| today's tube, Low at 60 | 3 of 60 s | 60.0, 60.0, 60.0 | 59 | 0 of 180 | 2.6 ms | nobody stood; over the whole ride 7.3 to 7.4 (7.9) ms |
 
-The picture kept its full width in all nine. In today's rides the hand never stood (it can't catch today's big tube from the game's start), so those rides have no standing surfer: only the sea's step and the page's work can be set side by side.
+The picture kept its full width in all sixteen. A step has 16.7 ms: on Low 5 are left now, 3 were before. Today's big tube can't be caught from the game's start, so its rides have no standing surfer.
 
-**A step of the sea is dearer.** It has 16.7 ms. At Low the new tube took 13.3 of them, so a slower computer would play in slow motion sooner than with today's tube. Worked out outside the page (1,200 steps, no surfer's input, the smallest of three series), ms:
+**A step of the sea is dearer.** At Low the first form took 13.3 of its 16.7 ms, so a slower computer would have played in slow motion sooner than with today's tube. Worked out outside the page (1,200 steps, no surfer's input, the smallest of three series), ms:
 
 | | a step | writing the drawn water, once a picture |
 |---|---|---|
-| the new tube, as it was for the table above | 6.96 | 5.17 |
+| the new tube, as it was first | 6.96 | 5.17 |
 | **the new tube now** | **6.22** | **3.09** |
 | today's tube | 5.13 | 2.88 |
 
