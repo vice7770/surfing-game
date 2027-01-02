@@ -1,5 +1,11 @@
 # The Wave Pool's wave: what it gives a surfer, and what it lacks
 
+> **On the shelf since 2 January 2027, 01:36 UTC.** The owner: "I want you to work on the peeling wave, remove training that is old waves. We want the tubes only".
+> This folder is about the other wave, the open one that the game calls Training; its new form is built and not offered. Nothing more is spent on it. What it found holds for the tube too: the speed of the crest itself decides whether
+> today's surfer is carried (section 2), and a break that runs at 60 to 62 degrees suits plain hands (section 3).
+> Left undone when it was put away: the rides on the game's own built sea and the last comparison of the two tips, seven of the nine fingerprints that show today's seas unchanged (the two compared were the same), types and page tests after the
+> last commit, the independent reading, the whole suite. Speed, as far as ridden (M1, Medium at the limit of 30, size Medium, 100 s each, the hand of the page riding): today's pool 30.0, 30.0 and 30.0 real FPS, the new wave 29.7, 30.0 and 30.0.
+
 Asked for by the owner on 1 January 2027, about 20:26 UTC: "I want the wave to be surfable and improved … Right the pool wave doesnt have angle or pull so the surfer cannot surf it."
 Measured first, as ordered; nothing of the game is changed by this folder.
 
@@ -157,8 +163,54 @@ The line lies at 60 degrees where nothing else is said.
 - **No smaller crests worth the name:** on the long reef at 1.5 m none at the twelve places where the water is written down; at 1.8 and 2.1 m one of 6 per cent of the wave's height at one place. Today's pool has them at 9 and 10 of the
   twelve, up to half as high as the wave.
 
-**Tried and left:** the advisor's own first floor (2.7 m, 1 in 14 to 1.8 m): a straight crest and a face of 13 degrees, which lifts nobody; a machine's floor of 1.6 H; breaking in water 0.9 m deep; one floor for all sizes at one
+**Tried and left:** the advisor's own first floor (2.7 m, 1 in 14 to 1.8 m): a straight crest and a face of 13 degrees, which lifts nobody; a machine's floor of 1.6 H for a wave of the same height (3b takes it, with the wave a little higher); breaking in water 0.9 m deep; one floor for all sizes at one
 water level; waves of 1.0 and 1.25 m (too slow); surfers who wait 20 m and more along from the tip, as in today's pool: the gentle face there lifts nobody.
+
+### 3b. A second round: what comes after the start, the machine's floor, the tip
+
+The same hands again, on the long reef. First from the three places above:
+
+| Pool | Stood | Rides | Down by 5 s | Still up at 9 s | Held, s: quarter, middle, three quarters | Crest, m/s | Height, m | Face at 2, 6, 10 m | White along the line, m/s; angle | Crest from above: most ahead, most behind, m |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **1.5 m, long** | 15 of 15 | 105 | 0 % | 19 % | 5.3, 5.7, 8.4 | 5.2 | 1.54 | 16, 14, 12° | 6.5; 56° | +1.7, -1.8 |
+| 1.5 m, long, 1 in 10 from 32 m along | 15 of 15 | 105 | 0 % | 13 % | 5.2, 5.8, 7.4 | 5.3 | 1.53 | 19, 14, 11° | 6.5; 58° | +2.8, -2.3 |
+| 1.5 m, long, machine's floor 1.7 H | 13 of 15 | 91 | 14 % | 16 % | 5.3, 5.9, 7.6 | 5.1 | 1.41 | 15, 13, 12° | 6.3; 62° | +1.2, -1.3 |
+| **1.8 m, long,** 62° | 13 of 15 | 91 | 2 % | 20 % | 5.6, 6.7, 7.9 | 5.7 | 1.88 | 18, 15, 13° | 6.9; 58° | +1.8, -2.1 |
+| 1.8 m, long, 1 in 10 from 32 m along | 15 of 15 | 105 | 4 % | 10 % | 5.3, 6.3, 7.7 | 5.7 | 1.90 | 21, 16, 12° | 7.3; 54° | +3.1, -2.5 |
+| 1.8 m, long, 1 in 14 from 32 m along | 15 of 15 | 105 | 4 % | 10 % | 5.2, 6.4, 7.7 | 5.7 | 1.91 | 23, 17, 14° | 7.3; 53° | +3.1, -2.8 |
+| 1.8 m, long, the line turns to 50° and the floor climbs 1 in 7 | 15 of 15 | 105 | 4 % | 11 % | 5.3, 6.1, 7.5 | 5.7 | 1.90 | 21, 18, 15° | 7.4; 53° | +2.7, -3.1 |
+| 1.8 m, the same, 45° | 15 of 15 | 105 | 9 % | 10 % | 5.3, 5.9, 7.3 | 5.6 | 1.90 | 21, 18, 16° | 7.4; 53° | +2.6, -2.9 |
+| 1.8 m, long, machine's floor 1.7 H | 15 of 15 | 105 | 15 % | 10 % | 5.5, 6.3, 7.1 | 5.7 | 1.77 | 16, 14, 12° | 6.7; 59° | +1.5, -1.3 |
+| **2.1 m, long,** 62° | 15 of 15 | 105 | 8 % | 19 % | 5.4, 6.7, 7.6 | 6.1 | 2.21 | 19, 17, 15° | 7.6; 55° | +2.1, -2.4 |
+| 2.1 m, long, machine's floor 1.7 H | 15 of 15 | 105 | 20 % | 17 % | 5.4, 6.7, 7.7 | 6.0 | 2.09 | 17, 15, 14° | 7.5; 55° | +1.7, -1.5 |
+
+- **A steeper reef further along does not keep the surfers up longer.** Three ways were ridden. Where the line stays at 60 degrees and the floor climbs 1 in 10 or 1 in 14 from 32 to 52 m from the middle on, 10 to 13 % are still up at 9 s in
+  place of 19 and 20. Where the line turns as well, to 50 or 45 degrees with the Canyon's own step of 1 in 7, 10 and 11 %: the face is steeper, but the white catches the surfers up.
+- **A shallower floor at the machine makes the crest straighter, but takes some of the wave's height,** and at the same height at the machine fewer are carried.
+
+So the shallower floor was tried again with a wave a little higher at the machine, which stands as high beside the white as before. Everything is in wave heights: the machine's floor 1.59 H deep, the climb 1 in 40, the white from 1.125 H,
+the level top 0.825 H. And the straight tip in the middle was tried half as long (from the middle to its end 4 m in place of 8). Nine places this time: 8, 11 and 14 m past the end of the tip, each at three distances before the line (12 to 23 m);
+three waves, seven hands, 189 rides a pool, every surfer stood. **The rules were written down before the rides:** the shallower floor is taken unless at some size more than 3 in 100 fewer are
+up at 9 s or more than 3 in 100 more are down by 5 s; the short tip likewise.
+
+| Pool | Stood | Rides | Down by 5 s | Still up at 9 s | Held, s: quarter, middle, three quarters | Crest, m/s | Height, m | Face at 2, 6, 10 m | White along the line, m/s; angle | Crest from above: most ahead, most behind, m |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1.5 m over 2.0 H, tip 4 m | 27 of 27 | 189 | 10 % | 17 % | 4.9, 5.4, 8.1 | 5.1 | 1.51 | 17, 14, 12° | 6.5; 57° | +1.4, -1.7 |
+| 1.6 m over 1.6 H, tip 4 m | 27 of 27 | 189 | 1 % | 21 % | 5.4, 5.8, 8.7 | 5.2 | 1.50 | 16, 14, 13° | 6.3; 61° | +1.2, -1.4 |
+| **1.6 m over 1.6 H, tip 8 m** | 27 of 27 | 189 | 0 % | 23 % | 5.5, 6.0, 8.7 | 5.2 | 1.52 | 16, 14, 13° | 6.3; 61° | +1.3, -1.2 |
+| 1.8 m over 2.0 H, tip 4 m | 27 of 27 | 189 | 1 % | 18 % | 5.3, 6.0, 7.3 | 5.6 | 1.88 | 18, 15, 13° | 7.3; 54° | +1.7, -2.0 |
+| 1.92 m over 1.6 H, tip 4 m | 27 of 27 | 189 | 1 % | 20 % | 5.6, 6.1, 7.5 | 5.7 | 1.86 | 17, 15, 14° | 7.2; 55° | +1.5, -1.5 |
+| **1.92 m over 1.6 H, tip 8 m** | 27 of 27 | 189 | 4 % | 20 % | 5.7, 6.3, 7.8 | 5.7 | 1.89 | 17, 15, 14° | 7.2; 55° | +1.6, -1.4 |
+| 2.1 m over 2.0 H, tip 4 m | 27 of 27 | 189 | 15 % | 15 % | 5.2, 6.1, 7.2 | 6.0 | 2.22 | 19, 17, 15° | 7.7; 55° | +1.9, -2.5 |
+| 2.24 m over 1.6 H, tip 4 m | 27 of 27 | 189 | 9 % | 18 % | 5.7, 6.5, 7.3 | 6.0 | 2.22 | 18, 16, 15° | 7.6; 57° | +1.7, -1.5 |
+| **2.24 m over 1.6 H, tip 8 m** | 27 of 27 | 189 | 15 % | 26 % | 5.8, 6.6, 9.1 | 6.1 | 2.24 | 18, 16, 15° | 7.6; 56° | +1.9, -1.5 |
+
+- **The shallower floor is taken.** It carries as many or more at every size, and beside the white the crest hangs back by 0.4 to 0.8 m in place of 2.0 to 2.3 (`tools/one-line.py`). The owner has said of the Canyon that a bent wave looks wrong.
+- **The short tip is not taken.** At the two smaller sizes both tips carry alike; on the largest wave 18 in 100 are up at 9 s with the short one, 26 with the long one (but 9 and 15 in 100 are down by 5 s).
+- **It is the hands that surf by the wave that stay up,** the more so the higher the wave: 41 and 37 % of their rides are up at 9 s on the smallest, 67 and 44 on the middle one, 59 and 81 on the largest; of the five that hold a stance or a
+  line 0 to 33, 0 to 15 and 4 to 15 %.
+- No smaller crest at any of the twelve places where the water is written down, at any of the three sizes.
+- The start: 11 m past the end of the tip and 17 m before the line nobody was down by 5 s at any size (21 rides each); 8 m past it and 14 m before the line the largest wave throws two in three off (21 rides).
 
 ### 4. Real pools and real surfers, read at the sources
 
@@ -173,40 +225,60 @@ water level; waves of 1.0 and 1.25 m (too slow); surfers who wait 20 m and more 
 - So waves for turns are 1.6 to 2.25 m high in the real pools read here, and the one whose speed is published runs at 6.7 m/s and comes as a single wave in its lasting form. Ours are 1.0 to 1.5 m, run at 4.0 to 5.1 m/s under
   the surfers, and come as one endless sine.
 
-## What is missing today, in one table
+## What was missing, and what the chosen reef gives
 
-| | Today's pool (Small, Medium, Big) | The long reef (1.5, 1.8, 2.1 m) | Medium on the Canyon |
+| | Today's pool (Small, Medium, Big) | The chosen reef (1.6, 1.92, 2.24 m at the machine) | Medium on the Canyon |
 |---|---|---|---|
 | The crest's speed under the surfers, m/s | 4.0, 4.8, 4.8 | 5.2, 5.7, 6.1 | 5.5 |
-| The face 6 m from the white | 7, 8, 9° | 14, 15, 17° | 30° (seed 118; 23 to 30° over the runs) |
+| The face 6 m from the white | 7, 8, 9° | 14, 15, 16° | 30° (seed 118; 23 to 30° over the runs) |
 | The wave's height under the surfers, m | 0.6, 0.9, 1.2 | 1.5, 1.9, 2.2 | 1.6 |
-| Counted hands still up at 9 s | none | 19, 20, 19 % | 54 % (28 rides; 48 % of the M4's 98) |
-| Smaller crests behind the good waves | at 10, 9 and 10 of 12 places | at none, 1 and 1 of 12, 6 % as high | on half of the good waves (today's waves) |
-| The crest from above, most ahead and behind | 5 to 6 m, 6 to 8 m | 2 m, 2 m | 2 to 3 m, 2 to 3 m |
+| Counted hands down by 5 s | 100, 100, 95 % (42 rides each) | 0, 4, 15 % (189 rides each) | 14 % (28 rides) |
+| Counted hands still up at 9 s | none | 23, 20, 26 % | 54 % (28 rides; 48 % of the M4's 98) |
+| Smaller crests behind the good waves | at 10, 9 and 10 of 12 places | at none of 12 | on half of the good waves (today's waves) |
+| The crest from above, most ahead and behind | 5 to 6 m, 6 to 8 m | 1.3 to 1.9 m, 1.2 to 1.5 m | 2 to 3 m, 2 to 3 m |
 
 ![The crest from above, once a second: today's pool at Big, and the long reef at 1.5 and 1.8 m](pictures/lines.jpg)
 
 ![The wave's section 2 m from the white, height and length at one scale](pictures/faces.jpg)
 
-## What I would build
+## What is built
 
-One switch, `poolRun=on`, off at first; today's pool stays to the last digit without it, and it never goes into an online room. On top of `claude/try-waves`, because the pool's machine is the M4's own class `WholeSea` with a single wave.
+One switch, `poolRun=on`, off at first: today's pool stays as it is without it, and it never goes into an online room. `?without=oldpool` plays it with the page's own list (the light of the Canyon's water, `poolSky=all`, comes with that word).
+It stands on `claude/try-waves`, because the pool's machine is the M4's own class `WholeSea` with a single wave. Two branches: `claude/pool-run` (the sea) and, on top of it, `claude/pool-page` (the page).
 
 1. **The reef, the machine and the start** in two new files, `src/wave/poolRun.ts` (the floor at each size, the line, the tank, the machine, the waiting place) and `src/wave/PoolRunHold.ts` (the white waits for the line and tells the foam where
-   it runs, on both arms). The reef grows with the wave: everything is counted in wave heights, so one drawing serves all sizes.
-2. **The sizes 1.5, 1.8 and 2.1 m** in place of 1.0, 1.25 and 1.5: under 1.5 m the wave is too slow for the surfer on any floor tried. The real pools read in section 4 make their waves for turns 1.7 to 2.25 m high. The owner decides.
-3. **The wiring,** small changes behind the switch: `SurfZoneSimulation.ts` (the tank, the sea, the breaking, the start, the foam's two groups), `PhysicalMode.ts` and `main.ts` (the switch, the rooms' list, the deck), `Bathymetry.ts` (`createSpot`
-   only), `poolSizes.ts`, `SurfConditions.ts` and `physicalSettings.ts` (the sizes as the menus show them), `devTools.ts`. Not touched: `GpuBoussinesq.ts`, `CanyonHold.ts`, the foam engine's own files, the steep wall's.
-4. **The live foam engine** on both arms, as on the Canyon, with the advisor's numbers for how the white spreads (`advisor.md`).
-5. **The light** of the Canyon's water where it suits the pool.
-6. **Then the steep part:** see "Open".
+   it runs, on both arms). Everything is counted in wave heights, so one drawing serves all sizes: the machine's floor 1.59375 H deep, the climb 1 in 40, the white from 1.125 H, the level top 0.825 H, the line at 60 degrees, half of the
+   straight tip 8 m, one wave every 10 s. The surfer waits 11 m past the tip's end and 17 m before the line, the nose 25 degrees along the open face.
+2. **The sizes 1.6, 1.9 and 2.2 m** (`POOL_RUN_FACES`, the wave at the machine) in place of 1.0, 1.25 and 1.5: under 1.5 m the wave is too slow for the surfer on any floor tried. The real pools read in section 4 make their waves for turns 1.7 to
+   2.25 m high. The owner decides.
+3. **The wiring,** small changes behind the switch, in `SurfZoneSimulation.ts`, `SurfZoneRunner.ts`, `Bathymetry.ts` (`createSpot` only), `pool.ts`, `poolSizes.ts`, `wholeSea.ts` (`fill` takes the length of its start), `BoussinesqSolver.ts` and
+   `surfZoneState.ts` (one number in the hand-over); on the page's side `PhysicalMode.ts`, `main.ts`, `devTools.ts`, `index.html`'s list, `SurfConditions.ts`, `Logbook.ts`, `lessonWave.ts` and three menu pages. Not touched: `GpuBoussinesq.ts`,
+   `CanyonHold.ts`, the foam engine's own files, the steep wall's.
+4. **The live foam engine** on both arms, as on the Canyon, and the lace it leaves on the water.
 
-Surf School's lessons keep today's wave by themselves: each lesson builds its sea from its own recording.
+Surf School's lessons keep today's wave: each lesson builds its sea from its own recording, and `lessonWave.ts` says so for good.
+
+**Three faults found on the way, each cured with a test that failed first:**
+- *A second crest on the third and fourth wave after the start.* The sea's start runs one column of water from rest for 75 s; its surge comes back from the beach 105 to 115 s after it and rode on the back of two waves of the largest size (14 and
+  9 % of their height). With 150 s it is gone at every size.
+- *A copied sea that parted from its original.* `BoussinesqSolver.viscosityPeak`, the largest eddy viscosity of the last step, bounds the next step's length and was not handed over. The copy took one short step where the sea took two: up to
+  1.5 cm apart after 5 s. With it both are the same to the last bit for the 20 steps compared. It is handed over for the new pool only, so that today's seas stay as they are; whether the other places should have it is the M4's to decide.
+- *A flat, beige sheet of foam with square corners behind every crest.* The lace that the live foam leaves on the water is drawn only where the place's water carries the mark `canyonFoam`. The new pool had the pieces without the mark.
+
+### Ridden in the real page
+
+The two hands that surf by the wave, with the page's own controls: they paddle in from the game's own start, sprint two seconds before the crest, stand up at the game's sign and steer (`tools/ride.mjs`, `tools/page-hand.ts`; Medium graphics,
+1440 by 810, the sea on the graphics card). Six rides each: a first look, no count.
+
+| | Stood | How long they stayed up, s | In the middle |
+|---|---|---|---|
+| Today's pool, Medium | 5 of 6 | 1.6, 1.7, 3.4, 3.9, 4.4 | 3.4 |
+| The new wave, Small | 6 of 6 | 6.0, 6.4, 8.1, 8.4, 8.6, 12.6 | 8.3 |
+| The new wave, Medium | 6 of 6 | 2.9, 5.5, 5.5, 5.6, 14.0, 20.0 | 5.6 |
+| The new wave, Big | 6 of 6 | 3.1, 5.0, 9.3, 11.0, 25.0 (ended there), 25.2 | 10.2 |
 
 ## Open
 
-- **A steeper wall after the start.** What the Canyon has and the trials lack. Being ridden: the long reef for the first 30 m from the middle, a step as the Canyon's from there on.
-- **A shallower floor at the machine** (1.7 H): the advisor's way to a crest that lags about half as far beside the white. It costs 7 % of the height and 2 % of the speed. Being ridden.
-- **The game's own steep wall** (`SteepFaceTracker`) on the pool: needs one for each arm, and the files are open on the M4 (`claude/reef-line`).
-- Every ride here is a bench ride: seven fixed hands, no pumping, no turning back. How it feels is the owner's to say.
-
+- **A steeper wall after the start:** still what the Canyon has and this pool lacks. Steeper reefs further along did not do it (3b). What is left to try is the game's own steep wall (`SteepFaceTracker`), one for each arm; its files are open on
+  the M4 (`claude/reef-line`).
+- Every ride here is a fixed hand's: no pumping, no turning back. How it feels is the owner's to say.

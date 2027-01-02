@@ -13,14 +13,16 @@ export interface BenchPool {
   floor: [number, ...[number, number][]];
   /** How deep it is where the white may begin, when that is before the last climb ends: the floor goes on climbing behind the line, so one floor can serve several sizes. */
   lineDepth?: number;
-  /** Further along each arm another floor may take over: its own climbs, as `floor`, and from where to where along shore (m from the middle) the one passes into the other. */
-  later?: { floor: [number, ...[number, number][]]; lineDepth?: number; from: number; to: number };
+  /** Further along each arm another floor may take over: its own climbs, as `floor`, and from where to where along shore (m from the middle) the one passes into the other; the line may turn there to another `angle`. */
+  later?: { floor: [number, ...[number, number][]]; lineDepth?: number; from: number; to: number; angle?: number };
   /** The line's angle from the crests, its half-length square to the waves at the tip, and how far along shore it goes before the reef fades. */
   angle: number; half: number; reach: number;
   /** One arm only (toward +x), or both. */
   arms?: 1 | 2;
   /** The reef's top behind the line, the lagoon behind it, and the beach as 1 in so many. */
   top?: number; lagoon?: number; beach?: number;
+  /** Past the arms' ends the wave may break in water this shallow (1 m unless given). */
+  ends?: number;
   /** Water between the arms' inner end and the beach's foot, and between the machine and the first climb. */
   inside?: number; quiet?: number;
   /** The machine's zone; the onset; whether the break waits for the line. */
@@ -53,10 +55,14 @@ function reefOf(floor: [number, ...[number, number][]], lineDepth: number | unde
 export function benchSea(p: BenchPool): BenchSea {
   const [D] = p.floor, slope = Math.tan((p.angle * Math.PI) / 180), lagoon = p.lagoon ?? 1.6, beach = p.beach ?? 12, top = p.top ?? 14, arms = p.arms ?? 2;
   const near = reefOf(p.floor, p.lineDepth, top, lagoon), far2 = p.later && reefOf(p.later.floor, p.later.lineDepth, top, lagoon), climb = Math.max(near.climb, far2?.climb ?? 0), on = Math.max(near.on, far2?.on ?? 0);
-  const innerZ = -(lagoon * beach) - (p.inside ?? 20) - top - on, tipZ = innerZ - (p.reach - p.half) * slope, half = p.reach + 24, mirror = arms === 2 && p.mirror !== false;
-  // The line, its corner at the tip rounded over a few metres.
-  const lineZ = (x: number): number => { const u = Math.max(0, (arms === 2 ? Math.abs(x) : x) - p.half); return tipZ + slope * (Math.hypot(u, 4) - 4); };
   const smooth = (v: number): number => { const t = Math.min(1, Math.max(0, v)); return t * t * (3 - 2 * t); };
+  // How far the line lies seaward of its first angle's once it has turned (none without a second one): the sum of the turn every quarter of a metre.
+  const turned: number[] = [0], turn = p.later?.angle;
+  if (p.later && turn !== undefined) for (let i = 1; i <= 4 * (p.reach + 24); i += 1) turned.push(turned[i - 1] + (Math.tan(((p.angle + (turn - p.angle) * smooth(((i - 0.5) / 4 - p.later.from) / (p.later.to - p.later.from))) * Math.PI) / 180) - slope) / 4);
+  const more = (u: number): number => { const f = Math.min(turned.length - 1, Math.max(0, 4 * u)), k = Math.floor(f); return turned[k] + ((turned[k + 1] ?? turned[k]) - turned[k]) * (f - k); };
+  const innerZ = -(lagoon * beach) - (p.inside ?? 20) - top - on, tipZ = innerZ - (p.reach - p.half) * slope - more(p.reach), half = p.reach + 24, mirror = arms === 2 && p.mirror !== false;
+  // The line, its corner at the tip rounded over a few metres.
+  const lineZ = (x: number): number => { const along = arms === 2 ? Math.abs(x) : x, u = Math.max(0, along - p.half); return tipZ + slope * (Math.hypot(u, 4) - 4) + more(along); };
   const depthAt = (x: number, z: number): number => {
     const ahead = lineZ(x) - z, one = near.depth(ahead), over = far2 && p.later ? smooth((Math.abs(x) - p.later.from) / (p.later.to - p.later.from)) : 0;
     const reef = far2 && over > 0 ? one + (far2.depth(ahead) - one) * over : one, past = smooth((Math.abs(x) - p.reach) / 20), deep = Math.max(lagoon, Math.min(D, reef + (D - reef) * past));
@@ -80,7 +86,7 @@ export function benchSea(p: BenchPool): BenchSea {
     }
     o.eta = row.eta; o.qx = 0; o.qz = row.q;
   } });
-  if (p.held !== false) for (let iz = 0; iz < nz; iz += 1) for (let ix = 0; ix < nx; ix += 1) { const x = xCenters[ix], past = Math.abs(x) > p.reach; if (past ? depthAt(x, zCenters[iz]) > 1 : zCenters[iz] < lineZ(x)) solver.holdBreak(iz * nx + ix, true); }
+  if (p.held !== false) for (let iz = 0; iz < nz; iz += 1) for (let ix = 0; ix < nx; ix += 1) { const x = xCenters[ix], past = Math.abs(x) > p.reach; if (past ? depthAt(x, zCenters[iz]) > (p.ends ?? 1) : zCenters[iz] < lineZ(x)) solver.holdBreak(iz * nx + ix, true); }
   const startX = p.startX ?? p.half + 4;
   return { solver, step: (dt) => solver.step(dt), breakPoint: () => ({ x: startX, z: lineZ(startX) }), lineZ, depthAt, machine: { speed, rest, back: back / D, edge } };
 }
