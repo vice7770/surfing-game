@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-02T03:28:55+00:00',
+  updated: '2027-01-02T03:31:41+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -44,14 +44,13 @@ window.LINEUP = {
       what: 'You wrote on 1 January that the videos of the lobby are good but low resolution, and how it should go: four pictures first, five seconds each, and the good videos come in as soon as they have loaded, so that nobody waits.',
       now: 'The new lobby is in your game and in main since 01:59 UTC, 2 January. The fault that it could stand still on its first picture is repaired and in main since 03:26.',
       next: 'Your other computer looks at it once with the eyes of the style. Not tried yet: Safari, Firefox and a really slow line.' },
-    { id: 'snap-films', area: 'Style', state: 'now', agents: 2,
+    { id: 'snap-films', area: 'Style', state: 'now', agents: 1,
       title: 'Videos of the Snap as a sharp top turn',
       what: 'You asked on 1 January for videos of the Snap used to do a sharp top turn.',
-      now: 'Your words of about 02:25 UTC, 2 January: “I want this to be in videos for the lobby, the videos in the long and short and simple”. Five rides are chosen, three on a Big wave and two on Medium. Three become short films with only the turn, two become long ones. The cameras are being set up now.',
+      now: 'Your words of about 02:25 UTC, 2 January: “I want this to be in videos for the lobby, the videos in the long and short and simple”. Five rides are chosen, three on a Big wave and two on Medium: three short films with only the turn, two long ones. They are the quickest turns we found, but not steep: in about 25,600 test Snaps none was as sharp as in your videos. The nose points 1 to 8 degrees up when the turn starts, in the videos about 61.',
       next: 'Then they are drawn in 4K like the other films of the lobby. You see them here first, then they go into the lobby.',
       crew: [
         { does: 'Makes the lobby films', model: 'Opus 5.6', effort: 'medium' },
-        { does: 'Finishes the sheet of the chosen rides', model: 'Opus 5.6', effort: 'high' },
       ] },
     { id: 'canyon-wave', area: 'Waves', state: 'next', agents: 0, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
@@ -82,8 +81,8 @@ window.LINEUP = {
     { id: 'roundhouse', area: 'Riding', state: 'now', agents: 1,
       title: 'The roundhouse: a long, smooth turn back to the white',
       what: 'You asked on 1 January whether a roundhouse cutback is possible in the game, with the legs fully extended, and sent three clips. You also wrote that the film of 23 December is from before the new balance, and that it should be tried again with it, at high speed.',
-      now: 'The body that stretches in the turn back is in your game since 03:26 UTC, 2 January. The tighter turn itself is a trial, off at first: the legs fold by themselves for half a second as the stick goes over, then stretch. On the test bench 92 of 100 turns come round on Big (today 59) and 60 on Medium (47), and the turn takes 1.4 seconds in place of 1.7. It is quicker, not deeper. Most surfers still fall soon after it, because the board keeps turning by itself once you let the stick go.',
-      next: 'A film of today beside the trial in the real game, then a link for you to try it. Nothing changes in your normal game before your yes. The time after the turn is the piece after that.',
+      now: 'The body that stretches in the turn back is in your game since 03:26 UTC, 2 January. The tighter turn itself is a trial, off at first: the legs fold by themselves for half a second as the stick goes over, then stretch. On the test bench 92 of 100 turns come round on Big (today 59) and 60 on Medium (47), in 1.4 seconds in place of 1.7. A correction of what stood here: on Big it costs rides. Four seconds after the turn begins 12 of 39 surfers are still up, today 18; on Medium 35 of 60, today 28. The board keeps turning by itself once you let the stick go, and its edge catches.',
+      next: 'One last count of when to let the stick go, then a film of today beside the trial in the real game and a link for you to try it. Nothing changes in your normal game before your yes.',
       crew: [
         { does: 'The turn itself, tighter and deeper', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
