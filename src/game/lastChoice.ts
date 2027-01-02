@@ -1,5 +1,5 @@
 import type { SurfChoice } from '../ui/SurfScreen';
-import { DEFAULT_CONDITIONS, DEFAULT_SPOT, OFFERED_POOL_WAVES, SURF_SPOTS, SWELLS, TIDES, TIMES, WINDS, type SurfConditions } from './SurfConditions';
+import { DEFAULT_CONDITIONS, DEFAULT_SPOT, offeredPoolWaves, SURF_SPOTS, SWELLS, TIDES, TIMES, WINDS, type SurfConditions } from './SurfConditions';
 
 export const CHOICE_KEY = 'breakline.surf.v1';
 
@@ -14,13 +14,13 @@ export function lastChoice(storage?: Pick<Storage, 'getItem'>): SurfChoice {
   } catch {
     raw = null;
   }
-  const said = record(raw), given = record(said.conditions), waves = oneOf(given.waves, [undefined, ...OFFERED_POOL_WAVES], undefined);
+  const said = record(raw), given = record(said.conditions);
   const conditions: SurfConditions = {
     swell: oneOf(given.swell, ['practice', ...Object.keys(SWELLS)] as SurfConditions['swell'][], DEFAULT_CONDITIONS.swell),
     tide: oneOf(given.tide, Object.keys(TIDES) as SurfConditions['tide'][], DEFAULT_CONDITIONS.tide),
     wind: oneOf(given.wind, Object.keys(WINDS) as SurfConditions['wind'][], DEFAULT_CONDITIONS.wind),
     time: oneOf(given.time, Object.keys(TIMES) as SurfConditions['time'][], DEFAULT_CONDITIONS.time),
-    ...(waves ? { waves } : {}),
+    waves: offeredPoolWaves(),
   };
   return { spot: oneOf(said.spot, SURF_SPOTS, DEFAULT_SPOT), conditions };
 }

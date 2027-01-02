@@ -6,7 +6,7 @@ import { el } from '../dom';
 import { labelSound } from '../MainMenu';
 import { hold, needsGame } from '../gameWay';
 import { formatSurfRange, hawaiianFeet, surfName, type SurfWords } from '../surfHeight';
-import { TUBE_LIGHT, surfModel, type SurfChoice, type SurfModelOptions } from '../SurfScreen';
+import { menuChoice, surfModel, type SurfChoice, type SurfModelOptions } from '../SurfScreen';
 import { t } from '../strings';
 import { choices, redraw, small, word } from './parts';
 
@@ -39,7 +39,7 @@ export function surfOf({ spot, conditions }: SurfChoice, size: SwellSize, words:
  * break is one step to the left or right. Choices apply as they are made.
  */
 export function createWavePage(initial: SurfChoice, handlers: WaveHandlers, words: () => SurfWords, audio: { muted: boolean; needsGesture: boolean }, status: HTMLElement, options: SurfModelOptions = {}): WavePage {
-  const choice: SurfChoice = { spot: initial.spot, conditions: { ...initial.conditions } };
+  const choice = menuChoice(initial, options);
   const body = el('div', { class: 'bl-body' }), next = small('', () => turn(), { key: 'next' });
   const room = 'room' in handlers ? handlers.room : undefined;
   const beach = 'walkBeach' in handlers ? needsGame(small(t('surf.walkBeach'), handlers.walkBeach)) : null;
@@ -67,14 +67,13 @@ export function createWavePage(initial: SurfChoice, handlers: WaveHandlers, word
   };
   const draw = () => {
     const { spots, rows } = surfModel(choice, options), at = spots.findIndex((spot) => spot.selected), spot = spots[at], size = rows.find((row) => row.id === 'swell')!, note = rows.find((row) => row.note)?.note;
-    const place = note ?? (options.tubeLight && spot.id === 'pool' ? TUBE_LIGHT : undefined);
     next.textContent = t('surf.next', { spot: t(spots[(at + 1) % spots.length].name) });
     if (beach) beach.hidden = choice.spot !== 'canyon';
     root.setAttribute('aria-label', t(spot.name));
     redraw(body,
       el('div', {}, el('h2', { class: 'bl-title', dataset: { spot: spot.id }, text: t(spot.name) }), el('p', { text: t(spot.blurb) }), 
-        // Why another hour changes nothing: said only where somebody would wonder. Its place stays free, at midday and on the pool's page with Training too.
-        place && el('p', { class: 'bl-note', text: t(place), attrs: note && choice.conditions.time !== 'midday' ? {} : { style: 'visibility: hidden' } })),
+        // Why another hour changes nothing: said only where somebody would wonder. Keep its place at midday.
+        note && el('p', { class: 'bl-note', text: t(note), attrs: choice.conditions.time !== 'midday' ? {} : { style: 'visibility: hidden' } })),
       sizes(size),
       el('div', { class: 'bl-sets' },
         ...rows.filter((row) => row !== size).map((row) => el('div', {}, el('h3', { text: t(row.label) }),

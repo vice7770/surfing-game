@@ -27,46 +27,24 @@ describe('surfModel', () => {
     expect(notes('pool', { bigWaveLight: true })).toEqual([]);
   });
 
-  it('says so of the Peeling tube too, where its light is asked for, and never of Training', () => {
+  it('says so of the Peeling tube too, where its light is asked for, even with an old Training choice', () => {
     const notes = (waves: 'training' | 'peeling' | undefined, options: object) => surfModel({ spot: 'pool', conditions: { ...DEFAULT_CONDITIONS, waves } }, options).rows.filter((row) => row.note).map((row) => [row.id, row.note]);
     expect(notes('peeling', { bigWaveLight: true, tubeLight: true })).toEqual([['time', 'cond.time.bigWaveLight.tube']]);
-    for (const waves of ['training', undefined] as const) expect(notes(waves, { bigWaveLight: true, tubeLight: true })).toEqual([]);
+    for (const waves of ['training', undefined] as const) expect(notes(waves, { bigWaveLight: true, tubeLight: true })).toEqual([['time', 'cond.time.bigWaveLight.tube']]);
     expect(notes('peeling', { bigWaveLight: true })).toEqual([]);
     expect(notes('peeling', { tubeLight: true, online: true })).toEqual([]);
     expect(surfModel({ spot: 'canyon', conditions: DEFAULT_CONDITIONS }, { tubeLight: true }).rows.some((row) => row.note)).toBe(false);
   });
 
-  // The movement-flow spec: the pool's three sizes in place of the swell, no tide or wind; Practice rides Medium.
-  it('gives the Wave Pool its waves, sizes and time of day only', () => {
-    const model = surfModel({ spot: 'pool', conditions: DEFAULT_CONDITIONS });
-    expect(model.rows.map((row) => row.id)).toEqual(['waves', 'swell', 'time']);
-    expect(model.rows[0].label).toBe('cond.waves');
-    expect(model.rows[0].options.map((option) => option.value)).toEqual(['training', 'peeling']);
-    expect(model.rows[0].options.find((option) => option.selected)?.value).toBe('training');
-    expect(model.rows[1].label).toBe('cond.size');
-    expect(model.rows[1].options.map((option) => option.value)).toEqual(['small', 'medium', 'big']);
-    expect(model.rows[1].options.find((option) => option.selected)?.value).toBe('medium');
-  });
-
-  it('offers the peeling tube at both face heights only in solo play', () => {
-    const choice = { spot: 'pool', conditions: { ...DEFAULT_CONDITIONS, waves: 'peeling', swell: 'big' } } as const;
-    expect(surfModel(choice).rows[0].options.find(option => option.selected)?.label).toBe('cond.waves.peeling');
-    expect(surfModel(choice).rows[1].options.map(option => option.value)).toEqual(['small', 'big']);
-    expect(surfModel(choice, { online: true }).rows.map(row => row.id)).toEqual(['swell', 'time']);
-  });
-
-  // The owner, 2026-12-23: "the wave pool is the last one that was worked on, remove the other tubes actually from usage they should not be in game".
-  it("has one tube in the Wave Pool, and runs it for a choice of the older ones, at their sizes", () => {
-    for (const waves of ['barrel', 'thrown', 'peeling'] as const) {
+  it('offers only tube size and time of day for every solo pool choice', () => {
+    for (const waves of [undefined, 'training', 'barrel', 'thrown', 'peeling'] as const) {
       const model = surfModel({ spot: 'pool', conditions: { ...DEFAULT_CONDITIONS, waves } });
-      expect(model.rows.map((row) => row.id)).toEqual(['waves', 'swell', 'time']);
-      expect(model.rows[0].options.map((option) => option.value)).toEqual(['training', 'peeling']);
-      expect(model.rows[0].options.find((option) => option.selected)?.value).toBe('peeling');
-      expect(model.rows[1].options.map((option) => [option.value, option.label])).toEqual([['small', 'cond.swell.barrel.small'], ['big', 'cond.swell.barrel.big']]);
-      expect(model.rows[1].options.find((option) => option.selected)?.value).toBe('small');
+      expect(model.rows.map(row => row.id)).toEqual(['swell', 'time']);
+      expect(model.rows[0].label).toBe('cond.size');
+      expect(model.rows[0].options.map((option) => [option.value, option.label])).toEqual([['small', 'cond.swell.barrel.small'], ['big', 'cond.swell.barrel.big']]);
+      expect(model.rows[0].options.find((option) => option.selected)?.value).toBe('small');
       const big = surfModel({ spot: 'pool', conditions: { ...DEFAULT_CONDITIONS, swell: 'big', waves } });
-      expect(big.rows[1].options.find((option) => option.selected)?.value).toBe('big');
-      // The Canyon never shows the pool's Waves row, whatever the conditions carry.
+      expect(big.rows[0].options.find((option) => option.selected)?.value).toBe('big');
       expect(surfModel({ spot: 'canyon', conditions: { ...DEFAULT_CONDITIONS, waves } }).rows.map((row) => row.id)).toEqual(['swell', 'tide', 'wind', 'time']);
     }
   });

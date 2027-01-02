@@ -12,8 +12,15 @@ describe('the break chosen last', () => {
     expect(lastChoice(kept)).toEqual(choice);
   });
 
+  it.each(['training', 'barrel', 'thrown', 'peeling', 'nonsense'])('keeps the size and time but offers the tube for %s', waves => {
+    const kept = storage();
+    const conditions = { ...DEFAULT_CONDITIONS, swell: 'big', time: 'sunset' };
+    kept.setItem(CHOICE_KEY, JSON.stringify({ spot: 'pool', conditions: { ...conditions, waves } }));
+    expect(lastChoice(kept)).toEqual({ spot: 'pool', conditions: { ...conditions, waves: 'peeling' } });
+  });
+
   it('is the default where nothing, or nothing known, was kept', () => {
-    const fresh = { spot: DEFAULT_SPOT, conditions: DEFAULT_CONDITIONS };
+    const fresh = { spot: DEFAULT_SPOT, conditions: { ...DEFAULT_CONDITIONS, waves: 'peeling' } } as const;
     expect(lastChoice()).toEqual(fresh);
     for (const raw of ['{broken', '7', 'null', '{"spot":"reef","conditions":{"swell":"huge","tide":1,"waves":"thrown"}}']) {
       const kept = storage();

@@ -893,6 +893,18 @@ describe('the menu and loading card', () => {
     return { app, ui, root, frame, keyed, press, write, step };
   }
 
+  it('takes a surfer from the Canyon page into the solo pool tube', async () => {
+    const { app, keyed, press, ui } = magazinePages();
+    app['surfChoice'].spot = 'canyon';
+    const startSurf = vi.fn(async () => true);
+    Object.assign(app['game'], { startSurf });
+    app.go('surf');
+    keyed('next').click();
+    expect(ui.find(p => p.dataset.focusKey?.startsWith('waves:') === true)).toBeUndefined();
+    press('Paddle out').click();
+    await vi.waitFor(() => expect(startSurf).toHaveBeenCalledWith('pool', expect.objectContaining({ waves: 'peeling' }), expect.anything(), expect.anything()));
+  });
+
   it('opens the selected break from an empty magazine Logbook and backs up one step', () => {
     const { app, ui, root, press } = magazinePages();
     app.go('logbook');
