@@ -71,11 +71,11 @@ const OTHER_SIDE = 5 / DEG;
  */
 const YIELD = { ahead: 0.2, crouch: 0.195, lean: 35 / DEG };
 /**
- * The long turn back (`?turnBack=long`; `docs/research/stability/long-turn-back/README.md`). As the stick goes over to the turn back, past `from` of its way (below that it asks for a gentle turn, ASK_POWER), the surfer folds
- * their legs by themselves for `time` s as if Low were held, and then they go long in the one push of a stance let go (LEGS). On long legs the body has to go over slowly: quicker, the board goes light under it and the balance stops the
+ * The long turn back (`?turnBack=long`; `docs/research/stability/long-turn-back/README.md`). As the stick goes over to the turn back and asks for a lean there that is a turn (TURNED_LEAN), the surfer folds their legs by themselves for
+ * `time` s as if Low were held, and then they go long in the one push of a stance let go (LEGS). On long legs the body has to go over slowly: quicker, the board goes light under it and the balance stops the
  * lean half way. Folded it goes over at twice the pace and keeps its load (`reverseDip`, step 3.8r). In the owner's clips 61 to 63 the legs are bent as the turn back begins and long 0.3 to 0.7 s later.
  */
-const FOLD = { from: 0.5, time: 0.5 };
+const FOLD = { time: 0.5 };
 /** The bar is red from this share of the lean a board brings up again on; and it goes over from the straight ride's reserve and back over this, s. */
 const RED_AT = 0.8;
 const BAR_TIME = 0.15;
@@ -157,6 +157,8 @@ export class TurnForce {
   folded = 0;
   foldBegins = false;
   private foldFor = 0;
+  /** The lean asked last, toward the stick, rad. */
+  private wants = 0;
   /** How much of that slowing is left out now, 0 to 1: all of it with the full stick, none at three quarters of it and below, and none in a Snap. */
   loose = 0;
   /** The Snap's button is held on this step; the rider says so before it asks for the lean. */
@@ -232,7 +234,8 @@ export class TurnForce {
     this.most = most + (Math.min(DEEPEST, comesUpFrom(then)) - most) * Math.max(0, out * 4 - 3);
     let lean = Math.min(this.most, leanFor(this.pull, v, length), Math.max(0.2, RAIL_HOLDS + side * this.body));
     if (this.bent < 1) { const long = Math.min(this.yields!.lean, side * today); lean = Math.min(lean, long + (lean - long) * this.bent); }
-    return this.back ? side * Math.max(lean, side * today) : side * lean;
+    this.wants = this.back ? Math.max(lean, side * today) : lean;
+    return side * this.wants;
   }
 
   /** How much slower the board has become over CHANGE_TIME, m/s, 0 or less: a board that only slips under the surfer is not slower. */
@@ -244,12 +247,12 @@ export class TurnForce {
   /** The deepest lean from which the surfer still comes up again at the speed the board will have in COMES_UP_AHEAD s, rad; `speed` through the water now, m/s, or as it was last told. */
   comesUp(speed = this.fast): number { return comesUpFrom(Math.max(1, speed + this.slows(speed) * (COMES_UP_AHEAD / CHANGE_TIME))); }
 
-  /** The long turn back's fold over a step of `h` s, after `lean` or `turns`, with the stick at `stick`. None in the low turn, in a Snap, and in the turn that follows the turn back. */
-  fold(h: number, stick: number): void {
+  /** The long turn back's fold over a step of `h` s, after `lean` or `turns`. None in the low turn, in a Snap, and in the turn that follows the turn back. */
+  fold(h: number): void {
     const back = this.long && this.back && !this.snapped && this.was !== 0 && this.was !== this.first;
     if (!back) this.foldFor = 0;
     // Only for the change of side: with the body over the new side already there is nothing to fold for.
-    this.foldBegins = back && this.foldFor === 0 && Math.abs(stick) > this.folds.from && this.leans * this.was < TURNED_LEAN;
+    this.foldBegins = back && this.foldFor === 0 && this.wants > TURNED_LEAN && this.leans * this.was < TURNED_LEAN;
     if (back && (this.foldBegins || this.foldFor > 0)) this.foldFor += h;
     this.folded = this.foldFor > 0 && this.foldFor <= this.folds.time ? 1 : 0;
   }

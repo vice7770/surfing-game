@@ -8,7 +8,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 const DEG = 180 / Math.PI;
-export interface Lift { lean?: number; least?: number; pace?: number; rail?: boolean; press?: boolean; spare?: boolean; cost?: number; fall?: boolean; quick?: boolean; after?: number; folds?: { from?: number; time?: number } }
+export interface Lift { lean?: number; least?: number; pace?: number; rail?: boolean; press?: boolean; spare?: boolean; cost?: number; fall?: boolean; quick?: boolean; after?: number; folds?: { time?: number } }
 export function lift(rider: Any, set: Lift): void {
   const force = rider.turnForce, control = rider.waterBalance, planner = control?.planner;
   if (!force || !planner) throw new Error('lift: a surfer without the turning rule or the planned balance');

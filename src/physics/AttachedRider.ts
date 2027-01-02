@@ -5693,7 +5693,7 @@ export class AttachedRider {
         this.turnForce.snaps = this.snapping > 0 || (this.snapMove !== undefined && this.snapMove.held > 0 && !this.snapMove.idle);
         if (this.snapping <= 0 && most > 0) own = this.turnForce.lean(this.steer, speed, this.legLength, this.leanAsked, own) ?? own;
         else this.turnForce.turns(this.steer, this.leanAsked);
-        this.turnForce.fold(h, this.steer);
+        this.turnForce.fold(h);
       }
       // `snapMove`: over the new side the Snap leans at least so far, and no deeper than its tight turn holds at this speed.
       if (this.snapMove) {

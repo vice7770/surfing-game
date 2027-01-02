@@ -385,7 +385,7 @@ describe('the turn follows the force', () => {
         t.snaps = snaps && turned;
         t.feel(0, turned && since > over ? 0.5 * Math.sign(stick) : 0.5, 0, 7, h);
         t.lean(to, 7, 0.6, 0.5 * Math.sign(to), 0);
-        t.fold(h, to);
+        t.fold(h);
         if (t.folded > 0) { folds += h; last = since; }
         if (t.foldBegins) begins += 1;
       }
@@ -400,12 +400,12 @@ describe('the turn follows the force', () => {
       expect(ride(new TurnForce())).toEqual({ folds: 0, begins: 0, last: 0 });
     });
     it('leaves the low turn, a gentle stick and the Snap as they are', () => {
-      for (const hand of [{ stick: 1 }, { stick: -0.5 }, { stick: -0.06 }, { snaps: true }]) expect(ride(long(), hand).folds, JSON.stringify(hand)).toBe(0);
+      for (const hand of [{ stick: 1 }, { stick: -0.06 }, { stick: -0.15 }, { snaps: true }]) expect(ride(long(), hand).folds, JSON.stringify(hand)).toBe(0);
       expect(ride(long(), { stick: -0.65 }).folds).toBeCloseTo(0.5, 1);
     });
     it('not for a stick let go and pressed again on the same side, nor for the turn after the turn back; for the next turn back again', () => {
       const t = long();
-      const go = (stick: number, lean: number, time: number): number => { let n = 0; for (let k = 0; k < time / h; k += 1) { t.feel(0, lean, 0, 7, h); t.lean(stick, 7, 0.6, lean, 0); t.fold(h, stick); n += t.folded * h; } return n; };
+      const go = (stick: number, lean: number, time: number): number => { let n = 0; for (let k = 0; k < time / h; k += 1) { t.feel(0, lean, 0, 7, h); t.lean(stick, 7, 0.6, lean, 0); t.fold(h); n += t.folded * h; } return n; };
       expect(go(1, 0.5, 1)).toBe(0);
       expect(go(-1, 0.5, 0.2) + go(-1, -0.5, 0.8)).toBeCloseTo(0.5, 1);
       expect(go(0, -0.5, 0.1) + go(-1, -0.5, 0.5)).toBe(0);
@@ -419,7 +419,7 @@ describe('the turn follows the force', () => {
         const to = k < 60 ? 1 : -1;
         t.feel(0, k < 80 ? 0.5 : -0.5, 0, 7, h);
         t.lean(to, 7, 0.6, 0.5 * to, 0);
-        t.fold(h, to);
+        t.fold(h);
         t.hear(h, -0.375 * t.folded, to);
         if (t.push(h, t.folded > 0 || k > 92 ? -0.3 : 0, t.folded > 0 ? -0.3 : 0, to, 0, 0) !== undefined) pushed += 1;
       }
