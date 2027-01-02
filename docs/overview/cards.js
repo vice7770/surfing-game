@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-02T00:32:53+00:00',
+  updated: '2027-01-02T00:36:28+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -47,14 +47,11 @@ window.LINEUP = {
       what: 'You wrote on 1 January that the pool wave has no angle and no pull, so nobody can surf it. It shall become surfable and better, and more real with the foam engine.',
       now: 'Your M1 is measuring since 20:40 UTC on 1 January what is missing today: how steep the face is, how fast the wave breaks along, and how much speed it gives a surfer who only stands, beside the Canyon on Medium.',
       next: 'Then a new floor and feed for the pool, the live foam and the light of the Canyon, all behind one switch that is off. You see a film of today beside new before anything goes into your game. It is the ordinary pool wave; the Peeling tube keeps its shape.' },
-    { id: 'lobby-films', area: 'Style', state: 'now', agents: 1,
+    { id: 'lobby-films', area: 'Style', state: 'now', agents: 0,
       title: 'Sharp films in the lobby, pictures first',
       what: 'You wrote on 1 January that the videos of the lobby are good but low resolution, and how it should go: four pictures first, five seconds each, and the good videos come in as soon as they have loaded, so that nobody waits.',
-      now: 'Started at 21:23 UTC on 1 January. How sharp it gets is in the chat since 21:48 UTC: the new films are 3840 pixels wide and about 15 MB each, the old ones 1920 and 4.5 MB. The fine waves and the drops are back, only the very finest grain of the water is still smoother than in the game. The nine films are being drawn again now, one after the other.',
-      next: 'Then the order you described: pictures, films when they are there, and round again. The game itself always loads first. You see it before it goes into your game.',
-      crew: [
-        { does: 'Draws the films sharp and builds the order of loading', model: 'Opus 5.6', effort: 'high' },
-      ] },
+      now: 'Built: all nine films drawn again in 4K, and the lobby shows pictures first, five seconds each, then the films as they arrive, in the order you described. Being checked now: the code, and one standstill of three seconds that was seen once. Nothing is in your game yet.',
+      next: 'You get a link to see it on your own screen. It goes into the game only after your yes.' },
     { id: 'snap-films', area: 'Style', state: 'now', agents: 1,
       title: 'Videos of the Snap as a sharp top turn',
       what: 'You asked on 1 January for videos of the Snap used to do a sharp top turn.',
@@ -82,8 +79,8 @@ window.LINEUP = {
     { id: 'stick-film', area: 'Riding', state: 'now', agents: 3,
       title: 'Your clip rebuilt with a stick surfer',
       what: 'Your words of 2 January, 00:27 UTC: a film as long as the clip with just a stick and the board, the steepness of the wave from light blue to deep blue, and the speed and the speed gained in the animation.',
-      now: 'Started at 00:30 UTC on 2 January with your newest clip (29 seconds). Two readers trace the surfer, the board and the lines of the wave through the whole ride. A builder works out the speed from the still things in the picture, tests that method on a ride of our own game whose speed is known, and draws the film.',
-      next: 'First six stills and the film of the second turn at the top, once at the speed of the clip and once at a quarter. Then the whole clip, then our own surfer in the same film, so that you see where ours is slower or stiffer. Then the clip before it.',
+      now: 'The clip you sent at 00:35 UTC on 2 January goes first (19.7 seconds, one ride, four turns at the top). Two readers map it now and then trace the surfer, the board and the lines of the wave, the strongest two turns first. A builder works out the speed from the still things in the picture, tests that method on a ride of our own game whose speed is known, and draws the film.',
+      next: 'First a few stills so that you see how the film will look. Then the whole clip, 19.7 seconds. Then our own surfer in the same film, so that you see where ours is slower or stiffer. The clip of 29 seconds comes after it; two of its turns are traced already.',
       crew: [
         { does: 'Draws the film and works out speed and steepness', model: 'Opus 5.6', effort: 'high' },
         { does: 'Traces the first half of the clip', model: 'Sonnet', effort: 'standard' },
