@@ -656,7 +656,7 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...turnForceSwitch(),
     // `?turnHold=free`: and with the full stick in the turn back the balance's plan isn't slowed by the capture point's margin, opt-in, to test.
     ...turnHoldSwitch(),
-    // `?turnBack=long`: the long turn back, tighter and deeper on long legs, opt-in, to test.
+    // `?turnBack=long`: the long turn back, the legs folded through the change of side and then long, opt-in, to test.
     ...turnBackSwitch(),
     // `?snapMove=rhythm`: the Snap's button only says when, and the surfer turns with the balance they ride with otherwise, opt-in, to ride.
     ...snapMoveSwitch(),
@@ -2142,7 +2142,7 @@ export function turnForceSwitch(search?: string): { turnForce?: 'on' } {
   return devParam('turnForce', search) === 'on' ? { turnForce: 'on' } : {};
 }
 
-/** The `?turnBack=long` dev switch (`SurfZoneConfig.turnBack`; `docs/research/stability/long-turn-back/README.md`): the turn back to the white water tighter and deeper, on long legs. Only the one value, as written; the page's list says `own`, today's. Nothing without `?turnForce=on`. */
+/** The `?turnBack=long` dev switch (`SurfZoneConfig.turnBack`; `docs/research/stability/long-turn-back/README.md`): in the turn back the legs fold by themselves as the stick goes over, then lengthen. Only the one value, as written; the page's list says `own`, today's. Nothing without `?turnForce=on`. */
 export function turnBackSwitch(search?: string): { turnBack?: 'long' } {
   return devParam('turnBack', search) === 'long' ? { turnBack: 'long' } : {};
 }

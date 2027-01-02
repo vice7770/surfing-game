@@ -353,7 +353,7 @@ export interface RideSessionOptions {
   turnForce?: 'on';
   /** 'free': in the turn back, with the full stick, the balance's plan isn't slowed by the capture point's margin (`TurnForce.free`): the `?turnHold=free` dev switch. Nothing without `turnForce`. */
   turnHold?: 'free';
-  /** 'long': the turn back tighter and deeper, on long legs (`TurnForce.long`): the `?turnBack=long` dev switch. Nothing without `turnForce`. */
+  /** 'long': in the turn back the legs fold by themselves as the stick goes over, then lengthen (`TurnForce.long`): the `?turnBack=long` dev switch. Nothing without `turnForce`. */
   turnBack?: 'long';
   /** The Snap in the rhythm of the turn (`AttachedRiderOptions.snapMove`): the `?snapMove=rhythm|light|wall` dev switch. Only with a planned balance. */
   snapMove?: 'rhythm' | 'light' | 'wall';
