@@ -45,7 +45,8 @@ if (shift) {
   };
 }
 for (let i = 0; i < ride.rows.length; i += 1) {
-  since = hand.standAt === undefined ? -1 : runner.simulation.solver.time - hand.standAt;
+  // `standAt` is counted from the moment the surfer is placed.
+  since = hand.standAt === undefined ? -1 : runner.simulation.solver.time - ride.placed - hand.standAt;
   runner.advance(1, { ...IDLE, ...(i === 0 ? { place: hand.placement } : {}) } as any);
   runner.fill(buffers as any);
   const status: any = runner.status(), session = (runner as any).session, { rider } = session, row = hand.rows[i], his = ride.rows[i], held: any = hand.last;
