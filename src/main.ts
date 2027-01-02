@@ -855,6 +855,11 @@ export class SurfGame implements GameHost {
     return backFootLive(this.physicalMode.host?.config);
   }
 
+  /** Whether a hand in the face throws the surfer on the running wave: on the pool's new tube (`tubeRun`) it turns the nose into the face. No hint teaches it there. */
+  get handThrows(): boolean {
+    return this.physicalMode.host?.config.tubeRun === 'on';
+  }
+
   /** Explore the Canyon's sand using the live sea and a local land actor. */
   async startBeach(conditions: SurfConditions, seed: number): Promise<boolean> {
     this.leaveOnline();

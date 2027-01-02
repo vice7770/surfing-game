@@ -1420,6 +1420,21 @@ describe('the menu and loading card', () => {
     expect(app['video']!.running).toBe(false);
   });
 
+  it('teaches the hand in the face where the crest breaks beside the surfer, but not on a wave where the hand throws them (`handThrows`)', () => {
+    const { app } = recording(), hud = { update: vi.fn(), updateStance() {}, showInColumn() {} };
+    const ride = { phase: 'standing', wave: { valid: true, crestBreaking: 0.9 }, leash: { snapped: false }, boardInReach: false };
+    Object.assign(app, { telemetryFrame() {}, trackRide() {}, rideHud: hud });
+    Object.assign(app['controls'], { lastRequest: { steer: 0 } });
+    const said = (handThrows?: boolean) => {
+      Object.assign(app['game'], { rideStatus: ride, handThrows, soundFrame() {}, listenerPose: {} });
+      app.frame(1000 / 60);
+      return hud.update.mock.lastCall![4] as string;
+    };
+    expect(said()).toContain('to drag a hand in the face');
+    expect(said(true)).toBe('');
+    expect(said(false)).toContain('to drag a hand in the face');
+  });
+
   describe('when the sea breaks down', () => {
     beforeEach(() => { vi.useFakeTimers(); });
     afterEach(() => { vi.useRealTimers(); });

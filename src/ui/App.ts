@@ -166,6 +166,8 @@ export interface GameHost {
   readonly newRider?: boolean;
   /** Whether the press of the back foot is live on the running ride (`?backFoot=press`). */
   readonly backFootLive?: boolean;
+  /** Whether a hand in the face throws the surfer on the running wave (the pool's new tube): its hint stays away. */
+  readonly handThrows?: boolean;
   readonly rideFrame: RideFrame | undefined;
   readonly viewName: string;
   setPaused(paused: boolean): void;
@@ -738,7 +740,7 @@ export class App {
       this.root.dataset.phase = ride?.phase ?? '';
       const hint = this.coach.update(intervalMs / 1000, {
         standing: ride?.phase === 'standing',
-        crestBreaking: ride?.wave.valid ? ride.wave.crestBreaking : 0,
+        crestBreaking: ride?.wave.valid && !this.game.handThrows ? ride.wave.crestBreaking : 0,
         input: this.controls.lastRequest,
         phase: ride?.phase,
         leashIntact: ride ? !ride.leash.snapped : false,
