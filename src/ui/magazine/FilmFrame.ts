@@ -43,7 +43,7 @@ const GLIDE = { duration: 700, easing: 'cubic-bezier(.3, .7, .1, 1)' };
  * The frame with the film (`#frame`, index.html). It belongs to no page: it stands in #app beside them, so the film runs on while they change, and only its
  * place on the grid is another. Which files there are is written on it.
  *
- * On the main menu the nine scenes take turns (`FilmRound`), each a picture for five seconds until its film is there. On a page where a break and an hour are
+ * On the main menu the scenes take turns (`FilmRound`), each a picture for five seconds until its film is there. On a page where a break and an hour are
  * chosen stands that sea, its picture and then its film; on any other page the sea that is on. The game goes first: films are fetched only when its own files
  * are there (`show`), and every load stops while it needs the line (`wait`). Only what is on the screen is in the page; a film that has ended gives its memory back.
  */

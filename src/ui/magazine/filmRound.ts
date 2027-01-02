@@ -1,8 +1,8 @@
 /** One scene of the lobby: a break in the light of an hour, as its picture or as its film. */
 export interface Scene { readonly name: string; readonly film: boolean }
 
-/** The nine scenes in their order. Two beside each other are never the same break at the same hour, also where the last meets the first. */
-const ORDER = ['canyon-midday', 'pool-sunset', 'canyon-dawn', 'canyon-midday-2', 'pool-dawn', 'canyon-sunset', 'canyon-dawn-2', 'pool-midday', 'canyon-sunset-2'];
+/** The scenes in their order. Two beside each other are never the same break at the same hour, also where the last meets the first; `canyon-sunset-4` and `-5`, two rides on one wave, stand far apart. */
+const ORDER = ['canyon-midday', 'pool-sunset', 'canyon-sunset-4', 'canyon-dawn', 'canyon-midday-2', 'pool-dawn', 'canyon-sunset', 'canyon-dawn-2', 'canyon-sunset-5', 'pool-midday', 'canyon-sunset-3', 'canyon-midday-3', 'canyon-sunset-2'];
 
 /** The order for those that are there, from `first` on. A name the order doesn't know comes last. */
 export function orderFrom(first: string, names: readonly string[]): string[] {
