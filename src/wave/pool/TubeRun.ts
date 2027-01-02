@@ -88,13 +88,18 @@ function curve(x: readonly number[], y: readonly number[]) {
     const r = Math.hypot(m[i], m[i + 1]) / Math.abs(v);
     if (r > 3) { m[i] *= 3 / r; m[i + 1] *= 3 / r; }
   });
+  // Each piece's numbers are worked out once: the curves are read for every lane and moment.
+  const n = d.length, first = x[0], last = x[n], low = y[0], high = y[n];
+  const at = Float64Array.from(x), from = Float64Array.from(y), begins = Float64Array.from(m);
+  const wide = Float64Array.from(d, (_, i) => x[i + 1] - x[i]);
+  const bends = Float64Array.from(d, (v, i) => 3 * v - 2 * m[i] - m[i + 1]), turns = Float64Array.from(d, (v, i) => m[i] + m[i + 1] - 2 * v);
   return (b: number) => {
-    if (b <= x[0]) return y[0];
+    if (b <= first) return low;
+    if (b >= last) return high;
     let i = 0;
-    while (i < d.length && b >= x[i + 1]) i++;
-    if (i === d.length) return y[i];
-    const h = x[i + 1] - x[i], t = (b - x[i]) / h;
-    return y[i] + h * t * (m[i] + t * (3 * d[i] - 2 * m[i] - m[i + 1] + t * (m[i] + m[i + 1] - 2 * d[i])));
+    while (b >= at[i + 1]) i++;
+    const h = wide[i], t = (b - at[i]) / h;
+    return from[i] + h * t * (begins[i] + t * (bends[i] + t * turns[i]));
   };
 }
 
@@ -206,6 +211,8 @@ export class TubeRun {
   private readonly hollowK: number;
   private readonly flights = new Map<number, number>();
   private readonly usual: number = 0;
+  /** A lane whose release is further off than this, s, has nothing of its throw in it: neither its flight nor the time since its landing is asked for. */
+  readonly quiet: number;
 
   constructor(readonly height: number) {
     const a = this.spec;
@@ -228,6 +235,7 @@ export class TubeRun {
     };
     this.over = a.share.map((_, j) => curve(a.until, a.over.map((row) => row[j])));
     this.behind = curve(a.after, a.behind);
+    this.quiet = -2 * a.round * this.tau;
     this.hollowK = Math.acosh(2 + a.form[0]) / (a.half[0] * this.s);
     this.width = a.width * this.s;
     this.end = a.end * this.s;
@@ -262,6 +270,7 @@ export class TubeRun {
 
   release(x: number): number {
     const a = this.spec, r = a.ramp, along = -Math.max(a.banks[0], x);
+    if (!this.sections.length) return along * this.wall + a.lag * this.tau;
     const ramp = (u: number) => {
       if (u <= 0) return 0;
       if (u >= r) return u - r / 2;
@@ -279,8 +288,16 @@ export class TubeRun {
   }
 
   flight(x: number): number {
-    const known = this.flights.get(x);
-    if (known !== undefined) return known;
+    let t = this.flights.get(x);
+    if (t !== undefined) return t;
+    t = this.fly(x);
+    if (this.flights.size >= 4096) this.flights.clear();
+    this.flights.set(x, t);
+    return t;
+  }
+
+  /** The same, worked out and not kept: for the places a body asks for, no two of them in one lane. */
+  fly(x: number): number {
     const f = this.spec.form[0], k = this.hollowK;
     let lo = this.up / GRAVITY, hi = lo + Math.sqrt(lo * lo + 2 * this.height / GRAVITY);
     // One lane's flight is within a hundredth of another's.
@@ -294,8 +311,6 @@ export class TubeRun {
       const next = t - gap / (this.up - GRAVITY * t + this.height * v * k * left * (1 - e * e) / whole);
       t = next > lo && next < hi ? next : (lo + hi) / 2;
     }
-    if (this.flights.size >= 4096) this.flights.clear();
-    this.flights.set(x, t);
     return t;
   }
 
@@ -346,8 +361,7 @@ export class TubeProfile {
   /** What lies behind the crest of the water the broken wave has lost, without what its pile has taken of it, m, and how far back, m. */
   shed = 0;
   reach = 0;
-  /** Drawn only: s since the landing (of a 1.8 m wave), the lumps' height, what the smooth ridge has over the ridden one, m, and s since the crest was at the focus. */
-  since = 0;
+  /** Drawn only: the lumps' height, what the smooth ridge has over the ridden one, m, and s since the crest was at the focus. */
   lumps = 0;
   bare = 0;
   rolled = 0;
@@ -361,8 +375,16 @@ export class TubeProfile {
   private lost = 0;
   /** s before the release, of a 1.8 m wave, as its wall has it: at the two ends of the pool, where no lip is thrown, far off for ever. */
   private before = 0;
-  flight = 0;
   private lane = NaN;
+  /** Its lane's flight once it has been asked for, else 0. */
+  private flown = 0;
+  /** So long before the release that nothing of the throw is in it (`TubeRun.quiet`). */
+  private early = false;
+  /** What the wall's form and its height were last worked out for. */
+  private formFrom = NaN;
+  private formOld = NaN;
+  private formMix = NaN;
+  private tall = 0;
   private open = 0;
   private release = 0;
   private launchSpeed = 0;
@@ -371,10 +393,19 @@ export class TubeProfile {
   private releaseLip = 0;
   airborne = 0;
 
-  constructor(readonly tube: TubeRun) {
+  /** `roams`: it is asked for a new lane at every place, so the flights there aren't kept. */
+  constructor(readonly tube: TubeRun, private readonly roams = false) {
     this.speed = tube.speed;
     this.front = tube.toe;
     this.boreCenter = tube.center;
+  }
+
+  get flight(): number {
+    return this.flown ||= this.roams ? this.tube.fly(this.lane) : this.tube.flight(this.lane);
+  }
+  /** s since the landing, of a 1.8 m wave. */
+  get since(): number {
+    return (this.age - this.flight) / this.tube.tau;
   }
 
   steady: 'approach' | 'flat' | undefined;
@@ -386,7 +417,7 @@ export class TubeProfile {
       this.lane = x;
       this.release = t.release(x);
       this.open = smooth((x - a.banks[0]) / a.taper[0]) * smooth((a.banks[1] - x) / a.taper[1]);
-      this.flight = t.flight(x);
+      this.flown = 0;
     }
   }
 
@@ -396,7 +427,7 @@ export class TubeProfile {
     this.id = id;
     this.crest = origin + a.skew * x + this.speed * pass;
     const age = pass - this.release;
-    const spent = this.open === 1 && age > this.flight + a.since[a.since.length - 1] * t.tau;
+    const spent = this.open === 1 && age > 0 && age > this.flight + a.since[a.since.length - 1] * t.tau;
     if (spent || (this.crest >= -a.beach[0] && (age < 0 || age > t.stop + this.flight + a.round * t.tau))) {
       this.steady = 'flat';
     } else if ((!this.open || age < -a.before[a.before.length - 1] * t.tau) && this.crest <= -a.beach[0] - a.beach[1]) {
@@ -416,9 +447,11 @@ export class TubeProfile {
     const pass = time - POOL.period * (id + 0.5);
     this.crest = origin + a.skew * x + this.speed * pass;
     const age = this.age = pass - this.release;
-    const since = (age - this.flight) / t.tau;
+    // Well before the release every clock below stands as it does at any other moment before the landing.
+    const early = this.early = age < t.quiet;
+    const since = early ? -1 : (age - this.flight) / t.tau;
     const open = this.open;
-    const closure = this.closure = curlClosure(age, t.stop, this.flight);
+    const closure = this.closure = early ? 0 : curlClosure(age, t.stop, this.flight);
     const old = open * smooth((since - a.pour) / (a.oldAt - a.pour));
     const w = this.mix = closure * open * (1 - smooth((since - a.oldAt) / a.fade));
     const far = a.before[a.before.length - 1];
@@ -431,17 +464,23 @@ export class TubeProfile {
       before *= q * (3 - q * (3 - q)); // from there on without a jerk either
     }
     const b = this.before = far - open * (far - before);
-    const form = t.form(b), half = t.half(b);
-    const f = this.f = form + old * (a.oldForm - form);
-    const k = this.k = Math.acosh(2 + f) / ((half + old * (a.oldHalf - half)) * t.s);
-    const e = Math.exp(-k * t.lead), whole = 1 + e * (2 * f + e), high = (1 - w) * 2 * e * (1 + f) / whole;
-    this.high = high + w * t.boreHigh;
-    this.steep = high * k * (1 - e * e) / whole + w * t.boreSteep;
-    this.lost = high / k + w * t.boreHigh / t.boreK + t.foot * (this.high / 2 + t.foot * this.steep / 12);
-    this.back = t.width - 2 * ((1 - w) * (1 + f) * integral(f) / k + w * t.boreArea - this.lost);
+    if (b !== this.formFrom || old !== this.formOld || w !== this.formMix) {
+      this.formFrom = b;
+      this.formOld = old;
+      this.formMix = w;
+      this.tall = t.tall(b);
+      const form = t.form(b), half = t.half(b);
+      const f = this.f = form + old * (a.oldForm - form);
+      const k = this.k = Math.acosh(2 + f) / ((half + old * (a.oldHalf - half)) * t.s);
+      const e = Math.exp(-k * t.lead), whole = 1 + e * (2 * f + e), high = (1 - w) * 2 * e * (1 + f) / whole;
+      this.high = high + w * t.boreHigh;
+      this.steep = high * k * (1 - e * e) / whole + w * t.boreSteep;
+      this.lost = high / k + w * t.boreHigh / t.boreK + t.foot * (this.high / 2 + t.foot * this.steep / 12);
+      this.back = t.width - 2 * ((1 - w) * (1 + f) * integral(f) / k + w * t.boreArea - this.lost);
+    }
     // A section whose lip is thrown only in part, at the two ends, breaks only in part.
-    const left = 1 - open * (1 - t.left(since));
-    const tall = height * t.tall(b);
+    const left = early ? 1 : 1 - open * (1 - t.left(since));
+    const tall = height * this.tall;
     this.beach = smooth((-this.crest - a.beach[0]) / a.beach[1]);
     this.height = tall * left * this.beach;
     this.rowsReady = false;
@@ -450,12 +489,11 @@ export class TubeProfile {
     this.launchSpeed = t.up * Math.sqrt(this.lip / t.height);
     this.releaseZ = this.crest - this.speed * age;
     this.releaseLip = age < -a.round * t.tau ? 0 : open * (age >= 0 ? tall : height * t.tall(far - open * far));
-    this.airborne = t.volume(this);
+    this.airborne = early ? 0 : t.volume(this);
     this.foam = this.lip / height * smooth(since / a.foam[0]) * (1 - smooth((since - a.foam[1]) / a.foam[2]));
     this.spread = smooth((since - a.pour) / a.spread);
     this.landing = this.foam || (since >= 0 && this.airborne) ? this.flight * curlLaunch(t.jet(x), this.flight, t.toe, Math.max(0, Math.min(t.stop, age - this.flight)), t.stop, t.tau) : 0;
     this.bore = this.bare = 0;
-    this.since = since;
     this.rolled = pass;
     // Before the landing it says, as less than nothing, how much of the lip will be thrown: the crest feathers by it (`featherAt`).
     this.lumps = since > 0 ? (open ? t.s * open * (this.height / t.height) * lumpsAt(since) : 0) : -t.s * open;
@@ -575,7 +613,7 @@ export class TubeProfile {
     if (!this.height && !this.airborne) return;
     if ((!this.open || this.age < -a.before[a.before.length - 1] * t.tau - dt) &&
         this.crest < -a.beach[0] - a.beach[1] - this.speed * dt) return;
-    const minus = this.minus ??= new TubeProfile(t), plus = this.plus ??= new TubeProfile(t);
+    const minus = this.minus ??= new TubeProfile(t, true), plus = this.plus ??= new TubeProfile(t, true);
     minus.set(this.lane - dx, time - dt, this.id, t.height, this.front, origin);
     plus.set(this.lane + dx, time + dt, this.id, t.height, this.front, origin);
     this.changing = true;
@@ -594,6 +632,10 @@ export class TubeProfile {
     this.lostRate = (plus.height * plus.lost - minus.height * minus.lost) * scale;
     this.wallPart = this.heightRate * this.back / 2;
     this.wallChange = (this.heightRate + this.height * this.breadthRate) / this.k;
+    if (this.early) {
+      this.launched = this.landed = this.strikes = this.imbalance = 0;
+      return;
+    }
     const launch = this.age - this.flight;
     const leaves = t.sheetRate(this.age), lands = t.sheetRate(launch);
     this.launched = leaves ? leaves * this.launchFlux(t.sheet(this.age)) : 0;
@@ -682,7 +724,7 @@ export class TubeProfile {
   rowD = 0;
 
   nearby(dt: number): TubeProfile {
-    const p = dt < 0 ? this.earlier ??= new TubeProfile(this.tube) : this.later ??= new TubeProfile(this.tube);
+    const p = dt < 0 ? this.earlier ??= new TubeProfile(this.tube, true) : this.later ??= new TubeProfile(this.tube, true);
     const pass = this.age + this.release;
     const origin = this.crest - this.speed * pass - this.tube.spec.skew * this.lane;
     p.set(this.lane, pass + dt + POOL.period * (this.id + 0.5), this.id, this.tube.height, this.front, origin);
@@ -750,12 +792,17 @@ export class TubeProfile {
   over(d: number, face: number): number {
     const t = this.tube, a = t.spec, size = t.height / 2, tau = Math.sqrt(size);
     // Where the wave runs out on the beach this goes with its height; where no lip is thrown nothing strikes it either.
-    const still = this.beach * (1 - this.open * smooth((this.age - this.flight) / (a.mixes * tau)));
+    const still = this.early ? this.beach : this.beach * (1 - this.open * smooth((this.age - this.flight) / (a.mixes * tau)));
     if (!still || d <= -a.after[a.after.length - 1] * size) return 0;
     const before = this.before * t.tau / tau;
     if (d >= 0) return still * between(a.share, face, (j) => t.over[j](before));
     const r = -d / size;
     return still * (t.behind(r) + (t.over[a.share.length - 1](before) - a.behind[0]) * (1 - smooth(r / a.after[1])));
+  }
+
+  /** Whether the water lies as if there were no wave: it has not come, has run out on the beach, or is long broken. */
+  get still(): boolean {
+    return !this.height && !this.airborne && !this.bore && !this.shed && !this.depression;
   }
 
   level(d: number): number {
@@ -770,7 +817,7 @@ export class TubeProfile {
   /** The height that is drawn there, in lane x and z of the sea: the ridden pile with its lumps and without its ripples, and the ridden one itself round the surfer. */
   drawn(d: number, x: number, z: number): number {
     const y = this.level(d);
-    if (!this.lumps && !this.bare) return y;
+    if (!(this.lumps > 0) && !this.bare) return y;
     const t = this.tube, near = lumpsNear(x + t.shape[15] - t.shape[12], z - t.shape[13]);
     if (!near) return y;
     return y + near * (this.bare * this.ridge(d) + lumpsOver(x, d, this.since, this.lumps, this.rolled, t.s, t.center, t.rise, t.fall));
@@ -806,6 +853,8 @@ export class TubeProfile {
     const t = this.tube, a = t.spec.white;
     const q = d - this.landing;
     const width = q < 0 ? (a[0] + a[1] * this.spread) * t.s : t.center + t.fall - this.landing;
+    // Neither ahead of the pile nor behind both of its whites is there any.
+    if (q < 0 ? -q >= width && d / t.s + a[2] <= 0 : q >= width) return 0;
     const impact = 1 - smooth(Math.abs(q) / width);
     const broken = this.closure * smooth((d / t.s + a[2]) / a[3]) * (1 - smooth(q / width));
     return this.foam * Math.max(impact, broken);

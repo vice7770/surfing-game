@@ -221,7 +221,7 @@ export class PoolWave {
   constructor(readonly focus: { x: number; z: number }, readonly height: number, tubeRun?: 'on') {
     const tube = this.tube = tubeRun === 'on' ? new TubeRun(height) : undefined;
     if (tube) { tube.shape[15] = focus.x; tube.shape[8] = focus.z - tube.spec.skew * focus.x; }
-    this.profile = tube ? new TubeProfile(tube) : new Profile();
+    this.profile = tube ? new TubeProfile(tube, true) : new Profile();
     this.speed = tube?.speed ?? SPEED;
     this.skew = tube?.spec.skew ?? SKEW;
     this.end = tube?.end ?? END;
@@ -596,6 +596,7 @@ export class PoolWave {
   /** The uniform snapshot arrives with transported foam in its second channel.
    * The close-up patch supplies graded offsets and reads only the heights. */
   writeSurface(surface: Float32Array, grid: RenderGrid, offsets?: Float32Array): void {
+    if (this.tube) return this.drawTube(this.tube, surface, grid, offsets);
     const p = this.profile;
     for (let ix = 0; ix < grid.nx; ix++) {
       const dx = grid.xMin + (offsets?.[ix] ?? ix * grid.spacing) - this.focus.x;
@@ -610,7 +611,7 @@ export class PoolWave {
         }
         const k = 2 * (iz * grid.nx + ix);
         const d = z - p.crest;
-        surface[k] = offsets && p instanceof TubeProfile ? p.drawn(d, dx, z) : p.level(d);
+        surface[k] = p.level(d);
         // Keep the tumbling core attached to the exact face. Outside it
         // only a little of the transported lace survives on the clean pool.
         // Never feed that coverage back into the next advection step.
@@ -618,6 +619,41 @@ export class PoolWave {
           const core = p.white(d);
           surface[k + 1] = core + (1 - core) * 0.26 * surface[k + 1];
         }
+      }
+    }
+  }
+
+  private readonly drawnLanes: TubeProfile[] = [];
+
+  /** The same of the new tube. */
+  private drawTube(tube: TubeRun, surface: Float32Array, grid: RenderGrid, offsets?: Float32Array): void {
+    const { nx, nz, xMin, zMin, spacing } = grid;
+    for (let ix = 0; ix < nx; ix++) {
+      const dx = xMin + (offsets?.[ix] ?? ix * spacing) - this.focus.x;
+      const p = this.drawnLanes[ix] ??= new TubeProfile(tube);
+      // A wave's water ends at one place: whose it is need be asked only from just before it on.
+      let previous = NaN, sure = -Infinity, still = false;
+      for (let iz = 0, k = 2 * ix; iz < nz; iz++, k += 2 * nx) {
+        const z = zMin + (offsets?.[iz] ?? iz * spacing);
+        if (z > -25) break;
+        if (z >= sure) {
+          const id = this.ownerAt(dx, z, this.time);
+          if (previous !== id) {
+            p.set(dx, this.time, id, this.height, this.front, this.focus.z);
+            previous = id;
+            still = p.still;
+          }
+          sure = p.crest + tube.lead - 1e-6;
+        }
+        const d = z - p.crest;
+        if (offsets) {
+          surface[k] = still ? 0 : p.drawn(d, dx, z);
+          continue;
+        }
+        surface[k] = still ? 0 : p.level(d);
+        // As above: the core on its face, and a little of the lace outside it.
+        const core = p.foam ? p.white(d) : 0;
+        surface[k + 1] = core + (1 - core) * 0.26 * surface[k + 1];
       }
     }
   }

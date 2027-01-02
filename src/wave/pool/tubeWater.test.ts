@@ -12,7 +12,7 @@ import { FOAM_DECAY } from '../SurfZoneSimulation';
 import { POOL } from '../pool';
 import { curlFeed } from './PoolCurtain';
 import { PoolWave } from './PoolWave';
-import { TUBE_RUN, type TubeProfile, tubeFloor } from './TubeRun';
+import { TUBE_RUN, TubeProfile, TubeRun, tubeFloor } from './TubeRun';
 
 const focus = { x: 0, z: -200 };
 function tank(height = 1.8, focus = { x: 0, z: -200 }) {
@@ -501,4 +501,59 @@ it('has its face measured from the water before its own foot, not from the troug
   for (let d = 0; d < 40; d += 0.1) low = Math.min(low, old.surfaceAt(-30, crest + d, time));
   expect(water.troughReach).toBeUndefined();
   expect(frame.faceHeight).toBeCloseTo(old.surfaceAt(-30, crest, time) - low, 1);
+});
+
+it('asks nothing of the throw before the release, and is the same to the last digit as one worked out whole', () => {
+  const quick = new TubeRun(2), whole = new TubeRun(2);
+  // For this one no moment is early.
+  Object.assign(whole, { quiet: -Infinity });
+  const a = new TubeProfile(quick), b = new TubeProfile(whole), fly = vi.spyOn(quick, 'fly');
+  const c = quick.speed / (1 + quick.spec.skew ** 2);
+  for (const origin of [-213, -140]) for (const lane of [0.3, -5.7, -22.1, -48.9, -90.2, -101.3, 7.7]) {
+    for (const age of [-9, -4, -2, -1, -0.5, -0.3, quick.quiet - 0.002, quick.quiet - 1e-9, quick.quiet + 1e-9, -0.1, -0.02, 0, 0.3, 1.2, 2.5]) {
+      const time = 15 + quick.release(lane) + age;
+      const read = (p: TubeProfile) => {
+        p.set(lane, time, 1, 2, p.tube.toe, origin);
+        p.prepareFlow();
+        const row: number[] = [p.crest, p.height, p.lip, p.closure, p.airborne, p.landing, p.lumps];
+        for (let d = -45; d < p.tube.lead + 1; d += 0.37) {
+          row.push(p.level(d), p.slope(d), p.white(d), c * p.over(d, p.face(d)), p.gridFlow(d), p.gridLevel, p.drawn(d, lane, origin + d));
+        }
+        return row;
+      };
+      fly.mockClear();
+      const row = read(a);
+      if (age < quick.quiet - 0.001) expect(fly, `${lane} m, ${age} s`).not.toHaveBeenCalled();
+      expect(row, `${lane} m, ${age} s`).toEqual(read(b));
+      expect([a.flight, a.since]).toEqual([b.flight, b.since]);
+      expect(a.flight).toBe(quick.flight(lane));
+      expect(a.since).toBe((a.age - quick.flight(lane)) / quick.tau);
+    }
+  }
+});
+
+it('draws at every node the height and the white that are there', () => {
+  const { wave, write } = tank(2);
+  const nx = 40, nz = 190, rows = Float32Array.from({ length: nz }, (_, i) => 1.01 * i);
+  for (const time of [41, 44.3, 47.9]) {
+    write(time);
+    const { lead } = wave.tube!, { crest } = wave['waterAt'](-60, -220, time);
+    // The seventh row of the first lane lies where one wave's water ends and the next one's begins, or to either side of it.
+    for (const edge of [-1e-9, 0, 1e-9]) {
+      const grid = { xMin: -60, zMin: crest + lead + edge - 6, nx, nz, spacing: 1 }, lace = 0.5;
+      const plain = new Float32Array(2 * nx * nz).fill(lace), close = new Float32Array(2 * nx * nz);
+      wave.writeSurface(plain, grid);
+      wave.writeSurface(close, grid, rows);
+      for (let iz = 0; iz < nz; iz += 3) for (let ix = 0; ix < nx; ix++) {
+        const x = grid.xMin + ix, z = grid.zMin + iz, k = 2 * (iz * nx + ix);
+        if (z <= -25) {
+          const p = wave['waterAt'](x, z, time) as TubeProfile, core = p.white(z - p.crest);
+          expect(plain[k]).toBe(Math.fround(p.level(z - p.crest)));
+          expect(plain[k + 1]).toBe(Math.fround(core + (1 - core) * 0.26 * lace));
+        }
+        const far = grid.zMin + rows[iz];
+        if (far <= -25) expect(close[2 * (iz * nx + ix)]).toBe(Math.fround(wave.drawnAt(grid.xMin + rows[ix], far, time)));
+      }
+    }
+  }
 });
