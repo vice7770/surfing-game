@@ -549,7 +549,7 @@ export class WaterSurface {
       // The steep face's lanes, as the pocket's (declared only by its programs).
       ...this.steepUniforms,
       // The Peeling tube's cross-sections, for the layer of what lies under its water (declared only by its programs).
-      ...this.poolLanes.uniforms,
+      ...this.poolLanes.drawn,
       // Rich (the horizon plan): the haze toward the horizon, the same objects in every water program.
       ...horizonHazeUniforms,
       // \`?faceLight=midday\` (round G15): read only by its programs; here so a cached program finds it (see the compile).
@@ -1763,6 +1763,7 @@ export class WaterSurface {
     for (const calm of this.deep?.calm ?? []) calm.dispose();
     this.mesh.geometry.dispose();
     this.groovePatch?.dispose();
+    this.poolLanes.bind(undefined);
     this.patch.geometry.dispose();
     this.strip?.dispose();
     this.texture.dispose();

@@ -1,7 +1,7 @@
-import { Vector3, Vector4 } from 'three';
+import { DataTexture, FloatType, RGBAFormat, Vector2, Vector3, Vector4 } from 'three';
 import { POOL } from '../../wave/pool';
 import type { PoolWave } from '../../wave/pool/PoolWave';
-import { TUBE_RUN } from '../../wave/pool/TubeRun';
+import { TUBE_RUN, type TubeProfile } from '../../wave/pool/TubeRun';
 import { TUBE_LUMPS_GLSL } from '../../wave/pool/tubeLumps';
 import { THIN_LIP_LINES, THIN_LIP_PARS } from './thinLip';
 import { POOL_SHADE_LIGHT } from './poolShade';
@@ -13,7 +13,7 @@ import { MOOD_CORNER, MOOD_READ, moodSeenWithin, waterMoodUniforms, type MoodSha
  *
  * - **The wave's shape.** The Canyon's light reads the water's heights from the solver's metre-wide map. The pool's face
  *   is a metre and a half long, so that map misses the crest by up to 20 cm. Here the same sums read the machine's own
- *   cross-section (`PoolWave`), one a metre along the crest (`PoolLanes`).
+ *   cross-section (`PoolWave`), one a metre along the crest and five where the new tube breaks (`PoolLanes`).
  * - **Where the light comes from.** The sun stands behind the wave. The wall of a tube is therefore lit from behind,
  *   through the wave's open back, which no lip covers; the lip covers only the water in front of the crest. So each
  *   stretch of the eye's ray in the water knows whether the surface over it lies in front of the crest or behind it:
@@ -25,8 +25,18 @@ import { MOOD_CORNER, MOOD_READ, moodSeenWithin, waterMoodUniforms, type MoodSha
 export const LANES = 65;
 /** How far the pulse reaches from its crest, m (`PoolWave`'s trough ends at 19): past it the water is the map's. */
 const REACH = 19;
-/** The pool's cross-sections around the camera, one a metre along the crest: what `poolLevel` in the program reads. */
+// The new tube changes fastest just before release and through the landing. Follow those
+// 24 m with a finer strip. Even the metre lanes take 195 vectors before the lip's 64.
+const DETAIL = 24, PER_METRE = 5, ROWS = LANES + DETAIL * PER_METRE + 1;
 const noShape = new Float32Array(0);
+
+/** The same three texels for the light, the view through the wall and the moving foam. */
+export function writeTubeLane(data: Float32Array, o: number, p: TubeProfile): void {
+  data[o] = p.crest; data[o + 1] = p.height; data[o + 2] = p.back; data[o + 3] = p.depression;
+  data[o + 4] = p.bore; data[o + 5] = p.f; data[o + 6] = p.k; data[o + 7] = p.mix;
+  data[o + 8] = p.since; data[o + 9] = p.lumps; data[o + 10] = p.bare; data[o + 11] = p.shed;
+}
+
 export class PoolLanes {
   readonly uniforms = {
     /** Two of four a lane: crest z, height, front, depression; bore, bore's middle, 0, 0. The new tube has a third (`tubeLumps.ts`). */
@@ -38,36 +48,69 @@ export class PoolLanes {
     poolLanesDrawn: { value: false },
   };
 
+  // The water and the view through it keep these same bindings when the sea changes.
+  readonly drawn = {
+    ...this.uniforms,
+    poolLanes: { value: this.uniforms.poolLanes.value as Float32Array | DataTexture },
+    poolLaneFrom: { value: 0 as number | Vector2 },
+  };
+  private strip?: DataTexture;
+  private readonly starts = new Vector2();
+
   bind(wave?: PoolWave): void {
     this.uniforms.tubeShape.value = wave?.tube?.shape ?? noShape;
-    const size = (wave?.tube ? 12 : 8) * LANES;
-    if (this.uniforms.poolLanes.value.length !== size) this.uniforms.poolLanes.value = new Float32Array(size);
+    if (wave?.tube && !this.strip) {
+      const rows = new Float32Array(12 * ROWS);
+      this.uniforms.poolLanes.value = rows.subarray(0, 12 * LANES);
+      this.drawn.poolLanes.value = this.strip = new DataTexture(rows, 3, ROWS, RGBAFormat, FloatType);
+      this.drawn.poolLaneFrom.value = this.starts;
+    } else if (!wave?.tube && this.strip) {
+      this.strip.dispose();
+      this.strip = undefined;
+      this.drawn.poolLanes.value = this.uniforms.poolLanes.value = new Float32Array(8 * LANES);
+      this.drawn.poolLaneFrom.value = this.uniforms.poolLaneFrom.value;
+    }
   }
 
-  /** The cross-sections of the pulse whose stretch of the pool holds (x, z), from half the lanes to its one side to half to its other. */
+  /** The cross-sections of the pulse whose stretch of the pool holds (x, z). */
   update(wave: PoolWave, x: number, z: number, time: number): void {
     this.bind(wave);
-    const lanes = this.uniforms.poolLanes.value, from = this.uniforms.poolLaneFrom.value = Math.round(x) - (LANES - 1) / 2;
+    const from = this.uniforms.poolLaneFrom.value = Math.round(x) - (LANES - 1) / 2;
     const middle = wave['at'](x, z, time), id = middle.id;
     // The middle of the same pulse's stretch, so that no lane falls to the pulse before or after it.
-    const across = middle.crest - wave.skew * x, stride = lanes.length / LANES;
-    for (let k = 0; k < LANES; k += 1) {
-      const p = wave['at'](from + k, across + wave.skew * (from + k), time);
-      const o = stride * k;
+    const across = middle.crest - wave.skew * x;
+    const lanes = this.strip ? this.strip.image.data as Float32Array : this.uniforms.poolLanes.value;
+    const read = (at: number, o: number) => {
+      const p = wave['at'](at, across + wave.skew * at, time);
+      if ('back' in p) {
+        writeTubeLane(lanes, o, p);
+        return;
+      }
       const flat = p.id !== id;
       lanes[o] = flat ? 1e4 : p.crest; lanes[o + 1] = flat ? 0 : p.height; lanes[o + 2] = p.front; lanes[o + 3] = flat ? 0 : p.depression;
       lanes[o + 4] = flat ? 0 : p.bore;
-      if ('back' in p) {
-        lanes[o + 2] = p.back;
-        lanes[o + 5] = p.f;
-        lanes[o + 6] = p.k;
-        lanes[o + 7] = p.mix;
-        lanes[o + 8] = p.since; lanes[o + 9] = flat ? 0 : p.lumps; lanes[o + 10] = flat ? 0 : p.bare; lanes[o + 11] = flat ? 0 : p.shed;
-      } else {
-        lanes[o + 5] = p.boreCenter;
-        lanes[o + 6] = lanes[o + 7] = 0;
-      }
+      lanes[o + 5] = p.boreCenter;
+      lanes[o + 6] = lanes[o + 7] = 0;
+    };
+    if (!this.strip) {
+      this.drawn.poolLaneFrom.value = from;
+      for (let k = 0; k < LANES; k++) read(from + k, 8 * k);
+      return;
     }
+    const pass = time - (id + 0.5) * POOL.period;
+    // The break runs at a steady pace. Start four metres before the lip lets go.
+    const release = wave.focus.x + (pass - wave.release(0)) / (wave.release(1) - wave.release(0));
+    const first = Math.floor(release) - 4;
+    this.starts.set(from, first);
+    for (let k = 0; k < LANES; k++) read(from + k, 12 * k);
+    // Join on whole metres so the two readings agree at either end.
+    for (let k = 0; k <= DETAIL * PER_METRE; k++) {
+      const at = first + k / PER_METRE, row = 12 * (LANES + k);
+      if (at < from || at > from + LANES - 1) continue;
+      if (k % PER_METRE) read(at, row);
+      else lanes.copyWithin(row, 12 * (at - from), 12 * (at - from + 1));
+    }
+    this.strip.needsUpdate = true;
   }
 }
 
@@ -150,25 +193,39 @@ float poolLevel( float d, vec4 a, vec4 b ) {
 }`;
 
 /** The same, and the lane it is read from. */
-const laneReader = (own: string, each = 2) => /* glsl */ `
-uniform vec4 poolLanes[ ${each * LANES} ];
+export const POOL_LEVEL = /* glsl */ `
+uniform vec4 poolLanes[ ${2 * LANES} ];
 uniform float poolLaneFrom;
 bool poolLane( vec2 xz, out vec4 a, out vec4 b ) {
   float at = xz.x - poolLaneFrom;
   if ( at < 0.0 || at >= ${(LANES - 1).toFixed(1)} ) return false;
   int i = int( at );
   float t = at - float( i );
-  vec4 a0 = poolLanes[ ${each} * i ];
-  vec4 a1 = poolLanes[ ${each} * i + ${each} ];
+  vec4 a0 = poolLanes[ 2 * i ];
+  vec4 a1 = poolLanes[ 2 * i + 2 ];
   if ( max( a0.x, a1.x ) > 1e3 ) return false;
   a = mix( a0, a1, t );
-  b = mix( poolLanes[ ${each} * i + 1 ], poolLanes[ ${each} * i + ${each + 1} ], t );${each > 2 ? `
-  tubeLump = mix( poolLanes[ ${each} * i + 2 ], poolLanes[ ${each} * i + ${each + 2} ], t );
-  tubeAt = xz;` : ''}
-  return ${own};
+  b = mix( poolLanes[ 2 * i + 1 ], poolLanes[ 2 * i + 3 ], t );
+  return abs( xz.y - a.x ) < ${REACH.toFixed(1)};
+}` + POOL_PROFILE;
+
+export const TUBE_LEVEL = TUBE_PROFILE + /* glsl */ `
+uniform highp sampler2D poolLanes;
+uniform vec2 poolLaneFrom;
+bool poolLane( vec2 xz, out vec4 a, out vec4 b ) {
+  float at = xz.x - poolLaneFrom.x;
+  if ( at < 0.0 || at >= ${(LANES - 1).toFixed(1)} ) return false;
+  float fine = xz.x - poolLaneFrom.y;
+  bool detail = fine >= 0.0 && fine < ${DETAIL}.0;
+  if ( detail ) at = fine * ${PER_METRE}.0;
+  int i = int( at ) + ( detail ? ${LANES} : 0 );
+  float t = fract( at );
+  a = mix( texelFetch( poolLanes, ivec2( 0, i ), 0 ), texelFetch( poolLanes, ivec2( 0, i + 1 ), 0 ), t );
+  b = mix( texelFetch( poolLanes, ivec2( 1, i ), 0 ), texelFetch( poolLanes, ivec2( 1, i + 1 ), 0 ), t );
+  tubeLump = mix( texelFetch( poolLanes, ivec2( 2, i ), 0 ), texelFetch( poolLanes, ivec2( 2, i + 1 ), 0 ), t );
+  tubeAt = xz;
+  return tubeOwn( xz.y - a.x );
 }`;
-export const POOL_LEVEL = laneReader(`abs( xz.y - a.x ) < ${REACH.toFixed(1)}`) + POOL_PROFILE;
-export const TUBE_LEVEL = TUBE_PROFILE + laneReader('tubeOwn( xz.y - a.x )', 3);
 
 /**
  * For the light in the wave the new tube's pile is smooth: its lumps lie under closed white, which takes the plain light. They were worked out
@@ -293,7 +350,7 @@ if ( poolShade > 0.0 && vTubeShade.y > 0.0 ) {
 const FLOWS = 'vWaterFlow = waterFlowAt( waterXZ );';
 /** The pool's light on a program the mood has already rewritten (`moodRewrite`, the tank's). */
 export function withPoolLight(shader: MoodShader, lanes: PoolLanes): void {
-  Object.assign(shader.uniforms, poolLightUniforms, lanes.uniforms);
+  Object.assign(shader.uniforms, poolLightUniforms, lanes.drawn);
   let v = shader.vertexShader;
   const run = lanes.uniforms.tubeShape.value.length > 0;
   v = once(v, MOOD_READ, run ? once(cornerPars.replace(POOL_LEVEL, TUBE_LEVEL), LANE_READ, SMOOTH_READ) : cornerPars);
