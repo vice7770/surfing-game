@@ -11,10 +11,10 @@ import { WaveFrameGauge } from '../physics/waveFrame';
 import { RIDER_PHASES, type SurfZoneRunner } from '../wave/SurfZoneRunner';
 import { drive, driveStick } from './surfDrives';
 
-/** Seconds since the stand, stick (+ along the wave's open side), L2 (crouch), R2 (compress), L3 (a press of the front pump). */
-export type Key = [since: number, stick: number, crouch: number, compress: number, frontPump?: number];
+/** Seconds since the stand, stick (+ along the wave's open side), L2 (crouch), R2 (compress), L3 (a press of the front pump), R1 (Snap). */
+export type Key = [since: number, stick: number, crouch: number, compress: number, frontPump?: number, snap?: number];
 /** The hand: a `drive` with its stance held `from` s after the stand on (to `until`), or `keys`, each held to the next. */
-export interface Hand { drive?: string; hold?: 'crouch' | 'compress'; from?: number; until?: number; keys?: Key[] }
+export interface Hand { drive?: string; hold?: 'crouch' | 'compress'; from?: number; until?: number; keys?: Key[]; /** False: no weight forward after the stand. */ trims?: boolean }
 export interface HandPlan { placed: number; start: { x: number; z: number }; hand: Hand }
 /** One step: second of the sea, phase (its place in `RIDER_PHASES`), board place, board turn, board speed, hips, head, stick, L2, R2, m ahead of the crest, share of the face, balance left. */
 export const ROW = ['t', 'phase', 'x', 'y', 'z', 'qx', 'qy', 'qz', 'qw', 'vx', 'vy', 'vz', 'hx', 'hy', 'hz', 'ex', 'ey', 'ez', 'stick', 'l2', 'r2', 'ahead', 'face', 'reserve'] as const;
@@ -62,6 +62,7 @@ export class SurfHand {
     if (session.phase !== 'standing') return input;
     const since = this.standAt === undefined ? -1 : t - this.standAt;
     if (hand.hold && since >= (hand.from ?? 0.2) && (hand.until === undefined || since < hand.until)) input[hand.hold] = 1;
+    if (hand.trims === false) this.trimmed = true;
     if (!this.trimmed) { if (speedThroughWater(board, water, this.sample) >= 4.4) this.trimmed = true; else input.trim = 1; }
     if (hand.drive) {
       const nose = Math.atan2(2 * (q.x * q.z + q.w * q.y), 1 - 2 * (q.x ** 2 + q.y ** 2)) * DEG;
@@ -74,6 +75,7 @@ export class SurfHand {
         if (key[2]) input.crouch = key[2];
         if (key[3]) input.compress = key[3];
         if (key[4] && at !== this.pressed) input.frontPump = true;
+        if (key[5]) input.snap = key[5];
         this.pressed = at;
       }
     }
