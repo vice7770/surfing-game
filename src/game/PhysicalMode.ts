@@ -94,7 +94,7 @@ import { SweptBarrel } from '../scene/barrel/SweptBarrel';
 import { LibraryZone } from '../scene/library/LibraryZone';
 import { loadWaveCaseBytes } from '../wave/library/libraryCases';
 import { SWEPT_BARREL_VIEWS, type SweptBarrelMesh } from '../scene/barrel/SweptBarrelMesh';
-import { DEV_TOOLS, devParam, gameSearch } from '../devTools';
+import { DEV_TOOLS, devFlag, devParam, gameSearch } from '../devTools';
 import type { LoftResult } from '../wave/barrel/sweptLoft';
 import { barrelCasesFor, libraryFromBytes, loadBarrelCaseBytes, poolTubeCaseOf, type PoolTubeCase, type TubeShape } from '../wave/barrel/barrelLibrary';
 import { BARREL_SPOTS } from '../wave/barrel/barrelSpots';
@@ -676,6 +676,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...fallBodySwitch(),
     // `?slowBoard=square`: on a slow board, with the stick centred, the surfer stands square to the water, opt-in, to test.
     ...slowBoardSwitch(),
+    // `?pressure`: the ride's status tells where the feet press, for the pressure map; the ride is the same.
+    ...pressureSwitch(),
     ...lyingSwitch(),
     // `?slipAim=loose|game|both`: the balance's slip — its cost relaxed, its aim at the game's, or both (step 3.6s),
     // opt-in, to ride.
@@ -2143,6 +2145,11 @@ export function turnForceSwitch(search?: string): { turnForce?: 'on' } {
 /** The `?turnHold=free` dev switch (`SurfZoneConfig.turnHold`; `docs/research/stability/turn-force/README.md`, section 20): in the turn back, with the full stick, the balance's plan isn't slowed by the capture point's margin. Only the one value, as written. Nothing without `?turnForce=on`. */
 export function turnHoldSwitch(search?: string): { turnHold?: 'free' } {
   return devParam('turnHold', search) === 'free' ? { turnHold: 'free' } : {};
+}
+
+/** The `?pressure` dev switch (`SurfZoneConfig.pressure`): the pressure map on the surfer and its two soles (`docs/research/pressure-map/README.md`). Drawing only; an online room never has it. */
+export function pressureSwitch(search?: string): { pressure?: true } {
+  return devFlag('pressure', search) ? { pressure: true } : {};
 }
 
 /**

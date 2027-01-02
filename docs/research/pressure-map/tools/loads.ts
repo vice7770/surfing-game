@@ -9,7 +9,9 @@ import { lay } from '../../draw-top-2026-12-30/tools/lay';
 import { BODY_MASS, PLACES, WORKS, alongFoot, bodyCentre, bodyLoads, settledForce, smoothed, soleAt, type V } from '../../../../src/scene/rig/bodyLoad';
 
 const [file, out, body = 'public/assets/surfers/new/surfer5.glb'] = process.argv.slice(2);
-const states = JSON.parse(readFileSync(file, 'utf8')), pictures = lay(file, { switches: { topBody: 'on', deepBody: 'on' }, body, filmed: true }), dt = 1 / 60;
+// The drawing's switches that `lay` does not read by itself: as this ride's own address says, or a film's joints lie beside its surfer.
+const states = JSON.parse(readFileSync(file, 'utf8')), asked = new URLSearchParams(states.address), switches = Object.fromEntries(['topBody', 'deepBody', 'restPose', 'snapArms'].flatMap((k) => (asked.get(k) ? [[k, asked.get(k)]] : [])));
+const pictures = lay(file, { switches, body, filmed: true }), dt = 1 / 60;
 const NAME: Record<string, string> = Object.fromEntries(PLACES.map((p) => [p, p.replace('knuckle', 'palm')]));
 const frames = states.frames as any[];
 const places = smoothed(pictures.map((p) => PLACES.flatMap((k) => p.at[NAME[k]])), dt);

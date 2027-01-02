@@ -7,7 +7,7 @@
 export const DEV_TOOLS = true;
 
 /** What an address may hold and still be the game as it comes: these name no part of the game itself. The page's first script knows them too (index.html). */
-export const BESIDE: ReadonlySet<string> = new Set(['room', 'sound', 'muted', 'graphics', 'glow', 'shadows', 'diagnostics', 'perfLog', 'behind', 'menuLook', 'instruments', 'without']);
+export const BESIDE: ReadonlySet<string> = new Set(['room', 'sound', 'muted', 'graphics', 'glow', 'shadows', 'diagnostics', 'perfLog', 'behind', 'menuLook', 'instruments', 'without', 'pressure']);
 
 /**
  * The pieces of the test versions of 2026-12-30 and 31, each by a short word: `?without=turns,haze` plays the page's own list without
