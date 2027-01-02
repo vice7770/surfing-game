@@ -254,6 +254,8 @@ const checks = {
     for (const [name, go] of Object.entries(PAGES)) {
       await size(1440, 810); await go();
       for (const scale of SCALES) for (const [width, height] of SIZES) {
+        // A hand on the keys, or the page would rest meanwhile.
+        await page.eval(`window.dispatchEvent(new KeyboardEvent('keyup', { key: 'Shift', code: 'ShiftLeft' })), 0`);
         await page.eval(`document.getElementById('app').style.setProperty('--ui-scale', ${scale}), 0`); await size(width, height); await sleep(60);
         // The words grow as much as the player asked, in every window.
         const at = type[`${width}x${height}`] ??= {}; at[scale] ??= await page.eval(`parseFloat(getComputedStyle(document.querySelector('.bl-small')).fontSize)`);

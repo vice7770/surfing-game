@@ -1,5 +1,6 @@
 // Watches the main menu as a visitor's browser shows it: which picture or film comes on and when, how it looks at each change, and what has come over the line.
 //   node --experimental-strip-types scripts/surf-film/lobby.mjs <dist> <out folder> [--seconds=40] [--line=20 (Mbit/s; 0: free)] [--window=1512x982] [--scale=2] [--shots: pictures round every change] [--film: what was seen, as jpgs, 30 a second]
+//     [--ride=<second>: Surf and Paddle out are pressed then; what came over the line afterwards, and the pictures a second of the ride]
 //     [--spot=canyon --time=dawn (the sea chosen last)] [--twice: a second visit with the same browser] [--do=<seconds>:<js>, several with |]
 // The game is served by its own server's code (server/staticFiles.ts), so parts of files and the browser's keeping work as on the real host.
 import { copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -17,9 +18,10 @@ const origin = `http://localhost:${server.address().port}/`;
 
 /** In the page before its own scripts: notes each scene in the first picture that shows it, and every picture that took long. */
 function watch() {
-  const log = window.lobby = { scenes: [], long: [], pictures: 0, films: {} }; let last = '', before = 0;
+  const log = window.lobby = { scenes: [], long: [], pictures: 0, films: {}, each: [] }; let last = '', before = 0;
   const look = (now) => {
     log.pictures += 1;
+    log.each[Math.floor(now / 1000)] = (log.each[Math.floor(now / 1000)] ?? 0) + 1;
     if (before && now - before > 50) log.long.push([Math.round(now), Math.round(now - before)]);
     before = now;
     const frame = document.getElementById('frame'), on = [...(frame?.children ?? [])].filter((one) => one.classList.contains('is-on'));
@@ -51,16 +53,22 @@ try {
     const from = Date.now(), at = () => (Date.now() - from) / 1000, marks = {};
     await page.send('Page.navigate', { url: `${origin}?menuLook=magazine` });
     const todo = String(flags.do ?? '').split('|').filter(Boolean).map((one) => { const i = one.indexOf(':'); return [+one.slice(0, i), one.slice(i + 1)]; });
-    let scenes = 0, n = 0;
+    let scenes = 0, n = 0, ridden;
     while (at() < seconds) {
       const now = await page.eval(`window.lobby?.scenes.length ?? 0`).catch(() => 0);
       if (flags.shots && now > scenes) { for (let i = 0; i < 6; i += 1) { await shot(`${visit}-${String(now).padStart(2, '0')}-${i}`); await sleep(60); } }
       scenes = now;
       while (todo.length && at() > todo[0][0]) await page.eval(todo.shift()[1], true);
+      if (flags.ride && !ridden && at() >= +flags.ride) {
+        ridden = {}; await page.click('[data-tile]', 'Surf'); await sleep(900); await page.click('.bl-foot .bl-word', 'Paddle out');
+        ridden.pressed = came(); await sleep(300); ridden.after = came();
+        await page.waitFor(`document.getElementById('app').dataset.screen === 'ride' && document.getElementById('loading')?.classList.contains('is-hidden') !== false`, 60000); ridden.from = Math.ceil(await page.eval('performance.now() / 1000'));
+      }
       for (const mark of [20, 60]) if (!marks[mark] && at() >= mark) marks[mark] = came();
       await sleep(n++ < 40 ? 50 : 100);
     }
     marks.end = came();
+    if (ridden) { const each = (await page.eval('window.lobby.each')).slice(ridden.from + 1, -1); console.log(`ride: films ${ridden.pressed.films} MB at the press, ${ridden.after.films} a moment later, ${marks.end.films} at the end; pictures a second ${each.join(' ')}`); }
     const log = await page.eval(`({ ...window.lobby, sharp: document.getElementById('frame').dataset.sharp, ready: !document.getElementById('game-line') })`);
     writeFileSync(join(folder, `visit-${visit}.json`), JSON.stringify({ line, window: [width, height], marks, ...log, files: [...files.values()].filter((file) => file.visit === visit && file.url.startsWith('/films/')) }, null, 1));
     console.log(`visit ${visit}: ${JSON.stringify(marks)}; ${(log.pictures / seconds).toFixed(1)} pictures a second, ${log.long.length} over 50 ms; pictures of the films, and those left out: ${JSON.stringify(log.films)}`);
