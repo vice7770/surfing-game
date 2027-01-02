@@ -722,6 +722,9 @@ describe('the shoulder brought forward to the corner (`reach`, ?reefLine=50)', (
     for (let n = 0; n <= 6; n += 1) expect(Math.abs(now[n] - today[n]), `${n - 6} m ahead`).toBeLessThan(0.05);
     const [near, far] = [now[6], now[56]];
     for (let n = 6; n <= 56; n += 1) expect(Math.abs(now[n] - (near + ((far - near) * (n - 6)) / 50)), `${n - 6} m ahead`).toBeLessThan(0.6);
+    // The far end is round: over 4 m it turns by no more than half of what it has to turn.
+    const bend = (n: number): number => Math.abs(Math.atan((now[n + 4] - now[n]) / 4) - Math.atan((now[n] - now[n - 4]) / 4));
+    for (let n = 46; n <= 68; n += 1) expect(bend(n), `bend ${n - 6} m ahead`).toBeLessThan(0.5 * Math.atan((near - far) / 50));
     for (let n = 66; n < 74; n += 1) expect(Math.abs(now[n]), `${n - 6} m ahead`).toBeLessThan(0.1);
     const turn = (tops: number[]) => Math.max(...tops.slice(8, -2).map((_, n) => Math.abs(Math.atan((tops[n + 10] - tops[n + 6]) / 4)) * 180 / Math.PI));
     expect(turn(today)).toBeGreaterThan(15);

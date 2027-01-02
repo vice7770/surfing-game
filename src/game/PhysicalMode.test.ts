@@ -2930,6 +2930,8 @@ describe('PhysicalMode', () => {
       expect('reefReach' in surfZoneConfigFor(pool, 5, false)).toBe(false);
       // In a room without the line, but the sea still writes a map of the size the page was built for.
       expect(surfZoneConfigFor(canyon, 5, false, { reefReach: undefined })).toMatchObject({ reefReach: undefined, steepLanes: 40 });
+      vi.stubGlobal('location', { search: '?canyonFace=steep&reefLine=50' });
+      expect('reefReach' in surfZoneConfigFor(canyon, 5, false)).toBe(false);
       vi.stubGlobal('location', { search: '?canyonFace=steep&reefLine=straight' });
       expect('reefLine' in surfZoneConfigFor(canyon, 5, false)).toBe(false);
       // main.ts's room overrides name it, and they win over the address.
