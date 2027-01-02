@@ -30,7 +30,7 @@ const names = E.HANDS ? E.HANDS.split(',') : Object.keys(HANDS); for (const n of
 writeFileSync(OUT, ''); const emit = (o: unknown): void => appendFileSync(OUT, `${JSON.stringify(o)}\n`);
 const r1 = (x: number): number | null => (Number.isFinite(x) ? Math.round(x * 10) / 10 : null), r2 = (x: number | undefined): number | null => (x !== undefined && Number.isFinite(x) ? Math.round(x * 100) / 100 : null);
 const sea = seaOf(readFileSync(E.ADDRESS!, 'utf8').trim(), SWELL, SEED), { sim, water, config, physical } = sea, watch = new Watch(sea), sample = createWaterSample(), spot = createWaterSample(), hs = config.significantHeight as number, tp = config.peakPeriod as number;
-emit({ kind: 'sea', swell: SWELL, seed: SEED, hs, tp, sets: config.seaSets ?? null, start: [sea.startX, sea.startZ], places, hands: names, ride: RIDE, periods: PERIODS, path: ['t', 'x', 'z', 'ahead', 'through', 'nose against the crest line, above', 'body from upright', 'steepest within 2 m', 'steepest to 4.8 m in front of the crest', 'share of the face', 'stick'] });
+emit({ kind: 'sea', swell: SWELL, seed: SEED, hs, tp, sets: config.seaSets ?? null, start: [sea.startX, sea.startZ], places, hands: names, ride: RIDE, periods: PERIODS, path: ['t', 'x', 'z', 'ahead', 'through', 'nose against the crest line, above', 'body from upright', 'steepest within 2 m', 'steepest to 4.8 m in front of the crest', 'share of the face', 'stick', 'moved by the map', 'its share', 'ahead of the white', 'load', 'nose under the surface', 'tail under the surface', 'nose up, deg', 'pace to the beach', 'pressure across the board, m', 'share of the front foot', 'balance reserve', 'the crest comes at, m/s'] });
 
 /** The steepest the water stands across the wave, deg, from `from` to `to` m along its way from the board's middle. */
 function steepest(f: Any, c: { x: number; z: number }, from: number, to: number): number {
@@ -55,6 +55,11 @@ function taken(x: number, z: number): (number | null)[] {
   let near = 25, out: (number | null)[] = [null, null, null];
   for (let slot = 0; STEEP && slot < STEEP_SLOTS; slot += 1) if (STEEP.map.count(slot) > 0 && STEEP.map.laneAt(slot, x, lane) && Math.abs(lane.zc - z) < near) { near = Math.abs(lane.zc - z); out = [r2(lane.d), r2(lane.g), r1((x - (STEEP.map as Any).data[slot * STEEP_SLOT_FLOATS + 4]) * WAY)]; }
   return out;
+}
+/** How deep the board's middle line lies under the surface at `z` m toward the nose, square to it, m. */
+function under(board: Any, z: number): number {
+  const q = p1.set(0, 0, z).applyQuaternion(board.orientation).add(board.position), y = water.surfaceAt(q.x, q.z), a = water.sampleAt(q.x, y, q.z, other);
+  return (y - q.y) / Math.sqrt(1 + a.slopeX ** 2 + a.slopeZ ** 2);
 }
 interface Ride { wave: number; place: string; hand: string; its: HandOf; session: Any; gauge: Any; player?: Player; helm: Drive; trimmed: boolean; ticks: Tick[]; path: (number | null)[][]; pop: number; stand?: number; stood?: number[]; fell?: number; cause?: string; lost?: number; first2?: number; for2: number; firstWall?: number; most2: number; near2: number; wall: number; key?: number[]; keyAt?: number; flat: number; ends: number[][]; far: boolean; near: boolean; done: boolean; tick: number }
 function go(r: Ride, t: number, pop: boolean): void {
@@ -93,7 +98,7 @@ function go(r: Ride, t: number, pop: boolean): void {
     const [d, comes] = crest(r.ticks, Math.max(0, n - 6)), s = d / Math.max(1.5, comes) - 6 * STEP; if (now > 1 && s > 0.85) r.far = true; if (r.far && !r.near && s <= 0.85 && comes > 0.3) r.near = true;
     if (r.near) { if (Number.isFinite(k.wall)) r.wall = Math.max(r.wall, k.wall); if (!r.key && s <= 0.662) { const key = keyAt(r.ticks, n); if (key[6] < 45) { r.flat += 1; r.far = false; r.near = false; } else { r.key = key; r.keyAt = now; } } }
     if (r.lost === undefined && f.valid && ahead < -2) r.lost = now;
-    if (n % 6 === 0) r.path.push([r2(now), r1(c.x), r1(c.z), r1(ahead), r1(k.pace), r1(k.above), r1(k.body), r1(near2), r1(k.wall), r2(k.face), r1(held.stick), ...taken(c.x, c.z)]);
+    if (n % 6 === 0) r.path.push([r2(now), r1(c.x), r1(c.z), r1(ahead), r1(k.pace), r1(k.above), r1(k.body), r1(near2), r1(k.wall), r2(k.face), r1(held.stick), ...taken(c.x, c.z), r2(k.load), r2(under(board, 0.95)), r2(under(board, -0.8)), r1(Math.asin(Math.max(-1, Math.min(1, 2 * (o.y * o.z - o.w * o.x)))) * DEG), r1(v.z), r2(rider.contact.centreOfPressure.x), r2(rider.contact.frontShare), r2(rider.rawMargin), r1(comes)]);
   }
   if (!rider.attached && r.fell === undefined) { r.fell = t; r.cause = `${session.separation ?? '?'} ${rider.fallTest ?? ''}`.trim(); r.done = true; }
   if ((r.stand !== undefined && t - r.stand >= RIDE) || (r.lost !== undefined && t - r.stand! > r.lost + 1) || (r.stand === undefined && t > r.pop + 3)) r.done = true;
