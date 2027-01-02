@@ -10,8 +10,10 @@ export const TUBE_RUN = {
   minimum: 5.6, // m/s, catchable floor on Small
   skew: 0.18, // dz/dx, existing pool alignment
   cue: 0.9, // share of normal pace, trial stand-up cue
-  lag: 4.7, // s from passage to release at the focus, trial
-  angle: 71, // degrees, the slowest break of the ridden trials
+  // 15 pairs of 55, 60, 65 degrees and 3.4 to 4.7 s ridden on 2 January; the nearest lip that keeps the early falls under 10 per cent
+  // and 45 per cent of the rides up at 9 s.
+  lag: 4.2, // s from passage to release at the focus
+  angle: 60, // degrees
   sections: [] as [number, number, number][], // pool m from/to, degrees, a faster break
   ramp: 8, // pool m, eased changes of peel angle
   banks: [-123, 29], // pool m, existing machine limits
