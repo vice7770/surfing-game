@@ -326,7 +326,7 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     windSpeed: settings.windSpeed,
     stage,
     compute,
-    // The Wave Pool's Barrel floor, when its Barrel waves are chosen (the Surf screen's Waves row; a room's conditions).
+    // The Wave Pool's Barrel floor, when its Barrel waves are chosen.
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? { poolWaves: 'barrel' as const } : {}),
     // Practice's groundswell is given at the tank's edge, so its sea stays as it was (the wave-sizes spec).
     ...(settings.source === 'practice' ? { heightAt: 'edge' as const } : {}),
@@ -1013,7 +1013,7 @@ export function waveSwitch(search?: string): { wave?: 'library' } {
 }
 
 /**
- * The Wave Pool's experimental Thrown lip (the Waves row's 'thrown'; the owner, 2026-12-02; docs/research/thrown-lip):
+ * The Wave Pool's experimental Thrown lip (the owner, 2026-12-02; docs/research/thrown-lip):
  * the Barrel's waves at the Barrel's sizes, plus what the thrown lip needs to run, and nothing else.
  * - `thrownLip` 'on': the lip thrown live from the swept barrel's drawn root by the measured release table (`ThrownLip`).
  * - `poolTubeCase` 'big' and `heldRule` 'jet-step': the release table is the pool's 1.8 m Basilisk run's (`big`), so the
@@ -1031,7 +1031,7 @@ export const THROWN_LIP_CHOICE: Partial<SurfZoneConfig> = {
 /**
  * The `?thrownLip=on` dev switch (`SurfZoneConfig.thrownLip`; T6, docs/research/thrown-lip): the pool's lip thrown
  * live from the swept barrel's drawn root by the measured release table. The surf zone builds it only where the tube is
- * drawn from the pool's `big` case (`thrownLipOn`: with `?poolSize=ref`; the Waves row's Thrown lip sets the case itself).
+ * drawn from the pool's `big` case (`thrownLipOn`: with `?poolSize=ref`; the Thrown lip sets the case itself).
  * Anything else: off. Online rooms pin it off.
  */
 export function thrownLipSwitch(search?: string): { thrownLip?: 'on' } {

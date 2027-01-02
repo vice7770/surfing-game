@@ -49,18 +49,16 @@ export function poolBarrelSize(swell: SwellSize): PoolBarrelSize {
 }
 
 /**
- * The Wave Pool's waves. The game offers only `OFFERED_POOL_WAVES`: Training and the Peeling tube, which is the pool's one tube
- * (the owner, 2026-12-23: "remove the other tubes actually from usage they should not be in game"). The older Barrel and the
- * Thrown lip are left for the tools and the tests. All three share the straight floor and the face sizes.
+ * The Wave Pool's waves. Alone it runs the Peeling tube and nothing else (the owner, 2027-01-02: "remove training that is old waves. We want the tubes only").
+ * Training is what online rooms and Surf School's recorded lessons still run on; the older tubes are left for the tools and the tests.
  */
 export type PoolWavesChoice = PoolWaves | 'thrown' | 'peeling';
 
-/** The Waves row on the Surf screen, in its order. */
-export const OFFERED_POOL_WAVES: readonly PoolWavesChoice[] = ['training', 'peeling'];
+export const OFFERED_POOL_WAVES = ['peeling'] as const;
 
-/** What the game runs for a choice of the pool's waves: the Peeling tube for every tube, and Training in an online room, which has none. */
-export function offeredPoolWaves(waves?: PoolWavesChoice, online = false): PoolWavesChoice {
-  return poolBarrelChoice(waves) && !online ? 'peeling' : 'training';
+/** The menu offers one wave per mode, regardless of the previous choice. */
+export function offeredPoolWaves(_waves?: PoolWavesChoice, online = false): PoolWavesChoice {
+  return online ? 'training' : OFFERED_POOL_WAVES[0];
 }
 
 /** Both curling sheets are solo-only: an online room's sea can't be handed over with them. */

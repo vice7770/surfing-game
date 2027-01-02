@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The Wave Pool Barrel's frame-rate check on this machine (pool-barrel-perf, 2026-11-06), in real Chrome:
-# build the game, serve it locally, run the fps survey on the Barrel for the default and each A/B, stop the server,
+# The Wave Pool tube's frame-rate check on this machine (pool-barrel-perf, 2026-11-06), in real Chrome:
+# build the game, serve it locally, run the fps survey on the Peeling tube for the default and each A/B, stop the server,
 # and print one table. Run from the repo root, with Chrome installed and nothing else heavy running:
 #   npm run survey:barrel                       the M4 Pro, 1.5 m
 #   npm run survey:barrel -- m4-pro "1.8 m"     another label or swell
@@ -38,7 +38,7 @@ run() {
   local out="$STEM-$name.json"
   echo
   echo "=== $name ${query:-(the default)}"
-  npm run survey:fps -- "$out" --commit="$COMMIT" --features --spot="Wave Pool" --waves=Barrel --swell="$SWELL" \
+  npm run survey:fps -- "$out" --commit="$COMMIT" --features --spot="Wave Pool" --swell="$SWELL" \
     --only="$only" --rideSeconds="$SECONDS_PER_RIDE" --url="http://127.0.0.1:$PORT/$query"
   FILES+=("$out")
 }

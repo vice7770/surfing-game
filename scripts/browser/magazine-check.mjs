@@ -4,7 +4,7 @@
 // song: the same page with a song and without one: everything else is at the same place, and the song's line covers nothing.
 // name: with the sound on, the title and the maker of every song can be read whole on the main menu when it begins, in every window; nothing else moves, and the caption comes back.
 // note: no other hour moves anything. Since dawn and sunset have a big-wave light of their own (moodHours=on, in the page's list) no page says that the hour changes nothing, nor keeps a place for it;
-// without that switch the note shows on the Canyon's page and with the Peeling tube, at dawn and sunset alone, and Training keeps its place free.
+// without that switch the note shows on the Canyon's page and with the Peeling tube, at dawn and sunset alone.
 // keys: on Settings, Controls every key and button of the list is in the drawing or named beside it, with every kind of pad, with changed keys too; nothing touches; what is held turns dark; closed, it reads no pad.
 // views: one drawing at a time there, and beside it a film of 120 px at least, or none. What is plugged in opens first; a pad that comes or goes takes the drawing along; the arrows by mouse, key and pad, and their choice stays; nothing cut or touching in five windows and beside a paused ride.
 // marks: exactly one yellow mark at every step, by keys, by mouse, and before any script has come. reach: every part of every page by the arrows alone.
@@ -107,7 +107,7 @@ const pass = async () => {
 const PAUSE = async () => { await wave('canyon'); await page.click('.bl-foot .bl-word'); await screen('ride'); await sleep(1500); await page.press('Escape', 20); await screen('pause'); await sleep(400); };
 const PAGES = {
   home, canyon: async () => { await wave('canyon'); await choice('Midday'); }, 'canyon-dawn': async () => { await wave('canyon'); await choice('Dawn'); },
-  pool: async () => { await wave('pool'); await choice('Midday'); await choice('Training'); }, tube: async () => { await wave('pool'); await choice('Peeling'); await choice('Midday'); }, 'tube-dawn': async () => { await wave('pool'); await choice('Peeling'); await choice('Dawn'); },
+  pool: async () => { await wave('pool'); await choice('Midday'); }, tube: async () => { await wave('pool'); await choice('Midday'); }, 'tube-dawn': async () => { await wave('pool'); await choice('Dawn'); },
   surfer: async () => { await wave('canyon'); await small('Your surfer'); await on('surfer'); },
   ...Object.fromEntries(['Gameplay', 'Graphics', 'Controls', 'Audio', 'Accessibility', 'Credits'].map((name) => [`settings-${name.toLowerCase()}`, () => tab(name)])),
   // From here on the heights are Hawaiian ones.
@@ -333,26 +333,21 @@ const checks = {
     await open(); await ready(); const bad = []; let hours = 0;
     // An address that names the light itself is played without the page's list.
     const lit = await page.eval(`(() => { const asked = new URLSearchParams(location.search); return asked.has('moodHours') ? asked.get('moodHours') === 'on' : !asked.has('waterMood') && document.querySelector('meta[name="breakline-switches"]').content.split(/\\s+/).includes('moodHours=on'); })()`);
-    for (const [spot, kind] of [['canyon'], ['pool', 'Training'], ['pool', 'Peeling']]) for (const [width, height] of [[1440, 810], [1024, 768], [844, 390], [390, 844]]) {
-      await size(1440, 810); await wave(spot); if (kind) await choice(kind); await choice('Midday'); await size(width, height); await sleep(150);
-      const where = `${kind ?? 'Canyon'} at ${width}x${height}`, said = () => page.eval(`(() => { const note = document.querySelector('.bl-wave .bl-note'); return note ? { shown: note.checkVisibility({ visibilityProperty: true }), text: note.textContent } : undefined; })()`);
+    for (const spot of ['canyon', 'pool']) for (const [width, height] of [[1440, 810], [1024, 768], [844, 390], [390, 844]]) {
+      await size(1440, 810); await wave(spot); await choice('Midday'); await size(width, height); await sleep(150);
+      const where = `${spot} at ${width}x${height}`, said = () => page.eval(`(() => { const note = document.querySelector('.bl-wave .bl-note'); return note ? { shown: note.checkVisibility({ visibilityProperty: true }), text: note.textContent } : undefined; })()`);
       // Once the page and its film stand.
       const places = async () => { await page.eval(`document.getElementById('app').scrollTop = 0`); let was = await page.eval(PLACES); for (let before; before !== String(was);) { before = String(was); await sleep(250); was = await page.eval(PLACES); } return was; }, midday = await places();
       if (lit ? await said() : !(await said()) || (await said()).shown) bad.push(`${where}, Midday: ${(await said()) ? (lit ? 'the note is still there' : 'the note shows') : 'no place is kept for the note'}`);
       for (const hour of ['Dawn', 'Sunset']) {
         await choice(hour); const now = await places(), moved = now.filter((one, n) => one !== midday[n]), note = await said(); hours += 1;
         if (moved.length || now.length !== midday.length) bad.push(`${where}, ${hour}: moves ${moved[0]}`);
-        if (Boolean(note?.shown) !== (!lit && kind !== 'Training')) bad.push(`${where}, ${hour}: the note ${note?.shown ? 'shows' : 'does not show'}`);
-        if (note?.shown && !note.text.startsWith(kind ? 'The Peeling tube' : 'The Canyon')) bad.push(`${where}, ${hour}: it says "${note.text}"`);
-      }
-      // From Peeling to Training the table loses or gets a size; what stands over it and beside it stays.
-      if (kind === 'Peeling') {
-        const still = () => page.eval(`['.bl-title', '.bl-title + p', '.bl-wave .bl-note', '.bl-sizes'].map((name) => { const r = document.querySelector(name)?.getBoundingClientRect(), top = document.querySelector('.bl-title').getBoundingClientRect().top; return r ? [name, Math.round(r.x), Math.round(r.y - top)].join(' ') : name + ' is not there'; })`);
-        const before = await still(); await choice('Training'); await places(); const after = await still(); for (const [n, one] of after.entries()) if (one !== before[n]) bad.push(`${where}: with Training ${one}, before ${before[n]}`);
+        if (Boolean(note?.shown) !== !lit) bad.push(`${where}, ${hour}: the note ${note?.shown ? 'shows' : 'does not show'}`);
+        if (note?.shown && !note.text.startsWith(spot === 'pool' ? 'The Peeling tube' : 'The Canyon')) bad.push(`${where}, ${hour}: it says "${note.text}"`);
       }
     }
     await size(1440, 810); if (bad.length) throw new Error(`${bad.length} with faults\n  ${bad.join('\n  ')}`);
-    return `${hours} changes of the hour on 3 pages in 4 shapes, and from Peeling to Training`;
+    return `${hours} changes of the hour on 2 pages in 4 shapes`;
   },
   keys: async () => {
     // What the player changed, by the page itself; F7 and the number pad are not in the drawing.

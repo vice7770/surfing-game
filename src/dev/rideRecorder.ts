@@ -68,7 +68,7 @@ const START: PoolStartKind | undefined = params.get('start') === 'trough' || par
 const ARM = params.get('arm') === 'left' ? -1 : 1;
 /** `size=small|medium|big`: the Wave Pool's size, as the Surf screen picks it (the practice swell, its Medium, by default). */
 const SIZE = ['small', 'medium', 'big'].includes(params.get('size') ?? '') ? (params.get('size') as SwellSize) : undefined;
-/** `waves=training|barrel|thrown|peeling`: the pool's Waves choice, as the Surf screen picks it (with `size`). */
+/** `waves=training|barrel|thrown|peeling`: the recorder's pool wave (with `size`). */
 const WAVES = ['training', 'barrel', 'thrown', 'peeling'].includes(params.get('waves') ?? '') ? (params.get('waves') as PoolWavesChoice) : undefined;
 /**
  * `pump=1`: the flow's trim pumps about the face's band, else it holds the band. `trimOnly=1`: once trimming it stays in the
