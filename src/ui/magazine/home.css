@@ -87,6 +87,8 @@
 /* The one that comes lies on top and fades in; the one before it stays until then. */
 .bl-film > * { --widen: width .7s cubic-bezier(.3, .7, .1, 1), object-position .7s cubic-bezier(.3, .7, .1, 1); position: absolute; inset: 0 0 0 auto; width: 100%; height: 100%; object-fit: cover; object-position: var(--at, 50%) 58.5%; opacity: 0; transition: opacity 0s 1s, var(--widen); }
 .bl-film > .is-on { z-index: 1; opacity: 1; transition: opacity 1s, var(--widen); }
+/* A picture is the first moment of its film: that starts to move and nothing fades. */
+.bl-film > .is-on.is-same { transition: var(--widen); }
 #app:not(.is-scene-pending) .bl-film { visibility: hidden; transition: visibility 0s var(--scene-fade); }
 
 /* ---- the pages. The words take the room they need, the film gets what is left. Too little room: the page scrolls. ---- */
@@ -114,6 +116,10 @@
 /* What it says of the sea or of the game, the song, and what is beside the matter: each keeps its place whether the others are there or not. */
 .bl-line { display: flex; flex-wrap: wrap; grid-area: 2 / 2; align-items: center; align-content: start; gap: .5em calc(1.8 * var(--bl-u)); min-height: calc(9 * var(--bl-u)); padding: calc(2 * var(--bl-u)) var(--bl-edge) var(--bl-u) 0; }
 .bl-line > p { flex: 1000 1 calc(9.4 * var(--bl-size-small)); max-width: max-content; }
+.bl-line > .bl-caption { display: grid; align-items: center; }
+.bl-line > .bl-caption > [data-caption], .bl-line > .bl-caption::before { grid-area: 1 / 1; }
+/* The room of the longest caption. */
+.bl-line > .bl-caption::before { content: attr(data-longest); visibility: hidden; }
 .bl-line .bl-loading ~ .bl-caption { display: none; }
 [data-song] { min-width: 0; font-size: var(--bl-size-small); container-type: inline-size; }
 .bl-line [data-song] { flex: 1 0 calc(7.9 * var(--bl-size-small)); min-height: 1.6em; }
