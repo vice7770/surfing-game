@@ -45,7 +45,7 @@ export interface WaveFrame {
 const SPACING = 0.5;
 const BACK = 40;
 const CREST_AHEAD = 12;
-/** How far ahead of the crest the trough is looked for, m. */
+/** How far ahead of the crest the trough is looked for, m, unless the water says (`SurfWater.troughReach`). */
 const TROUGH_SPAN = 40;
 /** Below this surface slope the water gives no direction; the direction's and the crest speed's smoothing times, s. */
 const MIN_SLOPE = 0.02;
@@ -152,7 +152,7 @@ export class WaveFrameGauge {
     let trough = crest;
     const interior = crest > 0 && crest < CREST_LAST;
     // The water further ahead is asked only for a wave with a crest, as far as its trough is looked for.
-    const troughLast = interior ? Math.min(COUNT - 1, crest + Math.round(TROUGH_SPAN / SPACING)) : crest;
+    const troughLast = interior ? Math.min(COUNT - 1, crest + Math.round((water.troughReach ?? TROUGH_SPAN) / SPACING)) : crest;
     for (let i = crest + 1; i <= troughLast; i += 1) if ((i <= CREST_LAST ? heights[i] : read(i)) < heights[trough]) trough = i;
     let offset = 0;
     let crestHeight = heights[crest];

@@ -1077,6 +1077,9 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     return out;
   }
 
+  /** The Wave Pool's new tube has level water ahead of its crest, and then the trough of the wave before it. */
+  get troughReach(): number | undefined { return this.options.poolWave?.troughReach; }
+
   surfaceAt(x: number, z: number): number {
     if (this.options.poolWave && !this.outside(x, z)) return this.options.poolWave.surfaceAt(x, z, this.solver.time + this.sampleTime);
     const { swept } = this.options;

@@ -164,6 +164,8 @@ export interface SurfWater {
    * the step (the simulated sea) samples its surface at that time; one without it, or held, ignores it.
    */
   setSampleTime?(offset: number): void;
+  /** How far ahead of a crest the foot of its own wave is looked for, m, where the next wave's trough comes sooner than the gauge's own reach (`waveFrame.ts`). */
+  readonly troughReach?: number;
   /** Whether there is water at (x, y, z) that breaks at `least` or more: what `sampleAt` says there, for a gauge that asks nothing else. */
   breaksAt?(x: number, y: number, z: number, least: number): boolean;
 }

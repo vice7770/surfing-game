@@ -263,6 +263,9 @@ export class PoolWave {
     return Math.floor((time - (z - this.focus.z - this.skew * dx) / this.speed) / PERIOD - 0.5 + this.tube.spec.ahead);
   }
 
+  /** How far ahead of its crest the new tube's own water reaches, m: no foot of it lies further. */
+  get troughReach(): number | undefined { return this.tube?.lead; }
+
   private at(x: number, z: number, time: number): Profile | TubeProfile {
     const dx = x - this.focus.x;
     const id = this.pulseAt(dx, z, time);

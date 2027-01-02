@@ -3,6 +3,7 @@ import { expect, it, vi } from 'vitest';
 import { PhysicalMode } from '../../game/PhysicalMode';
 import { PhysicalSurfWater } from '../../physics/PhysicalSurfWater';
 import { createWaterSample } from '../../physics/SurfWater';
+import { WaveFrameGauge } from '../../physics/waveFrame';
 import { AerationField } from '../AerationField';
 import { FoamField } from '../FoamField';
 import { ShallowWaterSolver, uniformEdges } from '../ShallowWaterSolver';
@@ -380,4 +381,30 @@ it('lets nobody feel the seam between two waves', () => {
       }
     }
   }
+});
+
+it('has its face measured from the water before its own foot, not from the trough of the wave ahead', () => {
+  const solver = new ShallowWaterSolver({ nx: 60, xMin: -60, dx: 1, zEdges: uniformEdges(-300, -60, 240), xBoundary: 'open' }, () => 1.8);
+  const breaking = new Float64Array(solver.h.length), foam = new FoamField(solver, FOAM_DECAY.pool), air = new AerationField(solver), still = { x: 0, y: 0, z: 0 };
+  const read = (wave: PoolWave, ahead: number, time: number, crest: number) => {
+    solver.time = time;
+    wave.update(solver, breaking, foam, [], 1 / 60, air);
+    const water = new PhysicalSurfWater(solver, { peakPeriod: POOL.period, poolWave: wave });
+    return { water, frame: new WaveFrameGauge().update(water, { x: -30, y: 0, z: crest + ahead }, still, 1 / 60, 90) };
+  };
+  const wave = new PoolWave(focus, 2, 'on');
+  for (const age of [-6, -4, -2, -1]) for (const ahead of [15, 12, 8, 4, 2]) {
+    const time = 15 + wave.release(-30) + age, p = wave['at'](-30, focus.z - 30 * wave.skew + wave.speed * (time - 15), time), { crest, height } = p;
+    const { water, frame } = read(wave, ahead, time, crest);
+    expect(water.troughReach).toBe(wave.tube!.lead);
+    expect(frame.valid).toBe(true);
+    expect(Math.abs(frame.faceHeight - height), `${age} s, ${ahead} m`).toBeLessThan(0.02);
+    if (ahead === 15) expect(frame.faceFraction).toBeLessThan(0.02);
+  }
+  // The old wave has its foot looked for as far as ever.
+  const old = new PoolWave(focus, 1.8), time = 26, { crest } = old['at'](-30, -215, time), { water, frame } = read(old, 3, time, crest);
+  let low = Infinity;
+  for (let d = 0; d < 40; d += 0.1) low = Math.min(low, old.surfaceAt(-30, crest + d, time));
+  expect(water.troughReach).toBeUndefined();
+  expect(frame.faceHeight).toBeCloseTo(old.surfaceAt(-30, crest, time) - low, 1);
 });
