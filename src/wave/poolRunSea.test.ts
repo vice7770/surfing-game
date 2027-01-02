@@ -120,8 +120,8 @@ describe('40 seconds on the 1.9 m long reef', () => {
     expect(solver.deviceLayout().xBoundary).toBe(WALL);
     expect(solver.deviceLayout().sharpCrests).toBe(true);
     expect(solver.nx * solver.dx).toBe(228);
-    expect(sim.breakPoint().x).toBe(15);
-    expect(sim.breakPoint().z).toBeCloseTo(-218.061437748, 6);
+    expect(sim.breakPoint().x).toBe(19);
+    expect(sim.breakPoint().z).toBeCloseTo(-211.133234518, 6);
     expect(rideLineupOffset(config)).toBe(17);
     expect(rideLineupAlong(config)).toBe(0);
     expect(rideLineupHeading(config)).toBeCloseTo((25 * Math.PI) / 180, 9);

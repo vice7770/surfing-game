@@ -39,8 +39,8 @@ export const POOL_RUN = {
   descent: 12,
   /** Angle of either arm to a crest, degrees. */
   angle: 60,
-  /** Half the length of the straight tip. */
-  half: 4,
+  /** Half the length of the straight tip. With 4 m fewer were still up after 9 s on the largest wave (18 of 100 in place of 26). */
+  half: 8,
   /** Distance over which the tip turns onto either arm. */
   corner: 4,
   /** Along-shore distance from the centre to the end of either arm. */
