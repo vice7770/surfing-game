@@ -59,11 +59,15 @@ def half(im, d, y, s, t):
     i, over = s.row(t)
     r = s.R[i]
     im.paste(s.view.draw(i), (0, y))
+    n = max(d.textlength(s.name, font=W.font(38, True)), d.textlength(s.note, font=W.font(26)) if s.note else 0)
+    d.rounded_rectangle((8, y + 8, n + 36, y + (96 if s.note else 62)), 12, fill=PAPER)
     text(d, (20, y + 14), s.name, 38, True)
     if s.note:
         text(d, (20, y + 60), s.note, 26, False, SOFT)
     if over:
-        text(d, (1260, y + 14), 'The surfer falls here', 32, True, W.LOSS, 'ra')
+        n = d.textlength('The surfer falls here', font=W.font(32, True))
+        d.rounded_rectangle((1236 - n, y + 8, 1272, y + 56), 12, fill=PAPER)
+        text(d, (1254, y + 14), 'The surfer falls here', 32, True, W.LOSS, 'ra')
     x, w, about = 1312, 576, 'about ' if s.clip else ''
     text(d, (x, y + 14), 'Speed over the ground', 28, False, SOFT)
     if r['v'] is None:
@@ -100,12 +104,12 @@ def half(im, d, y, s, t):
 
 def words(a, b):
     """What is different, ours against the real one, in plain words; differences inside the clip's own error are called the same."""
-    d = b['metres'] - a['metres']
+    d = round(b['metres'], 1) - round(a['metres'], 1)
     high = 'as high' if abs(d) < 0.3 else f"{abs(d):.1f} m {'higher' if d > 0 else 'lower'}"
-    d = b['steep'] - a['steep']
-    steep = 'as steep' if abs(d) < 10 else f"{abs(round(d / 5) * 5)}° {'steeper' if d > 0 else 'less steep'}"
-    sp = lambda k: (lambda d: 'the same' if abs(d) < a['err'] else f"{abs(d):.0f} km/h {'faster' if d > 0 else 'slower'}")(b[k] - a[k])
-    d = b['time'] - a['time']
+    d = (round(b['steep'] / 5) - round(a['steep'] / 5)) * 5
+    steep = 'as steep' if abs(d) < 10 else f"{abs(d)}° {'steeper' if d > 0 else 'less steep'}"
+    sp = lambda k: (lambda d: 'about the same' if abs(d) < a['err'] else f"{abs(d):.0f} km/h {'faster' if d > 0 else 'slower'}")(round(b[k]) - round(a[k]))
+    d = round(b['time'], 1) - round(a['time'], 1)
     time = 'the same' if abs(d) < 0.15 else f"{abs(d):.1f} s {'longer' if d > 0 else 'shorter'}"
     return high, steep, sp('into'), sp('out'), time
 
@@ -118,7 +122,7 @@ def table(d, y, A, B):
     for k, (name, f, s) in enumerate((('Real', a, A), ('Ours', b, B))):
         Y, e = y + 36 + 44 * k, 'about ' if s.clip else ''
         text(d, (20, Y), name, 36, True)
-        for x, q in zip(X, (f"{f['metres']:.1f} m ({f['high']} %)", f"{e}{round(f['steep'] / 5) * 5}°", f"{e}{f['into']:.0f} km/h", f"{e}{f['out']:.0f} km/h", f"{f['time']:.1f} s" + (', then a fall' if s.falls else ''))):
+        for x, q in zip(X, (f"{e}{f['metres']:.1f} m ({f['high']} %)", f"{e}{round(f['steep'] / 5) * 5}°", f"{e}{f['into']:.0f} km/h", f"{e}{f['out']:.0f} km/h", f"{f['time']:.1f} s" + (', then a fall' if s.falls else ''))):
             text(d, (x, Y), q, 34, True)
     d.line((20, y + 130, 1900, y + 130), fill=LINE, width=2)
     text(d, (20, y + 144), 'Ours is', 32, True, W.LOSS)
@@ -131,7 +135,7 @@ class Pair:
         self.A, self.B, self.slow = Side(*q['real']), Side(*q['ours']), int(q.get('slow', 4))
         self.before = 0.7
         self.after = max(self.A.found['time'], self.B.found['time']) + 0.35
-        m = min(H / (s.tops(self.before, self.after) + 0.1 - LOW) for s in (self.A, self.B))
+        m = min(H / (s.tops(self.before, self.after) + 0.3 - LOW) for s in (self.A, self.B))
         for s in (self.A, self.B):
             s.scene(m)
 
@@ -144,7 +148,9 @@ class Pair:
         d.line((1280, 0, 1280, 2 * H + 6), fill=LINE, width=2)
         d.rectangle((0, 2 * H + 6, 1920, 2 * H + 9), fill=LINE)
         if note:
-            text(d, (1262, 2 * H - 2), note, 30, True, INK, 'rb')
+            n = d.textlength(note, font=W.font(30, True))
+            d.rounded_rectangle((1236 - n, 8, 1272, 54), 12, fill=PAPER)
+            text(d, (1254, 14), note, 30, True, INK, 'ra')
         table(d, 2 * H + 20, self.A, self.B)
         return im
 

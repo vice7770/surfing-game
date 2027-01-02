@@ -57,6 +57,8 @@ class Scene:
         tops = [max([q[1] for q in r['p'].values()] + [c[1] or 0 for c in r['crest']] + [0]) for r in self.R]
         self.metre = float(metre or min(h / (np.percentile(tops, 98.5) + 0.12 - low), w / 6.2))
         self.low = low
+        first = next((r['X'] for r in self.R if r['X'] is not None), 0)
+        self.zero = round(first) if D['source'] == 'game' else 0      # the posts count from where the picture's ride begins
         X = np.array([np.nan if r['X'] is None else r['X'] for r in self.R], float)
         ok = np.isfinite(X)
         n = np.arange(len(X))
@@ -142,9 +144,9 @@ class Scene:
             d.line([self.xy(a, post, i), self.xy(b, post, i)], fill=(120, 150, 176), width=S)
             for q in range(math.floor(a), math.ceil(b) + 1):
                 x, y = self.xy(q, post, i)
-                if q % 5 == 0:
+                if (q - self.zero) % 5 == 0:
                     d.rounded_rectangle((x - 5 * S, y - 0.3 * m, x + 5 * S, y), 3 * S, fill=(58, 84, 110))
-                    t = f'{q} m'
+                    t = f'{q - self.zero} m'
                     d.text((x, y + 8 * S), t, font=font(24 * S, True), fill=(58, 84, 110), anchor='mt')
                 else:
                     d.line([(x, y), (x, y - 0.07 * m)], fill=(120, 150, 176), width=2 * S)
@@ -393,8 +395,8 @@ def panel(d, x, y, w, D, r, still=True):
             text(d, (x, Y + 166), f"since {'the turn' if 'turn' in sec['name'].lower() else 'this part'} began: {s}", 30, True, INK, most=w)
         bits = [('along', r['along']), ('up' if (r['up'] or 0) >= 0 else 'down', abs(r['up'] or 0)), ('to the beach' if (r['beach'] or 0) >= 0 else 'out to sea', abs(r['beach'] or 0))]
         s = '   '.join(f'{a} {abs(b) * 3.6:.0f}' for a, b in bits if b is not None)
-        text(d, (x, Y + 204), s, 26, False, SOFT, most=w)
-    Y += 250
+        text(d, (x, Y + (204 if sec else 172)), s, 26, False, SOFT, most=w)
+    Y += 250 if sec else 218                              # a ride without sections has no line about its start
     d.line((x, Y - 12, x + w, Y - 12), fill=LINE, width=2)
     text(d, (x, Y), 'Steepness under the board', 30, False, SOFT)
     u = r['under']
