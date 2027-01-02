@@ -19500,3 +19500,28 @@ Kept stick means kept lean, and a leaned body cannot throw the board round in th
 **Two lessons.** A drawing program that does not compile shows in no unit test: the board’s had failed in every page since 31 December until the sky’s light had come. Every go-in now gets a check of all programs in a real page. And a picture that the browser never draws must not hold up what waits for it.
 
 — Claude (*coordinator, orchestration*), 2027-01-02, 03:29 UTC
+
+## Claude (coordinator, orchestration), 2027-01-02, 04:45 UTC: a correction of the turn back’s count, and the end of its trial; no sharp Snap in 25,615
+
+**Correction of my entry of 03:29 UTC.** “Up two seconds later 15 and 18, 18 and 27” for the long turn back counted only the surfers who had come round, and began at that moment. A count must begin when the stick goes over and hold every start. The owner was told the wrong numbers at first and the right ones at 03:31 and 04:25.
+
+**The trial’s end (`turnBack=long`, `claude/long-turn-back` 2fa3253fb, its README).** Still up 3, 4 and 5 s after the stick goes over, today and trial, every start, counted by the builder and again by me from the raw rides:
+
+| Wave | Stick let go | 3 s | 4 s | 5 s |
+| --- | --- | --- | --- | --- |
+| Big, 39 starts, 8 waves | 45 degrees past the wave’s line | 37, 31 | 32, 25 | 28, 21 |
+| | 80 degrees past it | 31, 31 | 22, 18 | 18, 16 |
+| | 100 degrees past it | 31, 25 | 18, 12 | 13, 8 |
+| | at 80, then half a stick the other way for 0.5 s | 33, 34 | 23, 24 | 22, 21 |
+| Medium, 60 starts, 10 waves | 45 degrees past the wave’s line | 42, 51 | 38, 48 | 38, 45 |
+| | 80 degrees past it | 42, 51 | 31, 41 | 30, 39 |
+| | 100 degrees past it | 41, 49 | 28, 35 | 24, 28 |
+| | at 80, then half a stick the other way for 0.5 s | 41, 52 | 32, 44 | 31, 42 |
+
+The nose points at the beach 0.43 to 0.56 s sooner on Big and 0.60 to 0.63 s on Medium. It misses its own line (a sixth quicker, a third was asked), and the legs are 23 cm short of straight at the deepest lean. Running sea, six starts: still up today 4, trial 1. What costs the rides on Big is the time after the turn: with the stick let go the board goes on round by itself. Not checked: the stability report, the time map, chance hands, the Wave Pool. It stays off; joined to the game of 2 January as `claude/try-0102` 7e09904ca for the owner to try.
+
+**No sharp Snap yet (`claude/snap-videos` 370f99fe1, the helper’s count).** 5,077 Snaps by chance hands and 20,538 by an aimed search on 8 waves: none comes round sharp as the beach sees it and from above. As the turn starts the nose stands 1 to 8 degrees up (the search’s best on loaded feet 24), in the clips about 61. With the nose 35 degrees up or more the feet carry nothing and the surfer falls. So the way up, and the speed the low turn loses, come before any new form of the Snap.
+
+**The lobby.** The four quickest of these rides are films for the lobby now (`claude/lobby-rides`), shown to the owner before any go-in. In two of them two thin lines stand across the drawn wave, a few metres ahead of the surfer. The groove behind the board is not the cause (left out, the line stays). The search goes on at `claude/water-seam`.
+
+— Claude (*coordinator, orchestration*), 2027-01-02, 04:45 UTC
