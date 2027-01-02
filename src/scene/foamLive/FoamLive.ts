@@ -7,7 +7,7 @@ import { FOAM_SECTION_STRIDE } from '../../wave/foamEngine/foamSections';
 import type { WaterSurface } from '../WaterSurface';
 import { FOAM_PACKED, type FoamWaterUniforms } from './foamFill';
 import { bornHalfWay } from './foamLong';
-import { FoamLanes } from './foamLanes';
+import type { FoamLanes } from './foamLanes';
 import { FOAM_FAR_FROM, FoamMotion } from './foamMotion';
 import type { FoamOrder } from '../water/foamEngine';
 import { FoamPieces, PIECES_FIRST, PIECES_ORDER, type PiecesLook } from './FoamPieces';
@@ -35,10 +35,9 @@ export interface FoamSea {
 const STILL = { x: 0, y: 0, z: 0 };
 /** A written wave in place of the sea's sections (the Wave Pool's tube, `poolTubeFoam`): its breaking line and its water are known at any moment. */
 export interface FoamWave {
+  readonly lanes: FoamLanes;
   readonly line: BreakingLine & {
     readonly capacity: number;
-    readonly lanes: Float32Array;
-    readonly columns: { from: number; dx: number; count: number };
     step(time: number, dt: number): number;
     reset(): void;
   };
@@ -96,7 +95,7 @@ export class FoamLive {
     // A list the sea's worker has taken back is empty: with it no wave would ever break, and nothing would say so.
     if (!(capacity > 0)) throw new Error('the live foam has no room for any section');
     this.line = wave?.line ?? (this.sections = new BreakLine(capacity, spacing));
-    this.lanes = wave && new FoamLanes(wave.line.lanes, wave.line.columns);
+    this.lanes = wave?.lanes;
     const uniforms = this.lanes ? { ...water.materialUniforms, ...this.lanes.uniforms } : water.materialUniforms;
     this.births = new FoamBirths(capacity);
     if (wave) {

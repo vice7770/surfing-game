@@ -8,6 +8,7 @@ import type { LipSheetMesh } from '../LipSheetMesh';
 import { foamPaceSwitch } from '../../game/snapshotPace';
 import { foamOrderSwitches, foamPileSwitch } from '../water/foamEngine';
 import { clearPoolWhite, softenClosing, whitenPile, whitenRidge } from '../water/poolFoam';
+import { FoamLanes } from './foamLanes';
 import { FoamLive } from './FoamLive';
 import { FoamUnder } from './foamUnder';
 import { PIECES_LOOK } from './FoamPieces';
@@ -39,7 +40,7 @@ export class PoolTubeFoam {
     this.line = new TubeLine(tubeWaveOf(wave), depth);
     // One long step a picture counts its pieces at once: there is no second step to share the count with.
     this.live = new FoamLive(asset, water, 0, 0, foamPileSwitch() && !foamPaceSwitch(), {
-      line: this.line,
+      line: this.line, lanes: FoamLanes.forWave(this.line, wave),
       height: (x, z, time) => { const y = wave.drawnAt(x, z, time); return y > -depth(x, z) ? y : Number.NaN; },
       landed: TUBE_LINE.landed,
       rises: TUBE_LINE.rises,
