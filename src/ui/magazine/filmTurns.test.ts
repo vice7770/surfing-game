@@ -98,14 +98,14 @@ describe('the frame changes over', () => {
   }
 
   beforeEach(() => { vi.useFakeTimers(); });
-  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+  const made: FilmFrame[] = [];
+  afterEach(() => { for (const player of made.splice(0)) player.dispose(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
   /** As index.html leaves it: the first still is there, and the frame says which files there are. `log`: what came on, and when (s). */
   function frame(first: string, { line = {}, calm = false, names = NINE, save = false, can }: { line?: Line; calm?: boolean; names?: readonly string[]; save?: boolean; can?: object } = {}) {
     const asked: string[] = [], log: string[] = [], images: Layer[] = [], held: { hidden: boolean } = { hidden: false }, start = Date.now();
     const seconds = () => Math.round((Date.now() - start) / 1000), heard: (() => void)[] = [];
     vi.stubGlobal('performance', { now: () => Date.now() });
-    vi.stubGlobal('HTMLVideoElement', Film);
     vi.stubGlobal('innerHeight', 800); vi.stubGlobal('innerWidth', 1280); vi.stubGlobal('devicePixelRatio', can ? 2 : 1);
     vi.stubGlobal('navigator', { connection: { saveData: save }, mediaCapabilities: { decodingInfo: async () => can } });
     vi.stubGlobal('URL', { createObjectURL: () => 'blob:film', revokeObjectURL() {} });
@@ -122,7 +122,8 @@ describe('the frame changes over', () => {
       const read = async () => {
         if (at >= SIZE) return { done: true };
         const step = Math.min(STEP, SIZE - at);
-        await Promise.race([new Promise((done) => setTimeout(done, step / pace)), gone]);
+        let comes: ReturnType<typeof setTimeout> | undefined;
+        await Promise.race([new Promise((done) => { comes = setTimeout(done, step / pace); }), gone]).finally(() => clearTimeout(comes));
         if (breaks[name] !== undefined && at + step > breaks[name]) { delete breaks[name]; throw new Error('the line broke'); }
         at += step;
         return { done: false, value: new Uint8Array(step) };
@@ -137,6 +138,7 @@ describe('the frame changes over', () => {
     still.classes.add('is-on');
     root.append(still);
     const player = new FilmFrame(root as unknown as HTMLElement, () => calm);
+    made.push(player);
     const shown = () => root.children.filter((one) => one.on).map((one) => `${one instanceof Film ? 'film' : 'picture'} ${one.dataset.film}`);
     player.onSea = () => { log.push(`${seconds()} ${shown().join(' and ')}`); };
     const wait = (s: number) => vi.advanceTimersByTimeAsync(s * 1000);
@@ -359,5 +361,26 @@ describe('the frame changes over', () => {
     player.show(false, true, true);
     await wait(.1);
     expect([shown(), player.running, player.alive]).toEqual([['picture canyon-dawn'], false, false]);
+  });
+
+  it.each([
+    ['in a fade, with a film on its way', 5.5, SLOW], ['while a film comes in', 5, {}], ['while a film runs', 9, {}],
+    ['while a broken film waits for its second try', 1.5, { breaks: { 'canyon-dawn': 1_650_000 } }],
+  ])('does nothing more once it is taken away: %s', async (_, after, line) => {
+    const { player, root, asked, log, wait, film } = frame('canyon-dawn', { line });
+    player.show(true, false, true);
+    await wait(after);
+    const was = film(), before = [asked.length, log.length];
+    player.dispose();
+    await wait(0);
+    // No wait of its own is left, and the page may be gone too.
+    expect(vi.getTimerCount()).toBe(0);
+    expect(root.children.filter((one) => one instanceof Film)).toEqual([]);
+    if (was) expect([was.paused, was.src]).toEqual([true, '']);
+    vi.unstubAllGlobals();
+    player.show(true, false, true);
+    player.sea({ spot: 'pool', conditions: { time: 'dawn' } } as SurfChoice);
+    await wait(60);
+    expect([asked.length, log.length]).toEqual(before);
   });
 });

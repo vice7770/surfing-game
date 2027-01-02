@@ -35,7 +35,6 @@ const SHARP_FROM = 1200;
 const SHARP = { contentType: 'video/mp4; codecs="hvc1.1.6.L150.B0"', width: 3840, height: 2160, bitrate: 10_000_000, framerate: 30 };
 
 const GLIDE = { duration: 700, easing: 'cubic-bezier(.3, .7, .1, 1)' };
-const sleep = (ms: number) => new Promise<void>((done) => { setTimeout(done, ms); });
 
 /**
  * The frame with the film (`#frame`, index.html). It belongs to no page: it stands in #app beside them, so the film runs on while they change, and only its
@@ -78,6 +77,12 @@ export class FilmFrame {
   private sharp?: Promise<boolean>;
   private sharpFilms = false;
   private fetching = false;
+  /** Every wait that still runs, and the page's events: `dispose` ends them. */
+  private readonly waiting = new Set<ReturnType<typeof setTimeout>>();
+  private readonly ear = new AbortController();
+  private gone = false;
+  /** The films it has put into the page. */
+  private readonly reels = new Set<HTMLElement>();
   private readonly stills: readonly string[];
   private readonly films: readonly string[];
   private readonly sharps: readonly string[];
@@ -97,8 +102,40 @@ export class FilmFrame {
     if (first) this.pictures.set(this.on.name, { image: first as HTMLImageElement, sharp: false, ready: true });
     const net = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
     this.sparing = net?.saveData === true || /2g|3g/.test(net?.effectiveType ?? '');
-    document.addEventListener('visibilitychange', () => this.settle());
+    document.addEventListener('visibilitychange', () => this.settle(), { signal: this.ear.signal });
     void this.fetch();
+  }
+
+  /** The frame is taken away: nothing of it happens any more, and no film keeps its memory. */
+  dispose(): void {
+    this.gone = true;
+    this.change = undefined;
+    for (const wait of this.waiting) clearTimeout(wait);
+    this.waiting.clear();
+    this.clock = undefined;
+    this.ear.abort();
+    this.store.stop();
+    for (const image of this.coming) image.src = '';
+    for (const film of [...this.reels]) this.letGo(film);
+  }
+
+  /** `then` after so long, unless the frame is gone by then. */
+  private later(then: () => void, ms: number): ReturnType<typeof setTimeout> {
+    const wait = setTimeout(() => { this.waiting.delete(wait); then(); }, ms);
+    this.waiting.add(wait);
+    return wait;
+  }
+
+  private sleep(ms: number): Promise<void> {
+    return new Promise((done) => { this.later(done, ms); });
+  }
+
+  /** The scene on the screen no longer has an end set. */
+  private stopClock(): void {
+    if (this.clock === undefined) return;
+    clearTimeout(this.clock);
+    this.waiting.delete(this.clock);
+    this.clock = undefined;
   }
 
   /** The sea of this choice. The one before it stays until the new picture is there. */
@@ -131,7 +168,7 @@ export class FilmFrame {
     this.runs = runs && !this.still;
     this.menu = menu;
     // Behind a ride no film keeps its memory. The scene fades first.
-    if (left) void sleep(FADE_MS).then(() => { if (!this.menu) void this.turn({ name: this.on.name, film: false }); });
+    if (left) void this.sleep(FADE_MS).then(() => { if (!this.menu) void this.turn({ name: this.on.name, film: false }); });
     this.settle();
   }
 
@@ -159,13 +196,13 @@ export class FilmFrame {
   }
 
   private get awake(): boolean {
-    return this.menu && !document.hidden;
+    return !this.gone && this.menu && !document.hidden;
   }
 
   /** After every change of what may be: the film moves or rests, the picture's time runs or not, and the line brings what is wanted now. */
   private settle(): void {
-    clearTimeout(this.clock);
-    this.clock = undefined;
+    if (this.gone) return;
+    this.stopClock();
     const { film } = this;
     if (film) {
       if (this.still && !this.change) void this.turn({ name: this.on.name, film: false });
@@ -174,9 +211,9 @@ export class FilmFrame {
       film.loop = this.held && this.after() === undefined;
     } else if (!this.still && this.awake && !this.change) {
       const since = performance.now() - this.since;
-      if (!this.held) this.clock = setTimeout(() => this.next(), Math.max(0, PICTURE_MS - since));
+      if (!this.held) this.clock = this.later(() => this.next(), Math.max(0, PICTURE_MS - since));
       // The sea's own film comes as soon as it can, but not into the picture's fade.
-      else if (this.runs && this.after()) this.clock = setTimeout(() => this.next(), Math.max(0, FADE_MS - since));
+      else if (this.runs && this.after()) this.clock = this.later(() => this.next(), Math.max(0, FADE_MS - since));
     }
     const wanted = this.held && this.runs ? this.wantedFilm() : undefined;
     if (!this.awake || this.waits || !this.runs || (wanted !== undefined && this.store.loading !== wanted)) this.store.stop();
@@ -214,9 +251,9 @@ export class FilmFrame {
 
   /** To another scene. What is on stays until the new one can be seen. */
   private async turn(to: Scene): Promise<void> {
+    if (this.gone) return;
     const change = this.change = Symbol();
-    clearTimeout(this.clock);
-    this.clock = undefined;
+    this.stopClock();
     const made = await (to.film ? this.moving(to.name) : this.picture(to.name));
     if (this.change !== change) {
       if (to.film && made) this.letGo(made);
@@ -241,7 +278,7 @@ export class FilmFrame {
     // Its look before, so that it fades in.
     void made.offsetWidth;
     for (const each of this.root.children) each.classList.toggle('is-on', each === made);
-    setTimeout(() => this.clear(), FADE_MS);
+    this.later(() => this.clear(), FADE_MS);
     this.onSea?.();
     this.settle();
   }
@@ -252,12 +289,13 @@ export class FilmFrame {
   }
 
   private letGo(layer: HTMLElement): void {
-    if (layer instanceof HTMLVideoElement) {
-      layer.pause();
-      layer.onended = layer.onerror = null;
-      URL.revokeObjectURL(layer.src);
-      layer.removeAttribute('src');
-      layer.load();
+    if (this.reels.delete(layer)) {
+      const film = layer as HTMLVideoElement;
+      film.pause();
+      film.onended = film.onerror = null;
+      URL.revokeObjectURL(film.src);
+      film.removeAttribute('src');
+      film.load();
     }
     layer.remove();
   }
@@ -275,7 +313,7 @@ export class FilmFrame {
   /** The film of a scene: in the page, moving, its first picture drawn, not seen yet. */
   private async moving(name: string): Promise<HTMLElement | undefined> {
     const bytes = await this.store.open(name);
-    if (!bytes) return undefined;
+    if (!bytes || this.gone) return undefined;
     const film = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto', src: URL.createObjectURL(bytes) });
     film.dataset.film = name;
     film.dataset.coming = '';
@@ -288,9 +326,10 @@ export class FilmFrame {
       this.blame(name);
       void this.turn({ name, film: false });
     };
+    this.reels.add(film);
     this.root.append(film);
     const drawn = new Promise<void>((done) => { if (film.requestVideoFrameCallback) film.requestVideoFrameCallback(() => done()); else done(); });
-    const seen = await Promise.race([film.play().then(() => Promise.race([drawn, sleep(250)])).then(() => true, () => false), sleep(START_MS).then(() => false)]);
+    const seen = await Promise.race([film.play().then(() => Promise.race([drawn, this.sleep(250)])).then(() => true, () => false), this.sleep(START_MS).then(() => false)]);
     delete film.dataset.coming;
     if (seen) return film;
     this.letGo(film);
@@ -301,7 +340,7 @@ export class FilmFrame {
   private blame(name: string): void {
     const times = (this.failed.get(name)?.times ?? 0) + 1, wait = times > 2 ? Infinity : AGAIN_MS * times;
     this.failed.set(name, { times, until: performance.now() + wait });
-    if (wait < Infinity) setTimeout(() => this.settle(), wait);
+    if (wait < Infinity) this.later(() => this.settle(), wait);
   }
 
   /** One picture on its way. */
@@ -328,16 +367,17 @@ export class FilmFrame {
     } finally {
       this.coming.delete(made.image);
     }
+    if (this.gone) return;
     made.ready = true;
     this.pictures.set(name, made);
-    if (before && this.layer === before.image) await sleep(Math.max(0, FADE_MS - (performance.now() - this.since)));
+    if (before && this.layer === before.image) await this.sleep(Math.max(0, FADE_MS - (performance.now() - this.since)));
     if (before && this.layer === before.image && !this.change) {
       // The same moment, sharp, fades in over it.
       this.root.append(made.image);
       void made.image.offsetWidth;
       this.layer = made.image;
       for (const each of this.root.children) each.classList.toggle('is-on', each === made.image);
-      setTimeout(() => this.clear(), FADE_MS);
+      this.later(() => this.clear(), FADE_MS);
     }
     if (!this.change && !this.clock) this.settle();
   }
@@ -353,6 +393,7 @@ export class FilmFrame {
       for (;;) {
         if (!this.runs || this.stopped) return;
         const sharp = await this.wantsSharp();
+        if (!this.runs || this.stopped) return;
         const film = this.wantedFilm(), from = orderFrom(this.on.name, this.stills);
         const better = (name: string) => !this.pictures.get(name)?.ready || (sharp && this.sharps.includes(name) && !this.pictures.get(name)!.sharp && !this.failed.has(`picture ${name}`));
         const picture = from.find(better);

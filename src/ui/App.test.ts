@@ -769,7 +769,10 @@ describe('the menu and loading card', () => {
   const opened: App[] = [];
   afterEach(() => {
     // What a page still fetches must not arrive in a later test.
-    for (const app of opened.splice(0)) app['disposeScreen']?.();
+    for (const app of opened.splice(0)) {
+      app['disposeScreen']?.();
+      app['magazine']?.frame.dispose();
+    }
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
@@ -851,7 +854,6 @@ describe('the menu and loading card', () => {
     }));
     vi.stubGlobal('window', new EventTarget());
     vi.stubGlobal('KeyboardEvent', class extends Event {});
-    vi.stubGlobal('HTMLVideoElement', class {});
     vi.stubGlobal('matchMedia', () => ({ matches: false }));
     vi.stubGlobal('location', { search: '' });
     const app = new App({} as never, new SettingsStore(undefined, defaultSettings()), { start: 'menu' });
