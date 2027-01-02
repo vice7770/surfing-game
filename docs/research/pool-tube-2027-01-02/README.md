@@ -9,11 +9,11 @@ The tube is a wave written by formulas (`src/wave/pool/PoolWave.ts`), not one th
 Everything here stands behind one switch, `tubeRun=on`. Without it the game is as it was. It goes into the owner's game only at their word.
 
 - **Today's tube throws its surfer.** Of 42 test surfers who stood up on the big one 38 were down within 5 seconds and none was up at 9 (section 7). Three causes: the lower part of the face is too short, the wave keeps changing its speed, and the break runs along it faster than a surfer.
-- **The new one is a single wave, 2 m high,** whose crest goes 6.1 m/s, with a long hollow face, and breaks at 60 degrees, so that the break runs over the ground at 7.0 m/s (sections 8 and 9). Counted from 18 waiting places, 126 rides: 9 % down within 5 s, 46 % up at 9 s, 13 % in the tube for a second or more. All three lines, written before, are kept. With seven hands at the keyboard: 10, 52 and 20 %.
+- **The new one is a single wave, 2 m high,** whose crest goes 6.1 m/s, with a long hollow face, and breaks at 60 degrees, so that the break runs over the ground at 7.0 m/s (sections 8 and 9). Counted from 18 waiting places round the surfer's start, 126 rides each: with seven hands at the keyboard 6 % down within 5 s, 66 % up at 9 s, 13 % in the tube for a second or more; with a stick's steering 0, 69 and 10 %. All three lines, written before, are kept. (The break was chosen from places 6 m nearer to it, where the surfer waited at first: 9, 46 and 13 % with a stick, 10, 52 and 20 % at the keyboard.)
 - **The foam** is the Canyon's engine, fitted to this wave: a tall white pile right behind the tube, a clear lip with a white edge, a veil over it (section 6).
 - **The speed on the M1:** 30 real FPS on Medium and 60 on Low, without a slow second. The picture is cheaper than today's tube, a step of the sea is dearer (section 11).
-- **A calm surfer rides it to the end:** steering and a crouch, nothing else, from the game's start, 24 of 24 rides of 20 s, always in front of the tube. From 6 to 9 m nearer the break 14 of 48 rides were in the tube for a second or more, the longest 4.8 s, and 6 came out in front of it again (section 10). None of the seven hands of the count ever did.
-- **A ride begins with 7.9 s to the first wave,** not 2.9 as before: of seven surfers who paddle each in their own way four missed the first wave and were washed off by a later one; now all seven stand up on it (section 10).
+- **A calm surfer rides it to the end:** steering and a crouch, nothing else, from the focus, 24 of 24 rides of 20 s, always in front of the tube. From 6 to 9 m nearer the break than that 14 of 48 rides were in the tube for a second or more, the longest 4.8 s, and 6 came out in front of it again (section 10). None of the seven hands of the count ever did.
+- **A ride begins with 8.1 s to the first wave,** not 2.9 as before: of seven surfers who paddle each in their own way four missed the first wave and were washed off by a later one; now all seven stand up on it. **And it begins 6 m further along the wave than the focus,** where the first turn need not be right to a tenth of a second (section 10).
 - **Two independent readings** called it "not sound", with nine points each. All are mended but for two small things: the tube's state is lost when a sea is saved and loaded, and at half steps the cover is 9 cm off (section 8).
 
 ## 1. Today's tube, measured
@@ -247,6 +247,8 @@ Two numbers are left to choose: the angle of the break, and how long after the c
 
 ## 10. What a ride on it is like
 
+**Places.** Until 12:35 UTC on 2 January the surfer waited at the focus itself (x 84.4, z −213.5), and "the game's start" in the rides below is that place. Since then they wait 6 m further along the wave (x 78.4); why is told under "The start is 6 m further along the wave".
+
 **The seven hands of the count swing, and nobody of them came out of the tube again:** in all the rides of section 9 not one surfer over whom the lip had let go stood in front of it again. So I looked for the cause in the wave first, and then in the hand.
 
 **The wave drives a surfer in the tube.** Gravity along the board's way through the water, for one who keeps the lip's pace, in g, 0.1 to 0.7 s after the release:
@@ -282,21 +284,22 @@ Stretches where the break runs slower and faster in turns (12 and 18 m long, 48 
 
 **With a keyboard.** All rides above have a stick's steering. The game's keys are another thing: a steering key grows over 0.2 s to three quarters of the stick, and held on from 0.7 to 1.3 s to all of it (`keyTurn`); the nose goes on turning for a while after it is let go. The first ten rides in the real page with real key events, the calm hand's steering typed on keys, were all down after 2.9 to 4.2 s. So the bench learnt the game's own keyboard (`#press`, `#hold`, `#tap` in `scripts/pool-wave.ts`).
 
-- **One single press of the key along the wave, then nothing, crouched** (the game's start, 6 rides each):
+- **One single press of the key along the wave, then nothing, crouched,** the nose held straight while paddling (on the repaired water; 5 rides each from the focus, 6 each from 6 m further along; middle of the rides, s):
 
-| held for, s | 0.4 | 0.6 | 0.8 | **1.0** | 1.2 | 1.4 | 1.7 |
+| held for, s | 0.2 | 0.4 | 0.6 | 0.8 | **1.0** | 1.2 | 1.4 |
 |---|---|---|---|---|---|---|---|
-| middle of the rides, s | 5.7 | 5.8 | 6.3 | **9.7** | 7.8 | 5.2 | 4.2 |
-| down within 5 s | 0 | 0 | 0 | **0** | 1 | 3 | 6 |
+| from the focus | 5.4 | 5.1 | 5.2 | 6.0 | **10.1** | 3.9 (all down by 5 s) | 3.5 (all) |
+| from 6 m further along, the start since | 5.7 | 5.7 | 5.9 | 7.5 | **10.5** | 5.3 (none) | 4.5 (all) |
 
-  About one second and then let go is what the wave wants. 1.7 s carves up over the crest. From 6 m nearer the break it is the same: best at 1.0 s (8.3 s), all six down within 5 s at 1.4 s.
-- **The count with seven keyboard hands** (three that press once and then give short taps, four that steer as a person does: a look every 0.2 s, 0.2 s late, whole presses), the same 18 places, `CREST=1`, on the repaired water: 126 rides, all stood, **13 down within 5 s = 10 %, 65 up at 9 s = 52 %, 25 covered for 1 s or more = 20 %**, middle 9.1 s, longest in the tube 2.6 s. So at the keys the wave keeps the three lines too. (Before the repairs: 13, 65 and 24 rides.)
+  About one second and then let go is what the wave wants. Shorter, they run out onto the flat water in front; longer, they carve up over the crest. (Before the repairs, from the focus with the nose free: 5.7, 5.8, 6.3, 9.7, 7.8, 5.2 and 4.2 s for 0.4 to 1.7 s. From 6 m nearer the break it was the same: best at 1.0 s.)
+- **The count with seven keyboard hands** (three that press once and then give short taps, four that steer as a person does: a look every 0.2 s, 0.2 s late, whole presses), the same 18 places (the first three rows of the table), `CREST=1`, on the repaired water: 126 rides, all stood, **13 down within 5 s = 10 %, 65 up at 9 s = 52 %, 25 covered for 1 s or more = 20 %**, middle 9.1 s, longest in the tube 2.6 s. So at the keys the wave keeps the three lines too. (Before the repairs: 13, 65 and 24 rides.)
 
 | waiting place | rides | down by 5 s | up at 9 s | middle | covered, 1 s or more |
 |---|---|---|---|---|---|
 | 6 m nearer the break | 42 | 9 | 11 | 7.5 s | 13 |
-| the start of the game | 42 | 0 | 26 | 9.4 s | 4 |
-| 6 m further along the wave | 42 | 4 | 28 | 11.0 s | 8 |
+| the focus | 42 | 0 | 26 | 9.4 s | 4 |
+| 6 m further along the wave, the start since | 42 | 4 | 28 | 11.0 s | 8 |
+| 12 m further along | 42 | 4 | 29 | 11.8 s | 4 |
 
 - **Turning later does not bring the tube.** From the game's start the lip lets go 15 to 18 m behind a surfer who has just stood up (3.2 to 3.8 s at its 4.6 m/s), so somebody could think of riding straight for a while and letting it come. One press of 0.6, 1.0 or 1.4 s, begun 0, 0.4, 0.8, 1.2, 1.6 or 2.0 s after standing up, crouched, 6 rides each, 108 in all: none was in the tube for a second. Begun at once, 1.0 s of the key is up at 9 s in 5 of 6 rides; begun 0.4 s later in 3 of 6; from 0.8 s on in none of 72, middle 4.0 to 5.8 s: they run out onto the flat water in front, lose their speed, and the wave runs over them.
 - **It is the game's turn, not this wave's.** The Canyon beside it (Medium, seed 118, 3 rides each): a line held 16.2 s with a stick is held 6.0 with keys; of the single presses 1.2 s rides longest (13.2 s) and 1.7 s gives 7.9.
@@ -305,17 +308,28 @@ Stretches where the break runs slower and faster in turns (12 and 18 m long, 48 
 - **How a ride in the tube ends.** Of the keyboard count's rides 26 have a stretch of a second or more in the tube; 23 of them ended there. Of the 18 such rides of the stick count 14 ended in the tube and 4 within a second after it. They meet the lip with the nose toward the beach (0 to 50 degrees in place of about 70), at 4 to 6 m/s, so the place where it lets go runs from 2 m to 6 or 8 m past them in 1 to 2 s and the closing wave takes them. Only somebody who goes along the wave as fast as the lip (4.6 m/s) stays in.
 - **The start of a ride, as a player lives it.** All counts above set a surfer down fresh in front of one wave. Nobody had asked what happens to somebody who presses "Paddle out" and paddles when they like. `PLAY` in `scripts/pool-wave.ts` asks it: seven surfers set down where the game does it, when it does it; four paddle without a stop from 0.5, 2, 4 or 6 s on, three begin when a crest is less than 30, 20 or 12 m behind them; each with three hands (two at the keys, one with a stick).
   With the sea begun at two periods, as everywhere in the game, the first wave is upon the surfer 2.9 s after the ride begins. Only three of the seven caught it. The other four never stood up: the wave went by, they were pushed in, and the next one or the one after washed them off the board, 48 to 55 m in from the start.
-  **So this tube's sea begins at 1.5 periods (15 s), and the first wave comes after 7.9 s** (`spinUpPeriods` in `surfZoneConfigFor`). Then all seven caught the first wave. The five who were lying ready rode 5.8 to 20 s and more; the two who began to paddle only when it was near stood up 9 m in front of the lip and were down after 4.1 to 4.3 s.
-  In the real page with real keys, Space held from 1, 2 or 4 s on, Enter 0.3 s after the sign, then crouched and A for one second: 8 of 8 stood up on the first wave and rode 9.7 to 11.8 s. Today's tube, as the menu opens it, with the same player paddling from 0.5, 1, 2 and 4 s on: none of 4 stood up; three were washed off the board, one had no wave in 42 s. (At R the page begins this pool's sea anew, so every ride starts like the first.)
+  **So this tube's sea begins at 1.5 periods (15 s), and the first wave comes after 7.9 s, 8.1 from the new start** (`spinUpPeriods` in `surfZoneConfigFor`). Then all seven caught the first wave. The five who were lying ready rode 5.8 to 20 s and more; the two who began to paddle only when it was near stood up 9 m in front of the lip and were down after 4.1 to 4.3 s.
+  In the real page with real keys, Space held from 1, 2 or 4 s on, Enter 0.3 s after the sign, then crouched and A for one second: 9 of 9 stood up on the first wave and rode 9.7 to 11.8 s (seven paddled from 1 s on, and those rides are almost alike). Today's tube, as the menu opens it, with the same player paddling from 0.5, 1, 2 and 4 s on: none of 4 stood up; three were washed off the board, one had no wave in 42 s. (At R the page begins this pool's sea anew, so every ride starts like the first.)
 - **How deep the place to catch it is.** Three hands from places nearer the beach and further out than the start, paddling from 30 m before the crest: caught from every one of the twelve places between 36 m further out and 24 m nearer (three hands each, nobody down within 5 s, 5.2 to 20 s and more); 30 and 36 m nearer they are thrown off the board. A wave that goes by pushes somebody who lies still about 10 m in, so they can still take the next; who paddles on between two waves is too near the beach when it comes.
-- **A start 3 m nearer the break is no better.** The rule, written at 11:28 UTC before its rides: with the keys and with the sticks it has to keep the three lines and bring half as many rides in the tube again as the game's own start; else the start stays. 42 rides each, down by 5 s / up at 9 s / covered for 1 s or more:
+- **The start is 6 m further along the wave.** First I looked on the wrong side: 3 m nearer the break, where the tube is. The rule, written at 11:28 UTC before its rides, asked for the three lines and for half as many rides in the tube again; with a stick only 36 % were up at 9 s. Then I saw that the count itself spoke for the other side. The rule for that, written at 12:15 UTC, before the rides from 12 m and the single presses: with the keys AND with the sticks a start further along keeps the three lines, has no fewer rides in the tube than the focus, and more up at 9 s; and no single press from 0.6 to 1.2 s rides shorter than from the focus. 42 rides each, down by 5 s / up at 9 s / covered for 1 s or more:
 
-| start | keys | sticks |
-|---|---|---|
-| the game's own | 0 / 26 / 4 | 0 / 20 / 6 |
-| 3 m nearer the break | 0 / 22 / 6 | 1 / 15 / 7 |
+| start | keys | sticks | |
+|---|---|---|---|
+| 3 m nearer the break | 0 / 22 / 6 | 1 / 15 / 7 | too few up with a stick |
+| the focus, until then | 0 / 26 / 4 | 0 / 20 / 6 | |
+| **6 m further along** | 4 / 28 / 8 | 0 / 34 / 7 | **keeps all of it, taken** |
+| 12 m further along | 4 / 29 / 4 | 0 / 33 / 0 | nobody in the tube with a stick |
 
-  With a stick only 36 % are up at 9 s, and there is one ride more in the tube where three were asked for. **The start stays.** (`startAlong=<m>` in the address moves it, to compare.)
+  What differs there: the lip has 1.3 s more to go until it reaches the surfer (6 m at 4.6 m/s), and by the wave's own table the face is still wider, so less steep, at the first turn. Which of the two forgives the longer press has not been taken apart. `startAlong=<m>` in the address moves the start, to compare.
+  **In the real page with real keys** (Space held, Enter 0.3 or 0.4 s after the sign, crouched, A once, then nothing; each number a ride, in s):
+
+| A held for, s | 0.5 | 0.7 | 0.85 | 1.0 | 1.15 | 1.3 | 1.6 |
+|---|---|---|---|---|---|---|---|
+| from the focus | 5.4, 5.3 | 5.8, 5.5 | | 9.7 to 11.8 (11 rides) | | 5.2, 4.4 | 4.3, 3.7 |
+| **from the new start** | | 6.6, 6.5 | 11.1, 11.0, 11.7, 7.0 | 11.4, 12.9, 13.0, 12.0, 11.6, 11.1 | 11.5, 12.4 | 11.8, 11.7, 13.7, 11.7 | |
+| from 12 m further along | | 6.7, 7.0 | | 12.8, 13.1 | | 12.1, 16.4 | |
+
+  From the new start everything between 0.85 and 1.3 s of the key rides 11 to 14 s, but for one ride of 7 s in sixteen. The page is kinder to the longer press than the bench (1.2 s there 5.3 s); why is not settled.
 - **Further along the shore** (sticks, from 26 m, 7 rides a place): 12 and 20 m further along the wave than the start nobody is down within 5 s and 12 are up at 9 s, middle 13.0 s, two in the tube for a second or more. The other way, where the break begins: from 20 m all 7 are down within 5 s, the tube is upon them at once; from 45 m none is, and 6 of 7 are up at 9 s, but nobody was ever in the tube.
 
 ## 11. The price of a picture
