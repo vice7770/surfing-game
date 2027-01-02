@@ -730,6 +730,8 @@ export interface SurfZoneConfig {
    * `waterPicture: 'face'`. The `?slowBoard=square` dev switch, opt-in, to test; online rooms pin it off.
    */
   slowBoard?: 'square';
+  /** The ride's status tells where the feet press as well (`SurfZoneStatus.ride.press`), for the pressure map (`?pressure`). It only reads; online rooms pin it off. */
+  pressure?: true;
   /**
    * `RideSessionOptions.lying` (`docs/research/stability/lying-body/DESIGN.md`): the surfer's own body while they lie, get up and lie down again, held to the board by force. The
    * `?lying=body` dev switch, opt-in, to test; online rooms pin it off.
@@ -2415,12 +2417,12 @@ export class SurfZoneSimulation {
     this.sea = surfZoneSea(config);
     if (this.solver instanceof BoussinesqSolver) this.solver.onsetScale = windOnsetScale(config.windSpeed ?? 0, this.breakerDepth());
     const spinUp = (config.spinUpPeriods ?? 2) * config.peakPeriod;
+    const whole = wholeSeaOn(config) ? surfZoneWholeSea(config, this.sea) : undefined;
     if (config.seaSets === 'on' && config.spot === 'canyon' && !config.testWave && config.lead === undefined) {
-      this.plan = planFirstSet(this.solver, this.sea, waitingPlace(config, this.breakPoint()), tank.zoneInner, config.peakPeriod, spinUp);
+      this.plan = planFirstSet(this.solver, this.sea, waitingPlace(config, this.breakPoint()), tank.zoneInner, config.peakPeriod, spinUp, whole && ((from, to) => whole.whole.arriving(from, to)));
     } else this.plan = planSetRun(this.sea, 0, tank.zoneInner, 0, config.lead ?? 25, spinUp);
     this.seaTimeOffset = config.startSeaTime !== undefined ? config.startSeaTime - spinUp : this.plan.warmStartSeaTime;
-    const whole = wholeSeaOn(config) ? surfZoneWholeSea(config, this.sea) : undefined;
-    if (whole) whole.whole.fill(this.solver, this.seaTimeOffset, whole.depthAt, whole.place.z);
+    if (whole) whole.whole.fill(this.solver, this.sea, this.seaTimeOffset, whole.depthAt);
     else warmStart(this.solver, this.sea, { referenceZ: tank.zoneInner, seaTime: this.seaTimeOffset });
     this.boundary = new SeaStateBoundary(
       this.solver, this.sea, this.solver.zoneWeightsAlongZ(tank.zoneInner, tank.offshore), this.seaTimeOffset, whole?.whole,

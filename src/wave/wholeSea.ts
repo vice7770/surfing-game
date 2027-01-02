@@ -1,7 +1,10 @@
 import type { SeaState } from './SeaState';
 import type { ShallowWaterSolver } from './ShallowWaterSolver';
-import { GRAVITY, groupSpeed } from './dispersion';
-import { SEA_SETS, linearWaves, setsCycle } from './seaSets';
+import { arrivingWater, wavesOf } from './arrivingWaves';
+import { BoussinesqSolver } from './BoussinesqSolver';
+import { GRAVITY } from './dispersion';
+import { SeaStateBoundary } from './SeaStateBoundary';
+import { SEA_SETS, setsCycle } from './seaSets';
 import { WHOLE_SHAPES } from './wholeShapes';
 
 /**
@@ -29,16 +32,23 @@ const LISTS = ['eta', 'flux'] as const;
 export const WHOLE = {
   /** Two crests nearer than this at the surfer, in peak periods, are one wave too many: the lower goes. */
   apart: 0.7,
+  /** And lower than this, over the day's height, is none. */
+  least: 0.1,
   /**
-   * How the sea of sines has the waves of the linear sea where the surfer waits (the strip: README): its good ones as high, the highest, from `high` times the day's height on, less and
-   * less, down to `least` of it, and their crests some seconds sooner.
+   * For the sizes of `WHOLE_SHAPES` (small, medium, big), measured on the strip (README): how high a wave really comes to the surfer over what `arrivingWater` tells, which makes
+   * the quick beats of a short swell steepen too much.
    */
-  high: [1.2, 1.9], least: 0.82,
+  told: [0.81, 0.9, 0.94],
   /**
-   * For the sizes of `WHOLE_SHAPES`, measured on the strip: how much higher than a wave alone one must be told to come as high among its neighbours (at 0.6 of the day's height and
-   * at the whole of it), and how many seconds before the linear sea's its crest is told at the surfer, to be there when today's is.
+   * How high a shape comes among its neighbours, by size, measured on the strip (README): [it comes, the shape's own height, both over the day's; how many times as high it goes in;
+   * how much sooner it comes than it was told, s], straight between. A shape is one wave's alone. Among others, each in its own hollow, it comes lower, the highest most, so it goes in
+   * a little louder. Not much: a low shape told twice as loud comes as high as a high one, but with more water than such a wave holds, and leaves the rest behind it as a second crest.
    */
-  more: [[1.06, 1.22], [1.04, 1.04], [1.1, 1.1]], ahead: [1, 1, 2],
+  comes: [
+    [[0.16, 0.15, 1, 0.4], [0.3, 0.3, 1, 0.5], [0.435, 0.45, 1, 0.5], [0.565, 0.6, 1, 0.42], [0.79, 0.8, 1.15, 0.44], [1.085, 1, 1.3, 0.75], [1.19, 1.2, 1.3, 0.7], [1.32, 1.2, 1.5, 1.2], [1.39, 1.2, 1.7, 1.8], [1.45, 1.5, 1.8, 2]],
+    [[0.265, 0.15, 1.3, 0.25], [0.422, 0.3, 1.3, 0.31], [0.598, 0.45, 1.3, 0.33], [0.784, 0.6, 1.3, 0.38], [1.017, 0.8, 1.3, 0.46], [1.233, 1, 1.3, 0.57], [1.431, 1.2, 1.3, 0.7], [1.558, 1.2, 1.5, 1.03], [1.689, 1.2, 1.7, 1.37]],
+    [[0.2, 0.15, 1, -0.2], [0.33, 0.3, 1, 0.1], [0.49, 0.45, 1, 0.1], [0.7, 0.64, 1.1, 0.15], [0.93, 0.86, 1.1, 0.1], [1.01, 1, 1.1, 0.2], [1.14, 1.25, 1.1, 0.3], [1.33, 1.5, 1.3, 0.65], [1.5, 1.8, 1.5, 1]],
+  ],
   /** What a wave carries in runs out again on the way to its neighbours on either side, at most over so many times the time between two waves of a set. */
   widest: 1.6,
   /** A sea without a cycle of its own is told for so long and then comes again, s. */
@@ -46,6 +56,8 @@ export const WHOLE = {
 } as const;
 /** Seconds between two samples of a shape as it is read, at most. */
 const SAMPLE = 0.1;
+/** How long the column that fills the tank runs before, and its step, s. */
+const SETTLE = 75, FILL_STEP = 0.05;
 
 /** A day between two sizes takes its shapes from both: which two, and how much of the second. */
 function between(height: number): { from: number; part: number } {
@@ -65,9 +77,9 @@ function smooth(v: readonly number[], f: number): number {
 /**
  * The shape of a wave `height` m high at the surfer on a day of significant height `day` whose waves follow each other every `pace` s. Between two heights of the list it is a mix of
  * both, crest on crest; a wave lower than the lowest is that one made lower. No wave brings water along: what it carries in runs out again in a wide, low hollow from the wave before
- * it to the wave after it (`gaps`, s), which in a row of waves is one level stream.
+ * it to the wave after it (`gaps`, s), which in a row of waves is one level stream. `louder`: all of it so many times as high.
  */
-export function shapeOf(height: number, day: number, pace: number, gaps: readonly [number, number] = [pace, pace]): Shape {
+export function shapeOf(height: number, day: number, pace: number, gaps: readonly [number, number] = [pace, pace], louder = 1): Shape {
   const { from, part } = between(day), { shapes: [{ eta: { length: lines } }] } = WHOLE_SHAPES[from], [ahead, behind] = gaps.map((g) => Math.min(WHOLE.widest * pace, g));
   const before = Math.max(WHOLE_SHAPES[from].before * pace, ahead), after = Math.max(WHOLE_SHAPES[from].after * pace, behind), size = Math.ceil((before + after) / SAMPLE), step = (before + after) / size;
   const list = () => Array.from({ length: lines }, () => new Float64Array(size + 1)), out = { eta: list(), flux: list() };
@@ -78,7 +90,7 @@ export function shapeOf(height: number, day: number, pace: number, gaps: readonl
     let k = 0;
     while (k < shapes.length - 2 && wanted > shapes[k + 1].height) k += 1;
     const low = shapes[k], high = shapes[k + 1], mix = (wanted - low.height) / (high.height - low.height), up = Math.min(1.25, Math.max(0, mix));
-    const less = mix < 0 ? wanted / low.height : 1, scale = (much * less) / (1000 * share), told = (low.eta[0].length - 1) / ((table.before + table.after) * pace), late = table.before * pace - before;
+    const less = mix < 0 ? wanted / low.height : 1, scale = (louder * much * less) / (1000 * share), told = (low.eta[0].length - 1) / ((table.before + table.after) * pace), late = table.before * pace - before;
     way += much * (low.way + (high.way - low.way) * up);
     speed += much * (low.speed + (high.speed - low.speed) * up);
     for (const name of LISTS) for (let l = 0; l < lines; l += 1) for (let i = 0; i <= size; i += 1) out[name][l][i] += scale * ((1 - up) * smooth(low[name][l], (i * step + late) * told) + up * smooth(high[name][l], (i * step + late) * told));
@@ -89,26 +101,6 @@ export function shapeOf(height: number, day: number, pace: number, gaps: readonl
     for (let i = 0; i < v.length; i += 1) v[i] -= over * hollow[i];
   }
   return { way, speed, before, after, step, ...out };
-}
-
-/** The sea's parts at one place on a floor that only changes across shore: as `transformedSea`, without a tank. */
-export function seaAtPlace(sea: SeaState, depthAt: (z: number) => number, referenceZ: number, place: { x: number; z: number }): { omega: Float64Array; amplitude: Float64Array; phase: Float64Array } {
-  const count = sea.components.length, omega = new Float64Array(count), amplitude = new Float64Array(count), phase = new Float64Array(count);
-  const steps = Math.max(1, Math.ceil(place.z - referenceZ)), step = (place.z - referenceZ) / steps;
-  sea.components.forEach((c, i) => {
-    const flux = groupSpeed(sea.waveNumberAt, c.omega, sea.depth) * (c.kz / c.k);
-    let before = c.kz, turned = c.kx * place.x + c.kz * referenceZ + c.phase, last = flux;
-    for (let n = 1; n <= steps; n += 1) {
-      const depth = depthAt(referenceZ + n * step), k = sea.waveNumberAt(c.omega, depth), kz = Math.sqrt(Math.max(0, k * k - c.kx * c.kx));
-      turned += 0.5 * (before + kz) * step;
-      before = kz;
-      if (n === steps) last = groupSpeed(sea.waveNumberAt, c.omega, depth) * (kz / k);
-    }
-    omega[i] = c.omega;
-    amplitude[i] = c.kz > 0 ? c.amplitude * Math.sqrt(flux / Math.max(1e-6, last)) : 0;
-    phase[i] = turned;
-  });
-  return { omega, amplitude, phase };
 }
 
 /** The whole waves of one cycle, and their water near the line they are told at. */
@@ -134,6 +126,12 @@ export class WholeSea {
     return out;
   }
 
+  /** The waves that are with the surfer between the sea times `from` and `to`, in the order they come: when, s, and how high, m. */
+  arriving(from: number, to: number): { crest: number; height: number }[] {
+    const came = this.between(from - 60, to).map(([i, at]) => ({ crest: at + this.waves[i].way, height: this.waves[i].height }));
+    return came.filter(({ crest }) => crest >= from && crest <= to).sort((a, b) => a.crest - b.crest);
+  }
+
   /** Wave `i`'s water `since` s after its crest, added to `out`: `far` of the way from the edge to the zone's far end. */
   add(i: number, since: number, far: number, out: { eta: number; q: number }): void {
     const shape = this.shapes[i], f = (since + shape.before) / shape.step, k = Math.floor(f);
@@ -154,38 +152,20 @@ export class WholeSea {
   }
 
   /**
-   * Fill the tank with the waves that are in it at sea time `seaTime`, as `warmStart` does with the linear sea: each where it has run to along `depthAt`, as a wave alone as high as
-   * it is there. The time before a ride settles them, and the ride's own waves all come in over the edge.
+   * Fill the tank with the water these waves have made in it by sea time `seaTime`: one column of it over `depthAt` runs the `SETTLE` s before that, fed as the tank is, and every
+   * column takes its water. The ripples that run ahead of a wave not yet in, and the lower level its neighbours leave, are in it: without them the first set's first wave came with a
+   * hump before it. `sea`: the linear sea they come from.
    */
-  fill(solver: ShallowWaterSolver, seaTime: number, depthAt: (z: number) => number, placeZ: number): void {
+  fill(solver: ShallowWaterSolver, sea: SeaState, seaTime: number, depthAt: (z: number) => number): void {
     solver.markAllWater();
-    const { nx, nz, zCenters } = solver, on: { z: number; height: number }[] = [], waves = this.between(seaTime - 60, seaTime);
-    for (const [i, at] of waves) {
-      const wave = this.waves[i], share = (seaTime - at) / wave.way;
-      if (share <= 0) continue;
-      // As far as its way to the surfer says, and on at the speed of its height.
-      let z = this.referenceZ, t = 0;
-      const pace = wave.way / timeOver(wave.height, depthAt, this.referenceZ, placeZ);
-      while (t < seaTime - at && z < -5) { t += pace / speedOf(wave.height, depthAt(z + 0.5)); z += 1; }
-      if (z < -5) on.push({ z, height: wave.height * Math.min(1, (this.edgeDepth / Math.max(1, depthAt(z))) ** 0.5 * (depthAt(placeZ) / this.edgeDepth) ** 0.5) });
-    }
-    const here = { eta: 0, q: 0 };
+    const { nx, nz, zCenters, dz } = solver, zEdges = Float64Array.from({ length: nz + 1 }, (_, i) => (i < nz ? zCenters[i] - dz[i] / 2 : zCenters[nz - 1] + dz[nz - 1] / 2));
+    const column = new BoussinesqSolver({ nx: 1, xMin: -0.5, dx: 1, xBoundary: 'periodic', zEdges }, (_x, z) => depthAt(z), { sharpCrests: true });
+    column.addRelaxationZone(new SeaStateBoundary(column, sea, column.zoneWeightsAlongZ(this.referenceZ, this.referenceZ - this.zone), seaTime - SETTLE, this));
+    for (let n = Math.round(SETTLE / FILL_STEP); n > 0; n -= 1) column.step(FILL_STEP);
     for (let iz = 0; iz < nz; iz += 1) {
-      const z = zCenters[iz], outside = z <= this.referenceZ;
-      if (outside) this.at(z, seaTime, here, waves);
+      const eta = column.surfaceAt(iz) - column.restLevel, q = column.qz[iz];
       for (let ix = 0; ix < nx; ix += 1) {
-        const i = iz * nx + ix, depth = solver.restLevel - solver.bed[i];
-        let eta = outside ? here.eta : 0, q = outside ? here.q : 0;
-        if (!outside && depth > 0.05) {
-          for (const wave of on) {
-            const height = Math.min(0.6 * depth, wave.height), turn = Math.sqrt((3 * height) / (4 * depth ** 3)) * (z - wave.z);
-            if (Math.abs(turn) > 9) continue;
-            const value = height / Math.cosh(turn) ** 2;
-            eta += value;
-            q += value * speedOf(height, depth);
-          }
-        }
-        const total = Math.max(0, solver.restLevel + eta - solver.bed[i]), wet = total > 1e-4;
+        const i = iz * nx + ix, depth = solver.restLevel - solver.bed[i], total = depth > 0.05 ? Math.max(0, depth + Math.min(0.6 * depth, eta)) : Math.max(0, depth), wet = depth > 0.05 && total > 1e-4;
         solver.h[i] = total;
         solver.qx[i] = 0;
         solver.qz[i] = wet ? q : 0;
@@ -194,40 +174,30 @@ export class WholeSea {
   }
 }
 
-/** How high the water has a wave at the surfer over the linear sea's, whose height is `height` times the day's. */
-export function shareOf(height: number): number {
-  const [from, to] = WHOLE.high, part = Math.min(1, Math.max(0, (height - from) / (to - from)));
-  return 1 - (1 - WHOLE.least) * part;
-}
-
 /** How fast a wave `height` m high runs over `depth` m, m/s. */
 export const speedOf = (height: number, depth: number) => Math.sqrt(GRAVITY * (Math.max(0.3, depth) + Math.min(0.8 * Math.max(0.3, depth), height)));
-/** How long it takes from `from` to `to` at that speed, s. */
-function timeOver(height: number, depthAt: (z: number) => number, from: number, to: number): number {
-  let time = 0;
-  for (let z = from + 0.5; z < to; z += 1) time += 1 / speedOf(height, depthAt(z));
-  return time;
+
+/** The line of `WHOLE.comes` for a wave that is to come `height` high, over the day's: what it takes, its own height, how many times as high it goes in, and how much sooner it comes, s. */
+function comesAs(size: number, height: number): readonly number[] {
+  const list = WHOLE.comes[size];
+  let k = 0;
+  while (k < list.length - 2 && height > list[k + 1][0]) k += 1;
+  const part = Math.min(1, (height - list[k][0]) / (list[k + 1][0] - list[k][0]));
+  return list[k].map((low, i) => (part < 0 ? (i === 1 ? (low * height) / list[k][0] : low) : low + (list[k + 1][i] - low) * part));
 }
 
 /**
- * The sea's waves one by one: every wave of the linear sea where the surfer waits (`place`), as high there as the sea of sines has it and with its crest there at the same moment,
- * told at the tank's edge. `day`: the day's significant height as it is set, m.
+ * The sea's waves one by one: every wave that the sum of sines brings to the surfer's place (`arrivingWater`), as high as it has it there and at the same moment, but whole, told at
+ * the tank's edge. `day`: the day's significant height as it is set, m.
  */
 export function wholeSeaOf(
   sea: SeaState, depthAt: (z: number) => number, referenceZ: number, zone: number, place: { x: number; z: number }, peakPeriod: number, day: number, inSets: boolean,
 ): WholeSea {
-  const parts = seaAtPlace(sea, depthAt, referenceZ, place), cycle = inSets ? setsCycle(peakPeriod, sea.components.length) : WHOLE.round, pace = SEA_SETS.pace * peakPeriod;
-  const { from, part } = between(day), of = (list: readonly number[]) => list[from] + (list[from + 1] - list[from]) * part, ahead = of(WHOLE.ahead);
-  const more = (height: number) => { const [low, high] = [0, 1].map((k) => of(WHOLE.more.map((m) => m[k]))); return low + (high - low) * Math.min(1, Math.max(0, (height / day - 0.6) / 0.4)); };
-  const all: { crest: number; height: number }[] = [];
-  for (const wave of linearWaves(parts.omega, parts.amplitude, parts.phase, 0, cycle + 2 * peakPeriod)) {
-    const last = all.at(-1);
-    if (last && wave.crest - last.crest < WHOLE.apart * peakPeriod) { if (wave.height > last.height) all[all.length - 1] = wave; continue; }
-    all.push(wave);
-  }
-  // One round of the cycle: the first wave comes again at its end.
-  const round = all.filter((w) => w.crest < all[0].crest + cycle - 0.5 * WHOLE.apart * peakPeriod), heights = round.map((w) => w.height * shareOf(w.height / day)), gap = (i: number) => (round[(i + 1) % round.length].crest - round[i].crest + cycle) % cycle;
-  const shapes = heights.map((height, i) => shapeOf(more(height) * height, day, pace, [gap((i + round.length - 1) % round.length), gap(i)]));
-  const waves = round.map(({ crest }, i): WholeWave => ({ at: crest - ahead - shapes[i].way, way: shapes[i].way, height: heights[i], speed: shapes[i].speed }));
+  const cycle = inSets ? setsCycle(peakPeriod, sea.components.length) : WHOLE.round, pace = SEA_SETS.pace * peakPeriod, { from, part } = between(day), of = (at: (size: number) => number) => at(from) + (at(from + 1) - at(from)) * part;
+  const come = of((size) => WHOLE.told[size]), round = wavesOf(arrivingWater(sea, depthAt, referenceZ, place, cycle), cycle, WHOLE.apart * peakPeriod, peakPeriod / 2, WHOLE.least * day);
+  const heights = round.map((wave) => come * wave.height), gap = (i: number) => (round[(i + 1) % round.length].crest - round[i].crest + cycle) % cycle || cycle;
+  const fed = heights.map((height) => [1, 2, 3].map((k) => of((size) => comesAs(size, height / day)[k])));
+  const shapes = fed.map(([own, louder], i) => shapeOf(own * day, day, pace, [gap((i + round.length - 1) % round.length), gap(i)], louder));
+  const waves = round.map(({ crest }, i): WholeWave => ({ at: crest + fed[i][2] - shapes[i].way, way: shapes[i].way - fed[i][2], height: heights[i], speed: shapes[i].speed }));
   return new WholeSea(waves, shapes, cycle, referenceZ, sea.depth, zone);
 }

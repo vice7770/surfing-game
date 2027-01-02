@@ -26,6 +26,7 @@ export const PAGE_ONLY: Record<string, string> = {
   bodyMoves: 'src/scene/rig/stanceBlend.ts',
   topBody: 'src/scene/rig/stanceBlend.ts',
   deepBody: 'src/scene/rig/stanceBlend.ts',
+  turnStretch: 'src/scene/rig/stanceBlend.ts',
   waterMood: 'src/scene/water/waterMood.ts',
   backShape: 'src/scene/rig/stanceBlend.ts',
   foamSlide: 'src/scene/water/foamSlide.ts',

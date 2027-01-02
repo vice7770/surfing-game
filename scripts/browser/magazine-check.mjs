@@ -220,7 +220,8 @@ const pressPad = async (button, ms = 60) => { await page.eval(`window.pad = { co
 const A = 0, B = 1, UP = 12, DOWN = 13, LEFT = 14, RIGHT = 15;
 
 /** Where everything on the page stands, but the song's line and its name. */
-const PLACES = `[document.getElementById('frame'), ...document.querySelectorAll('.bl-view *')].filter((e) => !e.closest('[data-song], .bl-now') && e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(); return [e.dataset.focusKey ?? (e.className || e.tagName), Math.round(r.x * 10), Math.round(r.y * 10), Math.round(r.width * 10), Math.round(r.height * 10)].join(' '); })`;
+// The caption's words change with the scenes of the film; its row and all else stay.
+const PLACES = `[document.getElementById('frame'), ...document.querySelectorAll('.bl-view *')].filter((e) => !e.closest('[data-song], .bl-now, [data-caption]') && e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(); return [e.dataset.focusKey ?? (e.className || e.tagName), Math.round(r.x * 10), Math.round(r.y * 10), Math.round(r.width * 10), Math.round(r.height * 10)].join(' '); })`;
 
 const IDS = { standard: 'Xbox Wireless Controller', dualsense: 'DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)' };
 /** Runs in the page: what is cut, touches or is too small in the drawing of the keys, or null where only the list stands. */
@@ -253,6 +254,8 @@ const checks = {
     for (const [name, go] of Object.entries(PAGES)) {
       await size(1440, 810); await go();
       for (const scale of SCALES) for (const [width, height] of SIZES) {
+        // A hand on the keys, or the page would rest meanwhile.
+        await page.eval(`window.dispatchEvent(new KeyboardEvent('keyup', { key: 'Shift', code: 'ShiftLeft' })), 0`);
         await page.eval(`document.getElementById('app').style.setProperty('--ui-scale', ${scale}), 0`); await size(width, height); await sleep(60);
         // The words grow as much as the player asked, in every window.
         const at = type[`${width}x${height}`] ??= {}; at[scale] ??= await page.eval(`parseFloat(getComputedStyle(document.querySelector('.bl-small')).fontSize)`);

@@ -145,6 +145,21 @@ describe('planFirstSet', () => {
     }
   });
 
+  it('keeps its start when the waves told one by one bring a good one then, and chooses among them when they do not', () => {
+    const [height, period] = SIZES[1], spinUp = 2 * period, sea = seaInSets(spectrum(height, period), 3, AT, shallowWaterWaveNumber);
+    const plan = (waves?: { crest: number; height: number }[]) =>
+      planFirstSet(slope, sea, place, AT.z, period, spinUp, waves && ((from, to) => waves.filter((w) => w.crest >= from && w.crest <= to))).handOverSeaTime;
+    const own = plan(), set = (at: number, first: number) => [-2, -1, 0, 1, 2, 3, 4].map((i) => ({ crest: at + i * period, height: i < 0 ? 0.2 : i === 0 ? first : 1.6 }));
+    expect(plan(set(own + 15 + 4, 1.3))).toBe(own);
+    expect(plan(set(own + 15 - 4, 1.3))).toBe(own);
+    // The first wave too low, or the set too late: the start goes to the next clear set of these waves, 15 s before its first good one.
+    const later = set(own + 300, 1.4);
+    expect(plan([...set(own + 15, 0.3).slice(0, 3), ...later])).toBeCloseTo(own + 285, 9);
+    expect(plan([...set(own + 15 + 7, 0.9).slice(0, 4), ...later])).toBeCloseTo(own + 285, 9);
+    // No set among them at all: it stays.
+    expect(plan([])).toBe(own);
+  });
+
   it('starts a sea without sets as before', () => {
     const plan = planFirstSet(slope, seaInSets(spectrum(1.4, 11, { componentCount: 1 }), 1, AT, shallowWaterWaveNumber), { x: 0, z: -215 }, AT.z, 11, 22);
     expect(Number.isFinite(plan.handOverSeaTime)).toBe(true);

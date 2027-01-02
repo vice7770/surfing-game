@@ -7,7 +7,7 @@
 export const DEV_TOOLS = true;
 
 /** What an address may hold and still be the game as it comes: these name no part of the game itself. The page's first script knows them too (index.html). */
-export const BESIDE: ReadonlySet<string> = new Set(['room', 'sound', 'muted', 'graphics', 'glow', 'shadows', 'diagnostics', 'perfLog', 'behind', 'menuLook', 'instruments', 'without']);
+export const BESIDE: ReadonlySet<string> = new Set(['room', 'sound', 'muted', 'graphics', 'glow', 'shadows', 'diagnostics', 'perfLog', 'behind', 'menuLook', 'instruments', 'without', 'pressure']);
 
 /**
  * The pieces of the test versions of 2026-12-30 and 31, each by a short word: `?without=turns,haze` plays the page's own list without
@@ -45,8 +45,10 @@ export const PIECES: Readonly<Record<string, Readonly<Record<string, string | un
   light: { riderLight: undefined, suitSurface: undefined },
   // The other way round, a trial the list has off: water climbs the tilted board, so it rolls more easily with the body.
   stiff: { railWet: 'on' },
-  // A trial the list has off: every wave of the Canyon's sets comes in with the shape that arrives whole, without a small one behind it.
-  oldwaves: { swellForm: 'whole' },
+  // The waves of the Canyon's sets: each comes in with the shape that arrives whole, without a small one behind it.
+  newwaves: { swellForm: undefined },
+  // The surfer's body in the long turn back, drawn stretched, both arms long.
+  stretch: { turnStretch: undefined },
   // And another trial, on a Medium wave: the surfer waits 15 m further along it, where the long steep wall runs, and the Snap makes its turn for steep walls there.
   along: { canyonStart: 'along', snapMove: 'wall', snapLine: undefined },
 };

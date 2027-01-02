@@ -50,11 +50,11 @@ The first films are drawn with Big-wave light on, half speed, on Ultra, from the
 
 **How to make one:**
 
-1. Build the two tools: `node_modules/.bin/rolldown scripts/surf-film/scout.ts -o dist/scripts/scout.mjs --format esm --platform node`, and the same for `camera.ts` into `camera.mjs`. Write `address.txt`: `?` and the page's switches from `index.html`, joined by `&`.
+1. Build the three tools: `node_modules/.bin/rolldown scripts/surf-film/scout.ts -o dist/scripts/scout.mjs --format esm --platform node`, the same for `camera.ts` into `camera.mjs`, and `swiftc -O scripts/surf-film/pack.swift -o dist/scripts/pack-film` (Xcode's command line tools are enough). The sharp stills need a Python with Pillow 11.3 or newer, which writes AVIF: name it in `PYTHON`. Apple's own AVIF encoder leaves green and violet patches in glittering water at this size. Write `address.txt`: `?` and the page's switches from `index.html`, joined by `&`.
 2. Ride many surfers without drawing them: `ADDRESS=address.txt JOB=job.json OUT=rides node dist/scripts/scout.mjs`. The job: `{spot: "canyon" or "pool", swell: "big", seed, before: 4, rides: [{name, placed, hand: {drive: "surf0.3-70-4", hold: "crouch", from: 0, until: 4}, seconds: 14, tail: 0.5}]}`. The Canyon's sea takes about four minutes to start, the pool's seconds. Try 30 hands and more on each wave, and choose by the turn, not by the length.
 3. Write the film's job: `{name, time, bigWaveLight, lead, seconds, start, camera: {distance, angle, height, fov, wide}, surfer: {body, outfit, color}, address: "address.txt"}`. `lead`: seconds before the surfer stands. `start`: the second of the ride at which the file begins.
-4. `node scripts/surf-film/menu.mjs rides/<ride>.ride.json film.json out` draws it (about three minutes on an M4 Pro) and writes the film, its still, a sheet and three full pictures.
-5. Look at the film three times. It ends while both feet are on the board. Then copy `<name>.mp4` and `<name>.webp` into `public/films` and build.
+4. `node scripts/surf-film/menu.mjs rides/<ride>.ride.json film.json out` draws every picture at 3840 by 2160, from a game drawn 1.5 times larger each way, and keeps them as JPEG at its best (5 MB each, 2 GB a film: delete them afterwards). Then it packs the four files and makes a sheet and three full pictures. It says `farthestApartMm`: 0, or the ride does not lie on this game's sea and must be scouted anew. With `--pack` it only packs pictures that are there. Nothing else in `src` may be edited meanwhile: the page would load itself again.
+5. Look at the film three times. It ends while both feet are on the board. Then copy `out/<name>.mp4` and `.webp` into `public/films`, `out/sharp/<name>.mp4` and `.avif` into `public/films/sharp`, and build.
 
 On a Medium wave the surfer seems to stand on a flat sea: take Big. **Known and left:** in the pool the surfer rides in front of the tube and is never covered; two faint surfers show for 0.4 s; at sunset the pale board is hard to see on the bright water.
 
@@ -62,9 +62,11 @@ On a Medium wave the surfer seems to stand on a flat sea: take Big. **Known and 
 
 **The evening of 29 December:** the big-wave light got a dawn and a sunset of its own (`moodHours=on`), and the thin lip beside the white water is drawn only where the wave is steep (`lipThrow=steep`). Five films were made again with both, with the same rides and cameras; `pool-midday` shows neither, so it stayed. When the game's look changes again, make the films again that show it: the ride files and jobs are not in git, so the table above and the job in step 3 are the recipe.
 
+**The evening of 1 January 2027:** all nine were drawn again at 3840 by 2160 with the game of that day (`3d2f760d0`), same rides and cameras (`farthestApartMm` 0 in each). The groove behind the board now melts (`grooveTrail=melts`).
+
 ### The second films
 
-Each hour of the Canyon has a second film, `canyon-dawn-2`, `canyon-midday-2` and `canyon-sunset-2` (`LATER_FILMS` in `menuFilms.ts`; a film is listed only when its file is there). **They take turns with the first film of their hour** (`filmAfter` in `src/ui/magazine/FilmFrame.ts`): when one has ended the next fades in. The pool has one film for each hour; a film alone in its hour runs as a loop.
+Each hour of the Canyon has a second film, `canyon-dawn-2`, `canyon-midday-2` and `canyon-sunset-2` (`LATER_FILMS` in `menuFilms.ts`; a film is listed only when its file is there). **On a page with a break and an hour they take turns with the first film of that hour** (`filmAfter` in `src/ui/magazine/FilmFrame.ts`): when one has ended the next fades in. The pool has one film for each hour; there it runs as a loop.
 
 | Name | Light | Camera | The ride (Canyon, Big) | Surfer | Length |
 | --- | --- | --- | --- | --- | --- |
@@ -72,7 +74,7 @@ Each hour of the Canyon has a second film, `canyon-dawn-2`, `canyon-midday-2` an
 | `canyon-sunset-2` | Sunset | the same | the same ride | `surfer2`, spring suit, coral | 13.4 s |
 | `canyon-midday-2` | Midday | planned, high and to the side: `{distance: 22, angle: 55, height: 9, fov: 26, wide: 30}`, `"close": false`, `lead: -0.8` | 1, 148, `s3d55n4` (the ride of `canyon-dawn-2`) | `surfer5`, spring suit, coral | 12.4 s |
 
-They have no still of their own: the hour's still is the one of its first film.
+Since 1 January 2027 each has a still of its own, its first picture: on the main menu it is a scene like the others.
 
 In these three the surfer is small, about a tenth of the height: that is the wide view the owner liked, and rule 3's sizes are not met. Each begins at its own first picture. They are written **without the blend** (`"fade": 0`), because they never run twice in a row.
 
@@ -227,14 +229,33 @@ The M1 had other work beside it, the M4 Pro nothing.
 
 ## The files
 
-| | Film | Still |
-| --- | --- | --- |
-| Where | `public/films/<name>.mp4` | `public/films/<name>.webp` |
-| What | 1920 by 1080, 9 to 12 s, 30 pictures a second, H.264, no sound | the film's first picture, 1600 by 900 |
-| Largest | 4.5 MB, 7 MB if it must be | 78 KB: it is the first thing the page loads |
+Every scene has four files of one name. The still is the first picture of both films; the sharp one is taken from the sharp film itself.
 
-- The one list of films is `menuFilms.ts` in the root. The build names those whose files are there. An hour without a film shows its still, and without a still the film of midday.
-- The still comes first, then the film. One film at a time. With "less motion", or a player who saves data, the still stays.
+| | Sharp film | Small film | Sharp still | Small still |
+| --- | --- | --- | --- | --- |
+| Where | `public/films/sharp/<name>.mp4` | `public/films/<name>.mp4` | `public/films/sharp/<name>.avif` | `public/films/<name>.webp` |
+| What | 3840 by 2160, HEVC (`hvc1`), 30 pictures a second, no sound | 1920 by 1080, H.264 | 3840 by 2160 | 1600 by 900; `canyon-midday-2`, all glitter, 1024 by 576 |
+| Largest | 15 MB (10 Mbit/s) | 6 MB, 7 MB if it must be | 350 KB | 78 KB: the first one comes with the page |
+| Who gets it | a screen of more than 1200 lines, in a browser that says it can play this and its graphics chip does it (`supported` and `powerEfficient` of `mediaCapabilities`; not `smooth`, which changes with what was played before) | every other | a screen of more than 1200 lines | every one, first |
+
+The one list of films is `menuFilms.ts` in the root. The build names those whose files are there.
+
+**Why HEVC at 3840.** Measured on `canyon-midday` against its drawn pictures, at the size the film has on a 3024 by 1964 screen; "detail" is the strength of the fine waves in the water in front, 1 = all of it. The film of December (1920, 4.4 MB) has 0.35. HEVC at 3840: 9.0 MB 0.54, 15.1 MB 0.64, 22.6 MB 0.72. HEVC at 2560: 12.1 MB 0.60. H.264 at 2560: 18.1 MB 0.62. AV1 is hardly better at the same size and many Macs can't play it in hardware. None of these equals its source: in a still picture at full size the finest grain of the water is softer.
+
+## How the lobby plays them
+
+The owner's order of 1 January 2027: pictures first, and the sharp films when they are there. In the owner's game and in `main` since 2 January 2027, at their “Yes, put it in”. The code: `filmRound.ts` (who is next), `filmStore.ts` (fetching and keeping; it comes by itself after the game's own files, so that the page's first script stays small), `FilmFrame.ts` (the screen), all in `src/ui/magazine`.
+
+- **On the main menu nine scenes take turns.** The first is the sea chosen last. Neighbours differ in break or hour (`ORDER`).
+- **A picture stands five seconds.** Then comes a film that is there and not yet shown in this round, whole; else the next picture; and after the last one the round begins again. When all films are there, only films run.
+- **A scene's own film starts to move out of its picture** without a fade.
+- **The game goes first.** The first small still comes with the page, the next three each one scene ahead (all four at once made the game 2.6 % later at 20 Mbit/s). The sharp stills and then the films, one at a time, begin only when the game's own files are there. Never more than two films lie ready that nobody has seen.
+- **Every load stops** when a ride or a beach walk begins, the page is hidden or the menu is left. It goes on where it stopped. Films are kept in the browser under the version of the files (`breakline-films-<version>`), so a second visit loads none of them again.
+- **On a page with a break and an hour** stands that sea: its still, then its film, which is loaded before all others.
+- **Pictures alone** for a player who saves data and on a line under 1.5 Mbit/s. One picture alone with "less motion".
+- A film that breaks off is asked for again after 10 and 20 s, then left. A film that can't be played sharp comes as the small file.
+
+`node --experimental-strip-types scripts/surf-film/lobby.mjs <dist> <out folder> --line=20 --shots` shows what a visitor sees, when, and what has come over the line.
 
 What one sees of a film changes from page to page, because its frame does:
 
