@@ -29,6 +29,8 @@ const AHEAD = 2;
 const AGAIN_MS = 10_000;
 /** So long the pictures wait for what fetches the films, ms. */
 const LATE_MS = 1000;
+/** So long the browser may take to draw a picture that has loaded: it can forget one asked for while nobody looks, ms. */
+const DRAWN_MS = 1500;
 /** From so many lines on (of the screen, in its own pixels) the sharp files are worth their size; the others have 1080. */
 const SHARP_FROM = 1200;
 
@@ -124,6 +126,18 @@ export class FilmFrame {
 
   private sleep(ms: number): Promise<void> {
     return new Promise((done) => { this.later(done, ms); });
+  }
+
+  /**
+   * The picture can be shown: the browser has drawn it, or it has loaded and the browser never says so. One that hangs for `AGAIN_MS` fails with `AGAIN_MS`:
+   * not `LATE_MS`, in which a slow line doesn't bring a sharp one (350 kB).
+   */
+  private drawn(image: HTMLImageElement): Promise<void> {
+    return new Promise((done, fail) => {
+      const end = performance.now() + AGAIN_MS, look = () => { this.later(() => image.complete && image.naturalWidth ? done() : performance.now() < end ? look() : fail(AGAIN_MS), DRAWN_MS); };
+      image.decode().then(done, fail);
+      look();
+    });
   }
 
   /** The scene on the screen no longer has an end set. */
@@ -226,7 +240,10 @@ export class FilmFrame {
     attempt.then(over, over);
   }
 
-  private there = (name: string): boolean => this.runs && !this.sparing && this.store?.has(name) === true && !((this.failed.get(name)?.until ?? 0) > performance.now());
+  /** It has failed and is not asked for again yet. */
+  private rests(name: string): boolean { return (this.failed.get(name)?.until ?? 0) > performance.now(); }
+
+  private there = (name: string): boolean => this.runs && !this.sparing && this.store?.has(name) === true && !this.rests(name);
 
   /** What follows on a page that stays with one sea: its film, and then its next one, where there is another. */
   private after(): Scene | undefined {
@@ -292,7 +309,7 @@ export class FilmFrame {
   /** The picture of a scene, drawn and in the page, not seen yet. */
   private async picture(name: string): Promise<HTMLElement | undefined> {
     const known = this.pictures.get(name) ?? this.ask(name, false);
-    await known.image.decode().then(() => { known.ready = true; }, () => { if (this.pictures.get(name) === known) this.pictures.delete(name); });
+    await this.drawn(known.image).then(() => { known.ready = true; }, () => { if (this.pictures.get(name) === known) this.pictures.delete(name); });
     // A sharp one may have come meanwhile.
     const { image } = this.pictures.get(name) ?? known;
     if (image !== this.layer) this.root.append(image);
@@ -342,11 +359,17 @@ export class FilmFrame {
     const before = this.pictures.get(name), made = this.ask(name, sharp);
     this.coming.add(made.image);
     try {
-      await made.image.decode();
-    } catch {
+      await this.drawn(made.image);
+    } catch (why) {
+      if (this.pictures.get(name) === made) this.pictures.delete(name);
+      if (why === AGAIN_MS && !this.stopped) {
+        // The line goes on with the next one. A scene that waits for this picture keeps it.
+        if (!this.change) made.image.src = '';
+        this.blame(`late ${name}`);
+        return;
+      }
       // A browser that can't read the sharp kind keeps the small one.
       if (sharp && !this.stopped) this.failed.set(`picture ${name}`, { times: 1, until: Infinity });
-      if (this.pictures.get(name) === made) this.pictures.delete(name);
       if (sharp && !before?.ready && !this.stopped) await this.bring(name, false);
       return;
     } finally {
@@ -382,7 +405,7 @@ export class FilmFrame {
         if (!this.store) await Promise.race([this.fetchStore(sharp), this.sleep(LATE_MS)]);
         if (!this.runs || this.stopped) return;
         const film = this.wantedFilm(), from = orderFrom(this.on.name, this.stills);
-        const better = (name: string) => !this.pictures.get(name)?.ready || (sharp && this.sharps.includes(name) && !this.pictures.get(name)!.sharp && !this.failed.has(`picture ${name}`));
+        const better = (name: string) => !this.rests(`late ${name}`) && (!this.pictures.get(name)?.ready || (sharp && this.sharps.includes(name) && !this.pictures.get(name)!.sharp && !this.failed.has(`picture ${name}`)));
         const picture = from.find(better);
         // The sea the player has chosen comes before all others.
         if (picture !== undefined && !(film !== undefined && this.held && picture !== this.on.name)) { await this.bring(picture, sharp && this.sharps.includes(picture) && !this.failed.has(`picture ${picture}`)); continue; }
@@ -402,7 +425,7 @@ export class FilmFrame {
   private wantedFilm(): string | undefined {
     const { store } = this;
     if (this.sparing || !store) return undefined;
-    const may = (name: string) => this.films.includes(name) && !store.has(name) && !((this.failed.get(name)?.until ?? 0) > performance.now());
+    const may = (name: string) => this.films.includes(name) && !store.has(name) && !this.rests(name);
     if (this.held) return this.films.filter((name) => seaOf(name) === seaOf(this.on.name)).find(may);
     if (this.films.filter((name) => store.has(name) && !this.seen.has(`film ${name}`)).length >= AHEAD) return undefined;
     const next = orderFrom(this.on.name, this.stills).filter(may);
@@ -411,7 +434,7 @@ export class FilmFrame {
 
   /** The films' store, by itself so that the page's first script stays small (`menuBundle.test.ts`). If it can't be had it is asked for again twice, like a film. */
   private fetchStore(sharp: boolean): Promise<void> | undefined {
-    if (this.sparing || (this.failed.get(STORE)?.until ?? 0) > performance.now()) return undefined;
+    if (this.sparing || this.rests(STORE)) return undefined;
     return this.storing ??= import('./filmStore').then(({ openStore }) => openStore(this.films, sharp ? this.sharps : [], this.root.dataset.version ?? '')).then((store) => {
       if (this.gone) return;
       this.store = store;
