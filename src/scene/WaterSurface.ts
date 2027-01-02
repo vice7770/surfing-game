@@ -673,7 +673,7 @@ export class WaterSurface {
         if (this.poolPatch) {
           shader.vertexShader = shader.vertexShader.replace('float waterHeight = waterCubicSample.x;',
             poolPatchSample + 'float waterHeight = waterCubicSample.x;');
-          shader.fragmentShader = withPoolWater(shader.fragmentShader, this.laced && this.canyonFoam);
+          shader.fragmentShader = withPoolWater(shader.fragmentShader, this.laced && this.canyonFoam, !!this.poolPatch.wave.tube);
           // Keep the coarse water's pixel normals away from the pool patch.
           shader.fragmentShader = shader.fragmentShader.replace('waterSurfaceSlope = waterSurfaceSample.yz;',
             'if ( vPatch > 1.5 ) waterSurfaceSample.yz = vWaterSurfaceSlope;\n  waterSurfaceSlope = waterSurfaceSample.yz;');
@@ -696,7 +696,7 @@ export class WaterSurface {
         if (this.poolPatch && waterMood.on) {
           withPoolLight(shader, this.poolLanes);
           shader.fragmentShader = withPoolBelow(withPoolLimbs(shader.fragmentShader));
-          if (this.laced && this.canyonFoam) shader.fragmentShader = withLiveShade(shader.fragmentShader);
+          if (this.laced && this.canyonFoam) shader.fragmentShader = withLiveShade(shader.fragmentShader, !!this.poolPatch.wave.tube);
         }
         // The live foam's lace mirrors next to nothing: the big-wave light's own rewrite of that line already says so.
         if (this.laced && this.canyonFoam) shader.fragmentShader = shader.fragmentShader.includes(MOOD_MIRROR) ? withMoodLace(shader.fragmentShader) : withMatteLace(shader.fragmentShader);

@@ -32,8 +32,9 @@ export const TUBE_LINE = {
   rises: [0.6, 1] as const,
 } as const;
 
-/** Floats a lane, two texels: crest z, height over the trough, front's length, drawdown; ridge's height, ridge's middle ahead of the crest, pace, 0. */
+/** Floats a lane, two texels: crest z, height over the trough, front's length, drawdown; ridge's height, ridge's middle ahead of the crest, pace, 0. The new tube's have a third for the drawn pile's lumps (`TubeProfile`). */
 export const TUBE_LANE_STRIDE = 8;
+export const TUBE_RUN_STRIDE = 12;
 /** Numbers of the sections: the columns' own, the veil's behind them, and then the next pulse's. */
 const OF_PULSE = 1024, VEIL = 512, PULSES = 1024;
 
@@ -51,7 +52,7 @@ export class TubeLine implements BreakingLine {
     this.power = new TubePower(wave, depth);
     this.capacity = 2 * this.power.grid.nx;
     this.rows = new Float32Array(this.capacity * BREAK_LINE_STRIDE);
-    this.lanes = new Float32Array(this.power.grid.nx * TUBE_LANE_STRIDE);
+    this.lanes = new Float32Array(this.power.grid.nx * (this.shape ? TUBE_RUN_STRIDE : TUBE_LANE_STRIDE));
   }
 
   /** The columns' places: the first one's x, m, their spacing, m, and how many. */
@@ -71,10 +72,11 @@ export class TubeLine implements BreakingLine {
     const { power, rows, lanes } = this;
     const { nx, dx, xCenters } = power.grid;
     power.step(time, dt);
+    const stride = lanes.length / nx;
     let n = 0;
     for (let c = 0; c < nx; c += 1) {
       const now = power.now[c];
-      const l = c * TUBE_LANE_STRIDE;
+      const l = c * stride;
       lanes[l] = now.crest;
       lanes[l + 1] = now.height;
       lanes[l + 2] = this.shape ? now.back : now.front;
@@ -84,6 +86,7 @@ export class TubeLine implements BreakingLine {
         lanes[l + 5] = now.f;
         lanes[l + 6] = now.k;
         lanes[l + 7] = now.mix;
+        for (let k = 0; k < 4; k += 1) lanes[l + 8 + k] = now.drawn[k];
       } else {
         lanes[l + 5] = now.boreCenter;
         lanes[l + 6] = now.speed;

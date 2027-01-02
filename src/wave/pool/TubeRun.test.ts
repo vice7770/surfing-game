@@ -15,7 +15,7 @@ import { FoamField } from '../FoamField';
 import { ShallowWaterSolver, uniformEdges } from '../ShallowWaterSolver';
 import { FOAM_DECAY } from '../SurfZoneSimulation';
 import { POOL_CURL_ROWS } from './PoolCurtain';
-import { tubeFloor } from './TubeRun';
+import { tubeFloor, type TubeProfile } from './TubeRun';
 import { POOL, poolStraightDepth } from '../pool';
 import { createSpot } from '../Bathymetry';
 import { SurfZoneSimulation, alongShoreOf, seaSpot, takeOffPoint, tankDepth, tankLayout } from '../SurfZoneSimulation';
@@ -207,36 +207,92 @@ it('09 holds a bore from crest to three metres after closure', () => {
   }
 });
 
-it('10 evaluates the same program on lighting lanes and foam texels', () => {
+it('10 draws one surface on the page, on the lighting lanes and on the foam texels, lumps and all', () => {
   const w = make(), lanes = new PoolLanes(), line = new TubeLine(tubeWaveOf(w), () => 2);
   const vec = (a: Float32Array, k: number) => ({ x: a[k], y: a[k + 1], z: a[k + 2], w: a[k + 3] });
-  const shader = TUBE_PROFILE;
-  const level = new Function('smoothstep', 'abs', 'exp', 'tubeShape', shader.slice(shader.indexOf('float tubeShare('))
-    .replaceAll('float tubeShare(', 'function tubeShare(').replace('float poolLevel(', 'return function(')
-    .replaceAll(/(float|vec4) (\w+)(?= \)|,)/g, '$2').replaceAll('float ', 'let ').replaceAll('vec4 ', 'let '))(
+  const shader = TUBE_PROFILE, shape = [0, 4, 8, 12].map(() => ({ x: 0, y: 0, z: 0, w: 0 }));
+  const program = shader.slice(shader.indexOf('vec4 tubeLump')).replace(/vec4 tubeLump[^;]*;\s*vec2 tubeAt[^;]*;/, '').replace(/vec2 tubeFlow\([^]*?\n}/, '')
+    .replaceAll(/float (\w+)\( (?=float)/g, 'function $1( ').replace('float tubeNear(', 'function tubeNear(')
+    .replaceAll(/(float|vec4) (\w+)(?= \)|,(?! \w+ =))/g, '$2').replaceAll(/(float|vec4) /g, 'let ');
+  const level = new Function('smoothstep', 'abs', 'exp', 'floor', 'sqrt', 'cos', 'mod', 'tubeShape', `let tubeLump, tubeAt; ${program}\nreturn ( lump, at, d, a, b ) => { tubeLump = lump; tubeAt = at; return poolLevel( d, a, b ); };`)(
     (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); },
-    Math.abs, Math.exp, [0, 4, 8].map(i => vec(w.tube!.shape, i)));
+    Math.abs, Math.exp, Math.floor, Math.sqrt, Math.cos, (a: number, b: number) => a - b * Math.floor(a / b), shape);
   const foam = new FoamLanes(line.lanes, line.columns);
   const moved = foamLanesOf(foam.uniforms)('vec4 foamWaterAt( vec2 xz, out vec2 slope ) {');
   expect(moved).toContain(shader);
   expect(moved).not.toContain('b.w =');
   expect(moved).toContain('- tubeShape[2].z * down');
   foam.dispose();
-  let error = 0;
-  for (const age of [-7, -1, 0.1, 1, 1.6, 2.4, 4, 6]) {
+  let error = 0, lifted = 0;
+  for (const age of [-7, -1, 0.1, 1, 1.6, 2.4, 4, 6]) for (const near of [false, true]) {
     const time = 5 + w.release(0) + age;
+    if (near) w.rider(focus.x + 1, section(w, age).crest + 2); else w.rider();
+    shape.forEach((v, i) => Object.assign(v, vec(w.tube!.shape, 4 * i)));
     lanes.update(w, 0, section(w, age).crest, time);
     line.step(time, 1 / 60);
     for (const [data, count, from, dx] of [[lanes.uniforms.poolLanes.value, LANES, lanes.uniforms.poolLaneFrom.value, 1],
       [line.lanes, line.columns.count, line.columns.from, line.columns.dx]] as const) {
+      expect(data.length).toBe(12 * count);
       for (let i = 0; i < count; i += 3) {
-        const a = vec(data, 8 * i), b = vec(data, 8 * i + 4);
-        const p = w['at'](from + i * dx, a.x, time);
-        for (let d = -27; d <= 27; d += 0.25) error = Math.max(error, Math.abs(p.level(d) - level(d, a, b)));
+        const a = vec(data, 12 * i), b = vec(data, 12 * i + 4), lump = vec(data, 12 * i + 8), x = from + i * dx;
+        const p = w['at'](x, a.x, time);
+        for (let d = -27; d <= 27; d += 0.25) {
+          const drawn = (p as TubeProfile).drawn(d, x - focus.x, a.x + d);
+          error = Math.max(error, Math.abs(drawn - level(lump, { x, y: a.x + d }, d, a, b)));
+          lifted = Math.max(lifted, drawn - p.level(d));
+        }
       }
     }
   }
   expect(error).toBeLessThan(0.02);
+  expect(lifted).toBeGreaterThan(0.2);
+});
+
+it('draws lumps on the pile alone, and under the surfer the water they stand on', () => {
+  for (const h of [1.5, 1.8, 2]) {
+    const w = new PoolWave(focus, h, 'on'), run = w.tube!, toe = run.center + run.fall;
+    let most = 0;
+    for (const since of [-1, 0.05, 0.4, 0.8, 1.2, 2, 3, 5, 9.2, 12]) {
+      const age = run.flight(-30) + since * run.tau, time = 5 + w.release(-30) + age;
+      const { crest } = w['at'](focus.x - 30, focus.z + w.skew * -30 + w.speed * (w.release(-30) + age), time);
+      let low = 0, high = 0, off = 0, under = 0;
+      for (let x = focus.x - 31; x < focus.x - 29; x += 0.1) for (let d = -4; d < toe + 3; d += 0.1) {
+        w.rider();
+        const z = crest + w.skew * (x - focus.x + 30) + d, lift = w.drawnAt(x, z, time) - w.surfaceAt(x, z, time);
+        low = Math.min(low, lift); high = Math.max(high, lift);
+        // The open tube, the crest's back and the water ahead are as ridden.
+        if (d < -2 * run.s || d > toe + 0.5 * run.s || (since < 0.5 && d < run.center - run.rise - 1.5 * run.s)) off = Math.max(off, Math.abs(lift));
+        w.rider(x + 0.6, z - 0.8);
+        under = Math.max(under, Math.abs(w.drawnAt(x, z, time) - w.surfaceAt(x, z, time)));
+      }
+      const said = `${h} m, ${since} s`;
+      expect(off, said).toBeLessThan(0.05);
+      expect(under, said).toBe(0);
+      if (since <= 0 || since > 8.5) expect(high - low, said).toBe(0);
+      // A strip of 2 m: a hollow may fill it at one moment, not at all of them.
+      if (since >= 0.8 && since <= 2) { expect((high - low) / run.s, said).toBeGreaterThan(0.25); most = Math.max(most, (high - low) / run.s); }
+      expect((high - low) / run.s, said).toBeLessThan(1);
+      if (since === 5) expect((high - low) / run.s, said).toBeLessThan(0.5);
+    }
+    expect(most, `${h} m`).toBeGreaterThan(0.35);
+  }
+});
+
+it('rides what it rode: the lumps are in no sample of the body, the sea or its snapshot', () => {
+  const w = make(), time = 5 + w.release(-30) + w.tube!.flight(-30) + 1.5;
+  const grid = { xMin: focus.x - 34, zMin: section(w, w.tube!.flight(-30) + 1.5, -30).crest - 3, nx: 9, nz: 12, spacing: 1 };
+  const sea = new Float32Array(2 * 9 * 12);
+  w.time = time;
+  w.writeSurface(sea, grid);
+  let apart = 0;
+  for (let i = 0; i < 9; i++) for (let j = 0; j < 12; j++) {
+    const x = grid.xMin + i, z = grid.zMin + j;
+    expect(sea[2 * (j * 9 + i)]).toBe(Math.fround(w.surfaceAt(x, z, time)));
+    apart = Math.max(apart, Math.abs(w.drawnAt(x, z, time) - w.surfaceAt(x, z, time)));
+  }
+  expect(apart).toBeGreaterThan(0.1);
+  const old = new PoolWave(focus, 1.8);
+  for (let z = -180; z < -100; z += 0.7) expect(old.drawnAt(50, z, 26)).toBe(old.surfaceAt(50, z, 26));
 });
 
 it('11 integrates the pulse without its borrowed ridge', () => {

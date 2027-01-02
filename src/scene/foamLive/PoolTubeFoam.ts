@@ -10,7 +10,16 @@ import { foamOrderSwitches, foamPileSwitch } from '../water/foamEngine';
 import { clearPoolWhite, softenClosing, whitenPile, whitenRidge } from '../water/poolFoam';
 import { FoamLive } from './FoamLive';
 import { FoamUnder } from './foamUnder';
+import { PIECES_LOOK } from './FoamPieces';
 import type { PiecesAsset } from './piecesAsset';
+
+/**
+ * The new tube's pieces, over closed white water and seen from beside it, a few metres away: near the eye each is smaller (`spans`) and shows
+ * more of its own relief (`own`). At the Canyon's size they were flat flakes of half a metre, like cut paper (P).
+ */
+const TUBE_PIECES = { ...PIECES_LOOK, spans: 0.036, own: 0.22 };
+/** Its broken wave carries its foam on a wider front: in pieces of the Canyon's sizes that was 58,100 beside a surfer where today's tube has 39,800 (Medium, seven moments each). So much larger it is 36,400. */
+const TUBE_GRAIN = 1.3;
 
 /**
  * The live foam on the Wave Pool's Peeling tube (`?poolSea=foam|new`): the Canyon's engine behind another door. The tube's own
@@ -29,10 +38,12 @@ export class PoolTubeFoam {
     // One long step a picture counts its pieces at once: there is no second step to share the count with.
     this.live = new FoamLive(asset, water, 0, 0, foamPileSwitch() && !foamPaceSwitch(), {
       line: this.line,
-      height: (x, z, time) => { const y = wave.surfaceAt(x, z, time); return y > -depth(x, z) ? y : Number.NaN; },
+      height: (x, z, time) => { const y = wave.drawnAt(x, z, time); return y > -depth(x, z) ? y : Number.NaN; },
       landed: TUBE_LINE.landed,
       rises: TUBE_LINE.rises,
+      ...(wave.tube && { look: TUBE_PIECES }),
     }, foamOrderSwitches());
+    if (wave.tube) { const { filling } = this.live.motion; filling.least *= TUBE_GRAIN; filling.leastFar *= TUBE_GRAIN; }
     scene.add(this.live.pieces.mesh);
     water.setPoolFoam(true);
     lip.setLiveFoam(true);

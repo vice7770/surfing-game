@@ -19,10 +19,14 @@ export const TUBE_PILE = {
   out: 0.5,
   /** Its edges are soft over so many m, here and there: the page's map of the white has a node a metre (P). */
   soft: 0.6,
+  /** And the middle of its foremost edge lies so far past the toe, m (P). */
+  past: 0.4,
   /** From the first its front opens from the toe up, and at the second it is closed on its upper half alone, s. */
   opens: [3, 8] as const,
-  /** What the crest has left behind it is closed for the first, and lace no thicker than the sea's own by the second, s (P inside 8 to 12 m). */
-  mat: [1.5, 3.2] as const,
+  /** What the crest has left behind it is closed for the first, and then opens until there is only the sea's own lace by the second, s (P: closed for 2 to 3 m, lace at 8 to 10). */
+  mat: [0.4, 1.9] as const,
+  /** One patch of it opens so much sooner than another, s, and they are so wide, m; the edge where it began is torn by so much, s (P). */
+  tears: [0.9, 1.7, 0.7] as const,
   /** The whole of it fades between these, s: before the next wave lets its lip go in the same lane. */
   fades: [5, 8.6] as const,
   /** A lip thrown with less than this share of its wave leaves less white (P). */
@@ -51,22 +55,29 @@ export function pileRow(run: TubeRun, since: number, landed: number, height: num
 /** One lane's broken wave: s since its landing, where it lands and its void's white ends, m ahead of the crest, for how long that has been at the crest, s, and its lip's share of its wave. */
 export interface PileThere { since: number; reach: number; back: number; closed: number; open: number }
 
-/** How white the water is `ahead` m before the crest, 0 to 1: closed, torn open, clean. */
-export function pileWhite(run: TubeRun, at: PileThere, ahead: number): number {
+/** How white the water is `ahead` m before the crest, 0 to 1: closed, torn open, clean. `torn`: that place's own share, 0 to 1, in what lies behind the crest. */
+export function pileWhite(run: TubeRun, at: PileThere, ahead: number, torn = 0.5): number {
   const P = TUBE_PILE, { s, tau, speed } = run;
   const since = at.since / tau;
   if (!(since > P.lands[0]) || since > P.fades[1]) return 0;
-  const soft = P.soft * s, toe = pileToe(run);
+  // Whole up to its toe; what fades lies on the flat water just before it.
+  const soft = P.soft * s, toe = pileToe(run) + P.past * s;
   const there = smooth(P.lands[0], P.lands[1], since) * (1 - smooth(P.fades[0], P.fades[1], since)) * Math.min(1, at.open / P.thrown);
   if (ahead < 0) {
     // What the crest has run over lies still: how long ago it passed there, and whether it was white then.
     const passed = -ahead / speed;
-    return there * (1 - smooth(P.mat[0], P.mat[1], passed / tau)) * (1 - smooth(at.closed - soft / speed, at.closed + soft / speed, passed));
+    const early = (torn - 0.5) * smooth(0, 2 * P.mat[0], passed / tau), began = at.closed + P.tears[2] * tau * early;
+    return there * (1 - smooth(P.mat[0], P.mat[1], passed / tau + P.tears[0] * early)) * (1 - smooth(began - soft / speed, began + soft / speed, passed));
   }
   const out = at.reach + soft + (toe - at.reach - soft) * smooth(0, P.out, since);
   const old = smooth(P.opens[0], P.opens[1], since);
-  const end = out - old * 0.5 * toe, torn = soft + old * 0.5 * toe;
-  const front = 1 - smooth(end - soft, end + torn, ahead);
+  const end = out - old * 0.5 * toe, holes = soft + old * 0.5 * toe;
+  const front = 1 - smooth(end - soft, end + holes, ahead);
   // The void's white comes from the landing back, and the crest's own edge has gone by once it is there.
   return there * front * Math.max(at.closed > 0 ? smooth(0, 0.1, at.closed / tau) : 0, smooth(at.back - 2 * soft, at.back, ahead));
+}
+
+/** How much air is still under white foam `since` s after the landing and `ahead` m before the crest, 0 to 1: with all of it it lies closed up to its edge, with less it is a net with holes (P). */
+export function pileFresh(run: TubeRun, white: number, since: number, ahead: number): number {
+  return ahead < 0 ? white ** 3 : white * (1 - 0.7 * smooth(TUBE_PILE.opens[0], TUBE_PILE.opens[1], since / run.tau));
 }

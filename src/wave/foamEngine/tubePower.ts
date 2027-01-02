@@ -70,6 +70,10 @@ export interface TubeSection {
   readonly f?: number;
   readonly k?: number;
   readonly mix?: number;
+  readonly since?: number;
+  readonly lumps?: number;
+  readonly bare?: number;
+  readonly rolled?: number;
   readonly flight?: number;
   energyIntegral?(): number;
 }
@@ -139,6 +143,8 @@ interface Lane {
   f: number;
   k: number;
   mix: number;
+  /** The new tube's drawn pile (`TubeProfile`): since, lumps, bare, rolled. */
+  drawn: [number, number, number, number];
   /** The wave's height its lip is thrown with, m, and how much of its own height that is, 0 … 1: less at the pool's two ends, and less as its lip is spent. */
   thrown: number;
   open: number;
@@ -159,7 +165,7 @@ interface Lane {
   /** J/m in the pulse. */
   energy: number;
 }
-const lane = (): Lane => ({ id: 0, age: 0, crest: 0, height: 0, depression: 0, front: 0, speed: 0, back: 0, f: 0, k: 0, mix: 0, thrown: 0, open: 0, bore: 0, boreCenter: 0, since: -1, stop: 0, closure: 0, reach: 0, down: 0, flux: 0, power: 0, leaves: 0, energy: 0 });
+const lane = (): Lane => ({ id: 0, age: 0, crest: 0, height: 0, depression: 0, front: 0, speed: 0, back: 0, f: 0, k: 0, mix: 0, drawn: [0, 0, 0, 0], thrown: 0, open: 0, bore: 0, boreCenter: 0, since: -1, stop: 0, closure: 0, reach: 0, down: 0, flux: 0, power: 0, leaves: 0, energy: 0 });
 
 /** The columns along the pool: how many, how wide, m, and their middles. */
 export interface TubeColumns { readonly nx: number; readonly dx: number; readonly xCenters: Float64Array }
@@ -265,7 +271,8 @@ export class TubePower {
   /** What the new tube's pile pays as a bore, W/m. Under the pouring lip there is none yet, and its whole power from the first would count the lip's again. */
   private boreOf(x: number, since: number, now: Lane): number {
     const eased = Math.min(1, since / now.stop);
-    return now.open * eased * eased * (3 - 2 * eased) * borePower(now.speed, now.height, this.depth(x, now.crest + now.front) - now.depression);
+    // Of a lip thrown in part only that part of the wave breaks.
+    return eased * eased * (3 - 2 * eased) * borePower(now.speed, now.open * now.height, this.depth(x, now.crest + now.front) - now.depression);
   }
 
   /** How long a section breaks at most, s. */
@@ -334,6 +341,7 @@ export class TubePower {
       out.f = p.f!;
       out.k = p.k!;
       out.mix = p.mix!;
+      out.drawn[0] = p.since!; out.drawn[1] = p.lumps!; out.drawn[2] = p.bare!; out.drawn[3] = p.rolled!;
       // Depth at the leading foot of the broken front, independent of the launch toe.
       out.front = run.center + run.fall;
     }

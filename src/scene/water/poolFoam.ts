@@ -1,7 +1,8 @@
 import type { PoolWave } from '../../wave/pool/PoolWave';
 import type { SurfaceGrid } from '../WaterSurface';
-import { TUBE_PILE, pileToe, pileWhite, type PileThere } from '../../wave/foamEngine/tubePile';
+import { TUBE_PILE, pileFresh, pileToe, pileWhite, type PileThere } from '../../wave/foamEngine/tubePile';
 import type { TubeRun } from '../../wave/pool/TubeRun';
+import { tubeNoise } from '../../wave/pool/tubeLumps';
 import { PoolPulses, pulseAt } from './poolPulse';
 
 /**
@@ -53,13 +54,15 @@ export function clearPoolWhite(wave: PoolWave, surface: Float32Array, air: Float
 const FOAM_SUN = 'vec3( moodFoamSun * vPoolSun )';
 /** Foam in the shade of its own wave still gets so much of the sun, scattered through it (`PIECES_LOOK.shade`: what the pieces on it have there, red, green and blue). */
 const LIVE_SHADE = 'vec3( 0.20, 0.31, 0.46 )';
+/** The new tube's pile, metres of white seen close: the light that comes through its foam, more on the lumps' sides toward the sun (P; no more than the lit side has). */
+const PILE_SHADE = 'vec3( 0.47, 0.56, 0.68 ) * ( 0.45 + 1.05 * moodFoamSun )';
 /**
  * The wave stands between the low sun and its own broken face, so the whole pile is in the shade. The pieces have a light of their own
  * there and the closed foam between them had none but the sky's: dark blue holes in the white.
  */
-export function withLiveShade(fragment: string): string {
+export function withLiveShade(fragment: string, run = false): string {
   if (fragment.split(FOAM_SUN).length !== 2) throw new Error(`The live foam's shade needs once: ${FOAM_SUN}`);
-  return fragment.replace(FOAM_SUN, `max( vec3( moodFoamSun * vPoolSun ), ${LIVE_SHADE} * smoothstep( 0.35, 0.9, vWaterFoam ) * smoothstep( 0.05, 0.4, vWaterAir ) )`);
+  return fragment.replace(FOAM_SUN, `max( vec3( moodFoamSun * vPoolSun ), ${run ? PILE_SHADE : LIVE_SHADE} * smoothstep( 0.35, 0.9, vWaterFoam ) * smoothstep( 0.05, 0.4, vWaterAir ) )`);
 }
 
 /** What tears the sheet, from the folds that already run over it. */
@@ -143,16 +146,19 @@ export function whitenRidge(surface: Float32Array, air: Float32Array, grid: Surf
 /** The new tube's water is white where its broken wave is, from the toe to what the crest has left behind it (`pileWhite`): in place of `softenClosing` and `whitenRidge`. It never takes white away. */
 export function whitenPile(surface: Float32Array, air: Float32Array, grid: SurfaceGrid, pile: (x: number) => PileThere & { crest: number } | undefined, run: TubeRun): void {
   const { nx, nz, spacing, xMin, zMin } = grid;
-  const ahead = pileToe(run) + 2 * TUBE_PILE.soft * run.s, behind = TUBE_PILE.mat[1] * run.tau * run.speed;
+  const { mat, tears, soft } = TUBE_PILE, ahead = pileToe(run) + (TUBE_PILE.past + soft) * run.s, behind = (mat[1] + tears[0] / 2) * run.tau * run.speed;
   for (let ix = 0; ix < nx; ix += 1) {
     const at = pile(xMin + ix * spacing);
     if (!at) continue;
     const last = Math.min(nz - 1, Math.floor((at.crest + ahead - zMin) / spacing));
-    for (let iz = Math.max(0, Math.ceil((at.crest - Math.min(behind, run.speed * at.closed + 1) - zMin) / spacing)); iz <= last; iz += 1) {
-      const white = pileWhite(run, at, zMin + iz * spacing - at.crest), k = 2 * (iz * nx + ix);
+    for (let iz = Math.max(0, Math.ceil((at.crest - Math.min(behind, run.speed * (at.closed + tears[2] * run.tau) + 1) - zMin) / spacing)); iz <= last; iz += 1) {
+      // What lies still opens in patches of its own, which stay where they are.
+      const z = zMin + iz * spacing, d = z - at.crest, torn = d < 0 ? tubeNoise((xMin + ix * spacing) / tears[1], z / tears[1]) : 0.5;
+      const white = pileWhite(run, at, d, torn), k = 2 * (iz * nx + ix);
       if (white > surface[k + 1]) surface[k + 1] = white;
-      // Fresh as long as it is closed; no cloud under it: the air's depth stays nothing.
-      if (white > air[k]) air[k] = white;
+      // No cloud under it: the air's depth stays nothing.
+      const fresh = pileFresh(run, white, at.since, d);
+      if (fresh > air[k]) air[k] = fresh;
     }
   }
 }

@@ -1,5 +1,6 @@
 import { GRAVITY } from '../dispersion';
 import { TubeRun, TubeProfile } from './TubeRun';
+import { NOBODY } from './tubeLumps';
 export { TUBE_RUN } from './TubeRun';
 import type { WaterSample } from '../../physics/SurfWater';
 import type { RenderGrid } from '../SurfZoneSimulation';
@@ -216,6 +217,7 @@ export class PoolWave {
 
   constructor(readonly focus: { x: number; z: number }, readonly height: number, tubeRun?: 'on') {
     const tube = this.tube = tubeRun === 'on' ? new TubeRun(height) : undefined;
+    if (tube) tube.shape[15] = focus.x;
     this.profile = tube ? new TubeProfile(tube) : new Profile();
     this.speed = tube?.speed ?? SPEED;
     this.skew = tube?.spec.skew ?? SKEW;
@@ -278,6 +280,18 @@ export class PoolWave {
   surfaceAt(x: number, z: number, time = this.time): number {
     const p = this.at(x, z, time);
     return p.level(z - p.crest);
+  }
+
+  /** The surface that is drawn: the new tube's pile has lumps there (`tubeLumps.ts`), but not round the surfer; else the one ridden. */
+  drawnAt(x: number, z: number, time = this.time): number {
+    const p = this.at(x, z, time), d = z - p.crest;
+    return p instanceof TubeProfile ? p.drawn(d, x - this.focus.x, z) : p.level(d);
+  }
+
+  /** Where the surfer is, so that what is drawn under them is what they stand on; none: nobody is out. */
+  rider(x = NOBODY, z = NOBODY): void {
+    const shape = this.tube?.shape;
+    if (shape) { shape[12] = x; shape[13] = z; }
   }
 
   /**
@@ -481,7 +495,7 @@ export class PoolWave {
         }
         const k = 2 * (iz * grid.nx + ix);
         const d = z - p.crest;
-        surface[k] = p.level(d);
+        surface[k] = offsets && p instanceof TubeProfile ? p.drawn(d, dx, z) : p.level(d);
         // Keep the tumbling core attached to the exact face. Outside it
         // only a little of the transported lace survives on the clean pool.
         // Never feed that coverage back into the next advection step.

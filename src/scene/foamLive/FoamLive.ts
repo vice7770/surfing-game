@@ -10,7 +10,7 @@ import { bornHalfWay } from './foamLong';
 import { FoamLanes } from './foamLanes';
 import { FOAM_FAR_FROM, FoamMotion } from './foamMotion';
 import type { FoamOrder } from '../water/foamEngine';
-import { FoamPieces, PIECES_FIRST, PIECES_ORDER } from './FoamPieces';
+import { FoamPieces, PIECES_FIRST, PIECES_ORDER, type PiecesLook } from './FoamPieces';
 import type { PiecesAsset } from './piecesAsset';
 import { SPLASH_AT, SPLASH_STRIDE } from '../../wave/boardSplash';
 import { BoardPieces } from './BoardPieces';
@@ -48,6 +48,8 @@ export interface FoamWave {
   readonly landed: readonly [number, number];
   /** How fast it goes up, over the speed its lip comes down with, least and most (`FoamBirths.rises`). */
   readonly rises: readonly [number, number];
+  /** How its pieces are drawn; the Canyon's way without it. */
+  readonly look?: PiecesLook;
 }
 
 /** The most steps in one picture: after a longer stop the foam skips on. */
@@ -105,7 +107,7 @@ export class FoamLive {
     this.front = new DataTexture(this.births.front.subarray(0, first * FOAM_FRONT_STRIDE), FOAM_FRONT_STRIDE / 4, first, RGBAFormat, FloatType);
     this.front.minFilter = this.front.magFilter = NearestFilter;
     this.motion = new FoamMotion(uniforms as unknown as FoamWaterUniforms, { foamFront: { value: this.front }, foamFrontRows: this.rows }, pileTwo);
-    this.pieces = FoamPieces.of(asset, uniforms, this.motion, undefined, water.mesh.material, true, order.near);
+    this.pieces = FoamPieces.of(asset, uniforms, this.motion, wave?.look, water.mesh.material, true, order.near);
     if (order.first) {
       const { mesh } = this.pieces, { onBeforeRender } = mesh;
       // What the water's first draw settles for this eye, the foam before it reads too: whether the steep face is there.

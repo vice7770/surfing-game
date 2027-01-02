@@ -3324,6 +3324,12 @@ export class PhysicalMode {
       this.holds.reset();
       this.pressureMap?.hide();
     }
+    // Nothing but the ridden water is drawn under the surfer (`tubeLumps.ts`).
+    if (this.poolWave?.tube) {
+      const { points } = this.riderState, head = points[POINT.head], left = points[POINT.leftFoot], right = points[POINT.rightFoot];
+      if (this.surfer.group.visible && this.shown) this.poolWave.rider(0.5 * head.x + 0.25 * (left.x + right.x), 0.5 * head.z + 0.25 * (left.z + right.z));
+      else this.poolWave.rider();
+    }
     this.paddle?.update(time, this.shown && riding && pose[7] > 0 ? this.riderState : undefined, this.surfer.skinned?.group, host, this.groove, this.fan, this.poolWave && this.surfaceAt);
   }
 
@@ -3659,5 +3665,5 @@ export class PhysicalMode {
 
   /** The water's height for the fan's drops and carve lines (the running sea's). */
   private readonly surfaceAt = (x: number, z: number) =>
-    this.poolWave?.surfaceAt(x, z, this.host?.snapshot.status.seaTime) ?? this.host?.heightAt(x, z) ?? 0;
+    this.poolWave?.drawnAt(x, z, this.host?.snapshot.status.seaTime) ?? this.host?.heightAt(x, z) ?? 0;
 }
