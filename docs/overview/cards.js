@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-02T00:43:38+00:00',
+  updated: '2027-01-02T01:03:30+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -54,7 +54,7 @@ window.LINEUP = {
       next: 'After your yes it goes into your game and into main. The price: a player who stays in the lobby for a minute loads about 78 MB (today 9), kept in the browser for the next visit. Loading stops as soon as the player goes surfing. Not tried yet: Safari, Firefox, a real slow line.',
       need: 'Look at http://localhost:5194/ in a large window for half a minute without touching anything. Then say whether the new lobby shall go into your game. I recommend yes.',
       crew: [
-        { does: 'Mends one test before it goes in', model: 'Opus 5.6', effort: 'high' },
+        { does: 'Makes the first script small enough again', model: 'Opus 5.6', effort: 'high' },
       ] },
     { id: 'snap-films', area: 'Style', state: 'now', agents: 1,
       title: 'Videos of the Snap as a sharp top turn',
@@ -80,21 +80,19 @@ window.LINEUP = {
       what: 'You asked on 30 December about the bottom turn that loses its speed, so that the surfer falls into the wave instead of gliding to its top.',
       now: 'Answered on 30 December. On a Big wave your surfer stands up straight toward the beach and gets fast. At that speed the low turn pulls with only half their weight, because the feet run out of board to press on. So they run 13 to 15 metres out onto flat water and lose 17 to 24 kilometres an hour there. Then the wave comes at them by itself. The new board helps where they meet: it is no longer sucked in, and 32 of 91 are down after five seconds instead of 51.',
       next: 'Two things would leave more speed for the climb. Both are for you to decide after the test, with pictures: feet that may stand nearer the rail, or a wave that stands steeper where you turn.' },
-    { id: 'stick-film', area: 'Riding', state: 'now', agents: 3,
+    { id: 'stick-film', area: 'Riding', state: 'now', agents: 1,
       title: 'Your clip rebuilt with a stick surfer',
       what: 'Your words of 2 January, 00:27 UTC: a film as long as the clip with just a stick and the board, the steepness of the wave from light blue to deep blue, and the speed and the speed gained in the animation.',
-      now: 'Your 18-second clip is mapped, and the sheet with our game beside it is in the chat (00:40 UTC, 2 January): 16 sections, 2 work in our game, 6 partly, 8 are missing. Five of the missing ones are on or in the white water, three are turns at the top with the board standing 70 degrees and more. Now two readers trace the surfer, the board and the lines of the wave, the strongest two turns first. A builder works out the speed from the still things in the picture, tests that method on a ride of our own game whose speed is known, and draws the film.',
-      next: 'First a few stills so that you see how the film will look. Then the whole clip, 19.7 seconds. Then our own surfer in the same film, so that you see where ours is slower or stiffer. The clip of 29 seconds comes after it; two of its turns are traced already.',
+      now: 'The first six stills are in the chat (00:58 UTC, 2 January): a test on one turn of the clip with the orange top. The way of working out the speed was proven on three rides of our own game whose speed is known: right to about 5 km/h, 10 at the worst; the steepness to 7 degrees. The body, board and wave of your 18-second clip are traced from beginning to end, and the whole film of it is being drawn.',
+      next: 'The whole film of 19.7 seconds, then our own surfer in the same film beside the strongest turn. Where the surfer is inside the foam (12.6 to 13.3 seconds) the film says so.',
       crew: [
-        { does: 'Draws the film and works out speed and steepness', model: 'Opus 5.6', effort: 'high' },
-        { does: 'Traces the first half of the clip', model: 'Sonnet', effort: 'standard' },
-        { does: 'Traces the second half of the clip', model: 'Sonnet', effort: 'standard' },
+        { does: 'Works out the speed and draws the film', model: 'Opus 5.6', effort: 'high' },
       ] },
     { id: 'pressure-map', area: 'Riding', state: 'now', agents: 1,
       title: 'The pressure map: where the body presses, your clips beside our game',
       what: 'You asked on 1 January for a pressure heat map on the body, for the videos and for the game, to understand the steps of a move and to improve what the balance has to do.',
-      now: 'Your clips stand beside our game in the chat: the turn back of two surfers and the hardest turn at the top of two surfers. Turn back: in all five turns from four clips the weight moves onto the front foot while the board comes round, on average from 40 to 71 percent; ours stays near the middle, 47 to 60 percent (the middle of 60 turns). Turn at the top: in all six turns from five clips the weight swings from the back foot to the front foot, by 26 to 67 points, 43 in the middle; ours by 18 points (the middle of 289 Snaps). The reason found in the code: nothing in our game ever asks the surfer to go onto the front foot. Two things ask for the back foot, the push of the legs in a turn and the Snap. The numbers of real surfers are worked out from films: within about 14 points at the top, and the real swing is probably larger than a film shows.',
-      next: 'Test rides with the weight asked 8, 14 and 20 cm forward in the second half of a turn: does the water let them stay up? A view you can switch on while you ride works and gets one more look. Then a short list of what the balance would have to allow. The balance does not change without your word.',
+      now: 'Four sheets are in the chat, corrected on 2 January: the soles of our surfer and of one clip had been drawn mirrored; every number stays. The finding: real surfers end the turn back with about 70 percent of their weight on the front foot, and swing about 43 points from back to front in a turn at the top, ours 18. Nothing in our game ever asks the surfer to go onto the front foot. A live view in the game works, with a dressed surfer and two soles in the corner.',
+      next: 'Rides that ask for the front foot only in the second half of a turn, on eight waves, each beside its twin of today. Older rides with more weight in front for the whole ride turned further but fell more often, so both are counted. Then a list of at most six points for the balance. Nothing in the balance changes before you decide.',
       crew: [
         { does: 'Builds the map for the clips and for the game', model: 'Opus 5.6', effort: 'high' },
       ] },
@@ -109,8 +107,8 @@ window.LINEUP = {
       ] },
     { id: 'canyon-bend', area: 'Waves', state: 'now', agents: 1, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
-      now: 'You played the new waves on 1 January and wrote that they feel better, but the bend is still there. The cure is in the chat as a film of 15 seconds (23:46 UTC), today above and straight below: today the top of the wave sinks in a bow before the white water, in the new form it runs straight to it. The steep part is as high, as steep and as long as today. It is not in your game and not ready: of 72 test surfers who stand up right at the reef, 33 are down after two seconds, today 21; after five seconds it is the same, 60 and 59.',
-      next: 'From the place where the game puts you, the straight line changes nothing at first: six rides on two waves ended at the same hundredth of a second as today. You see it from there, and you ride beside it only after 8 to 9 seconds. So the count that decides now starts a little nearer, in such a way that the surfer arrives at the steep part after a real ride. Then a film of a ride beside it. It goes into your game only after that film and your yes.',
+      now: 'The straight wave line from the film of 1 January does not go further: it costs rides at the steep wall. Three seconds after meeting the wall 4 of 22 test surfers are still up, today 14 of 25, on the same 9 waves. The reason is found: today the bow at the reef falls back as soon as the white water has passed, and that lets the surfer out of the wall. A straight top keeps coming at them.',
+      next: 'Now the other way round: the corner and the steep wall stay as they are, and the rest of the wave comes forward to meet them. The top is then one straight line for 35 to 50 metres, a little slanted, in place of a bow. First a picture of today beside both lengths, then the same count of rides, then a film for you.',
       crew: [
         { does: 'Builds the straight line at the reef', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
