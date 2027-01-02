@@ -4298,7 +4298,9 @@ export class AttachedRider {
   private get compressKept(): number {
     const own = this.comeHeld > 0 && this.comeBy === 'compress' ? Math.max(this.compress, this.comeHeld) : this.compress;
     // `snapMove: 'wall'`: while that turn lasts its own legs count, not the Snap's fold.
-    return this.wallTurn?.legs ?? (this.snapMove ? Math.max(own, this.snapMove.fold) : own);
+    // `turnBack: 'long'`: the legs fold by themselves through the change of side.
+    const folds = this.turnForce ? Math.max(own, this.turnForce.folded) : own;
+    return this.wallTurn?.legs ?? (this.snapMove ? Math.max(folds, this.snapMove.fold) : folds);
   }
 
   /** How deep a stance the player's own hand holds, m: `crouch` and `compress` as they are asked, without what `comeUp`, Snap, a dip or a tube's cover make of them. */
@@ -5691,6 +5693,7 @@ export class AttachedRider {
         this.turnForce.snaps = this.snapping > 0 || (this.snapMove !== undefined && this.snapMove.held > 0 && !this.snapMove.idle);
         if (this.snapping <= 0 && most > 0) own = this.turnForce.lean(this.steer, speed, this.legLength, this.leanAsked, own) ?? own;
         else this.turnForce.turns(this.steer, this.leanAsked);
+        this.turnForce.fold(h, this.steer);
       }
       // `snapMove`: over the new side the Snap leans at least so far, and no deeper than its tight turn holds at this speed.
       if (this.snapMove) {
@@ -5740,7 +5743,7 @@ export class AttachedRider {
         if (this.quickLean > 0 && (own * this.leanAsked < 0 || Math.abs(own) > Math.abs(this.leanAsked) + 1e-9)) pace *= 1 + this.quickLean;
       }
       // `turnForce`: on the way out the lean asked goes at least at the rider's own pace in every stance.
-      if (this.turnForce && this.snapping <= 0 && (own * this.leanAsked < 0 || Math.abs(own) > Math.abs(this.leanAsked) + 1e-9)) pace = this.turnForce.softly(Math.max(pace, this.turnForce.paces * paced), Math.abs(own - this.leanAsked));
+      if (this.turnForce && this.snapping <= 0 && (own * this.leanAsked < 0 || Math.abs(own) > Math.abs(this.leanAsked) + 1e-9)) pace = this.turnForce.softly(Math.max(pace, paced), Math.abs(own - this.leanAsked));
       if (this.wallTurn?.on) pace = Math.max(pace, this.wallTurn.its.pace);
       this.leanAsked += Math.max(-pace * h, Math.min(pace * h, towardOwn));
       if (this.bfPace && Math.abs(own - this.leanAsked) < 1e-9) this.bfPace = false;
@@ -6087,7 +6090,7 @@ export class AttachedRider {
       if (this.boardFirst) this.boardFirstTick(turn, roll, range, Math.min(TWIST_BODY_TORQUE, grip));
       // `waterPicture`: whether a stance is held (Crouch, Compress, Snap), and how far Snap is, for its share of the command; the least share of the plan's quick gains; and the water's tilt
       // across the board as this substep's `planingStep` found it, which `face` reads; and the stick, for `slowBoard`. Off, nothing runs here.
-      if (this.waterBalance) { this.waterBalance.stanceHeld = this.heldDepth > 0; this.waterBalance.snapping = this.snapping; this.waterBalance.quickLeast = this.quickLeast; this.waterBalance.waterTilt = this.waterTiltAcross(); this.waterBalance.stick = this.steer; this.waterBalance.quickLean = this.quickLean; if (this.turnForce) { this.waterBalance.leanMost = this.turnForce.most; this.waterBalance.leanBack = this.turnForce.keeps; this.waterBalance.aimTop = this.turnForce.most === undefined ? Infinity : this.turnForce.aimTop; this.waterBalance.railNow = railNow; this.waterBalance.loose = this.turnForce.loose; } }
+      if (this.waterBalance) { this.waterBalance.stanceHeld = this.heldDepth > 0; this.waterBalance.snapping = this.snapping; this.waterBalance.quickLeast = this.quickLeast; this.waterBalance.waterTilt = this.waterTiltAcross(); this.waterBalance.stick = this.steer; this.waterBalance.quickLean = this.quickLean; if (this.turnForce) { this.waterBalance.leanMost = this.turnForce.most; this.waterBalance.leanBack = this.turnForce.back; this.waterBalance.aimTop = this.turnForce.most === undefined ? Infinity : this.turnForce.aimTop; this.waterBalance.railNow = railNow; this.waterBalance.loose = this.turnForce.loose; } }
       // `snapMove: 'wall'`: where the feet press across the board and the hips' twist, as long as the turn asks for them.
       if (this.wallTurn) this.wallTurn.hold(this.predictor.held, sense[5], sense[6], this.human.frozen ? undefined : this.human.state.across, this.feetLoad, this.twistBody, -sense[0]);
       const u =this.turnFirstMode !== undefined
@@ -6249,6 +6252,8 @@ export class AttachedRider {
       this.rdLastSide = side;
       this.rdSinceOut = 0;
     }
+    // `turnBack: 'long'`: the legs begin to fold by themselves a moment after the stick has gone over, and the sink goes with them.
+    if (this.turnForce?.foldBegins && this.rdSide === 0 && side !== 0) reversal = true;
     if (this.snapping > 0) {
       this.rdClock = -1;
       this.rdReturnAt = -1;
@@ -6265,7 +6270,8 @@ export class AttachedRider {
       this.rdPace = this.rdPaced;
       if (this.rdUpOn && this.compressHeld) this.rdUp = 0;
       if (this.rdSink) {
-        const held = this.rdStance;
+        // From the depth the surfer is folding to by themselves, as with Low held.
+        const held = Math.max(this.rdStance, CROUCH_DEPTH * (this.turnForce?.folded ?? 0));
         const rung = held < CROUCH_DEPTH - 1e-6 ? CROUCH_DEPTH : MANUAL_CROUCH_DEPTH;
         const low = held + REVERSE_DIP_HALF * (rung - held);
         if (rung > held + 1e-6) {
@@ -7509,7 +7515,7 @@ export class AttachedRider {
         LEG_FREQUENCY * LEG_FREQUENCY * (rest - this.leg.rest) - 2 * LEG_FREQUENCY * this.restRate));
     this.restRate = Math.max(-speedLimit * (1 - hold), Math.min(speedLimit, this.restRate + acceleration * h));
     // `turnForce`: a stance let go while the stick is out is one push of the legs, on a board no faster than it can drive. Off, on a faster board or without the stick, the law above.
-    this.turnForce?.hear(h, -this.playersDepth, Math.abs(this.steer) > STEER_DEADBAND ? Math.sign(this.steer) : 0);
+    this.turnForce?.hear(h, -Math.max(this.playersDepth, CROUCH_DEPTH * this.turnForce.folded), Math.abs(this.steer) > STEER_DEADBAND ? Math.sign(this.steer) : 0);
     if (this.turnForce && this.freeBody && this.phase === 'standing' && !fpPress && !dipping && snap === 0) this.restRate = this.turnForce.push(h, this.leg.rest, asked, Math.abs(this.steer) > STEER_DEADBAND ? Math.sign(this.steer) : 0, this.kneeUsed, this.restRate) ?? this.restRate;
     // Compress keeps its old stop; a deeper manual target opens more travel. A released tuck
     // retains its current travel limit while extending, so release cannot snap the body up.

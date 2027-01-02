@@ -3,16 +3,16 @@
  * `lean`: the lean asked in place of the rule's, deg (the full stick; less of the stick, as much less); `least`: no less than that, else the rule's own; `pace`: the lean asked goes over so many times as fast; `rail`: the plan isn't slowed by the
  * board's rail; `press`: nor by the feet near the sole's edge; `spare`: nor by the capture point's margin; `cost`: being late with the lean costs the plan up to so many shares of `QUICK_COST` more (0 to 1, as quick hands);
  * `fall`: the fall tests don't end the ride; `on`: the plan goes on from the ride's own place no more (`ON_FROM`), `quick`: the plan's quick gains on all the way; `after`: all of it from so many s after the stick went over;
- * `its`: the parts of the long turn back (`LONG` in `turnForce.ts`, `deepest` in deg), with `turnBack=long` alone.
+ * `folds`: the long turn back's own fold (`FOLD` in `turnForce.ts`), with `turnBack=long` alone.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 const DEG = 180 / Math.PI;
-export interface Lift { lean?: number; least?: number; pace?: number; rail?: boolean; press?: boolean; spare?: boolean; cost?: number; fall?: boolean; quick?: boolean; after?: number; its?: Any }
+export interface Lift { lean?: number; least?: number; pace?: number; rail?: boolean; press?: boolean; spare?: boolean; cost?: number; fall?: boolean; quick?: boolean; after?: number; folds?: { from?: number; time?: number } }
 export function lift(rider: Any, set: Lift): void {
   const force = rider.turnForce, control = rider.waterBalance, planner = control?.planner;
   if (!force || !planner) throw new Error('lift: a surfer without the turning rule or the planned balance');
-  if (set.its) force.its = { ...force.its, ...set.its, ...(set.its.deepest ? { deepest: set.its.deepest / DEG } : {}) };
+  if (set.folds) force.folds = { ...force.folds, ...set.folds };
   let way = 0, since = 0;
   const on = (): boolean => force.back && !force.snapped && way !== 0 && since >= (set.after ?? 0);
   const ask = force.lean.bind(force), feel = force.feel.bind(force), softly = force.softly.bind(force);
