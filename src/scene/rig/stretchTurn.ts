@@ -39,12 +39,14 @@ export const STRETCH = {
   laid: { whole: 42, most: 1.15 },
   /** From the one half to the other, and home, as the nose comes from here to there, seen `ahead` s on. */
   throws: { heels: [-34, 8], toes: [-62, -4] }, homes: { heels: [0, 48], toes: [28, 62] }, ahead: 0.06,
+  /** Toward the heels the front arm is long ahead of the body first, clear of the front knee, and goes down and out to the water on the inside as the board begins to come round: from here to there, degrees. */
+  sweeps: [-76, -62],
   /** How fast each part follows, rad/s, in and out of it. The arms go first, the head with them, the trunk last. */
   rate: { rear: 20, front: 18, head: 15, chest: 16, trunk: 12 }, leaves: 7, swings: 20, rolls: 25,
 } as const;
 
 type Side = 'heels' | 'toes';
-type Shape = { trunk: { nose: number; toes: number }; chest: number; hips: number; look: number; down: number; front: ArmPose; rear: ArmPose };
+type Shape = { /** The arms before the front one goes to the water. */ first?: { front: ArmPose; rear: ArmPose }; trunk: { nose: number; toes: number }; chest: number; hips: number; look: number; down: number; front: ArmPose; rear: ArmPose };
 /** A long arm is asked for past its length, and the rig, which eases every arm over the last of it (`BACK.arms.soft`), does so over this share less. */
 const LONG = 1.06;
 export const LONG_ARMS = 0.75;
@@ -58,7 +60,11 @@ const SHAPES: Record<Side, { reach: Shape; throw: Shape; /** The arms alone. */ 
     // Clip 61, 19.65-19.95 and 17.35-17.65.
     reach: {
       trunk: { nose: 16, toes: -27 }, chest: 39, hips: 51, look: 12, down: 8,
-      front: { nose: 24, toes: -30, reach: LONG, elbow: { nose: -0.5, up: 0, toes: -0.85 }, hand: spread },
+      first: {
+        front: { nose: 58, toes: -34, reach: LONG, elbow: { nose: -0.5, up: 0.2, toes: -0.85 }, hand: spread },
+        rear: { nose: 104, toes: 98, reach: 0.95, elbow: { nose: -0.7, up: 0.55, toes: 0.4 }, hand: soft },
+      },
+      front: { nose: -8, toes: -44, reach: LONG, elbow: { nose: -0.5, up: 0, toes: -0.85 }, hand: spread },
       rear: { nose: 101, toes: 78, reach: 0.93, elbow: { nose: -0.7, up: 0.55, toes: 0.4 }, hand: soft },
     },
     // 20.15-20.25 and 17.85-18.05. The rear arm further out than the fit has it, here and on the way home: toward the camera the trace tells least, and in the pictures the hand hangs clear of the trunk, outside it.
@@ -113,6 +119,7 @@ class Way {
   private readonly parts = Object.fromEntries(PARTS.map((part) => [part, new Follower(STRETCH.rate[part])])) as Record<Part, Follower>;
   private readonly thrown = new Follower(STRETCH.swings);
   private readonly homed = new Follower(STRETCH.swings);
+  private readonly swept = new Follower(STRETCH.swings);
   private readonly lean = new Follower(STRETCH.rolls);
   private readonly heading = new Follower(STRETCH.rolls);
   private last = 0;
@@ -122,6 +129,7 @@ class Way {
   private asked = Number.NaN;
   private most = 0;
   private back = 0;
+  private down = 0;
   /** The highest the nose stood as it began, and the heading it began at. */
   private stood = 0;
   private began = 0;
@@ -138,11 +146,12 @@ class Way {
     for (const part of PARTS) this.share[part] = this.parts[part].seed(0, clock);
     this.thrown.seed(0, clock);
     this.homed.seed(0, clock);
+    this.swept.seed(0, clock);
     this.lean.reset();
     this.heading.reset();
     this.on = this.given = false;
     this.asked = Number.NaN;
-    this.most = this.back = this.stuck = 0;
+    this.most = this.back = this.down = this.stuck = 0;
   }
 
   /** `stick` toward this side; `leaves` how much another movement leaves of the body; `top` how far `LipTurn` takes it for its own. */
@@ -185,6 +194,9 @@ class Way {
     // Once thrown it doesn't come back in the same turn.
     this.most = this.on || this.share.rear > 0.02 ? Math.max(this.most, thrown) : thrown;
     this.thrown.follow(this.most, now);
+    const sweep = between(at + STRETCH.ahead * turning, STRETCH.sweeps);
+    this.down = this.on || this.share.rear > 0.02 ? Math.max(this.down, sweep) : sweep;
+    this.swept.follow(this.down, now);
     const home = between(at, STRETCH.homes[this.side]);
     this.back = this.on || this.share.rear > 0.02 ? Math.max(this.back, home) : home;
     this.homed.follow(this.back, now);
@@ -224,7 +236,8 @@ class Way {
     const yaw = mix(reach.look, out.look, t);
     pose.look = { ...pose.look, yaw: other > 0 ? mix(pose.look!.yaw, yaw, share.head / (share.head + other)) : yaw, share: share.head + other, down: mix(reach.down, out.down, t) };
     for (const part of ['front', 'rear'] as const) {
-      const to: ArmPose = structuredClone(reach[part]);
+      const to: ArmPose = structuredClone((reach.first ?? reach)[part]);
+      if (reach.first) armToward(to, reach[part], clip(this.swept.value));
       armToward(to, out[part], t, 0, PAST[part]);
       armToward(to, home[part], clip(this.homed.value), 0, PAST[part]);
       armToward(pose[part], to, share[part], 0, PAST[part]);

@@ -39,6 +39,16 @@ describe('the long turn back, stretched', () => {
     }
   });
 
+  it('toward the heels both arms have a moment before that: the front one long ahead, clear of the knee, the rear one up over the head', () => {
+    const rows = turn({ lasts: 3.6 }), begun = near(rows, -77), first = near(rows, -50);
+    expect(begun.pose.front.nose).toBeGreaterThan(40);
+    expect(first.pose.front.nose).toBeLessThan(5);
+    expect(first.pose.front.toes).toBeLessThan(-35);
+    const highest = Math.max(...rows.filter(({ at }) => at < -55).map(({ pose }) => way(pose.rear)[1]));
+    expect(highest).toBeGreaterThan(0.65);
+    expect(highest).toBeGreaterThan(way(first.pose.rear)[1] + 0.05);
+  });
+
   it('toward the toes the front arm is level ahead, then up and out on the other side, the rear one straight down to the water', () => {
     const rows = turn({ side: -1 }), first = near(rows, -66), then = near(rows, 10);
     expect(first.pose.front.nose).toBeGreaterThan(50);
