@@ -1,5 +1,5 @@
-// node player.mjs <built game> <answer.json> [--tries=1,2,4] [--hold=1] [--react=0.3] [--add='&without=newtube'] [--port=9553]: a person at the keyboard in the real page, from "Paddle out" on, who does one simple thing.
-// Each try: Space held from so many seconds after the surfer lies there; Enter `react` s after the game's sign; then crouched (Shift), the key along the wave (A) for `hold` s, and nothing more. After the ride R, and the next try.
+// node player.mjs <built game> <answer.json> [--tries=1,2,4] [--hold=1] [--react=0.3] [--stance=ShiftLeft|Space|none] [--add='&without=newtube'] [--port=9553]: a person at the keyboard in the real page, from "Paddle out" on, who does one simple thing.
+// Each try: Space held from so many seconds after the surfer lies there; Enter `react` s after the game's sign; then crouched (Shift held; `--stance=Space` low, `none` upright), the key along the wave (A) for `hold` s, and nothing more. After the ride R, and the next try.
 // Real key events through the game's own Controls: what a bench that hands a stick straight to the surfer cannot tell.
 import { writeFileSync } from 'node:fs';
 import { launch, sleep } from '../../../../scripts/browser/cdp.mjs';
@@ -7,7 +7,7 @@ import { serveDist } from '../../../../scripts/browser/dist-server.mjs';
 
 const argv = process.argv.slice(2), [dist, answer] = argv.filter((a) => !a.startsWith('--'));
 const flags = Object.fromEntries(argv.filter((a) => a.startsWith('--')).map((a) => { const at = a.indexOf('='); return [a.slice(2, at), a.slice(at + 1)]; }));
-const tries = (flags.tries ?? '1,2,4').split(',').map(Number), hold = Number(flags.hold ?? 1), react = Number(flags.react ?? 0.3);
+const tries = (flags.tries ?? '1,2,4').split(',').map(Number), hold = Number(flags.hold ?? 1), react = Number(flags.react ?? 0.3), stance = flags.stance ?? 'ShiftLeft';
 const settings = { graphics: { preset: 'medium', frameLimit: 30 }, detected: { preset: 'medium', water: 'accurate', lowPerformance: false, adapter: 'x' }, gameplay: {}, seen: { rideHints: true, lowPerformanceNotice: true } };
 
 const PLAYER = `(() => {
@@ -28,8 +28,8 @@ const PLAYER = `(() => {
       if (now.sign !== undefined && now.enter === undefined && since - now.sign >= ${react}) { now.enter = two(since); tap('Enter'); }
       if (since - (now.enter ?? Infinity) > 4) end('did not get up'); else if (since > 42) end('no wave in 42 s');
     } else if (ride.phase === 'standing') {
-      now.stood ??= { at: two(since), along: two(x - now.x), shoreward: two(z - now.z) }; now.rode = two(since - now.stood.at);
-      key('Space', false); key('ShiftLeft', true); key('KeyA', now.rode < ${hold});
+      const nose = Math.round(-snapshot.rider[24] * 180 / Math.PI); now.stood ??= { at: two(since), along: two(x - now.x), shoreward: two(z - now.z), nose }; now.rode = two(since - now.stood.at); if (now.rode < 3) now.widest = Math.max(now.widest ?? -180, nose);
+      ${stance === 'Space' ? '' : "key('Space', false); "}${stance === 'none' ? '' : `key('${stance}', now.rode > 0.05 || ${stance !== 'Space'}); `}key('KeyA', now.rode < ${hold});
       if (now.rode > 25) end('still up');
     } else if (since - (now.fell ??= since) > 1.2) end(now.stood ? 'fell' : 'off the board, never stood');
   }, 16);
@@ -51,6 +51,6 @@ try {
   await page.waitFor(`document.getElementById('loading').classList.contains('is-hidden') && window.breaklinePhysical?.host?.snapshot.status.ride`, 180000);
   await page.eval(PLAYER); await page.waitFor('window.__player.done', 600000);
   const log = await page.eval('window.__player.log'); writeFileSync(answer, JSON.stringify(log));
-  for (const r of log) console.log(`paddles from ${r.paddlesFrom} s: ${r.crestsGoneBy.length} crests went by, sign ${r.sign ?? '-'} s, ${r.stood ? `up at ${r.stood.at} s, rode ${r.rode} s` : 'never stood'}: ${r.why}`);
+  for (const r of log) console.log(`paddles from ${r.paddlesFrom} s: ${r.crestsGoneBy.length} crests went by, sign ${r.sign ?? '-'} s, ${r.stood ? `up at ${r.stood.at} s, rode ${r.rode} s; the nose ${r.stood.nose} degrees along the wave on standing up, at most ${r.widest} in the first 3 s` : 'never stood'}: ${r.why}`);
 } catch (error) { console.log('stopped:', error.message); code = 1; } finally { await page.close?.(); server.close(); }
 process.exit(code);

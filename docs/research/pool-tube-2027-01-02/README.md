@@ -245,6 +245,8 @@ Two numbers are left to choose: the angle of the break, and how long after the c
 
 **Counted again after the second reading's repairs.** The rule was written at 10:17 UTC, before the repaired water was ridden: the same wave, the same 18 places and seven hands, the same three lines; a missed line would have sent the repairs back one by one. 126 rides, all stood: **11 down within 5 s = 9 %, 58 up at 9 s = 46 %, 17 covered for 1 s or more = 13 %**, longest 2.4 s. All three lines are kept. On the 84 rides from places never used for tuning: 13, 45 and 13 %.
 
+**A second wave with more tube in it, tried and dropped.** At 55 degrees and 4.0 s the lip comes along the wave at 5.4 m/s in place of 4.6, and on the water before the last repairs, from the focus, 28 of 84 rides with a stick's steering had been in the tube for a second or more. The rule for showing it to the owner beside the first (12:43 UTC, before its rides): from the surfer's new start (section 10), on the repaired water, at most 8 of 84 down within 5 s and at least 30 in the tube for a second, twice today's 15. Stopped after the first 21 (the seven hands at the keys, the three farther distances): none down, 10 up at 9 s, 3 in the tube for a second, where the chosen wave has 1, 15 and 6 from the same places.
+
 ## 10. What a ride on it is like
 
 **Places.** Until 12:35 UTC on 2 January the surfer waited at the focus itself (x 84.4, z −213.5), and "the game's start" in the rides below is that place. Since then they wait 6 m further along the wave (x 78.4); why is told under "The start is 6 m further along the wave".
@@ -292,6 +294,16 @@ Stretches where the break runs slower and faster in turns (12 and 18 m long, 48 
 | from 6 m further along, the start since | 5.7 | 5.7 | 5.9 | 7.5 | **10.5** | 5.3 (none) | 4.5 (all) |
 
   About one second and then let go is what the wave wants. Shorter, they run out onto the flat water in front; longer, they carve up over the crest. (Before the repairs, from the focus with the nose free: 5.7, 5.8, 6.3, 9.7, 7.8, 5.2 and 4.2 s for 0.4 to 1.7 s. From 6 m nearer the break it was the same: best at 1.0 s.)
+
+  **What counts is how far the nose swings, not the time.** The same single press from the start since, upright, in the Low stance and crouched, 6 rides each. First the widest angle of the nose off the beach in the first 3 s (middle of the six; they lie within 8 degrees of each other), then the ride:
+
+| held for, s | 0.8 | 1.0 | 1.2 | 1.4 |
+|---|---|---|---|---|
+| upright | 43 deg, 6.3 s | 53 deg, 8.3 s | **61 deg, 10.6 s** | 77 deg, 5.2 s |
+| Low | 40 deg, 5.8 s | 49 deg, 9.0 s | **61 deg, 10.1 s** | 73 deg, 5.9 s |
+| crouched | 48 deg, 7.5 s | **61 deg, 10.5 s** | 79 deg, 5.3 s | 111 deg, 4.5 s |
+
+  Whatever the stance, a nose that swings to about 60 degrees rides 10 to 11 s; under 50 they run out in front, over 70 they go over the back. Crouched the same key turns the board faster, so the good press is shorter.
 - **The count with seven keyboard hands** (three that press once and then give short taps, four that steer as a person does: a look every 0.2 s, 0.2 s late, whole presses), the same 18 places (the first three rows of the table), `CREST=1`, on the repaired water: 126 rides, all stood, **13 down within 5 s = 10 %, 65 up at 9 s = 52 %, 25 covered for 1 s or more = 20 %**, middle 9.1 s, longest in the tube 2.6 s. So at the keys the wave keeps the three lines too. (Before the repairs: 13, 65 and 24 rides.)
 
 | waiting place | rides | down by 5 s | up at 9 s | middle | covered, 1 s or more |
