@@ -22,8 +22,11 @@ export const TUBE_RUN = {
   half: [0.85, 1.43, 1.95, 2.60, 3.08, 3.10, 3.36], // m to half height, trial wall
   tall: [1, 0.978, 0.95, 0.922, 0.922, 0.922, 0.922], // share of H, trial wall
   width: 16, // m, pulse of equal area, caught and ridden trial
-  shoulder: 26, // m behind the crest, flat part of the trough, which begins with the crest's back; the water in front is level
+  onset: 13.68, // m behind the crest, over which the long trough goes down; the water in front is level
+  shoulder: 26, // m behind the crest, flat part of the trough
   end: 41, // m behind the crest, its gentle end before the next wave's share begins
+  shed: 7.2, // m, the edges of the water a broken wave has lost, which stays where the crest has passed
+  slow: 8, // s after the landing, until it has all gone on into the long trough
   ahead: 0.25, // of a period: the water ahead of its crest that is a wave's own; the rest lies behind it
   foot: 4, // m, the last of that water, over which the face runs out to nothing
   share: [0, 0.1, 0.25, 0.5, 0.75, 0.9, 1], // of the crest's height over the water there, the columns of `over`
@@ -59,8 +62,6 @@ export const TUBE_RUN = {
   build: 0.5, // s to full pile, lab splash
   spread: 1.6, // s for the ridge to subside after pouring, existing wave
   flank: [1.2, 2.6], // m, prescribed rise and fall
-  returnCenter: -9, // m, broad return on the back
-  returnRadius: 7, // m, broad return radius
   ripples: [0.11, 4.7, -6, 0.08, 7.5, 5], // shares, rad/m and rad/s, existing pile
   since: [0, 0.3, 0.5, 0.8, 1.2, 2, 3, 5, 8, 16], // s after the landing, advice-pile.md, 2
   left: [1, 0.97, 0.94, 0.90, 0.85, 0.79, 0.75, 0.67, 0.57, 0], // share of H in the broken water
@@ -129,6 +130,18 @@ function square(f: number, k: number): number {
   return (1 + f) ** 2 / k * j;
 }
 
+// Area under a smoothstep as wide as `width`, from its foot to d, and under the level 1 past it.
+function climbed(d: number, width: number): number {
+  if (d <= 0) return 0;
+  if (d >= width) return d - width / 2;
+  const u = d / width;
+  return width * u * u * u * (1 - u / 2);
+}
+
+// Four places between -1 and 1 and their weights.
+const GAUSS = [-0.8611363115940526, -0.3399810435848563, 0.3399810435848563, 0.8611363115940526,
+  0.3478548451374538, 0.6521451548625461, 0.6521451548625461, 0.3478548451374538];
+
 // Area from the peak to a point on a smoothstep flank.
 function flank(d: number, width: number): number {
   if (d >= width) return width / 2;
@@ -170,9 +183,12 @@ export class TubeRun {
   readonly center: number;
   readonly rise: number;
   readonly fall: number;
-  readonly radius: number;
-  readonly middle: number;
-  readonly returned: number;
+  readonly onset: number;
+  readonly shed: number;
+  /** How far behind the crest what it loses can lie, m; the area of a trough 1 m deep, and that of a pile 1 m high, m². */
+  readonly room: number;
+  readonly trough: number;
+  readonly pile: number;
   readonly shape: Float32Array;
   readonly form: (b: number) => number;
   readonly half: (b: number) => number;
@@ -224,15 +240,18 @@ export class TubeRun {
     this.boreSteep = -derivative(a.boreForm, this.boreK, this.lead);
     this.rise = a.flank[0] * this.s;
     this.fall = a.flank[1] * this.s;
-    this.radius = a.returnRadius * this.s;
-    this.middle = a.returnCenter * this.s;
-    this.returned = (this.rise + this.fall) / (2 * this.radius);
+    this.onset = a.onset * this.s;
+    this.shed = a.shed * this.s;
+    this.room = this.shoulder - this.shed;
+    this.trough = (this.end + this.shoulder - this.onset) / 2;
+    this.pile = (this.rise + this.fall) / 2;
     this.usual = this.flight(0);
     this.center = this.forward * this.usual + this.rise;
     // Four vec4s per sea; the last is the surfer's place, round whom the drawn pile is the ridden one, this wave's scale and its focus.
+    // Two before the speed stands the crest's z in the sea's lane 0 when it is at the focus (`PoolWave`): from it comes how long ago that was.
     // The three vec4s per lane are shared by the light and live foam.
     this.shape = new Float32Array([a.boreForm, this.boreK, this.shoulder, this.end,
-      this.center, this.rise, this.fall, this.returned, this.middle, this.radius, this.speed, a.skew,
+      this.center, this.rise, this.fall, this.onset, 0, this.shed, this.speed, a.skew,
       NOBODY, NOBODY, this.s, 0]);
   }
 
@@ -319,6 +338,9 @@ export class TubeProfile {
   boreCenter = 0;
   speed: number;
   depression = 0;
+  /** What lies behind the crest of the water the broken wave has lost, without what its pile has taken of it, m, and how far back, m. */
+  shed = 0;
+  reach = 0;
   /** Drawn only: s since the landing (of a 1.8 m wave), the lumps' height, what the smooth ridge has over the ridden one, m, and s since the crest was at the focus. */
   since = 0;
   lumps = 0;
@@ -423,7 +445,6 @@ export class TubeProfile {
     this.releaseZ = this.crest - this.speed * age;
     this.releaseLip = age < -a.round * t.tau ? 0 : open * (age >= 0 ? tall : height * t.tall(far - open * far));
     this.airborne = t.volume(this);
-    this.depression = (this.height * t.width / 2 + this.airborne) * 2 / (t.end + t.shoulder - this.back);
     this.foam = this.lip / height * smooth(since / a.foam[0]) * (1 - smooth((since - a.foam[1]) / a.foam[2]));
     this.spread = smooth((since - a.pour) / a.spread);
     this.landing = this.foam || (since >= 0 && this.airborne) ? this.flight * curlLaunch(t.jet(x), this.flight, t.toe, Math.max(0, Math.min(t.stop, age - this.flight)), t.stop, t.tau) : 0;
@@ -438,6 +459,11 @@ export class TubeProfile {
       this.bore = a.ridge * this.height * open * swell(since / a.build) * (1 - this.spread) * ripple / (1 + r[0] + r[3]);
       this.bare = this.bore / ripple - this.bore;
     }
+    // What the wave loses stays where its crest has passed, and the pile is taken from it. With the time it goes on into the long trough.
+    const held = tall * this.beach * t.width / 2, gone = held * (1 - left), passed = smooth(since / a.slow);
+    this.depression = (held + this.airborne - passed * gone) / t.trough;
+    this.reach = since > 0 ? t.room * -Math.expm1(-this.speed * since * t.tau / t.room) : 0;
+    this.shed = since > 0 ? ((1 - passed) * gone - this.bore * t.pile) / this.reach : 0;
   }
 
   private launchLip(age: number): number {
@@ -527,6 +553,8 @@ export class TubeProfile {
   private simpleWall = false;
   private breadthRate = 0;
   private boreRate = 0;
+  private shedRate = 0;
+  private reachRate = 0;
   private mixRate = 0;
   private imbalance = 0;
   private static readonly step = 0.00005;
@@ -549,6 +577,8 @@ export class TubeProfile {
     this.depressionRate = (plus.depression - minus.depression) * scale;
     this.heightRate = (plus.height - minus.height) * scale;
     this.boreRate = (plus.bore - minus.bore) * scale;
+    this.shedRate = (plus.shed - minus.shed) * scale;
+    this.reachRate = (plus.reach - minus.reach) * scale;
     this.mixRate = (plus.height * plus.mix - minus.height * minus.mix) * scale;
     this.simpleWall = minus.f === 1 && plus.f === 1 && !minus.mix && !plus.mix && !this.mix;
     this.breadthRate = (minus.k - plus.k) * scale / this.k;
@@ -581,28 +611,22 @@ export class TubeProfile {
     let y = 0, rate = 0;
     if (d < 0) {
       const r = -d;
-      let trough: number;
       rate = this.heightPart + this.launched;
       if (r < this.back) {
-        // The crest goes down into the trough over its back.
-        const u = r / this.back, v = 1 - u, left = v * v * (1 + 2 * u), u3 = u * u * u;
-        y = this.height * left - this.depression * (1 - left);
+        const u = r / this.back, v = 1 - u;
+        y = this.height * v * v * (1 + 2 * u);
         rate -= v * v * (this.wallPart * v * (1 + u) + this.backPart * (1 + 2 * u + 3 * u * u));
-        rate += u3 * this.depression * this.backRate * (2 - 1.5 * u);
-        trough = this.back * u3 * (1 - u / 2);
-      } else {
-        let down = 1;
-        trough = r - this.back / 2;
-        if (r > t.shoulder) {
-          const width = t.end - t.shoulder, q = Math.min(1, (r - t.shoulder) / width), v = 1 - q;
-          down = v * v * (1 + 2 * q);
-          trough = t.shoulder + (width - this.back - width * v * v * v * (1 + q)) / 2;
-        }
-        y = -this.depression * down;
-        rate += this.depression * this.backRate / 2;
       }
+      const q = (r - t.shoulder) / (t.end - t.shoulder);
+      y -= this.depression * smooth(r / t.onset) * (1 - smooth(q));
+      const trough = climbed(r, t.onset) - climbed(r - t.shoulder, t.end - t.shoulder);
       // The water in the air does not run along the crest as the trough does that gave it. What that leaves is spread evenly behind it.
       rate -= trough * this.depressionRate + this.imbalance * Math.min(1, r / t.end);
+      if (this.shed || this.shedRate) {
+        const from = r - this.reach, edge = smooth(from / t.shed);
+        y += this.shed * (smooth(r / t.shed) - edge);
+        rate += this.shedRate * (climbed(r, t.shed) - climbed(from, t.shed)) + this.shed * this.reachRate * edge;
+      }
     } else if (this.simpleWall) {
       // For form one, the area ahead is 4 z / k per metre of height.
       const u = Math.exp(-this.k * d), z = u / (1 + u);
@@ -630,12 +654,10 @@ export class TubeProfile {
       }
     }
     if (this.bore || this.boreRate) {
-      const q = d - this.boreCenter, back = d - t.middle;
+      const q = d - this.boreCenter;
       const width = q < 0 ? t.rise : t.fall;
-      const ridge = t.fall / 2 - Math.sign(q) * flank(Math.abs(q), width);
-      const returned = t.radius / 2 - Math.sign(back) * flank(Math.abs(back), t.radius);
-      rate += this.boreRate * (ridge - t.returned * returned);
-      y += this.bore * (1 - smooth(Math.abs(q) / width) - t.returned * (1 - smooth(Math.abs(back) / t.radius)));
+      rate += this.boreRate * (t.fall / 2 - Math.sign(q) * flank(Math.abs(q), width));
+      y += this.bore * (1 - smooth(Math.abs(q) / width));
     }
     this.gridLevel = y;
     return rate - (d < this.strikes ? this.landed : 0);
@@ -732,14 +754,12 @@ export class TubeProfile {
   }
 
   level(d: number): number {
-    const t = this.tube, part = this.face(d);
-    let y = this.height * part;
-    if (this.bore) {
-      const q = d - this.boreCenter;
-      y += this.bore * (1 - smooth(Math.abs(q) / (q < 0 ? t.rise : t.fall))
-        - t.returned * (1 - smooth(Math.abs(d - t.middle) / t.radius)));
-    }
-    return d < 0 ? y - this.depression * (1 - part) * (1 - smooth((-d - t.shoulder) / (t.end - t.shoulder))) : y;
+    const t = this.tube;
+    let y = this.height * this.face(d);
+    if (this.bore) y += this.bore * this.ridge(d);
+    if (d >= 0) return y;
+    y -= this.depression * smooth(-d / t.onset) * (1 - smooth((-d - t.shoulder) / (t.end - t.shoulder)));
+    return this.shed ? y + this.shed * (smooth(-d / t.shed) - smooth((-d - this.reach) / t.shed)) : y;
   }
 
   /** The height that is drawn there, in lane x and z of the sea: the ridden pile with its lumps and without its ripples, and the ridden one itself round the surfer. */
@@ -753,15 +773,16 @@ export class TubeProfile {
 
   private ridge(d: number): number {
     const t = this.tube, q = d - this.boreCenter;
-    return 1 - smooth(Math.abs(q) / (q < 0 ? t.rise : t.fall)) - t.returned * (1 - smooth(Math.abs(d - t.middle) / t.radius));
+    return 1 - smooth(Math.abs(q) / (q < 0 ? t.rise : t.fall));
   }
 
   slope(d: number): number {
     const t = this.tube;
     let m = 0;
     if (d < 0) {
-      const long = t.end - t.shoulder, q = (-d - t.shoulder) / long;
-      m = (this.height + this.depression) * rate(-d / this.back) / this.back - this.depression * rate(q) / long;
+      const r = -d, long = t.end - t.shoulder;
+      m = this.height * rate(r / this.back) / this.back + this.depression * (rate(r / t.onset) / t.onset - rate((r - t.shoulder) / long) / long);
+      if (this.shed) m -= this.shed * (rate(r / t.shed) - rate((r - this.reach) / t.shed)) / t.shed;
     } else if (d < t.lead) {
       m = (1 - this.mix) * derivative(this.f, this.k, d) + this.mix * derivative(t.spec.boreForm, t.boreK, d);
       const u = 1 + (d - t.lead) / t.foot;
@@ -770,8 +791,7 @@ export class TubeProfile {
     }
     if (this.bore) {
       const q = d - this.boreCenter, width = q < 0 ? t.rise : t.fall;
-      m += this.bore * (t.returned * Math.sign(d - t.middle) * rate(Math.abs(d - t.middle) / t.radius) / t.radius
-        - Math.sign(q) * rate(Math.abs(q) / width) / width);
+      m -= this.bore * (Math.sign(q) * rate(Math.abs(q) / width) / width);
     }
     return m;
   }
@@ -786,10 +806,9 @@ export class TubeProfile {
     return this.foam * Math.max(impact, broken);
   }
 
-  /** Integral of squared surface elevation, m³, excluding the borrowed impact ridge. */
+  /** Integral of squared surface elevation, m³, excluding the impact ridge and what it has borrowed from the water behind the crest. */
   energyIntegral(): number {
     const t = this.tube, w = this.mix, h = this.height, y = this.depression;
-    const step = 13 / 35;
     let front = (1 - w) ** 2 * square(this.f, this.k) + w * w * square(t.spec.boreForm, t.boreK);
     // Only the cross term needs quadrature. Integrate over two bore widths with Simpson's rule.
     if (w > 0 && w < 1) {
@@ -801,7 +820,20 @@ export class TubeProfile {
       }
       front += 2 * w * (1 - w) * sum * dx / 3;
     }
-    return (front + step * this.back) * h * h - 9 / 35 * this.back * h * y + (t.shoulder - this.back + step * (this.back + t.end - t.shoulder)) * y * y;
+    // Between its bends the level behind the crest is a cubic, and four Gauss points give its square exactly.
+    const shed = this.shed && this.shed + this.bore * t.pile / this.reach, bends = [0, this.back, t.onset, t.shoulder];
+    if (shed) bends.push(t.shed, this.reach, this.reach + t.shed);
+    bends.sort((a, b) => a - b);
+    let back = 13 / 35 * (t.end - t.shoulder) * y * y;
+    for (let i = 1; i < bends.length; i++) {
+      const m = (bends[i] + bends[i - 1]) / 2, half = (bends[i] - bends[i - 1]) / 2;
+      for (let j = 0; half && j < 4; j++) {
+        const r = m + half * GAUSS[j];
+        const v = h * (1 - smooth(r / this.back)) - y * smooth(r / t.onset) + shed * (smooth(r / t.shed) - smooth((r - this.reach) / t.shed));
+        back += half * GAUSS[j + 4] * v * v;
+      }
+    }
+    return front * h * h + back;
   }
 }
 

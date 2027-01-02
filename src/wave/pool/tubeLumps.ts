@@ -101,10 +101,11 @@ export const TUBE_HASH_GLSL = /* glsl */ `float tubeHash( float x, float y ) {
 }`;
 const f = (v: number) => { const t = String(v); return /[.e]/.test(t) ? t : `${t}.0`; };
 const L = TUBE_LUMPS, E = TUBE_FEATHER;
-/** The same for the card: `tubeLump` is the lane (s since its landing, its lumps' height or, before the landing, less than nothing by the share of its lip that will be thrown, what its smooth ridge has over the ridden one, s since its crest was at the focus), `tubeAt` the place. */
+/** The same for the card: `tubeLump` is the lane (s since its landing, its lumps' height or, before the landing, less than nothing by the share of its lip that will be thrown, what its smooth ridge has over the ridden one, and the water it has lost behind its crest), `tubeAt` the place, `tubeRolled` the s since its crest was at the focus. */
 export const TUBE_LUMPS_GLSL = /* glsl */ `
 vec4 tubeLump = vec4( 0.0 );
 vec2 tubeAt = vec2( 0.0 );
+float tubeRolled = 0.0;
 ${TUBE_HASH_GLSL}
 float tubeRound( float x, float y ) {
   float i = floor( x ), j = floor( y ), u = smoothstep( 0.0, 1.0, x - i ), v = smoothstep( 0.0, 1.0, y - j );
@@ -129,8 +130,8 @@ float tubeLumps( float d ) {
   if ( here <= 0.0 ) return 0.0;
   float surge = 1.0 + ${f(L.surge[0])} * cos( 6.2831853 * since / ${f(L.surge[1])} ) * exp( - since / ${f(L.surge[2])} );
   float x = tubeAt.x - tubeShape[3].w, heaps = ${f(L.heaps[0])} * s, few = ${f(L.small[0])} * s;
-  return tubeLump.y * here * ( ${f(L.heaps[1])} * surge * ( tubeRound( x / heaps, ( d - ${f(L.heaps[2])} * tubeLump.w ) / heaps ) - ${f(L.sunk)} )
-    + ${f(L.small[1])} * ( tubeRound( x / few + 7.3, ( d - ${f(L.small[2])} * tubeLump.w ) / few ) - ${f(L.sunk)} ) );
+  return tubeLump.y * here * ( ${f(L.heaps[1])} * surge * ( tubeRound( x / heaps, ( d - ${f(L.heaps[2])} * tubeRolled ) / heaps ) - ${f(L.sunk)} )
+    + ${f(L.small[1])} * ( tubeRound( x / few + 7.3, ( d - ${f(L.small[2])} * tubeRolled ) / few ) - ${f(L.sunk)} ) );
 }
 // How white the crest is before its lip is thrown (featherAt).
 float tubeFeather( float d ) {

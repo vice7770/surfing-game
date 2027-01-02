@@ -220,7 +220,7 @@ export class PoolWave {
 
   constructor(readonly focus: { x: number; z: number }, readonly height: number, tubeRun?: 'on') {
     const tube = this.tube = tubeRun === 'on' ? new TubeRun(height) : undefined;
-    if (tube) tube.shape[15] = focus.x;
+    if (tube) { tube.shape[15] = focus.x; tube.shape[8] = focus.z - tube.spec.skew * focus.x; }
     this.profile = tube ? new TubeProfile(tube) : new Profile();
     this.speed = tube?.speed ?? SPEED;
     this.skew = tube?.spec.skew ?? SKEW;

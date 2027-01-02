@@ -133,14 +133,14 @@ describe('?poolSea: the Peeling tube with the Canyon\'s new water (a trial)', ()
 
   it('keeps that margin longer than any side of a triangle of the new tube\'s water', () => {
     const wave = new PoolWave({ x: 0, z: -130 }, 2, 'on');
-    const patch = new PoolPatch(wave), place = patch.geometry.attributes.position.array, index = patch.geometry.index!.array;
+    const patch = new PoolPatch(wave), place = patch.geometry.attributes.position.array, index = patch.geometry.index!.array, skirt = patch.geometry.attributes.skirt.array;
     const side = (a: number, b: number) => Math.hypot(place[3 * a] - place[3 * b], place[3 * a + 1] - place[3 * b + 1], place[3 * a + 2] - place[3 * b + 2]);
-    // The skirt's corners hang 0.3 m under the rim.
+    // The skirt's corners hang 0.3 m under the rim. The card hangs them there: the patch itself has no height for them.
     let fine = 0, coarse = 0;
     for (const time of [20, 24, 28]) {
       for (const [x0, z0] of [[-80, -150], [-40, -130], [0, -120]]) {
         patch.update(time, { x0, z0, x1: x0 + 64, z1: z0 + 64 });
-        for (let t = 0; t < index.length; t += 3) fine = Math.max(fine, side(index[t], index[t + 1]), side(index[t + 1], index[t + 2]), side(index[t + 2], index[t]));
+        for (let t = 0; t < index.length; t += 3) if (!skirt[index[t]] && !skirt[index[t + 1]] && !skirt[index[t + 2]]) fine = Math.max(fine, side(index[t], index[t + 1]), side(index[t + 1], index[t + 2]), side(index[t + 2], index[t]));
       }
       const g = { xMin: -100, zMin: -200, nx: 140, nz: 140, spacing: 1 }, h = new Float32Array(2 * g.nx * g.nz);
       wave.time = time;

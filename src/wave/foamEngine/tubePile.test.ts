@@ -28,7 +28,7 @@ describe.each([1.5, 1.8, 2])('the new tube\'s broken wave, %s m', (height) => {
     for (const lane of [0, -30]) {
       const { power, steps } = follow(lane);
       const paid = steps.reduce((sum, s) => sum + (s.lip + s.bore) * DT, 0);
-      // Over level water, all of its depth, a bore gives less than over a trough: 0.75 to 0.79 of it.
+      // Over level water, all of its depth, a bore gives less than over a trough: 0.77 to 0.82 of it.
       expect(paid / power.loses[0]).toBeGreaterThan(0.7);
       expect(paid / power.loses[0]).toBeLessThan(1.1);
       const most = Math.max(...steps.map((s) => s.bore));

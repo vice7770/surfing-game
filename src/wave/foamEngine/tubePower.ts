@@ -73,7 +73,7 @@ export interface TubeSection {
   readonly since?: number;
   readonly lumps?: number;
   readonly bare?: number;
-  readonly rolled?: number;
+  readonly shed?: number;
   readonly flight?: number;
   energyIntegral?(): number;
 }
@@ -143,7 +143,7 @@ interface Lane {
   f: number;
   k: number;
   mix: number;
-  /** The new tube's drawn pile (`TubeProfile`): since, lumps, bare, rolled. */
+  /** The new tube's drawn pile (`TubeProfile`): since, lumps, bare, and the water it has lost. */
   drawn: [number, number, number, number];
   /** The wave's height its lip is thrown with, m, and how much of its own height that is, 0 … 1: less at the pool's two ends, and less as its lip is spent. */
   thrown: number;
@@ -341,7 +341,7 @@ export class TubePower {
       out.f = p.f!;
       out.k = p.k!;
       out.mix = p.mix!;
-      out.drawn[0] = p.since!; out.drawn[1] = p.lumps!; out.drawn[2] = p.bare!; out.drawn[3] = p.rolled!;
+      out.drawn[0] = p.since!; out.drawn[1] = p.lumps!; out.drawn[2] = p.bare!; out.drawn[3] = p.shed!;
       // Depth at the leading foot of the broken front, independent of the launch toe.
       out.front = run.center + run.fall;
     }

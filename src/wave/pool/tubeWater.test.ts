@@ -12,10 +12,10 @@ import { FOAM_DECAY } from '../SurfZoneSimulation';
 import { POOL } from '../pool';
 import { curlFeed } from './PoolCurtain';
 import { PoolWave } from './PoolWave';
-import type { TubeProfile } from './TubeRun';
+import { TUBE_RUN, type TubeProfile, tubeFloor } from './TubeRun';
 
 const focus = { x: 0, z: -200 };
-function tank(height = 1.8) {
+function tank(height = 1.8, focus = { x: 0, z: -200 }) {
   const wave = new PoolWave(focus, height, 'on'), tube = wave.tube!;
   const solver = new ShallowWaterSolver({
     nx: 3, xMin: -1.5, dx: 1, zEdges: uniformEdges(-210, -110, 100), xBoundary: 'open',
@@ -28,7 +28,7 @@ function tank(height = 1.8) {
     return hits;
   }
   function section(x: number, time: number) {
-    return wave['at'](x, focus.z + wave.skew * x + wave.speed * (time - 5), time) as TubeProfile;
+    return wave['at'](focus.x + x, focus.z + wave.skew * x + wave.speed * (time - 5), time) as TubeProfile;
   }
   return { wave, tube, solver, write, section };
 }
@@ -82,13 +82,81 @@ it.each([0, -75.12, -78])('returns the launch flux and draws down only the airbo
     const time = start + (j + 0.5) / 60;
     const p = section(x, time);
     if (p.age < tube.stop) emitted += tube.flux(p.lip) * curlFeed((tube.stop - p.age) / tube.tau) / 60;
-    const air = p.depression * (tube.end + tube.shoulder - p.back) / 2 - p.height * tube.width / 2;
+    // What the water behind the crest lacks beyond the wave itself is in the air.
+    let air = 0;
+    for (let d = 0.005 - tube.end; d < tube.lead; d += 0.01) air -= p.level(d) * 0.01;
     const hit = write(time).find(h => Math.abs(h.x - x) < 1e-6);
     landed += (hit?.volume ?? 0) / 0.24;
     if (j === 60) error = Math.abs(air - (emitted - landed));
   }
   expect(landed).toBeCloseTo(emitted, 2);
   expect(error).toBeLessThan(0.01);
+});
+
+const step = (t: number) => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+
+it('leaves the water the broken wave loses where it was lost, and lets it go into the long trough slowly', () => {
+  for (const height of [1.5, 1.8, 2]) {
+    const { wave, tube, section } = tank(height), m = height / 2, { shoulder, end } = tube;
+    for (const lane of [20, 0, -30, -60]) for (const since of [-3, -0.5, 0, 0.01, 0.2, 0.6, 1, 2, 4, 6, 9]) {
+      const p = section(lane, 5 + wave.release(lane) + tube.flight(lane) + since * Math.sqrt(m));
+      const left = 1 - (p.height && p.lip / p.height) * (1 - tube.left(since * Math.sqrt(m) / tube.tau)), whole = p.height / left * tube.width / 2, lost = whole * (1 - left);
+      const passed = step(since * Math.sqrt(m) / (8 * tube.tau)), room = shoulder - 8 * m;
+      const reach = room * (1 - Math.exp(-wave.speed * Math.max(0, since) * Math.sqrt(m) / room));
+      const trough = (whole + p.airborne - passed * lost) / ((end + shoulder - 15.2 * m) / 2);
+      const stays = since > 0 ? ((1 - passed) * lost - p.bore * (tube.rise + tube.fall) / 2) / reach : 0;
+      for (let r = 0; r < end + 1; r += 0.7) {
+        const q = -r - p.boreCenter;
+        const y = p.height * (1 - step(r / p.back)) - trough * step(r / (15.2 * m)) * (1 - step((r - shoulder) / (end - shoulder)))
+          + stays * (step(r / (8 * m)) - step((r - reach) / (8 * m))) + p.bore * (1 - step(Math.abs(q) / (q < 0 ? tube.rise : tube.fall)));
+        expect(Math.abs(p.level(-r) - y), `${height} m, lane ${lane}, ${since} s, ${r} m behind`).toBeLessThan(1e-9);
+      }
+    }
+  }
+});
+
+it('feels ahead of its crest nothing of how the water lies behind it', () => {
+  const { onset, shed, slow } = TUBE_RUN, one = tank(2);
+  Object.assign(TUBE_RUN, { onset: 11, shed: 9, slow: 5 });
+  const two = tank(2);
+  Object.assign(TUBE_RUN, { onset, shed, slow });
+  const read = (t: typeof one, lane: number, time: number, d: number) => {
+    const out = createWaterSample();
+    out.bedY = -1.8;
+    const rise = t.wave.sampleSurface(lane, 0, t.section(lane, time).crest + d, out, time), top = [rise, out.surfaceY, out.slopeX, out.slopeZ, out.flowX, out.flowY, out.flowZ];
+    t.wave.sampleCurrent(out, 0.5, 0, 0, 1, 1, [], []);
+    return [...top, out.flowX, out.flowY, out.flowZ];
+  };
+  let behind = 0;
+  for (const lane of [20, 0, -30, -60, -75, -100]) for (const age of [-4, -1, 0, 0.5, 1, 1.5, 2.5, 4, 7]) {
+    const time = 5 + one.wave.release(lane) + age;
+    for (const d of [0.001, 0.3, 1, 2, 3.5, 5, 8, 12, 15]) expect(read(two, lane, time, d), `lane ${lane}, ${age} s, ${d} m`).toEqual(read(one, lane, time, d));
+    behind = Math.max(behind, Math.abs(read(two, lane, time, -12)[1] - read(one, lane, time, -12)[1]));
+  }
+  expect(behind).toBeGreaterThan(0.02);
+});
+
+it('sends the water behind the crest seaward at 3.6 m/s at most, until the beach lets the wave down', () => {
+  // Where the page has it: the beach ends the last lanes.
+  const focus = { x: 84.4, z: -213 };
+  for (const height of [1.5, 1.8, 2]) {
+    const { wave, tube, section } = tank(height, focus), floor = tubeFloor(focus, height), c = wave.speed / (1 + wave.skew ** 2);
+    // Where the wave is let down on the beach, in the 20 m before the shore, its water goes faster.
+    for (const lane of [20, 0, -30, -60, -75, -90, -100, -110, -120]) {
+      let most = 0;
+      for (let since = -1; since <= 9; since += 0.25) {
+        const time = 5 + wave.release(lane) + tube.flight(lane) + since, p = section(lane, time);
+        if (p.crest > -tube.spec.beach[0]) break;
+        p.prepareFlow();
+        for (let d = 0; d > -tube.end; d -= 0.5) {
+          const level = p.level(d), mean = (c * level + p.extraFlow(d)) / (floor(focus.x + lane, p.crest + d) + level);
+          expect(mean, `${height} m, lane ${lane}, ${since} s after the landing, ${-d} m behind`).toBeGreaterThan(p.beach === 1 ? -3.6 : -6.7);
+          most = Math.min(most, mean);
+        }
+      }
+      if (lane > -60) expect(most).toBeLessThan(-2);
+    }
+  }
 });
 
 it('leaves no breaking, rollers or impacts where the wave died before release', () => {

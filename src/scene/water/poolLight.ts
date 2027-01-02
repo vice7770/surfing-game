@@ -62,7 +62,7 @@ export class PoolLanes {
         lanes[o + 5] = p.f;
         lanes[o + 6] = p.k;
         lanes[o + 7] = p.mix;
-        lanes[o + 8] = p.since; lanes[o + 9] = flat ? 0 : p.lumps; lanes[o + 10] = flat ? 0 : p.bare; lanes[o + 11] = p.rolled;
+        lanes[o + 8] = p.since; lanes[o + 9] = flat ? 0 : p.lumps; lanes[o + 10] = flat ? 0 : p.bare; lanes[o + 11] = flat ? 0 : p.shed;
       } else {
         lanes[o + 5] = p.boreCenter;
         lanes[o + 6] = lanes[o + 7] = 0;
@@ -126,19 +126,25 @@ bool tubeOwn( float d ) { return d > - tubeShape[0].w && d < ${LEAD}; }
 float poolLevel( float d, vec4 a, vec4 b ) {
   vec4 face = tubeShape[0];
   vec4 ridge = tubeShape[1];
-  vec4 lobe = tubeShape[2];
   float h = d < 0.0 ? 1.0 - smoothstep( 0.0, a.z, -d ) : tubeShare( b.y, b.z * d );
   if ( d >= 0.0 && b.w > 0.0 ) h += b.w * ( tubeShare( face.x, face.y * d ) - h );
-  float trough = d < 0.0 ? ( 1.0 - h ) * ( 1.0 - smoothstep( face.z, face.w, - d ) ) : 0.0;
+  float trough = d < 0.0 ? smoothstep( 0.0, ridge.w, - d ) * ( 1.0 - smoothstep( face.z, face.w, - d ) ) : 0.0;
   float foot = ${FOOT} * tubeShape[3].z, u = 1.0 + ( d - ${LEAD} ) / foot;
   if ( u > 0.0 ) h -= ( 1.0 - b.w ) * tubeShare( b.y, b.z * ${LEAD} ) * u * u * ( 3.0 - 2.0 * u + foot * b.z * ( 1.0 - u ) );
   float y = a.y * h;
   float near = tubeLump.y > 0.0 || tubeLump.z != 0.0 ? tubeNear() : 0.0;
   float bore = b.x + near * tubeLump.z;
+  tubeRolled = ( a.x - tubeShape[2].x - tubeShape[2].w * tubeAt.x ) / tubeShape[2].z;
   if ( near > 0.0 ) y += near * tubeLumps( d );
   if ( bore > 0.0 ) {
     float q = d - ridge.x;
-    y += bore * ( 1.0 - smoothstep( 0.0, q < 0.0 ? ridge.y : ridge.z, abs( q ) ) - ridge.w * ( 1.0 - smoothstep( 0.0, lobe.y, abs( d - lobe.x ) ) ) );
+    y += bore * ( 1.0 - smoothstep( 0.0, q < 0.0 ? ridge.y : ridge.z, abs( q ) ) );
+  }
+  if ( d < 0.0 && tubeLump.w != 0.0 ) {
+    // The water the broken wave has lost, as far back as its crest has gone on since.
+    float edge = tubeShape[2].y, room = face.z - edge;
+    float reach = room * ( 1.0 - exp( - tubeShape[2].z * max( 0.0, tubeLump.x ) * sqrt( tubeShape[3].z ) / room ) );
+    y += tubeLump.w * ( smoothstep( 0.0, edge, - d ) - smoothstep( reach, reach + edge, - d ) );
   }
   return y - a.w * trough;
 }`;

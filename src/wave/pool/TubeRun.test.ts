@@ -224,12 +224,12 @@ it('10 draws one surface on the page, on the lighting lanes and on the foam texe
   const w = make(), lanes = new PoolLanes(), line = new TubeLine(tubeWaveOf(w), () => 2);
   const vec = (a: Float32Array, k: number) => ({ x: a[k], y: a[k + 1], z: a[k + 2], w: a[k + 3] });
   const shader = TUBE_PROFILE, shape = [0, 4, 8, 12].map(() => ({ x: 0, y: 0, z: 0, w: 0 }));
-  const program = shader.slice(shader.indexOf('vec4 tubeLump')).replace(/vec4 tubeLump[^;]*;\s*vec2 tubeAt[^;]*;/, '').replace(/vec2 tubeFlow\([^]*?\n}/, '')
+  const program = shader.slice(shader.indexOf('vec4 tubeLump')).replace(/vec4 tubeLump[^;]*;\s*vec2 tubeAt[^;]*;\s*float tubeRolled[^;]*;/, '').replace(/vec2 tubeFlow\([^]*?\n}/, '')
     .replaceAll(/(?:float|bool) (\w+)\( (?=float)/g, 'function $1( ').replace('float tubeNear(', 'function tubeNear(')
     .replaceAll(/(float|vec4) (\w+)(?= \)|,(?! \w+ =))/g, '$2').replaceAll(/(float|vec4) /g, 'let ');
-  const [level, own] = new Function('smoothstep', 'abs', 'exp', 'floor', 'sqrt', 'cos', 'mod', 'tubeShape', `let tubeLump, tubeAt; ${program}\nreturn [ ( lump, at, d, a, b ) => { tubeLump = lump; tubeAt = at; return poolLevel( d, a, b ); }, tubeOwn ];`)(
+  const [level, own] = new Function('smoothstep', 'abs', 'max', 'exp', 'floor', 'sqrt', 'cos', 'mod', 'tubeShape', `let tubeLump, tubeAt, tubeRolled; ${program}\nreturn [ ( lump, at, d, a, b ) => { tubeLump = lump; tubeAt = at; return poolLevel( d, a, b ); }, tubeOwn ];`)(
     (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); },
-    Math.abs, Math.exp, Math.floor, Math.sqrt, Math.cos, (a: number, b: number) => a - b * Math.floor(a / b), shape);
+    Math.abs, Math.max, Math.exp, Math.floor, Math.sqrt, Math.cos, (a: number, b: number) => a - b * Math.floor(a / b), shape);
   const foam = new FoamLanes(line.lanes, line.columns);
   const moved = foamLanesOf(foam.uniforms)('vec4 foamWaterAt( vec2 xz, out vec2 slope ) {');
   expect(moved).toContain(shader);
@@ -353,11 +353,13 @@ it('rides what it rode: the lumps are in no sample of the body, the sea or its s
 it('11 integrates the pulse without its borrowed ridge', () => {
   const w = make();
   for (let n = -100; n <= 120; n++) {
-    const p = section(w, n / 10);
+    const p = section(w, n / 10) as TubeProfile;
+    // The ridge, and what it has borrowed from the water behind the crest.
+    if (p.bore) p.shed += p.bore * w.tube!.pile / p.reach;
     p.bore = 0;
     let sum = 0;
     for (let d = 0.01 - w.end; d < w.tube!.lead; d += 0.02) sum += p.level(d) ** 2 * 0.02;
-    expect(Math.abs(pulseEnergy(p.height, p.depression, p) / (1025 * 9.81 * sum) - 1)).toBeLessThan(0.02);
+    expect(Math.abs(pulseEnergy(p.height, p.depression, p) / (1025 * 9.81 * sum) - 1)).toBeLessThan(0.002);
   }
 });
 
