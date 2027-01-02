@@ -16,9 +16,9 @@ const BREAKER = 0.78;
  * stretches with its speed; beside the window it goes on as a wave alone, lower where the water no longer carries it.
  */
 export class FarWholeRows {
-  /** RGBA, `profile.samples` wide and two sides high: height over the still water, its slope toward the beach, the breaking cap (1: whole). */
+  /** RGBA, `profile.samples` wide and two sides high: height over the still water, its slope toward the beach, the breaking cap (1: whole), the still depth. */
   readonly texels: Float32Array;
-  /** Per side and sample: depth, m, and seconds from the tank's far end out to there for a wave as fast as √(g d) (beyond the tank). */
+  /** Per side and sample: depth, m (the texels' too), and seconds from the tank's far end out to there for a wave as fast as √(g d) (beyond the tank). */
   private readonly depth: Float64Array;
   private readonly out: Float64Array;
   /** Seconds from the edge to each sample beside the window, by wave and side, as they are asked for. */
@@ -30,7 +30,10 @@ export class FarWholeRows {
     this.depth = new Float64Array(samples * 2);
     this.out = new Float64Array(samples * 2);
     for (const side of [0, 1]) {
-      for (let j = 0; j < samples; j += 1) this.depth[side * samples + j] = profile.depthAt(side, profile.zAt(j));
+      for (let j = 0; j < samples; j += 1) {
+        this.depth[side * samples + j] = profile.depthAt(side, profile.zAt(j));
+        this.texels[4 * (side * samples + j) + 3] = this.depth[side * samples + j];
+      }
       for (let j = profile.shoreSamples; j < samples; j += 1) {
         const i = side * samples + j;
         this.out[i] = this.out[i - 1] + (profile.zAt(j - 1) - profile.zAt(j)) / Math.sqrt(GRAVITY * Math.max(0.3, 0.5 * (this.depth[i] + this.depth[i - 1])));

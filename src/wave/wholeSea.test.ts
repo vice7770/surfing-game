@@ -200,6 +200,7 @@ describe('the Canyon in whole waves', () => {
       const sea = surfZoneSea(config), { whole, depthAt } = surfZoneWholeSea(config, sea), tank = tankLayout(config);
       const profile = new FarFieldProfile(sea, { referenceZ: tank.offshore, shoreZ: tank.shore, offshoreZ: -1500, shoreSamples: 181, offshoreSamples: 391, offshoreDepth: (z) => tank.edgeDepth + Math.max(0, tank.offshore - z) * 0.02, leftDepth: depthAt, rightDepth: depthAt });
       const rows = new FarWholeRows(whole, profile, { inner: tank.zoneInner, offshore: tank.offshore }), t = whole.waves[4].at - 9, here = { eta: 0, q: 0 }, height = (side: number, j: number) => rows.texels[4 * (side * profile.samples + j)];
+      for (const side of [0, 1]) for (let j = 0; j < profile.samples; j += 1) expect(rows.texels[4 * (side * profile.samples + j) + 3]).toBeCloseTo(profile.depthAt(side, profile.zAt(j)), 5);
       let most = 0;
       for (let k = 0; k < 40; k += 1) {
         rows.update(t + k * 0.5);
