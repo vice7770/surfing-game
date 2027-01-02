@@ -2,7 +2,7 @@
 
 2 January 2027, `claude/reef-line`, from fd0fb1051. Off by default, never in rooms, only with the steep wall (`canyonFace=steep`) on the slanted reef (`canyonLine=reef`).
 
-**Where it stands.** The line is straight: the top stands 0.1 to 0.4 m off one line where today it stands 0.9 to 1.8 m, and the steep part is as it was. The count of surfers does not pass the rule set for it: no sum is outside chance, but on two waves of 19 today carries a surfer past 8 s and 50 m nobody. A picture costs up to 0.9 ms more on High. So it stays a switch that is off, and is not in the game.
+**Where it stands.** Once the wall stands, the line is straight: the top stands 0.1 to 0.4 m off one line where today it stands 0.9 to 1.8 m, and the steep part is as it was. The count of surfers does not pass the rule set for it: no sum is outside chance, but on two waves of 19 today carries a surfer past 8 s and 50 m nobody. A picture costs up to 0.9 ms more on High. So it stays a switch that is off, and is not in the game.
 
 ## The question
 The owner sees the Canyon's wave bend toward the beach at the reef: "the waves fell better but the bend on the wave is still happening". The line must be straight up to the white, and the steep section must stay.
@@ -100,6 +100,11 @@ With the new form those seconds are the same on every wave but the first of Big 
 ## Smooth or not
 - From one step to the next (1/60 s) the pace of the top changes by 0.5 to 0.7 m/s at most in 999 of 1,000 steps (today 0.36 to 0.47). Jumps of more than 1.5 m/s, which is 2.5 cm a step: none on four of the five seas with the new waves, three on Big 118.
 - No place of the map folds, and no second top is made.
+
+## The film, and a bend that is still there
+One ride of the count beside the wall (Big 1, wave 10, from x 75), today beside 50 m, 15 s, from the game's own camera and from straight above. It was taken because it is ordinary: in the count it lasts 7.8 s today and 7.6 with 50 m. On film the surfer falls 7.1 s after the stand in both; the film's hand is not quite the count's. From above the bend beside the white is gone. From the game's camera the two are hard to tell apart.
+
+**One bend is left, in both.** For about a second, just before the white jumps ahead onto the reef and the wall stands up, the crest in front of the reef bows toward the beach and runs back to the white. This form begins with the wall, so it does not touch it, and the table above does not show it: its moments begin when the wall stands.
 
 ## The surfers
 Test surfers, no person. Each pair is the same sea, place and hand with today's wall and with 50 m, in the game of 2 January with the new waves (3c8679e56 plus this branch). They stand up 30 or 36 m nearer to the reef than the game's own start (x 75 and 69) and come along the wave to the wall; two hands that steer along the wave in Crouch; 15 s. Big 1 and Big 118, 76 pairs on 19 waves (`probe/places.ts`, `probe/pairs.py`).
@@ -269,6 +274,7 @@ So today's bow is also what lets a surfer out of the wall.
 - `places.ts` counts surfers near the reef: the same sea, hands and places for each form; `pairs.py` sets two such counts beside each other, ride by ride, and says what chance alone gives.
 
 ## What is open
+- The bend of about a second before the wall stands (see "The film").
 - Whether the shoulder's faster top is what ends the rides out there (see "The surfers"). One count with the shoulder's line and today's pace would tell.
 - The second wall that is drawn with nothing of its own to move: most of the price.
 - The price was measured once a page; no second round on High and no Medium on Big 118.
