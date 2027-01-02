@@ -57,6 +57,28 @@ describe('the long turn back, stretched', () => {
     expect(up(then.pose.rear)).toBeLessThan(30);
   });
 
+  it('is the same again in a second turn soon after the first, and no arm jumps between them', () => {
+    for (const side of [1, -1]) {
+      const moves = new StretchTurn(), rows: { t: number; pose: BodyPose }[] = [];
+      // Round in 2 s, back the other way in 1.2 s, and round again.
+      for (let n = 0; n <= 5.6 * 60; n += 1) {
+        const t = n / 60, [u, back] = t < 2.2 ? [Math.max(0, (t - 0.2) / 2), false] : t < 3.4 ? [(t - 2.2) / 1.2, true] : [Math.min(1, (t - 3.4) / 2), false];
+        const at = back ? 55 - 140 * u : -85 + 140 * u, over = (back ? -24 : 40) * Math.min(1, u / 0.25, (1 - u) / 0.2);
+        const board: BoardNow = { climb: 0, heading: side * at * DEG, points: side * at * DEG, nose: 0, lean: side * over, out: 0, legs: 0.9, hang: 0 };
+        if (n === 0) moves.reset(t);
+        moves.update(t, board, -side * (t < 0.1 || u > 0.85 ? 0 : back ? -0.9 : 1), 1, 0);
+        const pose = structuredClone(POSES.normal);
+        moves.apply(pose);
+        rows.push({ t, pose });
+      }
+      const turned = (a: readonly number[], b: readonly number[]) => Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])) / DEG;
+      for (const arm of ['front', 'rear'] as const) {
+        for (let t = 0.7; t < 1.8; t += 0.1) expect(turned(way(rows[Math.round(t * 60)].pose[arm]), way(rows[Math.round((t + 3.2) * 60)].pose[arm]))).toBeLessThan(12);
+        for (let n = 1; n < rows.length; n += 1) expect(turned(way(rows[n - 1].pose[arm]), way(rows[n].pose[arm]))).toBeLessThan(14);
+      }
+    }
+  });
+
   it('is nothing in a gentle turn, and less in a smaller one', () => {
     for (const side of [1, -1]) {
       expect(Math.max(...turn({ side, stick: 0.5, most: 24 }).map((row) => row.share))).toBeLessThan(0.02);
