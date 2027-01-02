@@ -730,6 +730,8 @@ export interface SurfZoneConfig {
    * `waterPicture: 'face'`. The `?slowBoard=square` dev switch, opt-in, to test; online rooms pin it off.
    */
   slowBoard?: 'square';
+  /** The ride's status tells where the feet press as well (`SurfZoneStatus.ride.press`), for the pressure map (`?pressure`). It only reads; online rooms pin it off. */
+  pressure?: true;
   /**
    * `RideSessionOptions.lying` (`docs/research/stability/lying-body/DESIGN.md`): the surfer's own body while they lie, get up and lie down again, held to the board by force. The
    * `?lying=body` dev switch, opt-in, to test; online rooms pin it off.
