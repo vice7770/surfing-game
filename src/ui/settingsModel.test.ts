@@ -208,7 +208,7 @@ describe('settingsModel', () => {
     expect(bindings).toHaveLength(72);
     expect(new Set(bindings.map((row) => row.kind === 'binding' && row.action)).size).toBe(18);
     const snap = bindings.find((row) => row.kind === 'binding' && row.action === 'snap');
-    expect(snap).toMatchObject({ help: expect.stringContaining('the snap off the top') });
+    expect(snap).toMatchObject({ help: expect.stringContaining('steer to one side') });
     const duck = bindings.find((row) => row.kind === 'binding' && row.action === 'duckDive');
     expect(duck).toMatchObject({ help: expect.stringContaining('push the board under') });
   });
