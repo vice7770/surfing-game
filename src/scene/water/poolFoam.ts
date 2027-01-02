@@ -1,5 +1,7 @@
 import type { PoolWave } from '../../wave/pool/PoolWave';
 import type { SurfaceGrid } from '../WaterSurface';
+import { TUBE_PILE, pileToe, pileWhite, type PileThere } from '../../wave/foamEngine/tubePile';
+import type { TubeRun } from '../../wave/pool/TubeRun';
 import { PoolPulses, pulseAt } from './poolPulse';
 
 /**
@@ -114,7 +116,7 @@ const RIDGE = { white: 0.82, fresh: 0.5, from: 0.12, whole: 0.45, stands: [0.03,
  * `landing`: the wave's crest there, how far ahead of it the lip lands and how high the ridge stands, m, for how long it has landed, s, and for how long the tube behind it has been closed. From
  * then on the trough between the landing and the foam of the crest is white with it.
  */
-export function whitenRidge(surface: Float32Array, air: Float32Array, grid: SurfaceGrid, landing: (x: number) => { crest: number; reach: number; ridge: number; since: number; closed: number } | undefined, tube?: PoolWave['tube']): void {
+export function whitenRidge(surface: Float32Array, air: Float32Array, grid: SurfaceGrid, landing: (x: number) => { crest: number; reach: number; ridge: number; since: number; closed: number } | undefined): void {
   const { nx, nz, spacing, xMin, zMin } = grid;
   for (let ix = 0; ix < nx; ix += 1) {
     const at = landing(xMin + ix * spacing);
@@ -123,19 +125,34 @@ export function whitenRidge(surface: Float32Array, air: Float32Array, grid: Surf
     const trough = smooth(0, RIDGE.trough, at.closed);
     if (!(there > 0)) continue;
     const line = at.crest + at.reach;
-    const middle = tube ? tube.center - at.reach : RIDGE.reach[0];
-    const end = tube ? middle + tube.fall : RIDGE.reach[1];
-    const last = Math.min(nz - 1, Math.floor((line + end - zMin) / spacing));
+    const last = Math.min(nz - 1, Math.floor((line + RIDGE.reach[1] - zMin) / spacing));
     const behind = at.reach * trough;
     for (let iz = Math.max(0, Math.ceil((line - behind - zMin) / spacing)); iz <= last; iz += 1) {
       const ahead = zMin + iz * spacing - line;
       // Behind the landing it comes with the trough's, from the landing back: whole from the first, a square metre was white at once.
       const comes = ahead < 0 ? smooth(-behind, 0, ahead) : 1;
-      const white = Math.max(ahead < 0.5 ? trough : 0, there * comes * (1 - smooth(middle, end, ahead)));
+      const white = Math.max(ahead < 0.5 ? trough : 0, there * comes * (1 - smooth(RIDGE.reach[0], RIDGE.reach[1], ahead)));
       const k = 2 * (iz * nx + ix);
       if (white > surface[k + 1]) surface[k + 1] = white;
       // Fresh, but no cloud under it: the air's depth stays nothing.
       air[k] = Math.max(air[k], ahead < 0.5 ? trough : 0, RIDGE.fresh * white / RIDGE.white);
+    }
+  }
+}
+
+/** The new tube's water is white where its broken wave is, from the toe to what the crest has left behind it (`pileWhite`): in place of `softenClosing` and `whitenRidge`. It never takes white away. */
+export function whitenPile(surface: Float32Array, air: Float32Array, grid: SurfaceGrid, pile: (x: number) => PileThere & { crest: number } | undefined, run: TubeRun): void {
+  const { nx, nz, spacing, xMin, zMin } = grid;
+  const ahead = pileToe(run) + 2 * TUBE_PILE.soft * run.s, behind = TUBE_PILE.mat[1] * run.tau * run.speed;
+  for (let ix = 0; ix < nx; ix += 1) {
+    const at = pile(xMin + ix * spacing);
+    if (!at) continue;
+    const last = Math.min(nz - 1, Math.floor((at.crest + ahead - zMin) / spacing));
+    for (let iz = Math.max(0, Math.ceil((at.crest - Math.min(behind, run.speed * at.closed + 1) - zMin) / spacing)); iz <= last; iz += 1) {
+      const white = pileWhite(run, at, zMin + iz * spacing - at.crest), k = 2 * (iz * nx + ix);
+      if (white > surface[k + 1]) surface[k + 1] = white;
+      // Fresh as long as it is closed; no cloud under it: the air's depth stays nothing.
+      if (white > air[k]) air[k] = white;
     }
   }
 }

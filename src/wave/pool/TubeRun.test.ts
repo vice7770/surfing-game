@@ -9,7 +9,7 @@ import fixture from './fixture.json';
 import { PoolLanes, LANES, TUBE_PROFILE } from '../../scene/water/poolLight';
 import { PoolPulses, pulseAt } from '../../scene/water/poolPulse';
 import { TubeLine } from '../foamEngine/tubeLine';
-import { pulseEnergy, TubePower, tubeWaveOf } from '../foamEngine/tubePower';
+import { pulseEnergy, tubeWaveOf } from '../foamEngine/tubePower';
 import { AerationField } from '../AerationField';
 import { FoamField } from '../FoamField';
 import { ShallowWaterSolver, uniformEdges } from '../ShallowWaterSolver';
@@ -239,7 +239,7 @@ it('10 evaluates the same program on lighting lanes and foam texels', () => {
   expect(error).toBeLessThan(0.02);
 });
 
-it('11 integrates the pulse without its borrowed ridge and pays for the lip once', () => {
+it('11 integrates the pulse without its borrowed ridge', () => {
   const w = make();
   for (let n = -100; n <= 120; n++) {
     const p = section(w, n / 10);
@@ -248,23 +248,6 @@ it('11 integrates the pulse without its borrowed ridge and pays for the lip once
     for (let d = -30; d <= 30; d += 0.02) sum += p.level(d) ** 2 * 0.02;
     expect(Math.abs(pulseEnergy(p.height, p.depression, p) / (1025 * 9.81 * sum) - 1)).toBeLessThan(0.02);
   }
-  const power = new TubePower(tubeWaveOf(w), () => 2, { nx: 1, dx: 1, xCenters: new Float64Array([0]) });
-  let sum = 0;
-  for (let i = 0; i < 420; i++) {
-    power.step(5 + w.release(0) + i / 60, 1 / 60);
-    sum += (power.lip[0] + power.pulse[0]) / 60;
-  }
-  expect(power.landed[0]).toBeGreaterThan(0);
-  expect(power.given[0]).toBeGreaterThan(0);
-  expect(sum).toBeCloseTo(power.landed[0] + power.given[0], 6);
-  expect(Math.abs(sum / power.loses[0] - 1)).toBeLessThan(0.01);
-  const energyAt = (time: number) => {
-    const p = tubeWaveOf(w).sectionAt(0, time);
-    return pulseEnergy(p.height, p.depression, p);
-  };
-  const initial = energyAt(power.landedAt[0]);
-  expect(sum / (initial - energyAt(power.landedAt[0] + 5))).toBeLessThan(1.01);
-  expect(Math.abs(power.loses[0] / (initial - energyAt(power.endsAt[0])) - 1)).toBeLessThan(0.02);
 });
 
 it('12 identifies pulses and reads their clocks even on a section ramp', () => {

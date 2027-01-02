@@ -6,7 +6,8 @@
  *
  * - **The white starts where the lip lands**, two or three metres ahead of the crest, and the tube between them is clean. So a
  *   row stands at the landing, not at the crest. Once the lip has stopped pouring the void behind it fills, and in that
- *   half second the row goes back to the crest: from then on it is a broken wave like any other.
+ *   half second the row goes back to the crest: from then on it is a broken wave like any other. The new tube's pile stands
+ *   metres ahead of its crest, and its row stays on that front (`pileRow`).
  * - **The lip lets drops go** at the crest from a fifth of a second after it is thrown until it has poured out: the veil over the
  *   tube. That is a row of its own at the crest, with nothing but thrown water in it.
  * - **All of it is known at any moment**, so the line is read at every step of the foam and is the same at any frame rate.
@@ -17,6 +18,7 @@
 import type { BreakingLine } from './breakLine';
 import { BREAK_LINE_FIELD as F, BREAK_LINE_STRIDE } from './breakLine';
 import { TubePower, type TubeWave } from './tubePower';
+import type { PileThere } from './tubePile';
 
 export const TUBE_LINE = {
   /** The veil: from so many s after the lip is thrown (TUBE.md, "The veil"). */
@@ -112,7 +114,7 @@ export class TubeLine implements BreakingLine {
         return o;
       };
       if (breaks) {
-        const back = power.back[c];
+        const back = power.stands[c];
         const o = row(id, back, now.height);
         rows[o + F.rolling] = power.pulse[c];
         rows[o + F.landing] = power.lip[c];
@@ -142,6 +144,23 @@ export class TubeLine implements BreakingLine {
     const now = power.now[c];
     return { crest: now.crest + now.speed * (time - this.time), reach: now.reach, ridge: now.bore, since: time - power.landedAt[c], closed: this.closedFor(x, time), back: power.back[c], furthest: power.furthest[c] };
   }
+
+  /** The new tube's broken wave at x and its crest, z, m; none before its lip has landed there. The same object each time. */
+  pileAt(x: number, time: number): PileThere & { crest: number } | undefined {
+    const { power, pile } = this;
+    const { nx, dx, xCenters } = power.grid;
+    const c = Math.round((x - xCenters[0]) / dx);
+    if (c < 0 || c >= nx || power.id[c] !== power.now[c].id) return undefined;
+    const now = power.now[c];
+    pile.crest = now.crest + now.speed * (time - this.time);
+    pile.since = time - power.landedAt[c];
+    pile.reach = power.furthest[c];
+    pile.back = power.back[c];
+    pile.closed = Math.max(0, time - power.homeAt[c]);
+    pile.open = now.open;
+    return pile;
+  }
+  private readonly pile = { crest: 0, since: 0, reach: 0, back: 0, closed: 0, open: 0 };
 
   /** For how long the white has reached back to the crest at x, s: 0 while the tube is open, and no white lies behind its landing. */
   closedFor(x: number, time: number): number {

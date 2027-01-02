@@ -219,8 +219,6 @@ export class TubeProfile {
   front = 0;
   frontRate = 0;
   lip = 0;
-  /** The share of its height that breaking has left it. */
-  left = 1;
   feed = 1;
   foam = 0;
   landing = 0;
@@ -276,8 +274,8 @@ export class TubeProfile {
     const k = this.k = Math.acosh(2 + f) / ((half + old * (a.oldHalf - half)) * t.s);
     this.back = t.width - 2 * ((1 - w) * (1 + f) * integral(f) / k + w * t.boreArea);
     // A section whose lip is thrown only in part, at the two ends, breaks only in part.
-    this.left = 1 - open * (1 - t.left(since));
-    this.height = height * t.tall(b) * this.left * smooth((-this.crest - a.beach[0]) / a.beach[1]);
+    const left = 1 - open * (1 - t.left(since));
+    this.height = height * t.tall(b) * left * smooth((-this.crest - a.beach[0]) / a.beach[1]);
     this.lip = this.height * open;
     this.depression = (this.height * t.width / 2 + t.volume(this.lip, age, this.flight)) / (t.end + t.shoulder);
     this.foam = open * smooth(since / a.foam[0]) * (1 - smooth((since - a.foam[1]) / a.foam[2]));
