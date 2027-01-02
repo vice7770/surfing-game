@@ -400,8 +400,8 @@ const GLINT = ['clearcoatSpecularDirect += ccIrradiance * BRDF_GGX_Clearcoat(', 
 
 /** The deck's water: how wide its picture is, m, and its slope in the mean. */
 export const WATER = { wide: 0.2, lumps: 0.15 };
-/** The wet deck: over the wax, which stays matt, the water lies smooth between the bumps (`waxPixels`: the wax is the rough part). */
-const wetDeck = () => `#if defined( USE_ROUGHNESSMAP ) && defined( RL_BOARD )
+/** The wet deck: over the wax, which stays matt, the water lies smooth between the bumps (`waxPixels`: the wax is the rough part). Only where the place is known: before the sky has come `rlDeck` and `rlHere` don't stand in the program, and the board's didn't compile. */
+const wetDeck = () => `#if defined( USE_ROUGHNESSMAP ) && defined( RL_BOARD ) && defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_CUBE_UV )
   float lies = rlDeck[ 2 ].w * smoothstep( 0.78, 0.5, roughnessFactor );
   material.clearcoat = mix( material.clearcoat, 1.0, lies );
   material.clearcoatF0 = mix( material.clearcoatF0, vec3( 0.02 ), lies );
