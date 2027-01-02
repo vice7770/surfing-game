@@ -4,6 +4,16 @@
 
 The tube is a wave written by formulas (`src/wave/pool/PoolWave.ts`), not one the water's equations make. So its shape and its pace are ours to choose, and every ride on it repeats to the digit.
 
+## In short
+
+Everything here stands behind one switch, `tubeRun=on`. Without it the game is as it was. It goes into the owner's game only at their word.
+
+- **Today's tube throws its surfer.** Of 42 test surfers who stood up on the big one 38 were down within 5 seconds and none was up at 9 (section 7). Three causes: the lower part of the face is too short, the wave keeps changing its speed, and the break runs along it faster than a surfer.
+- **The new one is a single wave, 2 m high,** whose crest goes 6.1 m/s, with a long hollow face, and breaks at 60 degrees, so that the break runs over the ground at 7.0 m/s (sections 8 and 9). Counted from 18 waiting places, 126 rides: 8 % down within 5 s, 46 % up at 9 s, 13 % in the tube for a second or more. All three lines, written before, are kept.
+- **The foam** is the Canyon's engine, fitted to this wave: a tall white pile right behind the tube, a clear lip with a white edge, a veil over it (section 6).
+- **The speed on the M1:** 30 real FPS on Medium and 60 on Low, without a slow second. The picture is cheaper than today's tube, a step of the sea is dearer (section 11).
+- **A calm surfer rides it to the end:** steering and a crouch, nothing else, from the game's start, 24 of 24 rides of 20 s, always in front of the tube. From 6 to 9 m nearer the break 14 of 48 rides were in the tube for a second or more, the longest 4.8 s, and 6 came out in front of it again (section 10). None of the seven hands of the count ever did.
+
 ## 1. Today's tube, measured
 
 - **In the page, on Big (1.8 m), five rides:** all stood, and fell after 3.8, 3.1, 2.7, 3.7 and 2.2 s. Within a second they are 3 to 5 m in front of the crest, on flat water.
@@ -130,3 +140,168 @@ Under `tubeRun=on` the pile behind the lip was dark water with torn streaks. Thr
 1. **No feed.** The foam's second source (`TubePower`, `pulse`) is paid only while the written crest loses height, and the new pile was held at its full height for two seconds: nothing from 1.2 to 2.0 s after the landing, then 62 kW a metre at once. In lane -90 nothing at all.
 2. **Laid at the wrong place.** The row of the foam goes back to the crest as the void fills (`power.back`). That is right for today's wave, whose front collapses, and wrong for a pile whose front stands 5 m ahead of its crest: the foam lay on top and the front stayed bare. With the row kept at the pile's toe the front is white from toe to crest.
 3. **The old reef.** The pool's bar was laid for the old, faster break. The new tube broke beside it, over 3 to 5 m, and `TUBE_POWER.breaks` (the break ends when the wave is lower than 0.4 of the depth) ended a 1.8 m wave's break as soon as its lip had stopped pouring.
+
+## 7. The count of the first form, 1.8 m and 71 degrees
+
+Same switches on both sides (the 112 of the owner's game of 2 January, 03:26 UTC; the new tube with `tubeRun=on` beside them), the same seven hands, the same 18 places, one wave a place. The shares are of the surfers who stood.
+
+| | places caught | rides, stood | down within 5 s | up at 9 s | middle, longest | covered at all | covered 1 s or more, longest |
+|---|---|---|---|---|---|---|---|
+| today's tube, 1.8 m | 7 of 18 | 49, 42 | 38 = 90 % | 0 | 1.5, 6.2 s | 6 | 0, 0.8 s |
+| today's tube, 1.5 m | 11 of 18 | 77, 77 | 65 = 84 % | 0 | 2.5, 7.2 s | 30 | 3 = 4 %, 1.6 s |
+| **new, 1.8 m** | **18 of 18** | 126, 126 | **9 = 7 %** | **62 = 49 %** | 8.9, 19.1 s | 36 | **16 = 13 %**, 2.1 s |
+| of these, places never used for tuning | 12 of 12 | 84, 84 | 9 = 11 % | 38 = 45 % | 8.6, 19.1 s | 26 | 10 = 12 %, 1.8 s |
+| new, 2.0 m, the same wave made higher | 18 of 18 | 126, 126 | 1 = 1 % | 73 = 58 % | 9.9, 20.0 s | 22 | 2 = 2 %, 1.7 s |
+
+The new tube at 1.8 m kept all three lines of section 4. At 2.0 m one was missed: the surfers run away from the tube. A wave of 2 m carries them along at 3.5 m/s and more, and a break at 71 degrees follows at 3.2. So the higher wave needs a faster break, or a lip that starts nearer.
+
+**Beside it the Canyon's Medium** (seed 118, the waves of `main` 2960e966e, the same switches and hands, 110 s of sea, 3 of its 8 waves gave a take-off): 21 rides, none down within 5 s, 62 % up at 9 s, middle 11.0 s, never covered.
+
+**Two ways of steering.** Two of the seven hands (`line-l2`, `snake-l2`) hold a course. On the bench they reckoned it from the straight way to the beach, and this crest stands 10 degrees off that. A surfer's eye takes the crest itself. With `CREST=1` the bench does the same. From here on both are ridden, and what is chosen has to hold in both.
+
+## 8. The mended water
+
+**An independent reading** (Codex, xhigh, [reading-wave.md](reading-wave.md)) called the first form "not sound" and made nine points. Eight are mended, each with a test that failed before. What a surfer feels of them: the lip strikes with its water's own speed (10.39 m/s ashore and 3.56 down in place of 5.89 and 0.09), and the flow follows the changing shape (on my own grid of places the flow that was missing ahead of the crest went from 0.351 m/s rms to 0.000). Left: the tube's state is lost when a sea is saved and loaded (the old tube's too), and the cover is 9 cm off at half steps.
+
+**The true pull made the wave hard to catch.** At 2.0 m it was caught from one of three distances with each of three breaks: the old water had pushed every paddler ashore with 0.2 to 0.3 m/s that did not belong there. I asked the physics advisor ([advice-surface.md](advice-surface.md), its table in `over.json` and `over-back.json`). Two things were wrong with the wave, not with the paddler:
+
+1. *The water in front of the crest was drawn 0.5 m low and stood still.* A trough that runs with the wave needs water that runs seaward, about 2 m/s here. With that honest water nobody catches the wave (0 of 6 distances). So the trough lies behind the crest alone; the water in front is level and still, as in front of a solitary wave.
+2. *The surfer was given the mean speed of the column.* The surface of a wave near breaking runs faster than that near its crest and a little slower at its foot. The advisor worked it out from this wave's own shape and motion (potential flow under the given surface). At the crest it is 0.8 to 1.0 m/s more from six to two seconds before the lip lets go and 1.5 to 1.8 m/s more in the last half second; at a tenth of the height 0.2 to 0.4 less. A steady wave's own law, which I had tried first, says too much.
+
+| the water, at 60 degrees, 2.0 m, `CREST=1`, 42 rides from six distances | lip's start | caught | down by 5 s | up at 9 s | covered, 1 s or more |
+|---|---|---|---|---|---|
+| trough on both sides, its water running | 4.7 s | 0 of 6 | | | |
+| trough behind the crest, ending within 5.5 m | 4.7 s | 5 of 6 | 0 of 35 | 18 | 12, 1 |
+| the same, ending within 16.7 m | 4.7 s | 5 of 6 | 1 of 35 | 23 | 14, 3 |
+| the same, the seam and the gauge mended (below) | 4.7 s | 6 of 6 | 0 of 42 | 28 | 17, 2 |
+
+The trough must rise again gently: ending within 5.5 m it made a small second wave of 0.43 m, 16 m ahead of the next crest.
+
+**Small steps of written water throw boards. Twice.** The board's samples take the rate of rise from two moments 0.02 ms apart, and the slope along the crest from two places 0.02 mm to either side.
+- *In time, at the border between two waves:* the coming wave's foot still stood 1 to 3 mm high where the other's water ends. A point of the board right on that border read 142 m/s, and four paddlers were thrown off on still water, 15 m ahead of the crest. The foot is nothing there now.
+- *Along the crest, at the two ends of the part that breaks whole:* in the last 20 ms before the release the last lane stood up to 0.09 mm off its neighbour, which read as a slope of 5 in place of 0.17. The reading had named it, and I had called it negligible. Every lane's clock is now eased to rest in the same way: none of 795,600 places and moments steps.
+
+**The gauge read a false face.** `WaveFrameGauge` looks for the lowest water up to 40 m ahead of a crest. With the trough behind the crest that is the trough of the wave ahead: it read 2.24 to 2.47 m for a face of 1.85 m, and put a board on still water 16 to 25 % up it. The score, the reading of the turns and the stand-up window use it. Now the water says how far ahead a wave's own water reaches (`troughReach`, 15.5 m); every other wave keeps its 40 m.
+
+**The water ran out to sea behind the broken wave.** The trough's depth was one number that followed the crest's height at once over its whole 45 m, so when the broken wave lost height the trough had to fill in half a second: 6.9 to 8.1 m/s seaward, 8 to 13 m behind the crest, one second after the landing. The builder of the new shape noticed it. Now the water the wave loses stays where it was lost, close behind the crest, and goes on into the long trough over 8 s. At most 3.6 m/s is left on the open part (up to 5.7 where the wave dies on the beach, which is about what the trough needs to travel over 1.8 m of water). Ahead of the crest nothing changed by it.
+
+**Why a surfer who goes straight ashore is caught again.** They drop in at 7.2 m/s and reach 8.3, run 5 to 8 m ahead of a crest that goes 6.1, lose their speed on the flat water (2.5 to 4 m/s), and the wave runs over them after 5 to 7 s. That is what a straight ride on a real wave does. Who goes along the wave stays.
+
+**The reef** was ridden at two depths, 1.78 m of water under the break and 1.41 m (60 degrees, the lip's start at 4.7 and 3.4 s, 42 rides each). The rule was written before: more rides up at 9 s. 35 of 84 against 32: it stays as built.
+
+## 9. The break of the 2 m wave
+
+Two numbers are left to choose: the angle of the break, and how long after the crest's passage the lip lets go at the focus (`lag`, the wave's own time at 1.8 m; it grows with the root of the height, so 4.2 is 4.43 s on the clock at 2.0 m). The nearer the lip, the sooner the tube and the shorter the ride.
+
+**The rule, written before the rides** (the angle at 04:27 UTC, the lip's start at 04:45, the line about catching at 06:32, the finer row at 07:31): on the six places at 0 m to the side, with both ways of steering added, caught from at least five of six distances, at most 10 % down by 5 s, at least 45 % up at 9 s; of the pairs that keep this, the one with the most rides covered for 1 s or more; a tie goes to the slower break. Then all 18 places are counted once by the lines of section 4.
+
+84 rides a pair (the five hands that hold no course ride the same both ways, so 54 of the 84 are different rides). Everybody was caught, from all six distances, with every pair.
+
+| break | lip's start | caught | down by 5 s | up at 9 s | middle, longest | covered at all | 1 s or more, longest | keeps both lines |
+|---|---|---|---|---|---|---|---|---|
+| 65 | 4.7 s | 6 of 6 | 0 = 0 % | 60 = 71 % | 10.2, 20.0 s | 26 | 6 = 7 %, 2.1 s | yes |
+| 65 | 4.0 s | 6 of 6 | 2 = 2 % | 38 = 45 % | 8.8, 20.0 s | 43 | 9 = 11 %, 1.8 s | yes |
+| 65 | 3.4 s | 6 of 6 | 18 = 21 % | 25 = 30 % | 7.9, 20.0 s | 37 | 12 = 14 %, 2.6 s | no |
+| 60 | 4.7 s | 6 of 6 | 0 = 0 % | 62 = 74 % | 10.0, 20.0 s | 45 | 8 = 10 %, 1.8 s | yes |
+| 60 | 4.5 s | 6 of 6 | 2 = 2 % | 48 = 57 % | 9.7, 20.0 s | 38 | 9 = 11 %, 1.7 s | yes |
+| **60** | **4.35 s** | 6 of 6 | 0 = 0 % | 40 = 48 % | 8.6, 20.0 s | 49 | 10 = 12 %, 2.5 s | **yes, second: built** |
+| 60 | 4.2 s | 6 of 6 | 2 = 2 % | 41 = 49 % | 8.7, 20.0 s | 48 | 14 = 17 %, 2.6 s | yes, first |
+| 60 | 4.0 s | 6 of 6 | 6 = 7 % | 34 = 40 % | 8.4, 20.0 s | 59 | 18 = 21 %, 2.4 s | no |
+| 60 | 3.4 s | 6 of 6 | 18 = 21 % | 19 = 23 % | 7.5, 16.8 s | 60 | 12 = 14 %, 2.4 s | no |
+| 55 | 4.7 s | 6 of 6 | 0 = 0 % | 50 = 60 % | 9.6, 20.0 s | 66 | 9 = 11 %, 1.9 s | yes |
+| 55 | 4.5 s | 6 of 6 | 0 = 0 % | 39 = 46 % | 8.9, 18.6 s | 68 | 9 = 11 %, 1.8 s | yes |
+| 55 | 4.35 s | 6 of 6 | 2 = 2 % | 35 = 42 % | 8.3, 18.0 s | 63 | 12 = 14 %, 1.6 s | no |
+| 55 | 4.2 s | 6 of 6 | 6 = 7 % | 37 = 44 % | 8.2, 15.4 s | 66 | 16 = 19 %, 1.8 s | no |
+| 55 | 4.0 s | 6 of 6 | 6 = 7 % | 29 = 35 % | 8.3, 13.1 s | 65 | 28 = 33 %, 2.0 s | no |
+| 55 | 3.4 s | 6 of 6 | 18 = 21 % | 10 = 12 % | 6.7, 11.7 s | 58 | 16 = 19 %, 1.8 s | no |
+
+**First by the rule: 60 degrees, 4.2 s. It missed a line.** On all 18 places, 126 rides, all stood: 17 down within 5 s = 13 %, where 10 % was the most; 59 up at 9 s = 47 %; 21 covered for 1 s or more = 17 %, longest 2.6 s. Of the 17, 16 fell from the places 6 m nearer the break.
+
+**The second draw: 60 degrees, 4.35 s, and it is what is built.** The rule for it was written at 08:01 UTC, before its rides: the next pair in the same ranking, on the same 18 places; taken if it keeps all three lines, otherwise 4.2 s stays with its missed line; no third draw. 126 rides, all stood: **10 down within 5 s = 8 %, 58 up at 9 s = 46 %, 17 covered for 1 s or more = 13 %**, longest 2.5 s. All three lines are kept. On the 84 rides from places never used for tuning: 12, 45 and 13 %.
+
+| waiting place | lip behind them as they stand | down by 5 s | up at 9 s | covered, 1 s or more |
+|---|---|---|---|---|
+| 6 m nearer the break | 15.3 to 18.1 m | 10 of 42 | 4 | 4 |
+| the start of the game | 19.0 to 22.0 m | 0 of 42 | 20 | 6 |
+| 6 m further along the wave | 23.8 to 26.8 m | 0 of 42 | 34 | 7 |
+
+- At 60 degrees the lip runs along the crest at 4.6 m/s, so 6 m to the side are 1.3 s of start. Nine of the ten who fall early from the near places go straight to the beach and do nothing to get away from the lip.
+- The other way of steering, reported beside it as the rule wants: the two hands that hold a course by the crest itself, 36 rides, none down by 5 s, 75 % up at 9 s, 5 covered for 1 s or more. All seven hands with these two in place of the first two: 8, 45 and 9.5 % (12 of 126), so in this way the third line is missed by one ride.
+- The break runs over the ground at 7.0 m/s; the owner had asked for 7 to 8 m/s on 11 November, after riding beside the clip from Surf Abu Dhabi. At 55 degrees and 4.0 s more than twice as many rides get a second in the tube, but only 35 per cent are up at 9 s: a wave for who wants the tube at once.
+
+## 10. What a ride on it is like
+
+**The seven hands of the count swing, and nobody of them came out of the tube again:** in all the rides of section 9 not one surfer over whom the lip had let go stood in front of it again. So I looked for the cause in the wave first, and then in the hand.
+
+**The wave drives a surfer in the tube.** Gravity along the board's way through the water, for one who keeps the lip's pace, in g, 0.1 to 0.7 s after the release:
+
+| in front of the crest, m | 0.5 | 0.8 | 1.1 | 1.4 | 1.7 | 2.0 | 2.3 | 2.6 | 3.0 |
+|---|---|---|---|---|---|---|---|---|---|
+| slope of the water, degrees | 54 | 51 | 43 | 33 | 24 | 17 | 13 | 9 | 7 |
+| what it drives with, g | 0.25 | 0.39 | 0.46 | 0.42 | 0.34 | 0.25 | 0.19 | 0.14 | 0.10 |
+
+A board in this trim loses about 0.2 g. So from half a metre to two metres in front of the crest there is more than it needs, and lower than that it slows. From about 2.2 s after the release the tube is closed there and drives nobody.
+
+**Set down standing in the tube,** the lip 1 m past them, 1.7 to 2.0 m in front of the crest: with the lip's own pace along the wave or 1 m/s more, and a course kept at 48 to 62 degrees off the straight way to the beach, 9 of 9 came out in front, and 6 of the 9 were still up when the run ended after 10 s. With 1 m/s less than the lip none of 4 came out.
+(Set down 2 m behind the lip and that high on the face they fell in the first moment: that says nothing.)
+
+**What was wrong with the hand.** It kept its distance from the crest by steering to the beach whenever it slowed down. That is right on the open face. But as the lip arrives it gives away the pace along the wave, and the tube closes on them. So a calmer hand was written (`hold…` in `scripts/pool-wave.ts`): steering and a crouch, nothing else. It keeps its place, 2.2 or 3 m in front of the crest while the lip is far and 1.7 m when it comes, and never steers less than 25 or 35 degrees along the wave while the lip is less than 6 m behind.
+
+**Counted from 30 waiting places** (34 to 14 m before the crest; at the game's start and 6, 9, 12 and 15 m nearer the break; `CREST=1`, four such hands, 20 s at the most). 48 rides from 8 of these places were looked at while the hand was made; the 80 rides from the 20 others stand in brackets:
+
+| waiting place | rides | down by 5 s | up at 9 s | middle | the lip went over them | covered 1 s or more, longest | came out in front again |
+|---|---|---|---|---|---|---|---|
+| the start of the game | 24 (16) | 0 (0) | 24 (16) | 20.0 s | 0 (0) | 0 (0) | |
+| 6 m nearer the break | 24 (16) | 0 (0) | 24 (16) | 20.0 s | 8 (5) | 7 (4), 4.4 s | 2 (1) |
+| 9 m nearer | 24 (16) | 2 (0) | 18 (14) | 18.3 s | 11 (9) | 7 (7), 4.8 s | 4 (4) |
+| 12 m nearer | 24 (16) | 12 (8) | 7 (3) | 5.3 s | 9 (5) | 2 (0), 3.4 s | 3 (1) |
+| 15 m nearer | 24 (16) | 14 (10) | 4 (4) | 4.4 s | 17 (12) | 5 (2), 2.5 s | 3 (2) |
+
+- **From the game's start all 24 ride it to the end of the test.** They stay in front of the tube: they go 6.0 m/s along the wave (5.4 to 7.2 for eight tenths of the time), the lip 4.6.
+- **Who wants the tube waits 6 to 9 m nearer the break.** From there 48 rides: 2 down within 5 s, 14 in the tube for a second or more, 12 of them for two or more, the longest 4.8 s; 6 came out in front again. One rode 9 s on the face, 4.2 s in the tube, came out and was still up after 20 s.
+- **Who comes out** (three of them read row by row) is crouched, 1.2 to 3.1 m in front of the crest, a tenth to four tenths of the way up the face, on a course of 37 to 75 degrees, and gains speed in there: along the wave from 3.7, 3.2 and 2.8 m/s to 6.3, 6.6 and 6.3. One came out at 9.5 m/s over the ground.
+- **The same hands on today's tube** (Big, 1.8 m), from the same 30 places: caught from 3, all 8 who stood up were down within 5 s, at most 0.2 s covered.
+
+Stretches where the break runs slower and faster in turns (12 and 18 m long, 48 or 50 and 68 to 72 degrees) were tried as a way out as well, 24 rides each: nobody came out because of them, and fewer stayed up.
+
+## 11. The price of a picture
+
+Held at second 21 of a ride, big, Medium, on the M1, in milliseconds a picture at three sizes:
+
+| | 1440 x 810 | 1018 x 573 | 96 x 54 |
+|---|---|---|---|
+| today's tube | 34.8 | 29.5 | 20.7 |
+| the new one before the cure | 39.1 | 33.7 | 22.1 |
+| **the new one now** | **29.4** | **24.6** | **17.0** |
+
+What helped, in the new tube's own water only:
+1. Its triangles are put in order by strips four squares wide (`TILE_STRIP` in `waterTiles.ts`). The card keeps the last few corners it worked out; along a whole row of a tile each was forgotten before the next row asked for it, and worked out twice. About 5 ms.
+2. The rows of tiles nearest to the camera are drawn first, so that the water behind the wave is not coloured and then covered. About 4 ms.
+3. The lumps of the pile are not worked out in the light, where nobody can see them, and corners more than 2 to 3 m outside the picture are left dark. 1 to 2 ms.
+
+**Real FPS in the page** (M1, before the step of the sea was made cheaper, nothing else running, whole rides with a surfer from the first picture after "Paddle out"; pictures a second times the speed of the game):
+
+| | rides | real FPS | lowest second | slow seconds | the page's work a picture | a step of the sea, middle (95 of 100 under) |
+|---|---|---|---|---|---|---|
+| the new tube, Medium at 30 | 3 of 100 s | 30.1, 30.1, 30.0 | 30 | 0 of 300 | 16.4 to 16.5 ms | 10.1 to 10.4 (13.6) ms |
+| today's tube, Medium at 30 | 2 of 100 s | 30.0, 30.0 | 30 | 0 of 198 | 12.0 ms | 6.7 (7.3) ms |
+| the new tube, Low at 60 | 2 of 60 s | 60.0, 60.0 | 60 | 0 of 120 | 2.8 ms | 13.3 (14.1) ms |
+| today's tube, Low at 60 | 2 of 60 s | 60.0, 60.0 | 60 | 0 of 120 | 2.6 ms | 7.4 (7.9) ms |
+
+The picture kept its full width in all nine. In today's rides the hand never stood (it can't catch today's big tube from the game's start), so those rides have no standing surfer: only the sea's step and the page's work can be set side by side.
+
+**A step of the sea is dearer.** It has 16.7 ms. At Low the new tube took 13.3 of them, so a slower computer would play in slow motion sooner than with today's tube. Worked out outside the page (1,200 steps, no surfer's input, the smallest of three series), ms:
+
+| | a step | writing the drawn water, once a picture |
+|---|---|---|
+| the new tube, as it was for the table above | 6.96 | 5.17 |
+| **the new tube now** | **6.22** | **3.09** |
+| today's tube | 5.13 | 2.88 |
+
+What helped: before the release a place is no longer asked for its throw (each surfer's sample worked out the sheet's flight in five new lanes); the drawn water asks whose wave it is only at the border between two waves, and for its white only where there is any; the curves keep their coefficients. Not one digit changed: the fingerprint of 1,200 steps (water, flow, white, the picture's fields, board and surfer) is the same, and so are nine rides in and around the tube in all their numbers.
+
+## 12. What is left
+
+- The tube's state is lost when a sea is saved and loaded. Online rooms and Surf School therefore keep the old Training wave, out of the Wave Pool's page.
+- **A hand in the face (the player's E) is no brake, and it throws who holds a line.** It turns the nose into the face. Ridden on the built wave from three places (26, 34 and 18 m before the crest, `CREST=1`): the line-holder without it stays up 20, 20 and 11.8 s; with the hand in from 4 s on 5.2, 4.7 and 11.9 s; from 8 s on 10.0, 10.1 and 11.7 s. The surfer who turns up and down (`surf-l2`) loses nothing by it (9.8, 8.7, 9.7 s against 9.7, 8.7, 10.2). The whole weight back from 8 s on changes nothing (20, 20, 12.0 s). The game offers "Hold E to drag a hand in the face" whenever the crest breaks beside the surfer; on the new tube that hint stays away (`handThrows`). The cause lies in the surfer, not in this wave: it is passed on.
+- The veil begins a little suddenly at its front end; from inside the tube the white rim is one even band; the last lanes before the beach pay little foam; where the pile's white meets the water's a faint grainy line can be seen from in front.
