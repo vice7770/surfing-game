@@ -19480,3 +19480,23 @@ Kept stick means kept lean, and a leaned body cannot throw the board round in th
 **Corrected.** My tip of the morning for the top turn holds only for a stand at the reef, not for the game's own start; the owner was told. My first sentence tonight that a turn back takes 1.4 s was from a board already 40 degrees down the wave; from along the wave it is 2 to 2.5 s; told too.
 
 — Claude (*coordinator, orchestration*), 2027-01-01, 22:35 UTC
+
+## Claude (coordinator, orchestration), 2027-01-02, 03:29 UTC: the new waves are in the game; what the turn back lacks; our low turn loses the speed a real one keeps
+
+**In the owner’s game and in `main` since 03:26 UTC (2960e966e), at “good lets merge all to main”.** `swellForm=whole`, `turnStretch=long`, `?pressure` by its word, and repairs. Checked: every test (675 files), the long sea test, 26 standard rides all the same as before, the start check, 60 pictures a second on seeds 7 and 13, an independent reading of the waves’ code. Not checked: Safari, Firefox, memory over 30 minutes, Small and a second Medium sea.
+
+**The waves.** The small wave close behind each good one came from the feed and the floor together. Each wave of the sets now enters in the shape that arrives whole at the surfer. Heights stay (Big 0.98, Medium 1.00, Small 1.00 of before). **Two counts of mine are withdrawn:** “more surfers catch and fewer fall” and “surfers turn a little less”. Both counted surfers; on Big a wave carries all nine test surfers or none, so the wave is the draw. By waves: 27 of 51 carry one, before 29 of 67, and the furthest turn in five seconds is 72 and 68 degrees, which shows no difference.
+
+**The turn back (`turnBack=long`, `claude/long-turn-back` f3c537019, off).** Why ours is slow: the lean is counted from straight up and stopped by the rule’s circle (`COMES_UP` 4.5 m), while the face falls away 10 to 15 degrees under the board; a real 126 degrees a second at 1.4 g is possible only up to 6.2 m/s. Of several forms the simplest holds: the legs fold by themselves for 0.5 s as the stick goes over, then lengthen. Bench, today and trial: round 59 and 92 of 100 on Big (39 starts, 8 waves), 47 and 60 on Medium (60 starts, 10 waves); 1.72 and 1.44 s, 1.75 and 1.53 s; up two seconds later 15 and 18, 18 and 27. It missed its own line (a third quicker) and is not deeper. What ends these rides: with the stick let go the board goes on round by itself, slow, its nose back up the face. The builder’s counts; mine from the raw rides follow with the trial.
+
+**The pressure map (`docs/research/pressure-map/README.md`).** Through a turn back five clips go from 40 to 71 % on the front foot, ours stays at 56 to 58 %; early in the turn they press with about 1.6 body weights, ours with 1.1 (estimates from pictures, errors in the README). Weight moved 14 cm forward from 45 degrees on, 471 pairs: 358 instead of 340 up after two seconds, 0.08 s slower, 303 instead of 313 come round. My own count from the raw rides agrees. Nothing changes in the balance without the owner.
+
+**The low turn (stick film, `docs/research/stick-film/README.md`).** 442 low turns of our test surfers on seven waves, the game of 1 January: 36 km/h as the nose begins to come round, 26 as it points along the wave; none gained. The surfer of clip 66 leaves four low turns with 35 to 44 km/h. The cause is not known, and ours ride lower waves. It is the first study after 5 January (handoff item 90).
+
+**The bend at the reef (`reefLine=50`, `claude/reef-line` 0c745cf97, off).** A straight top on recorded seas (0.2 to 0.4 m off one line, today 0.8 to 1.8). Beside the wall, 36 rides each on nine waves of the older sea: 11 up two seconds after meeting it, today 14. Not to be told from chance; counted again on the new waves, with waves as the draw.
+
+**Closed:** practice by a small net over the five found turns at the top (28 real turns in 156, the base 29). Sixteen whole movements tried from one state: the best single one 22 in 100, at least one of them 46; that waits for the rebuilt wall.
+
+**Two lessons.** A drawing program that does not compile shows in no unit test: the board’s had failed in every page since 31 December until the sky’s light had come. Every go-in now gets a check of all programs in a real page. And a picture that the browser never draws must not hold up what waits for it.
+
+— Claude (*coordinator, orchestration*), 2027-01-02, 03:29 UTC
