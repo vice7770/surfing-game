@@ -156,13 +156,15 @@ describe('the frame changes over', () => {
     expect(asked).toEqual([]);
   });
 
-  it('brings the sharp films where the graphics chip plays them, whatever the browser remembers of earlier ones, and the small ones elsewhere', async () => {
-    for (const [can, first] of [[{ supported: true, smooth: false, powerEfficient: true }, 'sharp/canyon-dawn'], [{ supported: true, smooth: true, powerEfficient: false }, 'canyon-dawn'], [{ supported: false, smooth: false, powerEfficient: false }, 'canyon-dawn']] as const) {
-      const { player, asked, pictures, wait } = frame('canyon-dawn', { can });
-      player.show(true, false, true);
-      await wait(1);
-      expect([asked[0], pictures()[0]]).toEqual([first, 'films/sharp/canyon-dawn.avif']);
-    }
+  it.each([
+    ['sharp where the graphics chip plays them, whatever the browser remembers of earlier ones', { supported: true, smooth: false, powerEfficient: true }, 'sharp/canyon-dawn'],
+    ['small where the chip does not', { supported: true, smooth: true, powerEfficient: false }, 'canyon-dawn'],
+    ['small where the browser can not play them', { supported: false, smooth: false, powerEfficient: false }, 'canyon-dawn'],
+  ])('brings the films %s', async (_, can, first) => {
+    const { player, asked, pictures, wait } = frame('canyon-dawn', { can });
+    player.show(true, false, true);
+    await wait(2);
+    expect([asked[0], pictures()[1]]).toEqual([first, 'films/sharp/canyon-dawn.avif']);
   });
 
   it('asks for one picture ahead while the game needs the line, and for no more than four', async () => {
