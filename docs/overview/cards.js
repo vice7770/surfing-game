@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-02T00:15:10+00:00',
+  updated: '2027-01-02T00:21:25+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -82,8 +82,8 @@ window.LINEUP = {
     { id: 'pressure-map', area: 'Riding', state: 'now', agents: 2,
       title: 'The pressure map: where the body presses, your clips beside our game',
       what: 'You asked on 1 January for a pressure heat map on the body, for the videos and for the game, to understand the steps of a move and to improve what the balance has to do.',
-      now: 'Three sheets are in the chat: the long turn back, a real surfer above and ours below; the hardest turn of the clip of 23:50 UTC on 1 January; and a chart of the front foot. The first clear finding, from four turns back in three clips: real surfers move their weight from the back foot to the front foot while the board comes round, on average from 37 to 70 percent. Ours stays near the middle, 47 to 60 percent (the middle of 60 turns). Real surfers also press hardest early, before the board points at the beach. The numbers of real surfers are worked out from the position of the body, each can be off by about 11 points. In the four clips of tonight 13 sections are missing in the game: 8 are riding on or in the white water, 4 the steep turn at the top, 1 the legs that do different things.',
-      next: 'Our Snap under the clip of 23:50 UTC, then the clip of 00:03 UTC, which is being traced. Then a view you can switch on while you ride, and a short list of what the balance would have to allow. The balance does not change without your word.',
+      now: 'The sheets of your clips are in the chat: the turn back of two surfers beside ours, and the hardest turn at the top of two surfers. What holds in all five turns back from four clips: real surfers move their weight onto the front foot while the board comes round, on average from 40 to 71 percent, and press hardest before or as the board points at the beach. Ours stays near the middle, 47 to 60 percent (the middle of 60 turns). At the top the swing is even larger: just before the board goes up 80 to 100 percent is on the back foot, and half a second later 57 to 79 percent on the front foot. The numbers of real surfers are worked out from the position of the body, each can be off by about 11 points. In the four clips of tonight 13 sections are missing in the game: 8 are riding on or in the white water, 4 the steep turn at the top, 1 the legs that do different things.',
+      next: 'Our Snap under both top turns. Then the question what keeps the weight of our surfer in the middle, a view you can switch on while you ride, and a short list of what the balance would have to allow. The balance does not change without your word.',
       crew: [
         { does: 'Builds the pressure map for clips and game', model: 'Opus 5.6', effort: 'high' },
         { does: 'Maps and traces your newest clip for it', model: 'Sonnet 5.6', effort: 'default' },
@@ -91,8 +91,8 @@ window.LINEUP = {
     { id: 'roundhouse', area: 'Riding', state: 'now', agents: 2,
       title: 'The roundhouse: a long, smooth turn back to the white',
       what: 'You asked on 1 January whether a roundhouse cutback is possible in the game, with the legs fully extended, and sent three clips. You also wrote that the film of 23 December is from before the new balance, and that it should be tried again with it, at high speed.',
-      now: 'Two pieces are being built since your yes of 22:30 UTC on 1 January. The turn itself: round in about 1.3 seconds (today 2 to 2.5, your clips 0.65 to 1.15), 50 to 60 degrees of lean on long legs. And the body, after your note of 23:17 UTC (arms long with the motion, our surfer does not stretch and looks scared): with no button held the surfer was drawn with only 45 percent of the turn, and the arms went home as soon as the stick was let go. The real arms, legs and the line of the body are traced from your three clips, 66 pictures, and go onto our surfer now.',
-      next: 'You have the first pictures of the stretched body (the turn with the back to the wave is close to your clip, the first half of the other one is not yet). Next a film of the new turn beside the one of today, then one link for you to try. It is off in your game until you have tried it and said yes. Turning round off the foam comes after it.',
+      now: 'Two pieces are being built since your yes of 22:30 UTC on 1 January. The body, after your note of 23:17 UTC: a second strip is in the chat (00:21 UTC, 2 January): real surfer, ours today, ours new. Both arms are long now and the chest is open. The cause of the scared look: the drawing of the top turn had taken over this turn. The turn itself: round in about 1.3 seconds (today 2 to 2.5, your clips 0.65 to 1.3), 50 to 60 degrees of lean on long legs; its test rides wait for room on this Mac.',
+      next: 'A film of the new turn beside the one of today, then one link for you to try. It is off in your game until you have tried it and said yes. Then the white water: staying up in it and turning round on it.',
       crew: [
         { does: 'Builds the tighter, deeper turn back on long legs', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws the stretched body: long arms, one line', model: 'Opus 5.6', effort: 'high' },
