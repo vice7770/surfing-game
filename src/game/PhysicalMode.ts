@@ -460,7 +460,9 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...suitSurfaceConfig(),
     // `?poolSea=light|foam|new`: the solo Peeling tube's water with the Canyon's new light, its foam, or both; drawn only.
     ...(peeling ? poolSeaConfig() : {}),
-    ...(peeling && devParam('tubeRun') === 'on' ? { tubeRun: 'on' as const } : {}),
+    // The new tube. A ride on it begins 15 s into its sea in place of 20, in the middle between two waves: the first one is then with the surfer after 7 to 8 s, not after 2 to 3, and they have
+    // time to look and to paddle. Who misses it is carried in, and the one after breaks on them (docs/research/pool-tube-2027-01-02/README.md).
+    ...(peeling && devParam('tubeRun') === 'on' ? { tubeRun: 'on' as const, spinUpPeriods: 1.5 } : {}),
     // `?poolSky=low|all`: the pool's practice waves in the big-wave light with its hours, and the evening sky with the sun in view; drawn only. The page's own list has `low`.
     ...(settings.spot === 'pool' && !peeling ? bigLight : {}),
     // `?moodHours=on`: dawn and sunset in the big-wave light of either; drawn only.

@@ -19,7 +19,7 @@ import { TubeProfile, tubeFloor } from './TubeRun';
 import { featherAt, TUBE_LUMPS_GLSL } from './tubeLumps';
 import { POOL, poolStraightDepth } from '../pool';
 import { createSpot } from '../Bathymetry';
-import { SurfZoneSimulation, alongShoreOf, seaSpot, takeOffPoint, tankDepth, tankLayout } from '../SurfZoneSimulation';
+import { SurfZoneSimulation, alongShoreOf, rideLineupAlong, rideLineupOffset, seaSpot, takeOffPoint, tankDepth, tankLayout } from '../SurfZoneSimulation';
 import { FoamLanes, foamLanesOf } from '../../scene/foamLive/foamLanes';
 import { FoamPass } from '../../scene/foamLive/foamState';
 import { PoolShade, updatePoolShade } from '../../scene/water/poolShade';
@@ -623,4 +623,24 @@ describe('the reef under the tube', () => {
     expect(page).toContain('const spot = seaSpot(config);');
     expect(page).not.toContain('createSpot(');
   });
+});
+
+it('19 begins a ride with seven to eight seconds to the first wave, time to look and to paddle', () => {
+  const before = sea('pool', 'peeling');
+  vi.stubGlobal('location', { search: '?tubeRun=on' });
+  const config = sea('pool', 'peeling');
+  vi.unstubAllGlobals();
+  const at = takeOffPoint(config), x = at.x + rideLineupAlong(config), z = at.z - rideLineupOffset(config);
+  const wave = PoolWave.forPool(at, config.significantHeight, 'on'), begins = (config.spinUpPeriods ?? 2) * config.peakPeriod;
+  let t = begins;
+  // The crest has gone by the surfer's place once it is nearer the beach than they are, and it was not a moment ago.
+  for (let ahead = false; ; t += 0.01) {
+    const crest = wave['at'](x, z, t).crest;
+    if (ahead && crest >= z) break;
+    ahead = crest < z;
+  }
+  expect(t - begins).toBeGreaterThan(7);
+  expect(t - begins).toBeLessThan(8);
+  // Every other sea starts as it did.
+  expect(before).not.toHaveProperty('spinUpPeriods');
 });
