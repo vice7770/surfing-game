@@ -31,6 +31,7 @@ describe('devTools', () => {
     const read = (search: string) => new URLSearchParams(gameSearch(search, all));
     expect(read('').get('poolRun')).toBe('off');
     expect(read('?without=oldpool').get('poolRun')).toBe('on');
+    expect(read('?without=oldpool').get('poolSky')).toBe('all');
     expect(read('?without=oldpool').get('foamEngine')).toBe('on');
     for (const [piece, switches] of Object.entries(PIECES)) {
       const without = read(`?without=${piece}`);
