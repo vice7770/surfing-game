@@ -341,17 +341,17 @@ function keyedHand(name: string): (e: Eyes, live: Live) => Held {
   };
 }
 /**
- * `press<for>[_<low>_<high>_<each>]:<stance>`: a person with two keys and no more: the key along the wave held for so many seconds from the moment they stand, then let go. With the other three they look at the nose from then on, 0.2 s late and four times a
- * second: under `low` degrees along the wave they tap that key for `each` s, over `high` the other one, and in between they leave it alone. To be ridden through the keys (`…#press`).
+ * `press<for>[-<after>[-<back>]][_<low>_<high>_<each>]:<stance>`: a person with two keys and no more: the key along the wave held for so many seconds from the moment they stand (or from `after` s later on; `back`: until then the other key, toward the white water, for the first so many seconds), then let go. With the other three they look at the nose from
+ * then on, 0.2 s late and four times a second: under `low` degrees along the wave they tap that key for `each` s, over `high` the other one, and in between they leave it alone. To be ridden through the keys (`…#press`).
  */
 function pressHand(name: string): (e: Eyes, live: Live) => Held {
-  const [own, stance] = name.split(':'), [first, low = -999, high = 999, each = 0.2] = own.slice(5).split('_').map(Number);
+  const [own, stance] = name.split(':'), [pressed, ...rest] = own.slice(5).split('_'), [held = 1, after = 0, back = 0] = pressed.split('-').map(Number), [low = -999, high = 999, each = 0.2] = rest.map(Number), first = after + held;
   let side = 0, until = 0, look = 0;
   return (e, live) => {
-    const since = Math.max(0, live.since), held = stance ? { [stance]: 1 } : {};
-    if (since < first) return { steer: 1, ...held };
+    const since = Math.max(0, live.since), crouched = stance ? { [stance]: 1 } : {};
+    if (since < first) return { steer: since < back ? -1 : since < after ? 0 : 1, ...crouched };
     if (since >= until && since >= look) { look = since + 0.25; side = e.nose < low ? 1 : e.nose > high ? -1 : 0; until = side ? since + each : 0; }
-    return { steer: since < until ? side : 0, ...held };
+    return { steer: since < until ? side : 0, ...crouched };
   };
 }
 function handOf(name: string): (e: Eyes, live: Live) => Held {
@@ -411,7 +411,7 @@ function hold(): void {
 
 /**
  * MODE=ride: surfers let in before each wave at the place's own start, who paddle as the stability report's do (they sprint two seconds before the crest) and pop up at the game's cue or LATE s after it; from there every
- * hand goes on from a copy of that surfer. ALONG: so many metres to the side of the start. PLACES (a bench pool): along:before,… in its place, each so many metres before the white's line there, on the waves' way. HEADING: the board lies so many degrees along the wave before it comes (0: straight to the beach). HOLD_NOSE=1: the paddler steers to keep it there. EARLY=1: the hands steer from the jump up on, not only from the stand. WHEN: the seconds after the spin-up in which waves get surfers, as 0-45,100-125. FACE: a file for what MODE=face tells, of the same sea. Rows ten times a second from the cue on.
+ * hand goes on from a copy of that surfer. ALONG: so many metres to the side of the start. SHORE: so many metres nearer the beach than the start, a list. PLACES (a bench pool): along:before,… in its place, each so many metres before the white's line there, on the waves' way. HEADING: the board lies so many degrees along the wave before it comes (0: straight to the beach). HOLD_NOSE=1: the paddler steers to keep it there. EARLY=1: the hands steer from the jump up on, not only from the stand. WHEN: the seconds after the spin-up in which waves get surfers, as 0-45,100-125. PLAY=a<s>,w<m>,…: nobody is let in before a wave; surfers are set down at the start of the ride, where the game sets the player down, and stay for SECONDS (45) until they have stood up: `a2` paddles without a stop from 2 s on, `w20` whenever a crest is less than 20 m behind them. `wave` in the answer is the wave they stood up on, `from` the number of the entry. FACE: a file for what MODE=face tells, of the same sea. Rows ten times a second from the cue on.
  */
 function ride(): void {
   const E = process.env, began = Date.now(), sea = build(), { sim, config, water: physical, spot: SPOT, swell: SWELL } = sea, HOLD = Number(E.HOLD ?? 25), WHEN = (E.WHEN ?? '0-60').split(',').map((w) => w.split('-').map(Number)), SECONDS = Math.max(...WHEN.map((w) => w[1]));
@@ -420,11 +420,11 @@ function ride(): void {
   /** The surfers' step within the water's (`SEA`), and how far behind the water's time it ends, s (≤ 0). */
   let part = 0, behind = 0;
   const focus = sim.breakPoint(), startX = focus.x + rideLineupAlong(config), startZ = focus.z - rideLineupOffset(config), direction = (config.directionDegrees * Math.PI) / 180, sample = createWaterSample();
-  const PLACES: [number, number | undefined][] = E.PLACES ? E.PLACES.split(',').map((p) => p.split(':').map(Number) as [number, number]) : (E.ALONG ?? '0').split(',').map((a) => [Number(a), undefined]), FROM: (number | undefined)[] = E.FROM ? E.FROM.split(',').map(Number) : [undefined], LATE = (E.LATE ?? '0').split(',').map(Number), probeZ = startZ - 36, first = sim.solver.time, HEADING = Number(E.HEADING ?? 0), OUT = Number(E.ALONG_OUT ?? 0);
+  const PLACES: [number, number | undefined][] = E.PLACES ? E.PLACES.split(',').map((p) => p.split(':').map(Number) as [number, number]) : (E.ALONG ?? '0').split(',').map((a) => [Number(a), undefined]), FROM: (number | undefined)[] = E.FROM ? E.FROM.split(',').map(Number) : [undefined], SHORE = (E.SHORE ?? '0').split(',').map(Number), LATE = (E.LATE ?? '0').split(',').map(Number), probeZ = startZ - 36, first = sim.solver.time, HEADING = Number(E.HEADING ?? 0), OUT = Number(E.ALONG_OUT ?? 0);
   // The written tube (WAVES=peeling): its falling sheet strikes the surfer as in the game (`SurfZoneRunner.stepBodies`); here every surfer meets it untouched by the others, and the pool does not feel them.
   const tube = sim.poolWave, curtain = tube?.curtain as Any, strike = (session: RideSession): void => { if (!curtain) return; curtain.reaction = undefined; curtain.velocityDelta.fill(0); session.strike(curtain); };
-  interface Swimmer { session: RideSession; gauge: WaveFrameGauge; along: number; before?: number; from?: number; sprinting: boolean; seen: boolean; cue?: number; left: number[]; out: boolean; why?: string }
-  interface Ride { wave: number; along: number; before?: number; from?: number; late: number; hand: string; held: (e: Eyes, live: Live) => Held; session: RideSession; gauge: WaveFrameGauge; eyes: Eyes[]; pop: number; stand?: number; fell?: number; cause?: string; rows: number[][]; out: boolean }
+  interface Swimmer { session: RideSession; gauge: WaveFrameGauge; along: number; before?: number; from?: number; sprinting: boolean; seen: boolean; cue?: number; left: number[]; out: boolean; why?: string; shore?: number; play?: { after: number; within: number; passed: number; was: number } }
+  interface Ride { wave: number; along: number; before?: number; from?: number; shore?: number; late: number; hand: string; held: (e: Eyes, live: Live) => Held; session: RideSession; gauge: WaveFrameGauge; eyes: Eyes[]; pop: number; stand?: number; fell?: number; cause?: string; rows: number[][]; out: boolean }
   interface Wave { n: number; placed: number; swimmers: Swimmer[] }
   const waves: Wave[] = [], rides: Ride[] = [], all: Ride[] = [], missed: object[] = [], history: number[] = [], span = Math.round((0.5 * config.peakPeriod) / STEP);
   const r = (v: number): number | null => (Number.isFinite(v) ? Math.round(v * 1000) / 1000 : null);
@@ -457,6 +457,14 @@ function ride(): void {
       }
     }
   };
+  // PLAY: see above. One wave's worth of surfers, from the first step on.
+  const plays = (E.PLAY ?? '').split(',').filter(Boolean), STAY = Number(E.SECONDS ?? 45);
+  if (plays.length) waves.push({ n: 0, placed: first, swimmers: PLACES.flatMap(([along]) => plays.map((text, k) => {
+    const session = new RideSession({ ...surfer, ...(tube ? { washOff: true } : {}) } as ConstructorParameters<typeof RideSession>[0]), number = Number(text.slice(1));
+    if (tube) session.rider.resumeSprintLine = true;
+    session.place({ x: startX + way * along, z: startZ + SHORE[0], heading: 0, speed: 0, phase: 'prone' }, water);
+    return { session, gauge: new WaveFrameGauge({ directionX: Math.sin(direction), directionZ: Math.cos(direction) }), along, ...(E.SHORE ? { shore: SHORE[0] } : {}), from: k, sprinting: false, seen: false, left: LATE.slice(), out: false, play: { after: text[0] === 'a' ? number : 0, within: text[0] === 'a' ? Infinity : number, passed: 0, was: Number.NaN } };
+  })) });
   while (sim.solver.time - first < SECONDS || waves.length || rides.length || (puts.length && sim.solver.time - first < 60)) {
     if (part === 0) { sim.step(SEA * STEP); watch?.step(); }
     part = (part + 1) % SEA; behind = part === 0 ? 0 : (part - SEA) * STEP; water.setSampleTime!(0);
@@ -464,13 +472,13 @@ function ride(): void {
     setDown(now);
     history.push(water.surfaceAt(startX, probeZ)); if (history.length > span) history.shift();
     const n = history.length;
-    if (!E.PUT && now - first < SECONDS && n >= 3 && history[n - 2] > history[n - 3] && history[n - 2] >= history[n - 1] && history[n - 2] - Math.min(...history) >= 0.3 * config.significantHeight && now - last > 0.4 * config.peakPeriod) {
+    if (!E.PUT && !plays.length && now - first < SECONDS && n >= 3 && history[n - 2] > history[n - 3] && history[n - 2] >= history[n - 1] && history[n - 2] - Math.min(...history) >= 0.3 * config.significantHeight && now - last > 0.4 * config.peakPeriod) {
       last = now; count += 1;
-      if (WHEN.some(([from, to]) => now - first >= from && now - first <= to)) waves.push({ n: count, placed: now, swimmers: PLACES.flatMap((place) => FROM.map((from) => [...place, from] as const)).map(([along, before, from]) => {
+      if (WHEN.some(([from, to]) => now - first >= from && now - first <= to)) waves.push({ n: count, placed: now, swimmers: PLACES.flatMap((place) => SHORE.flatMap((shore) => FROM.map((from) => [...place, from, shore] as const))).map(([along, before, from, shore]) => {
         const session = new RideSession({ ...surfer, ...(tube ? { washOff: true } : {}) } as ConstructorParameters<typeof RideSession>[0]);
         if (tube) session.rider.resumeSprintLine = true;
-        session.place({ x: startX + way * along, z: before === undefined ? startZ - way * along * OUT : (sim as Any).lineZ(startX + way * along) - before, heading: (way * HEADING * Math.PI) / 180, speed: 0, phase: 'prone' }, water);
-        return { session, gauge: new WaveFrameGauge({ directionX: Math.sin(direction), directionZ: Math.cos(direction) }), along, ...(before === undefined ? {} : { before }), ...(from === undefined ? {} : { from }), sprinting: false, seen: false, left: LATE.slice(), out: false };
+        session.place({ x: startX + way * along, z: before === undefined ? startZ + shore - way * along * OUT : (sim as Any).lineZ(startX + way * along) - before, heading: (way * HEADING * Math.PI) / 180, speed: 0, phase: 'prone' }, water);
+        return { session, gauge: new WaveFrameGauge({ directionX: Math.sin(direction), directionZ: Math.cos(direction) }), along, ...(before === undefined ? {} : { before }), ...(from === undefined ? {} : { from }), ...(E.SHORE ? { shore } : {}), sprinting: false, seen: false, left: LATE.slice(), out: false };
       }) });
     }
     for (let k = waves.length - 1; k >= 0; k -= 1) {
@@ -480,7 +488,9 @@ function ride(): void {
         const { session } = s, { board } = session, f = s.gauge.update(water, board.centerOfMass, board.velocity, STEP, 55);
         if (f.valid && f.aheadOfCrest > 3 && f.crestSpeed > 2) s.seen = true;
         const closing = f.crestSpeed - f.speedShoreward, toCrest = s.seen && f.valid && f.aheadOfCrest > 0 && closing > 0.5 ? f.aheadOfCrest / closing : Infinity;
-        if (session.phase !== 'prone' || !session.rider.attached || t > 20) { s.out = true; s.why = t > 20 ? 'no cue in 20 s' : 'off the board'; if (s.cue === undefined) missed.push({ wave: wave.n, along: s.along, before: s.before, from: s.from, why: s.why }); continue; }
+        // A crest that has gone by: the next one is waited for.
+        if (s.play) { if (f.valid) { if (s.play.was > 0 && f.aheadOfCrest <= 0) { s.play.passed += 1; s.seen = s.sprinting = false; } s.play.was = f.aheadOfCrest; } }
+        if (session.phase !== 'prone' || !session.rider.attached || t > (s.play ? STAY : 20)) { s.out = true; s.why = session.phase === 'prone' && session.rider.attached ? `no cue in ${s.play ? STAY : 20} s` : 'off the board'; if (s.cue === undefined) missed.push({ wave: wave.n, along: s.along, before: s.before, from: s.from, shore: s.shore, why: s.why, ...(s.play ? { passed: s.play.passed, x: r(board.position.x - startX), z: r(board.position.z - startZ), t: r(t) } : {}) }); continue; }
         if (s.seen && toCrest <= 2) s.sprinting = true;
         if (s.cue === undefined && s.seen) {
           // The tube has a sign of its own (`SurfZoneRunner.popUpCue`): the board at the machine's take-off speed, in the window.
@@ -491,13 +501,13 @@ function ride(): void {
           const shared = [water, physical, sim, sim.solver, config, board.shape];
           while (s.left.length && t - s.cue >= s.left[0] - 1e-9) {
             const late = s.left.shift()!;
-            for (const hand of names) { const made: Ride = { wave: wave.n, along: s.along, before: s.before, from: s.from, late, hand, held: handOf(hand), session: forkOf(session, shared), gauge: forkOf(s.gauge, shared), eyes: [], pop: now, rows: [], out: false }; rides.push(made); all.push(made); step(made, now, true); }
+            for (const hand of names) { const made: Ride = { wave: s.play ? s.play.passed + 1 : wave.n, along: s.along, before: s.before, from: s.from, shore: s.shore, late, hand, held: handOf(hand), session: forkOf(session, shared), gauge: forkOf(s.gauge, shared), eyes: [], pop: now, rows: [], out: false }; rides.push(made); all.push(made); step(made, now, true); }
           }
           if (!s.left.length) { s.out = true; continue; }
         }
         // SWIM=1: how the paddler meets the crest, four times a second, on the standard output.
         if (E.SWIM && s.cue === undefined && f.valid && f.aheadOfCrest < 16 && f.aheadOfCrest > -6 && Math.round(t / STEP) % 15 === 0) console.log(`wave ${wave.n} from ${s.from ?? '-'}: ${t.toFixed(2)} s, ${f.aheadOfCrest.toFixed(1)} m ahead, at ${f.faceFraction.toFixed(2)} of ${f.faceHeight.toFixed(2)} m, crest ${f.crestSpeed.toFixed(1)}, board ${f.speedShoreward.toFixed(1)} m/s ashore, ${speedThroughWater(board, water, sample).toFixed(1)} through the water, slope ${(Math.atan(Math.hypot(sample.slopeX, sample.slopeZ)) * DEG).toFixed(0)}°, ${s.sprinting ? 'sprints' : 'paddles'}, planes ${(session.rider as Any).popUpCue ? 'yes' : 'no'}, x ${(board.position.x - focus.x).toFixed(1)} z ${(board.position.z - focus.z).toFixed(1)}`);
-        session.step(STEP, water, { paddle: s.from === undefined || s.sprinting || (f.valid && f.aheadOfCrest > 0 && f.aheadOfCrest < s.from), sprint: s.sprinting, popUp: false, steer: E.HOLD_NOSE ? way * Math.max(-1, Math.min(1, (HEADING - noseOf(session)) / 20)) : 0 });
+        session.step(STEP, water, { paddle: s.play ? s.sprinting || (t >= s.play.after && (s.play.within === Infinity || (f.valid && f.aheadOfCrest > 0 && f.aheadOfCrest < s.play.within))) : s.from === undefined || s.sprinting || (f.valid && f.aheadOfCrest > 0 && f.aheadOfCrest < s.from), sprint: s.sprinting, popUp: false, steer: E.HOLD_NOSE ? way * Math.max(-1, Math.min(1, (HEADING - noseOf(session)) / 20)) : 0 });
         strike(session);
       }
       if (wave.swimmers.every((s) => s.out)) waves.splice(k, 1);
@@ -528,7 +538,7 @@ function ride(): void {
   writeFileSync(E.OUT!, JSON.stringify({
     sea: { spot: SPOT, swell: SWELL, seed: config.seed, hs: config.significantHeight, tp: config.peakPeriod, way, start: [startX, startZ], seconds: (Date.now() - began) / 1000, extra: E.EXTRA ?? null, pool: SPOT === 'pool' ? POOL : undefined }, missed,
     columns: ['t', 'x', 'z', 'vx', 'vz', 'through', 'ahead', 'face', 'height', 'crest', 'white', 'side', 'slope', 'down', 'breaking', 'nose', 'reserve', 'steer', 'bank', 'roll', 'asked', 'most', 'legs', 'wet', 'covered', 'lip'],
-    rides: all.map((i) => ({ wave: i.wave, along: i.along, before: i.before, from: i.from, late: i.late, hand: i.hand, pop: r(i.pop - first), stand: i.stand === undefined ? null : r(i.stand - i.pop), fell: i.fell === undefined ? null : r(i.fell - i.pop), cause: i.cause ?? null, rows: i.rows.map((row) => row.map(r)) })),
+    rides: all.map((i) => ({ wave: i.wave, along: i.along, before: i.before, from: i.from, shore: i.shore, late: i.late, hand: i.hand, pop: r(i.pop - first), stand: i.stand === undefined ? null : r(i.stand - i.pop), fell: i.fell === undefined ? null : r(i.fell - i.pop), cause: i.cause ?? null, rows: i.rows.map((row) => row.map(r)) })),
   }));
   watch?.write(E.FACE!);
   console.log(`${SPOT} ${SWELL} seed ${config.seed}: ${count} waves, ${all.length} rides, ${missed.length} missed, ${((Date.now() - began) / 1000).toFixed(0)} s`);
