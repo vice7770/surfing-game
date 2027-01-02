@@ -10,6 +10,7 @@ import type { StanceName } from '../physics/riderPosture';
 import { buildBoardShape } from '../physics/boardShape';
 import { createBoardMesh } from '../scene/BoardMesh';
 import { BOARD_DESIGNS } from '../scene/board/boardDesigns';
+import { PressureMap } from '../scene/character/pressureMap';
 import { SurferView } from '../scene/character/SurferView';
 import { waterLightSwitch } from '../scene/water/waterLight';
 import { applyLookSwitches, lookSwitchState, lookSwitches } from '../scene/water/lookSwitches';
@@ -2500,6 +2501,8 @@ export class PhysicalMode {
   private surferBody?: string;
   /** The rider's body, solved from the snapshot's seven points: a skinned surfer (G7), or the simple one until it loads. */
   readonly surfer = new SurferView();
+  /** `?pressure`: how hard each part of the surfer works, drawn on them, and the two soles in the corner. */
+  private pressureMap?: PressureMap;
   /** The leash (the wipeout spec), from the back foot to the tail plug. */
   private readonly leash = new LeashCord();
   private readonly riderState = createRiderVisualState();
@@ -3293,6 +3296,7 @@ export class PhysicalMode {
       this.riderState.stroking = this.paddling && this.riderState.phase === 'prone' ? 1 : 0;
       this.riderState.clock = time;
       this.surfer.update(this.riderState, this.camera.camera.position);
+      if (host.config.pressure) (this.pressureMap ??= new PressureMap()).update(this.surfer.skinned, status.ride?.press, this.riderState, time);
       const { leash } = this.riderState;
       // The leash is on the back foot: the right regular, the left goofy (the stances spec's setting); reeling, it runs
       // from the hand on the cord (the drawn rider's hand over hand), or the back foot's side's hand.
@@ -3303,6 +3307,7 @@ export class PhysicalMode {
     } else {
       this.riderMotion.reset();
       this.holds.reset();
+      this.pressureMap?.hide();
     }
     this.paddle?.update(time, this.shown && riding && pose[7] > 0 ? this.riderState : undefined, this.surfer.skinned?.group, host, this.groove, this.fan, this.poolWave && this.surfaceAt);
   }

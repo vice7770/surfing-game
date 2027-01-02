@@ -20,6 +20,13 @@ runner.simulation.importState(decodeSurfZoneState(new Uint8Array(Buffer.from(JSO
 const IDLE = { paddle: false, popUp: false, steer: 0, retry: false }, tick = () => Math.round(runner.simulation.solver.time / STEP), place = Math.round(ride.placed / STEP);
 while (tick() < place - 1) runner.advance(1, IDLE as any);
 const hand = new SurfHand(runner, { placed: ride.placed, start: ride.start, hand: ride.hand }), buffers = runner.createBuffers();
+// The Snap's button is the sixth number of a key; the films' hand knows five.
+const decide = (hand as any).decide;
+(hand as any).decide = function snapped(...told: unknown[]) {
+  const input = decide.apply(this, told), since = this.standAt === undefined ? -1 : this.time - this.standAt, key = ride.hand.keys?.filter((k: number[]) => since >= k[0] - 1e-9).at(-1);
+  if (key?.[5] && (runner as any).session.phase === 'standing') input.snap = key[5];
+  return input;
+};
 const frames: unknown[] = [], n = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
 let apart = 0, at = 0;
 for (let i = 0; i < ride.rows.length; i += 1) {
@@ -30,10 +37,12 @@ for (let i = 0; i < ride.rows.length; i += 1) {
   if (off > apart) { apart = off; at = i; }
   const r = status.ride;
   frames.push({
-    t: status.seaTime, rider: [...(buffers as any).rider].map(n), board: [...(buffers as any).board].map(n), held: [held.steer ?? 0, held.crouch ?? 0, held.compress ?? 0], asked: Boolean(held.paddle),
+    t: status.seaTime, rider: [...(buffers as any).rider].map(n), board: [...(buffers as any).board].map(n), held: [held.steer ?? 0, held.crouch ?? 0, held.compress ?? 0, held.snap ?? 0], asked: Boolean(held.paddle),
     look: n(r.look), touch: r.touch, pump: n(r.pumpSwing), phase: r.phase, began: n(r.phaseBegan), own: r.ownRise ?? null, stroke: r.stroke ?? null, white: r.white ? { time: n(r.white.time), from: r.white.from } : null, sep: r.separation ?? null,
     load: rider.attached ? rider.contact.load : 0, cop: rider.attached ? rider.contact.centreOfPressure.toArray() : null, reserve: row[23], apart: off,
     force: rider.attached ? rider.contact.force.toArray() : null, share: rider.attached ? rider.contact.frontShare : null, mass: rider.mass, com: rider.position.toArray(), go: rider.velocity.toArray(), water: rider.waterForce.toArray(), feet: rider.feet ?? null,
+    // What holds the weight along the board (`StandingBody`): the place asked for, m from the feet's middle; the lean it stands to and the one it has, rad; the ankle's turning force, N m; the trim held.
+    plan: rider.attached ? { place: n(rider.copTarget?.z), go: n(rider.standingBody.goPlace), lean: n(rider.standingBody.reference), has: n(rider.standingBody.deckPitch + rider.standingBody.pitch.angle), deck: n(rider.standingBody.deckPitch), torque: n(rider.standingBody.torque), rest: n(rider.standingBody.rest), angle: n(rider.standingBody.pitch.angle), trim: n(rider.trim), leg: n(rider.legLength) } : null,
   });
 }
 hand.release();

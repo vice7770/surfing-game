@@ -1,6 +1,8 @@
 """The pressure map painted on a still: a matte grey body along the traced limbs, each part coloured by how hard it works, and the two soles.
 The same rules for a clip's still and for a picture of the game: `paint(still, joints, metre, share)` and `soles(...)`. Used by sheet makers; no still is in the repository.
   joints: name -> (x, y) in the still's pixels ('hips', 'neck', 'head', 'shoulder left', ...), depth: name -> nearness to the lens (bigger is nearer)
+  faint: joints that were not seen; their limbs are drawn as a shadow of a limb, without heat
+  arms: how much thicker this body's arms are than a slim surfer's
   metre: pixels a metre, share: joint -> 0..1 of what a grown person can hold there"""
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -27,12 +29,13 @@ def capsule(shape, a, b, ra, rb, k=1):
     X, Y = np.meshgrid(np.arange(x0, x1), np.arange(y0, y1)); d = b - a; L2 = max(1e-6, d @ d)
     t = ((X - a[0]) * d[0] + (Y - a[1]) * d[1]) / L2; c = np.clip(t, 0, 1); dist = np.hypot(X - a[0] - c * d[0], Y - a[1] - c * d[1]); rad = ra + (rb - ra) * c
     return (slice(y0, y1), slice(x0, x1)), c, dist / rad, rad
-def paint(still, J, metre, share, depth=None, cover=.8, unknown=(), head=.3):
+def paint(still, J, metre, share, depth=None, cover=.8, unknown=(), head=.3, faint=(), arms=1.):
     im = np.asarray(still.convert('RGB'), float).copy(); H, W = im.shape[:2]; lay = np.zeros((H, W, 3)); mask = np.zeros((H, W)); light = np.ones((H, W)); depth = depth or {}
     sh = {k: (0 if k in unknown else v) for k, v in share.items()}
     near = lambda *k: np.mean([depth.get(q, 0) for q in k])
     parts = []
     for a, b, ra, rb, hs in limbs():
+        if a.split()[0] in ('shoulder', 'elbow', 'hand'): ra, rb = ra * arms, rb * arms
         if J.get(a) is not None and J.get(b) is not None: parts.append((near(a, b), 'limb', (a, b, ra, rb, hs)))
     if all(J.get(k) is not None for k in ('neck', 'hip left', 'hip right', 'shoulder left', 'shoulder right')): parts.append((near('neck', 'hip left', 'hip right') + .01, 'trunk', None))
     if J.get('head') is not None and head: parts.append((near('head') + .02, 'head', None))
@@ -42,7 +45,7 @@ def paint(still, J, metre, share, depth=None, cover=.8, unknown=(), head=.3):
     for _, kind, q in sorted(parts, key=lambda p: p[0]):
         full[0] = head if kind == 'head' else 1.
         if kind == 'limb':
-            a, b, ra, rb, hs = q; c = capsule((H, W), J[a], J[b], ra * metre, rb * metre)
+            a, b, ra, rb, hs = q; unseen = a in faint or b in faint; full[0] = .4 if unseen else 1.; hs = [] if unseen else hs; c = capsule((H, W), J[a], J[b], ra * metre, rb * metre)
             if c is None: continue
             sl, t, d, rad = c; v = np.zeros_like(t)
             for j, at, wide in hs: v = np.maximum(v, sh.get(j, 0) * np.exp(-.5 * ((t - at) / wide) ** 2))
@@ -69,7 +72,7 @@ def font(n): return ImageFont.truetype('/System/Library/Fonts/Helvetica.ttc', n)
 # A bare sole, heel at 0 and toes at 1 along, half width across (share of the length), outer side +.
 SOLE_OUT = [(0, .02), (.03, .09), (.1, .125), (.2, .125), (.35, .115), (.5, .125), (.65, .16), (.76, .175), (.86, .165), (.94, .12), (.985, .05), (1, 0)]
 SOLE_IN = [(0, .02), (.03, .09), (.1, .12), (.2, .105), (.35, .06), (.5, .055), (.65, .12), (.76, .17), (.86, .185), (.95, .16), (.99, .08), (1, 0)]
-def soles(size, front, load, along=(None, None), goofy=False, err=None, spread=.11, out_of=1.2):
+def soles(size, front, load, along=(None, None), goofy=False, err=None, spread=.11, out_of=1.2, say=True):
     """The two feet on the board from above, nose up, toes to the left for Regular. `front`: share; `along`: where on each sole, 0 heel..1 toes, None: not known (the heat then lies over the whole sole)."""
     k = 2; W, H = size[0] * k, size[1] * k; im = Image.new('RGB', (W, H), (246, 246, 244)); d = ImageDraw.Draw(im); L = W * .50; cx = W * (.5 if not goofy else .5); sg = 1 if goofy else -1
     # the board's outline
@@ -85,6 +88,7 @@ def soles(size, front, load, along=(None, None), goofy=False, err=None, spread=.
         col = heat(np.maximum(v, 0)); arr = arr * (1 - m[..., None]) + col * m[..., None]
     im = Image.fromarray(np.clip(arr, 0, 255).astype('uint8')); d = ImageDraw.Draw(im)
     for i, cy in enumerate((.31, .72)):
+        if not say: continue
         t = f'{shares[i] * load:.2f}' + (f' ±{err[i]:.2f}' if err else ''); f = font(int(H * .072)); w = d.textlength(t, font=f); d.text((W - w - 6 * k if not goofy else 6 * k, (cy + .115) * H), t, font=f, fill=(20, 20, 20))
     return im.resize(size, Image.LANCZOS)
 def legend(w, h):
