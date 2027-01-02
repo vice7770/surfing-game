@@ -45,9 +45,9 @@ export const PIECES: Readonly<Record<string, Readonly<Record<string, string | un
   light: { riderLight: undefined, suitSurface: undefined },
   // The other way round, a trial the list has off: water climbs the tilted board, so it rolls more easily with the body.
   stiff: { railWet: 'on' },
-  // On in this test build, not in the game: every wave of the Canyon's sets comes in with the shape that arrives whole, without a small one behind it.
+  // The waves of the Canyon's sets: each comes in with the shape that arrives whole, without a small one behind it.
   newwaves: { swellForm: undefined },
-  // On in this test build, not in the game: in the long turn back the surfer's body is drawn stretched, both arms long.
+  // The surfer's body in the long turn back, drawn stretched, both arms long.
   stretch: { turnStretch: undefined },
   // And another trial, on a Medium wave: the surfer waits 15 m further along it, where the long steep wall runs, and the Snap makes its turn for steep walls there.
   along: { canyonStart: 'along', snapMove: 'wall', snapLine: undefined },

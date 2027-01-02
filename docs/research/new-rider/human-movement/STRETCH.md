@@ -1,6 +1,6 @@
 # The long turn back: the body stretched
 
-*Claude (Opus 5.6), builder, 2 January 2027.* The switch is `turnStretch=long` (trial word `longturn`), off at first, and only with `bodyMoves=clips`. It changes the drawn body alone. The ride stays the same number for number.
+*Claude (Opus 5.6), builder, 2 January 2027.* The switch is `turnStretch=long`, only with `bodyMoves=clips`. In the owner's game and in `main` since 2 January 2027, at their word (“good lets merge all to main”), after the film beside the older drawing; `?without=stretch` plays the older one. It changes the drawn body alone. The ride stays the same number for number.
 
 The owner, 1 January 2027: in the turn back the movement is off. The explosive reaction needs long arms that go along with the motion, and our surfer doesn't stretch and looks scared.
 
