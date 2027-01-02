@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-02T05:00:08+00:00',
+  updated: '2027-01-02T05:30:37+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -37,8 +37,8 @@ window.LINEUP = {
     { id: 'pool-wave', area: 'Waves', state: 'now', agents: 0,
       title: 'A Wave Pool wave you can really surf',
       what: 'You wrote on 1 January that the pool wave has no angle and no pull, so nobody can surf it. It shall become surfable and better, and more real with the foam engine.',
-      now: 'Your words on the M1, about 01:36 UTC, 2 January: “I want you to work on the peeling wave, remove training that is old waves. We want the tubes only”. The M1 takes Training off the pool’s page. It also measured why the tube carries nobody today: its crest changes speed, its face ends in flat water, and it breaks along too fast to keep up with. A trial tube with one steady speed and a long face carried surfers in its first 21 rides.',
-      next: 'The M1 builds that tube behind a switch that is off, and its foam after it. You see it before anything goes into your game.' },
+      now: 'The Wave Pool has one kind of wave now, the tube. That is in main since 04:54 UTC, 2 January, at your words on the M1. The old Training wave stays for the lessons and for surfing together online. The tube in the game is still the old one, which nobody can ride for long: 84 to 90 of 100 test surfers are down within five seconds. On the new one only 1 to 7 of 100 are, and about half are still up after nine seconds.',
+      next: 'An independent reading found two faults in the new tube’s water. The M1 mends them, then you get a link to ride it. Nothing of it goes into your game before that.' },
     { id: 'lobby-films', area: 'Style', state: 'now', agents: 0,
       title: 'Sharp films in the lobby, pictures first',
       what: 'You wrote on 1 January that the videos of the lobby are good but low resolution, and how it should go: four pictures first, five seconds each, and the good videos come in as soon as they have loaded, so that nobody waits.',
@@ -50,14 +50,12 @@ window.LINEUP = {
       now: 'My own old test builds are deleted, that made about 2 GB. The large rest are recordings of work that is finished: the gentler reef (19 GB, an idea you and I closed), the gold light through the wave (7 GB, closed), the pictures for dawn and sunset (6 GB, in your game) and for the stretched turn back (5 GB, in your game). The code, the numbers and the reports of all four are kept in the project.',
       next: 'With your yes these four folders are deleted, about 37 GB. They cannot be brought back, only recorded again. Without it they stay, and the new films are drawn one at a time.',
       need: 'Yes or no in the chat: may I delete about 37 GB of finished test recordings?' },
-    { id: 'snap-films', area: 'Style', state: 'now', agents: 1,
+    { id: 'snap-films', area: 'Style', state: 'you', agents: 0,
       title: 'Videos of the Snap as a sharp top turn',
       what: 'You asked on 1 January for videos of the Snap used to do a sharp top turn.',
-      now: 'Your words of about 02:25 UTC, 2 January: “I want this to be in videos for the lobby, the videos in the long and short and simple”. Four films are drawn in 4K: two short ones with only the turn (Medium and Big at sunset) and two long ones with more of the ride (Big at sunset, Medium at midday). The first is in the chat. In the two on Big two thin slanted lines show in the water beside the surfer. Their cause is being looked for, and these two films are drawn again without them. The turns are the quickest we found, but not steep: in about 25,600 test Snaps none was as sharp as in your videos.',
-      next: 'You see all four here first. With your yes they go into the lobby. If the lines show in the game too, they are repaired there as well.',
-      crew: [
-        { does: 'Repairs the two lines, draws two films again', model: 'Opus 5.6', effort: 'high' },
-      ] },
+      now: 'All four films are in the chat: two short ones with only the turn (Medium and Big at sunset) and two long ones with more of the ride (Big at sunset, Medium at midday). The two thin lines beside the surfer are gone: the edge of the water that draws the steep wall lay one centimetre off the water around it, and that is repaired. One version with the films, the repair and the link to the turn-back trial has passed its 7,551 automatic tests.',
+      next: 'With your yes the films go into the lobby and into main. If you want to see them in the lobby first, say so and I open it on your usual address. After 5 January the faint squares in the smooth sky of all 13 films are mended.',
+      need: 'Yes or no in the chat: shall the four new films go into the lobby? My advice: yes.' },
     { id: 'canyon-wave', area: 'Waves', state: 'next', agents: 0, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
       now: 'In your game since 18:00 on 26 December, at your yes: a part of the Canyon’s reef makes the wave stand up as a steep wall. The white beside the wall flickered, because the shape of the wall reached only every second picture. That is repaired in your game and in the main version since 22:14: the white stands still and is thicker, as in the films you said yes to.',
@@ -88,7 +86,7 @@ window.LINEUP = {
       title: 'The roundhouse: a long, smooth turn back to the white',
       what: 'You asked on 1 January whether a roundhouse cutback is possible in the game, with the legs fully extended, and sent three clips. You also wrote that the film of 23 December is from before the new balance, and that it should be tried again with it, at high speed.',
       now: 'The body that stretches in the turn back is in your game since 03:26 UTC, 2 January. The tighter turn itself is a finished trial, off at first, and its film is in the chat. The board points at the beach about half a second sooner. Still up four seconds after the turn begins: on Medium 41 of 60 surfers (today 31), on Big 18 of 39 (today 22). On Big the board keeps turning by itself once you let the stick go, and its edge catches.',
-      next: 'The link to try it comes together with the new lobby films, on one address. My advice: keep it out of the normal game until the board stops turning by itself. That is the next piece, after 5 January.' },
+      next: 'The link to try it is built and opens on your usual address as soon as you want to play. My advice: keep it out of the normal game until the board stops turning by itself. That is the next piece, after 5 January.' },
     { id: 'canyon-bend', area: 'Waves', state: 'next', agents: 0, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
       now: 'There are two bends, marked 1 and 2 in the picture in the chat. The new shape makes the top of the wave one straight line once the steep wall stands. That mends only the second bend, and from your camera you hardly see the difference. The rides stay about the same: of 76 pairs 15 ended sooner, 8 later and 53 alike, which chance can give as well. On High it costs up to 0.9 thousandths of a second a picture. The first bend shows for about a second just before the wall stands, in today’s game and in the new shape alike.',
