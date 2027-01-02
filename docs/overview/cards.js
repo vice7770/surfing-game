@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-02T11:28:14+00:00',
+  updated: '2027-01-02T11:30:14+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -44,12 +44,6 @@ window.LINEUP = {
       what: 'You wrote on 1 January that the videos of the lobby are good but low resolution, and how it should go: four pictures first, five seconds each, and the good videos come in as soon as they have loaded, so that nobody waits.',
       now: 'The lobby shows 13 films since 11:27 UTC, 2 January. Your other computer looked at it with the eyes of the style: it holds, the sharp films carry the page. One fault is in the films themselves: faint squares in the smooth sky, left by the packing.',
       next: 'After 5 January all 13 films are packed anew without the squares. Not tried yet: Safari, Firefox and a really slow line.' },
-    { id: 'disk-space', area: 'Style', state: 'you', agents: 0,
-      title: 'Room on this Mac’s disk',
-      what: 'The test rides and films leave recordings on this Mac. On 2 January only 13 GB were free.',
-      now: 'My own old test builds are deleted, that made about 2 GB. The large rest are recordings of work that is finished: the gentler reef (19 GB, an idea you and I closed), the gold light through the wave (7 GB, closed), the pictures for dawn and sunset (6 GB, in your game) and for the stretched turn back (5 GB, in your game). The code, the numbers and the reports of all four are kept in the project.',
-      next: 'With your yes these four folders are deleted, about 37 GB. They cannot be brought back, only recorded again. Without it they stay, and the new films are drawn one at a time.',
-      need: 'Yes or no in the chat: may I delete about 37 GB of finished test recordings?' },
     { id: 'canyon-wave', area: 'Waves', state: 'next', agents: 0, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
       now: 'In your game since 18:00 on 26 December, at your yes: a part of the Canyon’s reef makes the wave stand up as a steep wall. The white beside the wall flickered, because the shape of the wall reached only every second picture. That is repaired in your game and in the main version since 22:14: the white stands still and is thicker, as in the films you said yes to.',
@@ -104,6 +98,11 @@ window.LINEUP = {
     { id: 'codex-build', area: 'Waves', state: 'next', agents: 0, title: 'New waves and colours from Codex',
       what: 'They need the stability report before they can go into your game.',
       now: 'when the Mac has room.' },
+    { id: 'disk-space', area: 'Style', state: 'done', agents: 0,
+      title: 'Room on this Mac’s disk',
+      what: 'The test rides and films leave recordings on this Mac. On 2 January only 13 GB were free.',
+      now: 'Deleted at your word on 2 January, 11:30 UTC (“for space - delete the 37 gb”): the recordings of the gentler reef, the gold light in the wave, dawn and sunset, and the stretched turn back. This Mac has 50 GB free now, before it was 14. The code, the numbers and the reports of all four stay in the project.',
+      next: 'Nothing.' },
     { id: 'snap-films', area: 'Style', state: 'done', agents: 0,
       title: 'Videos of the Snap as a sharp top turn',
       what: 'You asked on 1 January for videos of the Snap used to do a sharp top turn.',
