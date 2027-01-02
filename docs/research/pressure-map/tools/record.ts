@@ -3,12 +3,16 @@
  * step, everything the page hands to the drawn surfer (`PhysicalMode`: the rider's snapshot, the board, the ride's status, what the
  * player holds), and what the feet carry: the force on the surfer, where it presses and the front foot's share. After
  * `draw-top-2026-12-30/tools/record.ts`, with the feet's numbers; `loads.ts` draws the surfer from it and works out the loads.
+ * SHIFT=<from>,<to>,<m> (s after the stand; + toward the nose): the surfer goes that far along the board on purpose in that time, on the road the
+ * Snap uses toward the tail (`StandingBody.goPlace`, with its spring of 9 a second): what would the water do if they asked? Nothing in the game
+ * asks for a place toward the nose. NAME: a name of its own for such a ride.
  * Env: RIDE (a ride file), OUT (a folder), SEAS (where its sea lies; beside the ride unless said).
  */
 import '../../../../scripts/stability-location';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { SurfHand } from '../../../../src/dev/surfHand';
+import { StandingBody } from '../../../../src/physics/standingBody';
 import { SurfZoneRunner } from '../../../../src/wave/SurfZoneRunner';
 import { decodeSurfZoneState } from '../../../../src/wave/surfZoneState';
 
@@ -28,8 +32,20 @@ const decide = (hand as any).decide;
   return input;
 };
 const frames: unknown[] = [], n = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
-let apart = 0, at = 0;
+let apart = 0, at = 0, asks = 0;
+const [shiftFrom, shiftTo, shift] = (process.env.SHIFT ?? '0,0,0').split(',').map(Number), name: string = process.env.NAME ?? ride.name;
+let since = -1;
+if (shift) {
+  const body = StandingBody.prototype as any, prepare = body.prepare; let goes = 0, pace = 0;
+  body.prepare = function asked(h: number, ...rest: unknown[]) {
+    pace += (81 * ((since >= shiftFrom && since < shiftTo ? shift : 0) - goes) - 18 * pace) * h; goes += pace * h;
+    const [place, was] = [this.goPlace, this.goPace]; this.goPlace += goes; this.goPace += pace;
+    prepare.call(this, h, ...rest);
+    asks = this.goPlace; this.goPlace = place; this.goPace = was;
+  };
+}
 for (let i = 0; i < ride.rows.length; i += 1) {
+  since = hand.standAt === undefined ? -1 : runner.simulation.solver.time - hand.standAt;
   runner.advance(1, { ...IDLE, ...(i === 0 ? { place: hand.placement } : {}) } as any);
   runner.fill(buffers as any);
   const status: any = runner.status(), session = (runner as any).session, { rider } = session, row = hand.rows[i], his = ride.rows[i], held: any = hand.last;
@@ -42,9 +58,9 @@ for (let i = 0; i < ride.rows.length; i += 1) {
     load: rider.attached ? rider.contact.load : 0, cop: rider.attached ? rider.contact.centreOfPressure.toArray() : null, reserve: row[23], apart: off,
     force: rider.attached ? rider.contact.force.toArray() : null, share: rider.attached ? rider.contact.frontShare : null, mass: rider.mass, com: rider.position.toArray(), go: rider.velocity.toArray(), water: rider.waterForce.toArray(), feet: rider.feet ?? null,
     // What holds the weight along the board (`StandingBody`): the place asked for, m from the feet's middle; the lean it stands to and the one it has, rad; the ankle's turning force, N m; the trim held.
-    plan: rider.attached ? { place: n(rider.copTarget?.z), go: n(rider.standingBody.goPlace), lean: n(rider.standingBody.reference), has: n(rider.standingBody.deckPitch + rider.standingBody.pitch.angle), deck: n(rider.standingBody.deckPitch), torque: n(rider.standingBody.torque), rest: n(rider.standingBody.rest), angle: n(rider.standingBody.pitch.angle), trim: n(rider.trim), leg: n(rider.legLength) } : null,
+    plan: rider.attached ? { place: n(rider.copTarget?.z), go: n(shift ? asks : rider.standingBody.goPlace), lean: n(rider.standingBody.reference), has: n(rider.standingBody.deckPitch + rider.standingBody.pitch.angle), deck: n(rider.standingBody.deckPitch), torque: n(rider.standingBody.torque), rest: n(rider.standingBody.rest), angle: n(rider.standingBody.pitch.angle), trim: n(rider.trim), leg: n(rider.legLength) } : null,
   });
 }
 hand.release();
-writeFileSync(`${OUT}/${ride.name}.states.json`, JSON.stringify({ name: ride.name, address, stand: hand.standAt, fell: hand.fellAt, cause: hand.cause, config: { standRise: ride.config.standRise, trunk: ride.config.trunk, rider: ride.config.rider, flows: ride.config.flows, lying: ride.config.lying }, frames }));
-console.log(`${ride.name}: stand ${hand.standAt?.toFixed(3)} (${ride.stand?.toFixed(3)}), fell ${hand.fellAt?.toFixed(3)} (${ride.fell?.toFixed(3)}) ${hand.cause ?? ''}, ${frames.length} steps, farthest from the stored ride ${(apart * 1000).toFixed(1)} mm at ${(at * STEP - (hand.standAt ?? 0)).toFixed(2)} s after the stand`);
+writeFileSync(`${OUT}/${name}.states.json`, JSON.stringify({ name, address, stand: hand.standAt, fell: hand.fellAt, cause: hand.cause, config: { standRise: ride.config.standRise, trunk: ride.config.trunk, rider: ride.config.rider, flows: ride.config.flows, lying: ride.config.lying }, frames }));
+console.log(`${name}: stand ${hand.standAt?.toFixed(3)} (${ride.stand?.toFixed(3)}), fell ${hand.fellAt?.toFixed(3)} (${ride.fell?.toFixed(3)}) ${hand.cause ?? ''}, ${frames.length} steps, farthest from the stored ride ${(apart * 1000).toFixed(1)} mm at ${(at * STEP - (hand.standAt ?? 0)).toFixed(2)} s after the stand`);

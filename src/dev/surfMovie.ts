@@ -79,6 +79,9 @@ export async function filmMovie(hooks: RecordingHooks, settings: PhysicalSetting
       for (let v = 0; v < views.length; v += 1) {
         if (v > 0) (hooks as Any).renderView(aim(views[v], n) ?? mode.camera.camera);
         ctx.drawImage(hooks.canvas, 0, 0, W, H);
+        // `?pressure`: the two soles of the corner lie beside the game's picture on the page; a film takes them in.
+        const soles = document.getElementById('pressure-soles') as HTMLCanvasElement | null, tall = H * 0.3;
+        if (soles && soles.style.display !== 'none') ctx.drawImage(soles, W - (tall * soles.width) / soles.height - H * 0.022, H - tall - H * 0.022, (tall * soles.width) / soles.height, tall);
         if (reels[v]) {
           const frame = new VideoFrame(sheet, { timestamp: Math.round((film * 1e6 * every) / 60), duration: Math.round((1e6 * every) / 60) });
           reels[v].encoder.encode(frame, { keyFrame: film % 60 === 0 }); frame.close();

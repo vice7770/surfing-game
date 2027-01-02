@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { HEAT, heat, heatTaken, limbOf } from '../character/pressureMap';
+import { HEAT, clothOf, heat, heatTaken, limbOf } from '../character/pressureMap';
 import { BONES } from './humanoidBones';
 import { BODY_MASS, GRAVITY, PLACES, WORKS } from './bodyLoad';
 import { LivePressure } from './livePressure';
@@ -78,5 +78,15 @@ describe('the colours of the pressure map', () => {
     expect(taken(new Vector3(0.09, 0.29, 0), BONES.leg.left)['ankle left']).toBeGreaterThan(0.95);
     expect(taken(new Vector3(0, 1.09, -0.1), BONES.hips).back).toBeGreaterThan(0.95);
     expect(Object.values(taken(new Vector3(0, 1.6, 0), BONES.head)).every((v) => v === 0)).toBe(true);
+  });
+
+  it('keeps the surfer dressed: every material of the surfer says where it is cloth', () => {
+    const body = readFileSync('src/scene/character/surferMaterial.ts', 'utf8'), loose = readFileSync('src/scene/character/clothMaterial.ts', 'utf8');
+    expect(clothOf(loose).cover).toBe('1.0');
+    // What the map asks the body's shader for is there by these names, at the outermost level of its main.
+    const { cover, edge, seam } = clothOf(body);
+    expect(cover).toContain('garmentA + garmentB'); expect(edge).toContain('vCoverage.x');
+    for (const name of ['float garmentA =', 'float garmentB =', `float ${seam} =`]) expect(body).toContain(name);
+    expect(clothOf('void main() {}').cover).toBe('0.0');
   });
 });

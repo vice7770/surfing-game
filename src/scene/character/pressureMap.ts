@@ -80,12 +80,26 @@ function readied(mesh: SkinnedMesh): BufferGeometry {
 
 interface Uniforms { pmA: { value: number[] }; pmB: { value: number[] }; pmC: { value: number } }
 const stops = HEAT.slice(1).map(([at, ...rgb], k) => `c = mix(c, vec3(${rgb.map((v) => (v / 255).toFixed(4)).join(', ')}), clamp((v - ${HEAT[k][0].toFixed(2)}) / ${(at - HEAT[k][0]).toFixed(2)}, 0.0, 1.0));`).join('\n');
-/** Draws a material in the map's colours, after everything else it does; its own look comes back where nothing is painted. */
+/**
+ * How a material says where it is cloth: a loose garment everywhere; the body's own skin where the suit painted on it lies (`surferMaterial.ts`),
+ * with the suit's edge (m inside it) for the hem and the neck, and its seams.
+ */
+export function clothOf(fragment: string): { cover: string; edge: string; seam: string } {
+  if (/uniform vec3 uCloth;/.test(fragment)) return { cover: '1.0', edge: '1.0', seam: '0.0' };
+  if (/float garmentB\b/.test(fragment)) return { cover: 'clamp(garmentA + garmentB, 0.0, 1.0)', edge: 'max(vCoverage.x, vCoverage.y)', seam: 'seam' };
+  return { cover: '0.0', edge: '1.0', seam: '0.0' };
+}
+
+/**
+ * Draws a material in the map's colours, after everything else it does; its own look comes back where nothing is painted. Skin is light grey under
+ * the heat. Clothes stay clothes: one dark grey with their own folds, hems and seams, and the heat lies over them at about half strength.
+ */
 function paint(material: Material, uniforms: Uniforms): void {
   const before = material.onBeforeCompile, key = material.customProgramCacheKey();
   material.onBeforeCompile = function pressed(this: Material, shader, renderer) {
     before.call(this, shader, renderer);
     Object.assign(shader.uniforms, uniforms);
+    const { cover, edge, seam } = clothOf(shader.fragmentShader);
     shader.vertexShader = shader.vertexShader.replace('void main() {', 'attribute vec4 pressA, pressB, pressC;\nvarying vec4 vPressA, vPressB;\nvarying vec2 vPressC;\nvoid main() {\nvPressA = pressA; vPressB = pressB; vPressC = pressC.xy;');
     shader.fragmentShader = shader.fragmentShader.replace('void main() {', 'uniform vec4 pmA, pmB;\nuniform float pmC;\nvarying vec4 vPressA, vPressB;\nvarying vec2 vPressC;\nvoid main() {')
       .replace('#include <dithering_fragment>', `#include <dithering_fragment>
@@ -95,7 +109,20 @@ function paint(material: Material, uniforms: Uniforms): void {
   vec3 c = vec3(${(HEAT[0][1] / 255).toFixed(4)});
   ${stops}
   float facing = max(0.0, normalize(vNormal).z) * (gl_FrontFacing ? 1.0 : 0.6);
-  gl_FragColor.rgb = mix(gl_FragColor.rgb, c * (0.62 + 0.38 * facing), smoothstep(0.35, 0.65, vPressC.y));
+  vec3 drawn = c * (0.62 + 0.38 * facing);
+  float cloth = ${cover};
+  if (cloth > 0.0) {
+    // The folds are in the cloth's own normal; the light comes from above, a little beside the eye.
+    vec3 smoothed = normalize(vNormal) * (gl_FrontFacing ? 1.0 : -1.0), folded = normalize(smoothed + 1.8 * (normal - smoothed));
+    float lit = 0.42 + 0.58 * max(0.0, dot(folded, normalize(vec3(0.3, 0.6, 0.74))));
+    float inside = ${edge}, wide = max(fwidth(inside), 0.0005);
+    vec3 dress = vec3(0.30, 0.31, 0.33) * lit;
+    dress = mix(dress, c * (0.35 + 0.65 * lit), 0.55 * smoothstep(0.04, 0.3, v));
+    dress *= 1.0 - 0.45 * (1.0 - smoothstep(0.010, 0.010 + wide, inside));
+    dress *= 1.0 - 0.4 * ${seam};
+    drawn = mix(drawn, dress, cloth);
+  }
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, drawn, smoothstep(0.35, 0.65, vPressC.y));
 }`);
   };
   material.customProgramCacheKey = () => `${key}-pressure`;
