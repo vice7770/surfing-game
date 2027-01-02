@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-01T23:58:46+00:00',
+  updated: '2027-01-02T00:02:31+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -38,7 +38,7 @@ window.LINEUP = {
       title: 'Waves that come too close and run into each other',
       what: 'You played the sets on 1 January and wrote: the sets work, but a wave comes up right behind another one and the two merge, so the wave is not real and not surfable. You think of the sea floor. Waves need space between them, and a stable, clean shape.',
       now: 'The new waves have their height back, and your trial link shows them since 22:34 UTC on 1 January: the same waves are as high as today in the middle, two in three within a tenth. A small wave close behind a good one is left at 7 of 84 on Big, today it is 58 of 86. On your other Mac the new waves cost no speed.',
-      next: 'Your other Mac counts them on nine seas tonight. Here: surfers on the new waves beside today, then the film of both beside each other, and your yes or no.',
+      next: 'Test surfers here, today beside new. On one row of big waves more of them fell early on the new waves (21 of 99, today 2 of 54; nine of the 21 on one weak wave), on a second row none of 63. The third row is running. Your other Mac counts the waves on nine seas tonight. Then the film of both beside each other, and your yes or no.',
       crew: [
         { does: 'Finds the cause and builds the cure', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -99,7 +99,7 @@ window.LINEUP = {
     { id: 'canyon-bend', area: 'Waves', state: 'now', agents: 1, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
       now: 'You played the new waves on 1 January and wrote that they feel better, but the bend is still there. The cure is in the chat as a film of 15 seconds (23:46 UTC), today above and straight below: today the top of the wave sinks in a bow before the white water, in the new form it runs straight to it. The steep part is as high, as steep and as long as today. It is not in your game and not ready: of 72 test surfers who stand up right at the reef, 33 are down after two seconds, today 21; after five seconds it is the same, 60 and 59.',
-      next: 'What decides is the count from the place where the game puts you, which runs now: how many are still up at the steep wall and how long they ride beside it. Then a film of a ride beside it. It goes into your game only after that film and your yes.',
+      next: 'From the place where the game puts you, the straight line changes nothing at first: six rides on two waves ended at the same hundredth of a second as today. You see it from there, and you ride beside it only after 8 to 9 seconds. So the count that decides now starts a little nearer, in such a way that the surfer arrives at the steep part after a real ride. Then a film of a ride beside it. It goes into your game only after that film and your yes.',
       crew: [
         { does: 'Builds the straight line at the reef', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
