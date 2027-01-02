@@ -3,15 +3,19 @@
  * Env: REC (a recording without its extension), STEEP (the angle that counts as steep: 65 for Big, 55 for Medium).
  */
 import { SteepFaceTracker } from '../../../../src/wave/SteepFaceTracker';
-import { emptyLane, steepHeight, steepPlace } from '../../../../src/wave/steepMap';
+import { emptyLane, lanesFor, setSteepLanes, steepHeight, steepPlace } from '../../../../src/wave/steepMap';
 import { RecordedSea } from './sea';
 
 const E = process.env, way = -1 as const, DEG = 180 / Math.PI, lane = emptyLane(), point = { z: 0, q: 0, w: 0 };
 const PLACES = [0, 2, 4, 8], steep = Number(E.STEEP ?? 65);
 const med = (v: number[]) => { const s = [...v].sort((a, b) => a - b); return s.length ? s[s.length >> 1] : Number.NaN; }, f = (v: number, n = 1) => (v === v ? v.toFixed(n) : '-');
+/** `REACH=50`: with the shoulder brought forward over 50 m, in place of the straight form. */
+const REACH = Number(E.REACH ?? 0);
 for (const line of [0, Number(E.LINE ?? 1)]) {
+  setSteepLanes(lanesFor(line ? REACH : 0));
   const sea = new RecordedSea(E.REC!), tracker = new SteepFaceTracker(way, { from: 40, reef: 67, to: -70 }), { map } = tracker;
-  tracker.line = line;
+  tracker.line = REACH ? 0 : line;
+  tracker.reach = line ? REACH : 0;
   const angle = (slot: number, x: number): { H: number; g: number; top: number; foot: number } | undefined => {
     if (!map.laneAt(slot, x, lane)) return undefined;
     let last: [number, number] | undefined, before: [number, number] | undefined, top = 0, high = Number.NaN, low = Number.NaN;
