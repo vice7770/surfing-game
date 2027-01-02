@@ -107,8 +107,8 @@ export function shapeOf(height: number, day: number, pace: number, gaps: readonl
 export class WholeSea {
   private readonly shapes: readonly Shape[];
   /** How long before its crest and after it a wave's water may still be felt, s. */
-  private readonly before: number;
-  private readonly after: number;
+  readonly before: number;
+  readonly after: number;
 
   /** `waves` in the order they come, the first again `cycle` s later. `edgeDepth`: how deep it is at `referenceZ`, m; `zone`: how long the zone that feeds the tank is, m. */
   constructor(readonly waves: readonly WholeWave[], shapes: readonly Shape[], readonly cycle: number, readonly referenceZ: number, readonly edgeDepth: number, private readonly zone: number) {

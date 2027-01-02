@@ -154,8 +154,8 @@ describe('planFirstSet', () => {
     expect(plan(set(own + 15 - 4, 1.3))).toBe(own);
     // The first wave too low, or the set too late: the start goes to the next clear set of these waves, 15 s before its first good one.
     const later = set(own + 300, 1.4);
-    expect(plan([...set(own + 15, 0.3).slice(0, 3), ...later])).toBeCloseTo(own + 285, 9);
-    expect(plan([...set(own + 15 + 7, 0.9).slice(0, 4), ...later])).toBeCloseTo(own + 285, 9);
+    expect(plan([...set(own + 15, 0.8).slice(0, 3), ...later])).toBeCloseTo(own + 285, 9);
+    expect(plan([...set(own + 15 + 7, 1.3).slice(0, 4), ...later])).toBeCloseTo(own + 285, 9);
     // No set among them at all: it stays.
     expect(plan([])).toBe(own);
   });

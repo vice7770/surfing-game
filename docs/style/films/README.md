@@ -253,6 +253,7 @@ The owner's order of 1 January 2027: pictures first, and the sharp films when th
 - **Every load stops** when a ride or a beach walk begins, the page is hidden or the menu is left. It goes on where it stopped. Films are kept in the browser under the version of the files (`breakline-films-<version>`), so a second visit loads none of them again.
 - **On a page with a break and an hour** stands that sea: its still, then its film, which is loaded before all others.
 - **Pictures alone** for a player who saves data and on a line under 1.5 Mbit/s. One picture alone with "less motion".
+- **One picture never holds the lobby up:** one that has loaded counts as ready after 1.5 s even if the browser never says that it is drawn, and one that hangs for 10 s is passed over and asked for again like a film (`drawn` in `FilmFrame.ts`).
 - A film that breaks off is asked for again after 10 and 20 s, then left. A film that can't be played sharp comes as the small file.
 
 `node --experimental-strip-types scripts/surf-film/lobby.mjs <dist> <out folder> --line=20 --shots` shows what a visitor sees, when, and what has come over the line.
