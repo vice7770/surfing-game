@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { HEAT, clothOf, heat, heatTaken, limbOf } from '../character/pressureMap';
+import { HEAT, clothOf, toesTo, heat, heatTaken, limbOf } from '../character/pressureMap';
 import { BONES } from './humanoidBones';
 import { BODY_MASS, GRAVITY, PLACES, WORKS } from './bodyLoad';
 import { LivePressure } from './livePressure';
@@ -88,5 +88,13 @@ describe('the colours of the pressure map', () => {
     expect(cover).toContain('garmentA + garmentB'); expect(edge).toContain('vCoverage.x');
     for (const name of ['float garmentA =', 'float garmentB =', `float ${seam} =`]) expect(body).toContain(name);
     expect(clothOf('void main() {}').cover).toBe('0.0');
+  });
+
+  it('draws the soles from above: a regular surfer has the toes to the right of the nose, a goofy one to the left', () => {
+    for (const goofy of [false, true]) {
+      const at = places(goofy), x = (name: string) => at[PLACES.indexOf(name as never) * 3], foot = goofy ? 'right' : 'left';
+      // Nose along +z and up along +y: the right hand of someone who looks at the nose is toward -x.
+      expect(Math.sign(-(x(`toe ${foot}`) - x(`ankle ${foot}`)))).toBe(toesTo(goofy));
+    }
   });
 });

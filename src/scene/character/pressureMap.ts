@@ -160,7 +160,10 @@ const INSIDE = [[0, 0.02], [0.03, 0.09], [0.1, 0.12], [0.2, 0.105], [0.35, 0.06]
 /** A sole is deepest in colour with this many body weights on one foot. */
 const SOLE_FULL = 1.2;
 
-/** The two soles in the corner, nose up: where each presses, the load on it, and the scale of colours. */
+/** From above with the nose up: a regular surfer (left foot in front) has the toes to the right, +1, a goofy one to the left. */
+export const toesTo = (goofy: boolean): 1 | -1 => (goofy ? -1 : 1);
+
+/** The two soles in the corner, from above, nose up: where each presses, the load on it, and the scale of colours. */
 export class SolesCorner {
   readonly canvas = document.createElement('canvas');
   private readonly draw: CanvasRenderingContext2D;
@@ -179,12 +182,12 @@ export class SolesCorner {
     const said = now ? `${now.load.toFixed(2)} ${now.front.toFixed(2)} ${now.along.map((v) => v.toFixed(2)).join(' ')} ${goofy}` : `none ${goofy}`;
     if (said === this.said || (clock - this.drawnAt < 0.05 && clock >= this.drawnAt)) return;
     this.said = said; this.drawnAt = clock;
-    const { draw: d } = this, W = 300, L = 150, sign = goofy ? 1 : -1, css = (v: number) => `rgb(${heat(v).map(Math.round).join(',')})`;
+    const { draw: d } = this, W = 300, L = 150, sign = toesTo(goofy), css = (v: number) => `rgb(${heat(v).map(Math.round).join(',')})`;
     d.clearRect(0, 0, W, 440); d.fillStyle = 'rgba(246,246,244,.9)'; d.beginPath(); d.roundRect(0, 0, W, 440, 24); d.fill();
     d.fillStyle = '#dcdcd6'; d.beginPath(); d.moveTo(W / 2, -60); d.bezierCurveTo(W * 0.98, 60, W * 0.98, 330, W * 0.8, 372); d.lineTo(W * 0.2, 372); d.bezierCurveTo(W * 0.02, 330, W * 0.02, 60, W / 2, -60); d.save(); d.clip(); d.fillRect(0, 0, W, 440); d.restore();
     [[105, 22], [262, 4]].forEach(([y, turn], foot) => {
       const share = now ? (foot ? 1 - now.front : now.front) * now.load : 0, a = (turn * Math.PI) / 180;
-      d.save(); d.translate(W / 2, y); d.rotate(-sign * a); d.scale(sign * L, L); d.translate(-0.5, 0);
+      d.save(); d.translate(W / 2, y); d.rotate(-sign * a); d.scale(sign * L, foot ? L : -L); d.translate(-0.5, 0);
       d.beginPath(); OUTSIDE.forEach(([s, w], i) => (i ? d.lineTo(s, w) : d.moveTo(s, w))); [...INSIDE].reverse().forEach(([s, w]) => d.lineTo(s, -w)); d.closePath(); d.fillStyle = css(0); d.fill(); d.clip();
       if (share > 0) {
         const at = now!.along[foot], spot = d.createRadialGradient(at, 0, 0, at, 0, 0.33);

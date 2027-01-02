@@ -73,14 +73,14 @@ def font(n): return ImageFont.truetype('/System/Library/Fonts/Helvetica.ttc', n)
 SOLE_OUT = [(0, .02), (.03, .09), (.1, .125), (.2, .125), (.35, .115), (.5, .125), (.65, .16), (.76, .175), (.86, .165), (.94, .12), (.985, .05), (1, 0)]
 SOLE_IN = [(0, .02), (.03, .09), (.1, .12), (.2, .105), (.35, .06), (.5, .055), (.65, .12), (.76, .17), (.86, .185), (.95, .16), (.99, .08), (1, 0)]
 def soles(size, front, load, along=(None, None), goofy=False, err=None, spread=.11, out_of=1.2, say=True):
-    """The two feet on the board from above, nose up, toes to the left for Regular. `front`: share; `along`: where on each sole, 0 heel..1 toes, None: not known (the heat then lies over the whole sole)."""
-    k = 2; W, H = size[0] * k, size[1] * k; im = Image.new('RGB', (W, H), (246, 246, 244)); d = ImageDraw.Draw(im); L = W * .50; cx = W * (.5 if not goofy else .5); sg = 1 if goofy else -1
+    """The two feet on the board from above, nose up: toes to the right for Regular (left foot in front), to the left for Goofy. `front`: share; `along`: where on each sole, 0 heel..1 toes, None: not known (the heat then lies over the whole sole)."""
+    k = 2; W, H = size[0] * k, size[1] * k; im = Image.new('RGB', (W, H), (246, 246, 244)); d = ImageDraw.Draw(im); L = W * .50; cx = W * .5; sg = -1 if goofy else 1
     # the board's outline
     bw = W * .43; ys = np.linspace(-.06, 1.12, 60); wid = lambda y: bw * np.interp(y, [-.3, 0, .35, .8, 1.0, 1.15], [.12, .62, .93, 1, .9, .72])
     d.polygon([(cx - wid(y), y * H) for y in ys] + [(cx + wid(y), y * H) for y in ys[::-1]], fill=(232, 232, 228), outline=(190, 190, 186))
     shares = (front, 1 - front); arr = np.asarray(im, float).copy(); Y, X = np.mgrid[0:H, 0:W]
     for i, (cy, turn) in enumerate(((.31, 22), (.72, 4))):
-        a = np.radians(turn); ux = np.array([sg * np.cos(a), -np.sin(a)]); vx = np.array([ux[1], -ux[0]]) * (1 if sg < 0 else -1)
+        a = np.radians(turn); ux = np.array([sg * np.cos(a), -np.sin(a)]); vx = np.array([ux[1], -ux[0]]) * (1 if sg < 0 else -1) * (-1 if i == 0 else 1)  # the little toe: nose side on the front foot, tail side on the rear
         o = np.array([cx, cy * H]) - ux * L * .5; pts = [tuple(o + ux * L * s + vx * L * w) for s, w in SOLE_OUT] + [tuple(o + ux * L * s - vx * L * w) for s, w in SOLE_IN[::-1]]
         mk = Image.new('L', (W, H), 0); ImageDraw.Draw(mk).polygon(pts, fill=255); m = np.asarray(mk.filter(ImageFilter.GaussianBlur(k * .7)), float) / 255
         s = ((X - o[0]) * ux[0] + (Y - o[1]) * ux[1]) / L; w = ((X - o[0]) * vx[0] + (Y - o[1]) * vx[1]) / L; f = shares[i] * load / out_of
@@ -89,7 +89,7 @@ def soles(size, front, load, along=(None, None), goofy=False, err=None, spread=.
     im = Image.fromarray(np.clip(arr, 0, 255).astype('uint8')); d = ImageDraw.Draw(im)
     for i, cy in enumerate((.31, .72)):
         if not say: continue
-        t = f'{shares[i] * load:.2f}' + (f' ±{err[i]:.2f}' if err else ''); f = font(int(H * .072)); w = d.textlength(t, font=f); d.text((W - w - 6 * k if not goofy else 6 * k, (cy + .115) * H), t, font=f, fill=(20, 20, 20))
+        t = f'{shares[i] * load:.2f}' + (f' ±{err[i]:.2f}' if err else ''); f = font(int(H * .072)); w = d.textlength(t, font=f); d.text((W - w - 6 * k, (cy + .115) * H), t, font=f, fill=(20, 20, 20))
     return im.resize(size, Image.LANCZOS)
 def legend(w, h):
     im = Image.new('RGB', (w, h), 'white'); a = np.asarray(im).copy(); bar = heat(np.linspace(0, 1, w - 20))[None].repeat(h // 2, 0); a[2:2 + h // 2, 10:w - 10] = bar.astype('uint8'); return Image.fromarray(a)
