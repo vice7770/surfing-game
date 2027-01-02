@@ -5,7 +5,7 @@ import { PoolWave } from '../../wave/pool/PoolWave';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { PoolPatch } from './poolPatch';
 import { PATCH_SKIRT } from './richPatch';
-import { TILE_REACH, WaterTiles } from './waterTiles';
+import { TILE_REACH, TILE_STRIP, WaterTiles } from './waterTiles';
 
 const grid = { nx: 101, nz: 141, spacing: 1, xMin: -50, zMin: -200 };
 const source: SurfaceSource = { grid, revision: 0, time: 0, bedRevision: 0, cubic: true, write: (data) => data.fill(0), writeBed: (data) => data.fill(-3) };
@@ -48,6 +48,58 @@ describe('the pool\'s water in view, tile by tile', () => {
       const after = trianglesOf(geometry);
       expect(after).not.toEqual(before);
       expect(after.sort()).toEqual(before.sort());
+    }
+  });
+
+  it('draws the new tube\'s tiles in strips: the same triangles in the same tiles, and a card that keeps 16 corners works out far fewer', () => {
+    /** Corners worked out when the last 16 are kept. */
+    const worked = ({ array, count }: { array: ArrayLike<number>; count: number }) => {
+      const kept: number[] = [];
+      let n = 0;
+      for (let k = 0; k < count; k += 1) {
+        if (kept.includes(array[k])) continue;
+        n += 1;
+        kept.push(array[k]);
+        if (kept.length > 16) kept.shift();
+      }
+      return n;
+    };
+    for (const [make, size] of [[flat, 16], [() => new PoolPatch(new PoolWave({ x: 0, z: -130 }, 2, 'on')).geometry, 8]] as const) {
+      const rows = make(), strips = make();
+      const was = new WaterTiles(rows, size), is = new WaterTiles(strips, size, TILE_STRIP);
+      const ends = (tiles: WaterTiles) => (tiles as unknown as { ends: Int32Array }).ends;
+      expect(ends(is)).toEqual(ends(was));
+      const before = trianglesOf(rows), after = trianglesOf(strips);
+      let from = 0;
+      for (const end of ends(is)) {
+        expect(after.slice(from / 3, end / 3).sort()).toEqual(before.slice(from / 3, end / 3).sort());
+        from = end;
+      }
+      expect(worked(strips.index!)).toBeLessThan(0.75 * worked(rows.index!));
+    }
+  });
+
+  it.each(views)('draws the new tube\'s nearest rows first, and the same tiles as before: %s', (_name, from, to) => {
+    const camera = look(from, to), toward = Math.sign(to[2] - from[2]);
+    for (const width of [100, 20]) {
+      const [rows, strips] = [undefined, TILE_STRIP].map((strip) => {
+        const mesh = new Mesh(new PlaneGeometry(width, 140, width, 140).rotateX(-Math.PI / 2), new MeshBasicMaterial());
+        mesh.position.set(0, 0, -130);
+        mesh.updateMatrixWorld();
+        const tiles = new WaterTiles(mesh.geometry, 16, strip);
+        tiles.look(mesh, camera);
+        return tiles;
+      });
+      const drawn = (tiles: WaterTiles) => tiles.list.flatMap(({ start, count }) => Array.from({ length: count / 3 }, (_, t) => start / 3 + t)).sort((a, b) => a - b);
+      expect(drawn(strips)).toEqual(drawn(rows));
+      // A row of tiles is one stretch of the index, the lowest z first.
+      const starts = strips.list.map(({ start }) => start), sorted = [...starts].sort((a, b) => a - b);
+      if (toward > 0) expect(starts).toEqual(sorted);
+      else {
+        const place = strips.geometry.attributes.position.array, index = strips.geometry.index!.array;
+        const row = starts.map((start) => Math.floor((place[3 * index[start] + 2] + 70) / 16));
+        expect(row).toEqual([...row].sort((a, b) => b - a));
+      }
     }
   });
 

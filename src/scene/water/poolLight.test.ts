@@ -9,9 +9,10 @@ import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { setFaceLight } from './faceLight';
 import { glitterMode, setGlitter } from './glitter';
 import { applyLookSwitches } from './lookSwitches';
-import { LANES, POOL_LEVEL, PoolLanes, applyPoolLight, poolLight } from './poolLight';
+import { LANES, POOL_LEVEL, PoolLanes, TUBE_MARGIN, applyPoolLight, poolLight } from './poolLight';
+import { PoolPatch } from './poolPatch';
 import { poolSeaConfig, poolSeaSwitch } from './poolSea';
-import { applyWaterMoodConfig, setMoodThrift, waterMood, waterMoodUniforms } from './waterMood';
+import { applyWaterMoodConfig, moodSeenWithin, setMoodThrift, waterMood, waterMoodUniforms } from './waterMood';
 
 function compiled(material: Material) {
   const shader = { uniforms: {} as Record<string, unknown>, vertexShader: ShaderLib.physical.vertexShader, fragmentShader: ShaderLib.physical.fragmentShader };
@@ -105,6 +106,53 @@ describe('?poolSea: the Peeling tube with the Canyon\'s new water (a trial)', ()
       expect(met).toBeGreaterThan(500);
       expect(worst).toBeLessThan(0.02);
     }
+  });
+
+  it('leaves the lumps and the corners far outside the picture out of the new tube\'s light, and every other program as it was', () => {
+    setFaceLight('midday');
+    setGlitter({ on: true });
+    applyWaterMoodConfig({ waterMood: 'bold' } as never);
+    applyPoolLight(true);
+    const program = (tube?: 'on') => {
+      const water = new WaterSurface(source);
+      water.setLook('rich');
+      water.setPoolWave(new PoolWave({ x: 0, z: -130 }, 1.8, tube), 26);
+      return compiled(water.mesh.material).vertex;
+    };
+    const run = program('on'), old = program(), seen = `if ( ${moodSeenWithin()} ) {`;
+    expect(old).toContain(seen);
+    expect(old).not.toContain('onPatch > 1.5 ? 2.0 : 3.0');
+    expect(run).not.toContain(seen);
+    expect(run).toContain(`if ( ${moodSeenWithin('( onPatch > 1.5 ? 2.0 : 3.0 )')} ) {`);
+    for (const [program, smooth] of [[run, true], [old, false]] as const) {
+      const read = program.slice(program.indexOf('float moodRead('), program.indexOf('\n}', program.indexOf('float moodRead(')));
+      expect(read.includes('tubeLump.y = min( tubeLump.y, 0.0 );')).toBe(smooth);
+      expect(read).toContain('poolLevel( xz.y - a.x, a, b )');
+    }
+  });
+
+  it('keeps that margin longer than any side of a triangle of the new tube\'s water', () => {
+    const wave = new PoolWave({ x: 0, z: -130 }, 2, 'on');
+    const patch = new PoolPatch(wave), place = patch.geometry.attributes.position.array, index = patch.geometry.index!.array;
+    const side = (a: number, b: number) => Math.hypot(place[3 * a] - place[3 * b], place[3 * a + 1] - place[3 * b + 1], place[3 * a + 2] - place[3 * b + 2]);
+    // The skirt's corners hang 0.3 m under the rim.
+    let fine = 0, coarse = 0;
+    for (const time of [20, 24, 28]) {
+      for (const [x0, z0] of [[-80, -150], [-40, -130], [0, -120]]) {
+        patch.update(time, { x0, z0, x1: x0 + 64, z1: z0 + 64 });
+        for (let t = 0; t < index.length; t += 3) fine = Math.max(fine, side(index[t], index[t + 1]), side(index[t + 1], index[t + 2]), side(index[t + 2], index[t]));
+      }
+      const g = { xMin: -100, zMin: -200, nx: 140, nz: 140, spacing: 1 }, h = new Float32Array(2 * g.nx * g.nz);
+      wave.time = time;
+      wave.writeSurface(h, g);
+      for (let j = 0; j + 1 < g.nz; j += 1) for (let i = 0; i + 1 < g.nx; i += 1) {
+        const k = 2 * (j * g.nx + i), corners = [h[k], h[k + 2], h[k + 2 * g.nx], h[k + 2 * g.nx + 2]];
+        coarse = Math.max(coarse, Math.hypot(Math.SQRT2, Math.max(...corners) - Math.min(...corners)));
+      }
+    }
+    expect(fine + 0.3).toBeLessThan(TUBE_MARGIN[0]);
+    expect(coarse).toBeLessThan(TUBE_MARGIN[1]);
+    expect(fine).toBeGreaterThan(0.36);
   });
 
   it('lights the falling sheet from behind, in the wave\'s water, and leaves it as it was without the light', () => {
