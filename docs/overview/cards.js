@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-02T00:21:25+00:00',
+  updated: '2027-01-02T00:32:53+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -79,14 +79,23 @@ window.LINEUP = {
       what: 'You asked on 30 December about the bottom turn that loses its speed, so that the surfer falls into the wave instead of gliding to its top.',
       now: 'Answered on 30 December. On a Big wave your surfer stands up straight toward the beach and gets fast. At that speed the low turn pulls with only half their weight, because the feet run out of board to press on. So they run 13 to 15 metres out onto flat water and lose 17 to 24 kilometres an hour there. Then the wave comes at them by itself. The new board helps where they meet: it is no longer sucked in, and 32 of 91 are down after five seconds instead of 51.',
       next: 'Two things would leave more speed for the climb. Both are for you to decide after the test, with pictures: feet that may stand nearer the rail, or a wave that stands steeper where you turn.' },
-    { id: 'pressure-map', area: 'Riding', state: 'now', agents: 2,
+    { id: 'stick-film', area: 'Riding', state: 'now', agents: 3,
+      title: 'Your clip rebuilt with a stick surfer',
+      what: 'Your words of 2 January, 00:27 UTC: a film as long as the clip with just a stick and the board, the steepness of the wave from light blue to deep blue, and the speed and the speed gained in the animation.',
+      now: 'Started at 00:30 UTC on 2 January with your newest clip (29 seconds). Two readers trace the surfer, the board and the lines of the wave through the whole ride. A builder works out the speed from the still things in the picture, tests that method on a ride of our own game whose speed is known, and draws the film.',
+      next: 'First six stills and the film of the second turn at the top, once at the speed of the clip and once at a quarter. Then the whole clip, then our own surfer in the same film, so that you see where ours is slower or stiffer. Then the clip before it.',
+      crew: [
+        { does: 'Draws the film and works out speed and steepness', model: 'Opus 5.6', effort: 'high' },
+        { does: 'Traces the first half of the clip', model: 'Sonnet', effort: 'standard' },
+        { does: 'Traces the second half of the clip', model: 'Sonnet', effort: 'standard' },
+      ] },
+    { id: 'pressure-map', area: 'Riding', state: 'now', agents: 1,
       title: 'The pressure map: where the body presses, your clips beside our game',
       what: 'You asked on 1 January for a pressure heat map on the body, for the videos and for the game, to understand the steps of a move and to improve what the balance has to do.',
-      now: 'The sheets of your clips are in the chat: the turn back of two surfers beside ours, and the hardest turn at the top of two surfers. What holds in all five turns back from four clips: real surfers move their weight onto the front foot while the board comes round, on average from 40 to 71 percent, and press hardest before or as the board points at the beach. Ours stays near the middle, 47 to 60 percent (the middle of 60 turns). At the top the swing is even larger: just before the board goes up 80 to 100 percent is on the back foot, and half a second later 57 to 79 percent on the front foot. The numbers of real surfers are worked out from the position of the body, each can be off by about 11 points. In the four clips of tonight 13 sections are missing in the game: 8 are riding on or in the white water, 4 the steep turn at the top, 1 the legs that do different things.',
-      next: 'Our Snap under both top turns. Then the question what keeps the weight of our surfer in the middle, a view you can switch on while you ride, and a short list of what the balance would have to allow. The balance does not change without your word.',
+      now: 'Your clips stand beside our game in the chat: the turn back of two surfers and the hardest turn at the top of two surfers. Turn back: in all five turns from four clips the weight moves onto the front foot while the board comes round, on average from 40 to 71 percent; ours stays near the middle, 47 to 60 percent (the middle of 60 turns). Turn at the top: in all six turns from five clips the weight swings from the back foot to the front foot, by 26 to 67 points, 43 in the middle; ours by 18 points (the middle of 289 Snaps). The reason found in the code: nothing in our game ever asks the surfer to go onto the front foot. Two things ask for the back foot, the push of the legs in a turn and the Snap. The numbers of real surfers are worked out from films: within about 14 points at the top, and the real swing is probably larger than a film shows.',
+      next: 'Test rides with the weight asked 8, 14 and 20 cm forward in the second half of a turn: does the water let them stay up? A view you can switch on while you ride works and gets one more look. Then a short list of what the balance would have to allow. The balance does not change without your word.',
       crew: [
-        { does: 'Builds the pressure map for clips and game', model: 'Opus 5.6', effort: 'high' },
-        { does: 'Maps and traces your newest clip for it', model: 'Sonnet 5.6', effort: 'default' },
+        { does: 'Builds the map for the clips and for the game', model: 'Opus 5.6', effort: 'high' },
       ] },
     { id: 'roundhouse', area: 'Riding', state: 'now', agents: 2,
       title: 'The roundhouse: a long, smooth turn back to the white',
