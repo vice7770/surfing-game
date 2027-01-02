@@ -660,6 +660,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...turnForceSwitch(),
     // `?turnHold=free`: and with the full stick in the turn back the balance's plan isn't slowed by the capture point's margin, opt-in, to test.
     ...turnHoldSwitch(),
+    // `?turnBack=long`: the long turn back, the legs folded through the change of side and then long, opt-in, to test.
+    ...turnBackSwitch(),
     // `?snapMove=rhythm`: the Snap's button only says when, and the surfer turns with the balance they ride with otherwise, opt-in, to ride.
     ...snapMoveSwitch(),
     // `?snapLine=free|throw|always`: pressed on a straight line the button takes no lean from the stick, or throws as well, or throws at any speed and from any stance, opt-in, to test.
@@ -2149,6 +2151,11 @@ export function snapLineSwitch(search?: string): { snapLine?: 'free' | 'throw' |
 /** The `?turnForce=on` dev switch (`SurfZoneConfig.turnForce`; `docs/research/stability/turn-force/README.md`): the stick says how tight the turn is and the surfer leans as far as its force asks. Only the one value, as written. Nothing without `?waterPicture=plan|face`. */
 export function turnForceSwitch(search?: string): { turnForce?: 'on' } {
   return devParam('turnForce', search) === 'on' ? { turnForce: 'on' } : {};
+}
+
+/** The `?turnBack=long` dev switch (`SurfZoneConfig.turnBack`; `docs/research/stability/long-turn-back/README.md`): in the turn back the legs fold by themselves as the stick goes over, then lengthen. Only the one value, as written; the page's list says `own`, today's. Nothing without `?turnForce=on`. */
+export function turnBackSwitch(search?: string): { turnBack?: 'long' } {
+  return devParam('turnBack', search) === 'long' ? { turnBack: 'long' } : {};
 }
 
 /** The `?turnHold=free` dev switch (`SurfZoneConfig.turnHold`; `docs/research/stability/turn-force/README.md`, section 20): in the turn back, with the full stick, the balance's plan isn't slowed by the capture point's margin. Only the one value, as written. Nothing without `?turnForce=on`. */

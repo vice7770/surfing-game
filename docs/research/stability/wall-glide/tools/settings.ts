@@ -31,6 +31,7 @@
  * `long`: that throw from a stance less deep than Crouch, one by one: `sits`: once the light moment is over (`at: 'throw'`: from the throw on) the legs go on to Crouch's depth by the crouch's own law, and stay there as long as button and stick are held;
  * `until`, `most`: the throw lasts until the body leans so far, deg, `most` s at most; `wound`: the hips wind the shoulders up no further than so many deg.
  */
+import { lift } from '../../long-turn-back/tools/lift';
 import type { Any } from '../../top-turn/tools/sea';
 const LEG_SPEED = 2.5, DEEPEST = 0.45, G = 9.81, FAST = 100, COME_PACE = 4;
 export function settle(session: Any, set: Any): ((session: Any, since: number, held: Any) => void) | undefined {
@@ -133,6 +134,8 @@ export function settle(session: Any, set: Any): ((session: Any, since: number, h
       if (goes !== 0) rider.twistAsked = goes / 57.29578;
     };
   }
+  // The limits of the turn back, one by one (`long-turn-back/tools/lift.ts`).
+  if (set.lift) lift(rider, set.lift);
   if (set.noFall) rider.fallCounts = () => false;
   rider.leanPace = pace;
   for (const r of (set.reads ?? '').split(' ').filter(Boolean)) rider[{ swing: 'swingsOnBoard', body: 'readsBody', roll: 'readsRoll', ankle: 'readsAnkle' }[r as 'swing']] = true;

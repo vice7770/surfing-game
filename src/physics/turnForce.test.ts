@@ -375,6 +375,64 @@ describe('the turn follows the force', () => {
     }
   });
 
+  describe('the long turn back (`turnBack=long`)', () => {
+    const h = 1 / 60;
+    /** A turn one way for a second, then the stick at `stick` for a second with the body over there `over` s later: for how long the legs fold by themselves, s, and how often that begins. */
+    const ride = (t: TurnForce, { stick = -1, over = 0.4, snaps = false } = {}): { folds: number; begins: number; last: number } => {
+      let folds = 0, begins = 0, last = 0;
+      for (let k = 0; k < 120; k += 1) {
+        const turned = k >= 60, to = turned ? stick : 1, since = (k - 60) * h;
+        t.snaps = snaps && turned;
+        t.feel(0, turned && since > over ? 0.5 * Math.sign(stick) : 0.5, 0, 7, h);
+        t.lean(to, 7, 0.6, 0.5 * Math.sign(to), 0);
+        t.fold(h);
+        if (t.folded > 0) { folds += h; last = since; }
+        if (t.foldBegins) begins += 1;
+      }
+      return { folds, begins, last };
+    };
+    const long = (): TurnForce => { const t = new TurnForce(); t.long = true; return t; };
+    it('folds the legs by themselves for half a second as the stick goes over, once in the turn', () => {
+      const gone = ride(long());
+      expect(gone.folds).toBeCloseTo(0.5, 1);
+      expect(gone.begins).toBe(1);
+      expect(gone.last).toBeLessThan(0.52);
+      expect(ride(new TurnForce())).toEqual({ folds: 0, begins: 0, last: 0 });
+    });
+    it('leaves the low turn, a gentle stick and the Snap as they are', () => {
+      for (const hand of [{ stick: 1 }, { stick: -0.06 }, { stick: -0.15 }, { snaps: true }]) expect(ride(long(), hand).folds, JSON.stringify(hand)).toBe(0);
+      expect(ride(long(), { stick: -0.65 }).folds).toBeCloseTo(0.5, 1);
+    });
+    it('not for a stick let go and pressed again on the same side, nor for the turn after the turn back; for the next turn back again', () => {
+      const t = long();
+      const go = (stick: number, lean: number, time: number): number => { let n = 0; for (let k = 0; k < time / h; k += 1) { t.feel(0, lean, 0, 7, h); t.lean(stick, 7, 0.6, lean, 0); t.fold(h); n += t.folded * h; } return n; };
+      expect(go(1, 0.5, 1)).toBe(0);
+      expect(go(-1, 0.5, 0.2) + go(-1, -0.5, 0.8)).toBeCloseTo(0.5, 1);
+      expect(go(0, -0.5, 0.1) + go(-1, -0.5, 0.5)).toBe(0);
+      expect(go(1, -0.5, 0.3) + go(1, 0.5, 0.7)).toBe(0);
+      expect(go(-1, 0.5, 0.2) + go(-1, -0.5, 0.8)).toBeCloseTo(0.5, 1);
+    });
+    it('lets go of the fold as of a stance let go by hand: one push of the legs', () => {
+      const t = long();
+      let pushed = 0;
+      for (let k = 0; k < 120; k += 1) {
+        const to = k < 60 ? 1 : -1;
+        t.feel(0, k < 80 ? 0.5 : -0.5, 0, 7, h);
+        t.lean(to, 7, 0.6, 0.5 * to, 0);
+        t.fold(h);
+        t.hear(h, -0.375 * t.folded, to);
+        if (t.push(h, t.folded > 0 || k > 92 ? -0.3 : 0, t.folded > 0 ? -0.3 : 0, to, 0, 0) !== undefined) pushed += 1;
+      }
+      expect(pushed).toBeGreaterThan(10);
+    });
+    it('keeps its word for the next ride, and nothing of the last one', () => {
+      const t = long();
+      ride(t);
+      t.clear();
+      expect([t.long, t.folded, t.foldBegins]).toEqual([true, 0, false]);
+    });
+  });
+
   it("reaches the game's own surfer through the runner, and the stability report's", () => {
     const sea: SurfZoneConfig = {
       spot: 'canyon', seed: 3, significantHeight: 1.4, peakPeriod: 9, directionDegrees: 20, spreading: 24, tide: 0,
@@ -383,9 +441,11 @@ describe('the turn follows the force', () => {
     const free = (config: SurfZoneConfig): boolean => new SurfZoneRunner(config, { rider: true }, 'warm').session!.rider.turnForce!.free;
     expect(free({ ...sea, turnHold: 'free' })).toBe(true);
     expect(free(sea)).toBe(false);
+    const long = (config: SurfZoneConfig): boolean => new SurfZoneRunner(config, { rider: true }, 'warm').session!.rider.turnForce!.long;
+    expect([long({ ...sea, turnBack: 'long' }), long(sea)]).toEqual([true, false]);
     // The report's rides on the Canyon hand their surfers the switches in RIDER_KEYS; one left out of it would ride without a word.
     const script = readFileSync(new URL('../../scripts/stability-ride.ts', import.meta.url), 'utf8'), keys = script.slice(script.indexOf('const RIDER_KEYS = ['));
-    for (const key of ['turnForce', 'turnHold']) expect(keys.slice(0, keys.indexOf('] as const')), key).toContain(`'${key}'`);
+    for (const key of ['turnForce', 'turnHold', 'turnBack']) expect(keys.slice(0, keys.indexOf('] as const')), key).toContain(`'${key}'`);
   });
 
   it('the bar in a turn is red a fifth before the lean a board of that speed can still bring up', () => {

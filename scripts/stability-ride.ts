@@ -316,6 +316,8 @@ const RIDER_KEYS = [
   'turnForce',
   // And the turn back at the plan's own pace (`?turnHold=free`).
   'turnHold',
+  // The long turn back (`?turnBack=long`).
+  'turnBack',
   // The Snap in the rhythm of the turn (`?snapMove=rhythm`).
   'snapMove',
   // And pressed straight to the beach (`?snapLine=free|throw`).

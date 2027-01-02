@@ -11,12 +11,12 @@ import type { Any } from '../../top-turn/tools/sea';
 export const EXTRA = ['snap', 'trim', 'back', 'bank', 'roll', 'rail', 'copx', 'copz', 'fx', 'fy', 'fz', 'margin', 'grip', 'knee', 'ext', 'rest', 'legRate', 'spin', 'twist', 'swing', 'slip', 'wetted', 'ask', 'want', 'cap', 'bx', 'by', 'bz', 'wx', 'wy', 'wz', 'flowx', 'flowy', 'flowz', 'tilt', 'past', 'rawTwist', 'sentTwist', 'rawAnkle', 'sentAnkle', 'slopeX', 'slopeZ'] as const;
 /**
  * The ledger of the board's pitch (`BoardBody.pitch`, N m about the board's own cross axis through its centre of mass, + lifts the nose) and where along the board each load stands (`pitchCentres`, m from the tail; the board is 1.778 m long,
- * the feet at 0.30 and 0.93 m); the board's mean forces over the step, N; the pitch ankle and what it is asked (`StandingBody`, rad, N m).
+ * the feet at 0.30 and 0.93 m); the board's mean forces over the step, N; the pitch ankle and what it is asked (`StandingBody`, rad, N m). Last the lean of the balance's own plan, deg, and the share of its way it goes on a step (`PlannedWaterBalance.go`).
  */
 const PITCH = ['buoyancy', 'pressure', 'addedMass', 'radiation', 'friction', 'bed', 'fins', 'rails', 'froth', 'gyro', 'rider', 'total', 'feet', 'hip', 'couples'] as const;
 const CENTRE = ['lift', 'liftAt', 'buoy', 'buoyAt', 'feet', 'feetAt', 'shear', 'body', 'base', 'line', 'wetArea', 'wetLength', 'wetAft', 'wetFore', 'attack', 'apart'] as const;
 const HULL = ['buoyancy', 'pressure', 'addedMass', 'radiation', 'friction', 'fins', 'rails', 'froth'] as const, XYZ = ['x', 'y', 'z'] as const;
-const BODY = ['pAngle', 'pRef', 'pRest', 'pTorque', 'pHip', 'pDeck', 'pFelt', 'tailUnder', 'noseUnder', 'deckDry', 'hollow', 'bvx', 'bvy', 'bvz'] as const;
+const BODY = ['pAngle', 'pRef', 'pRest', 'pTorque', 'pHip', 'pDeck', 'pFelt', 'tailUnder', 'noseUnder', 'deckDry', 'hollow', 'bvx', 'bvy', 'bvz', 'plan', 'go'] as const;
 BoardBody.pitchLedger = true;
 export const COLUMNS = [...BASE, ...MORE, ...EXTRA, ...PITCH.map((k) => `m.${k}`), ...CENTRE.map((k) => `c.${k}`), ...HULL.flatMap((k) => XYZ.map((a) => `F.${k}.${a}`)), ...BODY];
 const HALF = 0.889, end = new Vector3();
@@ -46,7 +46,7 @@ export function rowOf(session: Any, water: SurfWater, time: number, f: Any, held
     n(wb ? wb.raw[1] : NaN), n(wb ? wb.sent[1] : NaN), n(wb ? wb.raw[0] * DEG : NaN), n(wb ? wb.sent[0] * DEG : NaN), wet * u.slopeX, wet * u.slopeZ,
     ...PITCH.map((k) => board.pitch[k]), ...CENTRE.map((k) => board.pitchCentres[k]), ...HULL.flatMap((k) => XYZ.map((d) => board.forces[k][d])),
     rd.standingBody.pitch.angle, rd.standingBody.reference, rd.standingBody.rest, rd.standingBody.torque, rd.standingBody.hip.torque, rd.standingBody.deckPitch, n(rd.standingBody.felt),
-    depthAt(board, water, -HALF), depthAt(board, water, HALF), dry(board), board.hollowOpen ? 1 : 0, rd.velocity.x, rd.velocity.y, rd.velocity.z];
+    depthAt(board, water, -HALF), depthAt(board, water, HALF), dry(board), board.hollowOpen ? 1 : 0, rd.velocity.x, rd.velocity.y, rd.velocity.z, wb?.planner?.at ? -wb.planner.at[2] * DEG : NaN, n(wb?.planner?.go)];
   if (row.length !== COLUMNS.length) throw new Error(`a row of ${row.length}, ${COLUMNS.length} names`);
   return row;
 }
