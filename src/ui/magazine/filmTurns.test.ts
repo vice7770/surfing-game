@@ -101,13 +101,13 @@ describe('the frame changes over', () => {
   afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
   /** As index.html leaves it: the first still is there, and the frame says which files there are. `log`: what came on, and when (s). */
-  function frame(first: string, { line = {}, calm = false, names = NINE, save = false }: { line?: Line; calm?: boolean; names?: readonly string[]; save?: boolean } = {}) {
+  function frame(first: string, { line = {}, calm = false, names = NINE, save = false, can }: { line?: Line; calm?: boolean; names?: readonly string[]; save?: boolean; can?: object } = {}) {
     const asked: string[] = [], log: string[] = [], images: Layer[] = [], held: { hidden: boolean } = { hidden: false }, start = Date.now();
     const seconds = () => Math.round((Date.now() - start) / 1000), heard: (() => void)[] = [];
     vi.stubGlobal('performance', { now: () => Date.now() });
     vi.stubGlobal('HTMLVideoElement', Film);
-    vi.stubGlobal('innerHeight', 800); vi.stubGlobal('innerWidth', 1280); vi.stubGlobal('devicePixelRatio', 1);
-    vi.stubGlobal('navigator', { connection: { saveData: save } });
+    vi.stubGlobal('innerHeight', 800); vi.stubGlobal('innerWidth', 1280); vi.stubGlobal('devicePixelRatio', can ? 2 : 1);
+    vi.stubGlobal('navigator', { connection: { saveData: save }, mediaCapabilities: { decodingInfo: async () => can } });
     vi.stubGlobal('URL', { createObjectURL: () => 'blob:film', revokeObjectURL() {} });
     vi.stubGlobal('document', { get hidden() { return held.hidden; }, addEventListener: (_: string, hear: () => void) => { heard.push(hear); }, createElement: (tag: string) => { const made = tag === 'video' ? new Film() : new Layer(); if (tag === 'img') images.push(made); return made; } });
     const breaks = { ...line.breaks };
@@ -131,7 +131,7 @@ describe('the frame changes over', () => {
     });
     const root = Object.assign(new Layer(), {
       querySelector: () => root.children[0], querySelectorAll: () => root.children,
-      dataset: { shows: first, films: names.join(' '), stills: names.join(' ') } as Record<string, string>,
+      dataset: { shows: first, films: names.join(' '), stills: names.join(' '), sharp: can ? names.join(' ') : '' } as Record<string, string>,
     });
     const still = Object.assign(new Layer(), { dataset: { film: first }, src: `films/${first}.webp` });
     still.classes.add('is-on');
@@ -154,6 +154,15 @@ describe('the frame changes over', () => {
     await wait(21);
     expect(log).toEqual(['5 picture canyon-midday-2', '10 picture pool-dawn', '15 picture canyon-sunset', '20 picture canyon-dawn']);
     expect(asked).toEqual([]);
+  });
+
+  it('brings the sharp films where the graphics chip plays them, whatever the browser remembers of earlier ones, and the small ones elsewhere', async () => {
+    for (const [can, first] of [[{ supported: true, smooth: false, powerEfficient: true }, 'sharp/canyon-dawn'], [{ supported: true, smooth: true, powerEfficient: false }, 'canyon-dawn'], [{ supported: false, smooth: false, powerEfficient: false }, 'canyon-dawn']] as const) {
+      const { player, asked, pictures, wait } = frame('canyon-dawn', { can });
+      player.show(true, false, true);
+      await wait(1);
+      expect([asked[0], pictures()[0]]).toEqual([first, 'films/sharp/canyon-dawn.avif']);
+    }
   });
 
   it('asks for one picture ahead while the game needs the line, and for no more than four', async () => {

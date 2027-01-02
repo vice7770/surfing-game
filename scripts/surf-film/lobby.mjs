@@ -72,6 +72,7 @@ try {
     const log = await page.eval(`({ ...window.lobby, sharp: document.getElementById('frame').dataset.sharp, ready: !document.getElementById('game-line') })`);
     writeFileSync(join(folder, `visit-${visit}.json`), JSON.stringify({ line, window: [width, height], marks, ...log, files: [...files.values()].filter((file) => file.visit === visit && file.url.startsWith('/films/')) }, null, 1));
     console.log(`visit ${visit}: ${JSON.stringify(marks)}; ${(log.pictures / seconds).toFixed(1)} pictures a second, ${log.long.length} over 50 ms; pictures of the films, and those left out: ${JSON.stringify(log.films)}`);
+    console.log(`what this browser now says of the sharp films: ${await page.eval(`navigator.mediaCapabilities.decodingInfo({ type: 'file', video: { contentType: 'video/mp4; codecs="hvc1.1.6.L150.B0"', width: 3840, height: 2160, bitrate: 10000000, framerate: 30 } }).then(({ supported, smooth, powerEfficient }) => JSON.stringify({ supported, smooth, powerEfficient }))`, true)}`);
     for (const [s, said, caption] of log.scenes) console.log(`${String(s).padStart(7)}  ${said}   "${caption}"`);
     if (flags.film) {
       await page.send('Page.stopScreencast');

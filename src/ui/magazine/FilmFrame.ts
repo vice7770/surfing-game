@@ -380,13 +380,14 @@ export class FilmFrame {
     return next.find((name) => this.store.half(name)) ?? next[0];
   }
 
-  /** Whether this screen shows more than the small files have, and this browser plays the sharp films with ease. Found out once. */
+  /** Whether this screen shows more than the small files have, and the graphics chip plays the sharp films. Found out once. */
   private wantsSharp(): Promise<boolean> {
     return this.sharp ??= (async () => {
       const sharp = this.sharps.length > 0 && !this.sparing && Math.max(innerHeight, innerWidth * 9 / 16) * devicePixelRatio > SHARP_FROM;
       if (sharp) {
         const can = await navigator.mediaCapabilities?.decodingInfo({ type: 'file', video: SHARP }).catch(() => undefined);
-        this.sharpFilms = can?.supported === true && can.smooth && can.powerEfficient;
+        // Not `smooth`: Chrome takes that from what it has played before, so a few pictures left out at one visit would give the next one the small films.
+        this.sharpFilms = can?.supported === true && can.powerEfficient;
       }
       await this.store.look(this.films);
       return sharp;
