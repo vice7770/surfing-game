@@ -904,6 +904,8 @@ export interface SurfZoneConfig {
    * the `?startOut=<m>` dev switch, to compare starts. Nothing about the waves changes.
    */
   startOut?: number;
+  /** Where they start along the shore from the take-off, m (+x), in place of the spot's own (`rideLineupAlong`): the `?startAlong=<m>` dev switch. */
+  startAlong?: number;
   /**
    * The Canyon's layout (the `?canyonBed` and `?canyonRamp=half` dev switches, to ride them side by side): 'reef', the
    * default, today's (version C, canyon-c: one straight bank peeling from +x into the flipped reef bowl, `CANYON`); 'half',
@@ -2030,7 +2032,8 @@ export const CANYON_START_ALONG = -10;
  * Where the rider starts along the shore from the take-off, m (`canyonStart`): CANYON_START_ALONG at the Canyon, on its
  * straight map its own by the day's size (`CANYON_TERRACE.starts`), else 0.
  */
-export function rideLineupAlong(config: Pick<SurfZoneConfig, 'spot' | 'canyonStart' | 'canyonBed' | 'canyonLine'> & { significantHeight?: number }): number {
+export function rideLineupAlong(config: Pick<SurfZoneConfig, 'spot' | 'startAlong' | 'canyonStart' | 'canyonBed' | 'canyonLine'> & { significantHeight?: number }): number {
+  if (config.startAlong !== undefined) return config.startAlong;
   if (config.spot === 'canyon' && canyonTerraceOn(canyonShape(config.canyonBed, undefined, config.canyonLine))) return canyonTerraceStart(config.significantHeight, config.canyonStart === 'along').x - CANYON_TERRACE.tip;
   return config.spot === 'canyon' && config.canyonStart !== 'old' ? CANYON_START_ALONG : 0;
 }

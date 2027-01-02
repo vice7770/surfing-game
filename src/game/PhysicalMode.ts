@@ -345,6 +345,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...(devParam('foamLook') === 'off' ? { drawnEdges: false } : {}),
     // `?startOut=<m>`: the rider starts this far seaward of the take-off (`?startOut=11` is the Canyon Big's old start).
     ...startOutSwitch(),
+    // `?startAlong=<m>`: the rider starts this far along the shore from the take-off (+x; on the Wave Pool's tube nearer the break).
+    ...startAlongSwitch(),
     // `?rollerFront=off`: no roller front's toe spray (its ribbon is the page's, off with the same switch), for A/Bs.
     ...(devParam('rollerFront') === 'off' ? { rollerFront: false } : {}),
     // `?canyonBed=b` or `=old`: the Canyon's version B or A, with its take-off and starts (main's until 2026-11-03 or 2026-11-01);
@@ -724,6 +726,12 @@ export function startOutSwitch(search?: string): { startOut?: number } {
   const text = devParam('startOut', search)?.trim();
   const metres = text ? Number(text) : Number.NaN;
   return Number.isFinite(metres) ? { startOut: metres } : {};
+}
+
+/** The `?startAlong=<m>` dev switch (`SurfZoneConfig.startAlong`): where the rider starts and relaunches along the shore, in place of the spot's own (`rideLineupAlong`), to compare starts; nothing when absent or not a number. */
+export function startAlongSwitch(search?: string): { startAlong?: number } {
+  const text = devParam('startAlong', search)?.trim(), metres = text ? Number(text) : Number.NaN;
+  return Number.isFinite(metres) ? { startAlong: metres } : {};
 }
 
 /**
