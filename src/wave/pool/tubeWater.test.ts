@@ -393,6 +393,25 @@ it('has no step in its level, its flow or their rates at the release, the landin
   }
 });
 
+it('has no step along its crest where the lanes that break whole begin and end', () => {
+  const { angle, lag, banks, taper } = TUBE_RUN, out = createWaterSample();
+  const waves = [tank(2)];
+  // A faster break, for the last whole lane to stand in the pool and not on the beach.
+  Object.assign(TUBE_RUN, { angle: 55, lag: 4 });
+  waves.push(tank(2));
+  Object.assign(TUBE_RUN, { angle, lag });
+  for (const { wave } of waves) for (const lane of [banks[1] - taper[1], banks[0] + taper[0]]) for (const age of [-0.018, -0.011, -0.004]) for (const d of [0.3, 0.6, 1, 2, 3, 4]) {
+    const time = 5 + wave.release(lane) + age;
+    const read = (x: number) => {
+      out.bedY = -1.8;
+      wave.sampleSurface(x, 0, focus.z + wave.skew * x + wave.speed * (time - 5) + d, out, time);
+      return [out.slopeX, out.flowZ];
+    };
+    const here = read(lane), a = read(lane - 0.01), b = read(lane + 0.01);
+    here.forEach((v, k) => expect(Math.abs(v - (a[k] + b[k]) / 2), `lane ${lane}, ${age} s, ${d} m, ${['slope', 'flow'][k]}`).toBeLessThan(0.01));
+  }
+});
+
 it('follows its own surface with the water there', () => {
   const { wave, tube, solver, write, section } = tank(2), out = createWaterSample();
   const water = new PhysicalSurfWater(solver, { peakPeriod: POOL.period, poolWave: wave });

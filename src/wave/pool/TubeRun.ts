@@ -421,11 +421,12 @@ export class TubeProfile {
     const w = this.mix = closure * open * (1 - smooth((since - a.oldAt) / a.fade));
     const far = a.before[a.before.length - 1];
     // In a bank taper release can be in the middle of a table interval. Ease
-    // the clock to rest there too, so its slope cannot jump at age zero.
+    // the clock to rest there, so its slope cannot jump at age zero, and in
+    // the whole lanes alike, or the crest steps where the two meet.
     let before = Math.max(0, Math.min(far, -age / t.tau));
-    if (open < 1 && before < a.round) {
+    if (before < a.round) {
       const q = before / a.round;
-      before *= q * (2 - q);
+      before *= q * (3 - q * (3 - q)); // from there on without a jerk either
     }
     const b = this.before = far - open * (far - before);
     const form = t.form(b), half = t.half(b);
