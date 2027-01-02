@@ -1,4 +1,4 @@
-import { SURF_SPOTS, offeredPoolWaves, poolSize, type SurfConditions } from '../game/SurfConditions';
+import { SURF_SPOTS, newTube, offeredPoolWaves, poolBarrelChoice, poolBarrelSize, poolSize, type SurfConditions } from '../game/SurfConditions';
 import type { SpotName } from '../wave/Bathymetry';
 import { el, icon } from './dom';
 import { needsGame } from './gameWay';
@@ -36,9 +36,8 @@ export function menuChoice(initial: SurfChoice, options: SurfModelOptions): Surf
   return { spot: initial.spot, conditions };
 }
 
-/** Alone the pool is one wave: no size to choose. */
-const POOL_ROWS: readonly ConditionId[] = ['time'];
-const POOL_ROOM_ROWS: readonly ConditionId[] = ['swell', 'time'];
+const TUBE_ROWS: readonly ConditionId[] = ['time'];
+const POOL_ROWS: readonly ConditionId[] = ['swell', 'time'];
 const SEA_ROWS: readonly ConditionId[] = ['swell', 'tide', 'wind', 'time'];
 
 export interface SurfModel {
@@ -46,14 +45,23 @@ export interface SurfModel {
   rows: { id: ConditionId; label: StringKey; options: { value: string; label: StringKey; selected: boolean }[]; note?: StringKey }[];
 }
 
-/** The choices of a break: the spots, and the rows it has. */
+/** Only the new solo tube comes in one size. */
 export function surfModel(choice: SurfChoice, options: SurfModelOptions = {}): SurfModel {
   const pool = choice.spot === 'pool';
+  const waves = offeredPoolWaves(choice.conditions.waves, options.online);
+  const barrel = poolBarrelChoice(waves);
   return {
     spots: SURF_SPOTS.map((id) => ({
       id, name: `spot.${id}` as StringKey, blurb: (id === 'pool' && options.online ? 'spot.pool.blurb.online' : `spot.${id}.blurb`) as StringKey, selected: id === choice.spot,
     })),
-    rows: (!pool ? SEA_ROWS : options.online ? POOL_ROOM_ROWS : POOL_ROWS).map((id) => {
+    rows: (!pool ? SEA_ROWS : newTube(waves) ? TUBE_ROWS : POOL_ROWS).map((id) => {
+      if (pool && id === 'swell' && barrel) {
+        const size = poolBarrelSize(choice.conditions.swell);
+        return {
+          id, label: 'cond.size' as StringKey,
+          options: (['small', 'big'] as const).map((value) => ({ value, label: `cond.swell.barrel.${value}` as StringKey, selected: size === value })),
+        };
+      }
       if (pool && id === 'swell') {
         const size = poolSize(choice.conditions.swell);
         return {

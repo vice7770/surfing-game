@@ -6,7 +6,8 @@ import { POOL_BARREL_FACES, poolStraightAt, poolStraightDepth } from '../../wave
 import { PoolWave } from '../../wave/pool/PoolWave';
 import { POOL_PROFILE } from '../water/poolLight';
 import { FoamLive, type FoamSea, type FoamWave } from './FoamLive';
-import { FoamPile } from './foamFill';
+import { glslProgram } from './glslTestSupport';
+import { foamWaterPars, FoamPile } from './foamFill';
 import { foamLanesOf, FoamLanes, withFoamLanes } from './foamLanes';
 import { FoamMotion } from './foamMotion';
 import { PIECES_LOOK } from './FoamPieces';
@@ -45,6 +46,37 @@ describe('the tube\'s water for the live foam', () => {
       // Half way between two lanes, where the wave's own ridge runs back fastest. The map is 20 cm off at its crest.
       expect(worst[1], `${height} m`).toBeLessThan(0.1);
     }
+  });
+
+  it('moves the pieces with the growing pile, both beside the rider and out on the rolling lumps', () => {
+    const wave = new PoolWave({ x: 84.358, z: -200 }, 2, 'on'), line = new TubeLine(tubeWaveOf(wave), () => 2);
+    const lanes = FoamLanes.forWave(line, wave);
+    const card = glslProgram(`${withFoamLanes(foamWaterPars, true)}
+float riseAt( vec2 xz ) { vec2 slope; return foamWaterAt( xz, slope ).y; }
+float alongAt( vec2 xz ) { vec2 slope; foamWaterAt( xz, slope ); return slope.x; }
+void main() {}`);
+    card.set.foamWater({ width: 2, height: 2, data: new Float32Array(16) });
+    card.set.waterGrid([0, 0, 1, 0]);
+    card.set.waterGridSize([2, 2]);
+    card.set.foamWaterLag(0);
+    card.set.tubeShape(wave.tube!.shape);
+    card.set.foamLanes(lanes.uniforms.foamLanes.value.image);
+    card.set.foamLanesFrom(lanes.uniforms.foamLanesFrom.value.toArray());
+    const x = 84.25, lane = x - wave.focus.x, eps = 0.00001;
+    for (const [age, d] of [[1.06, 5.114], [1.65, 2], [2.4, 4], [3.1, -3]]) {
+      const pass = wave.release(lane) + age, time = 5 + pass;
+      const z = wave.focus.z + wave.skew * lane + wave.speed * pass + d;
+      line.step(time, FOAM_STEP);
+      lanes.send();
+      for (const near of [true, false]) {
+        if (near) wave.rider(x, z); else wave.rider();
+        const rise = (wave.drawnAt(x, z, time + eps) - wave.drawnAt(x, z, time - eps)) / (2 * eps);
+        const along = (wave.drawnAt(x + eps, z, time) - wave.drawnAt(x - eps, z, time)) / (2 * eps);
+        expect(card.routines.riseAt(x, z)).toBeCloseTo(rise, 1);
+        expect(card.routines.alongAt(x, z)).toBeCloseTo(along, 1);
+      }
+    }
+    lanes.dispose();
   });
 
   it('comes to a program by its uniforms alone: without the lanes its text is left to the letter', () => {

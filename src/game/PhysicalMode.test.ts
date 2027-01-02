@@ -3561,6 +3561,39 @@ describe('PhysicalMode', () => {
     expect((mode.lipSheet as unknown as { subdivisions: number }).subdivisions).toBe(PARTICLE_BUDGETS.high.lipSubdivisions);
   });
 
+  it('keeps the camera above the new crest at snapshot time, even between grid rows', async () => {
+    const water = new WaterSurface(new FlatSurfaceSource()), mode = new PhysicalMode(new Scene());
+    const settings = physicalSettingsFor('pool', {
+      waves: 'peeling', swell: 'big', tide: 'mid', wind: 'calm', time: 'midday',
+    }, { stage: 2, compute: 'cpu' });
+    try {
+      expect(await mode.start(settings, 1, water, { ...quick, tubeRun: 'on' })).toBe(true);
+      const wave = mode.poolWave!, host = mode.host!, pass = wave.release(0) + 0.95;
+      const x = wave.focus.x, z = wave.focus.z + wave.speed * pass + 0.145;
+      Object.assign(host.snapshot.status, { seaTime: 5 + pass });
+      const camera = vi.spyOn(mode.camera, 'update');
+      mode.update(0);
+      const scene = camera.mock.lastCall![0];
+      const grid = vi.spyOn(host, 'heightAt').mockReturnValue(1.664);
+      expect(scene.heightAt(x, z)).toBeCloseTo(1.944, 3);
+      expect(grid).not.toHaveBeenCalled();
+      expect(scene.bedAt(x, z)).toBe(host.bedAt(x, z));
+      // Put the lowered Behind view at that very point, 15 degrees below the pivot.
+      const follow = { position: { x, y: 0.8, z: z + Math.hypot(6.5, 2.1) * Math.cos(Math.PI / 12) }, heading: 0 };
+      mode.camera.setView('behind');
+      mode.camera.update(scene, wave.focus, 0, follow);
+      mode.camera.steerLift(-1, 1);
+      mode.camera.cut();
+      mode.camera.update(scene, wave.focus, 0, follow);
+      const eye = mode.camera.camera.position;
+      expect(eye.z).toBeCloseTo(z, 5);
+      expect(eye.y - wave.surfaceAt(x, eye.z, 5 + pass)).toBeCloseTo(0.8, 5);
+    } finally {
+      mode.stop();
+      water.dispose();
+    }
+  });
+
   it.each(['small', 'big'] as const)('opens the %s peeling tube in the saved view and cycles the regular surf cameras', async swell => {
     const water = new WaterSurface(new FlatSurfaceSource());
     const mode = new PhysicalMode(new Scene());

@@ -14,7 +14,7 @@ export const BESIDE: ReadonlySet<string> = new Set(['room', 'sound', 'muted', 'g
  * them. Beside each of its switches stands what the list says instead; undefined: the switch goes. Of two words for the same switch the one further down counts.
  */
 export const PIECES: Readonly<Record<string, Readonly<Record<string, string | undefined>>>> = {
-  // The Wave Pool's one wave, the new 2 m tube on its own floor; without it the tube as it was, at 1.8 m.
+  // The Wave Pool's one wave, the new 2 m tube on its own floor; without it the old tube at 1.5 or 1.8 m.
   newtube: { tubeRun: undefined },
   // The light feet of the new Snap alone: the same Snap, calmer and slower round.
   quick: { snapMove: 'rhythm' },

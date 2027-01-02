@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { gameSearch } from '../devTools';
 import { THROWN_LIP_CHOICE, TANK_SWELL_LIMITS, surfZoneConfigFor, swellFor, thrownSheetSwitch } from './PhysicalMode';
 import { sweptBarrelOn, thrownLipOn, tubeFaceWith } from '../wave/SurfZoneSimulation';
 import skyManifest from '../../public/assets/skies/skies.json';
@@ -16,6 +17,8 @@ import { surfName as describeName } from '../ui/surfHeight';
 const water = { stage: 2 as const, compute: 'auto' as const };
 
 describe('surf conditions', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const page = (search: string) => vi.stubGlobal('location', { search: gameSearch(search, 'tubeRun=on&poolSea=new') });
   it.each([undefined, 'training', 'barrel', 'thrown', 'peeling'] as const)('offers the solo tube and online Training for %s', waves => {
     expect(offeredPoolWaves(waves)).toBe('peeling');
     expect(offeredPoolWaves(waves, false)).toBe('peeling');
@@ -130,13 +133,6 @@ describe('surf conditions', () => {
     expect(settings).toMatchObject({ spot: 'pool', stage: 2, source: 'buoy', directionDegrees: 0, tide: 0, windSpeed: 0 });
     expect(settings.significantHeight).toBeGreaterThan(physicalSettingsFor('pool', { ...DEFAULT_CONDITIONS, swell: 'small' }, water).significantHeight);
     expect(ridesAsPractice('pool', 'big')).toBe(true);
-    // A fresh player's stored swell is Practice, and the tube's page has no row to change it: no aids there, whatever is stored.
-    for (const waves of ['barrel', 'thrown', 'peeling'] as const) {
-      for (const swell of ['small', 'big', 'practice'] as const) {
-        expect(ridesAsPractice('pool', swell, waves)).toBe(false);
-        expect(rideSwell('pool', { swell, waves })).toBe('big');
-      }
-    }
     expect(rideSwell('pool', { swell: 'big' })).toBe('practice');
     for (const swell of ['practice', 'small', 'medium', 'big'] as const) expect(rideSwell('canyon', { swell, waves: 'peeling' })).toBe(swell);
     expect(ridesAsPractice('canyon', 'big')).toBe(false);
@@ -166,7 +162,21 @@ describe('surf conditions', () => {
     expect(surfForecastText({ spot: 'pool', conditions }, words)).toContain('1.5');
   });
 
+  it('restores both sizes and the stored Practice aids without the new tube', () => {
+    page('?without=newtube');
+    for (const swell of ['practice', 'small', 'medium', 'big'] as const) {
+      const conditions = { ...DEFAULT_CONDITIONS, swell, waves: 'peeling' as const };
+      const config = surfZoneConfigFor(physicalSettingsFor('pool', conditions, water), 1, false);
+      expect(config.tubeRun).toBeUndefined();
+      expect(config.significantHeight).toBe(Math.SQRT2 * POOL_STRAIGHT_EDGE_HEIGHT[poolBarrelSize(swell)]);
+      expect(surfForecastFor('pool', swell, 'peeling')).toEqual(surfForecastFor('pool', swell, 'barrel'));
+      expect(ridesAsPractice('pool', swell, 'peeling')).toBe(swell === 'practice');
+      expect(rideSwell('pool', conditions)).toBe(swell);
+    }
+  });
+
   it('only activates a prescribed pulse on a solo Peeling tube selection', () => {
+    page('');
     for (const swell of ['practice', 'small', 'medium', 'big'] as const) {
       const conditions = { ...DEFAULT_CONDITIONS, swell, waves: 'peeling' as const };
       const config = surfZoneConfigFor(physicalSettingsFor('pool', conditions, water), 1, false);
@@ -174,6 +184,10 @@ describe('surf conditions', () => {
       expect(sweptBarrelOn(config)).toBe(false);
       expect(thrownLipOn(config)).toBe(false);
       expect(config.wave).toBeUndefined();
+      expect(config.tubeRun).toBe('on');
+      expect(ridesAsPractice('pool', swell, 'peeling')).toBe(false);
+      expect(rideSwell('pool', conditions)).toBe('big');
+      expect(rideSwell('pool', { swell, waves: 'training' })).toBe('practice');
       // One wave, 2 m, on the sea of the Barrel's Big, whatever swell is stored for the Canyon.
       expect(surfForecastFor('pool', swell, 'peeling')).toEqual({ typical: 2, sets: 2 });
       expect(config.significantHeight).toBeCloseTo(Math.SQRT2 * POOL_STRAIGHT_EDGE_HEIGHT.big, 12);

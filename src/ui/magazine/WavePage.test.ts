@@ -44,7 +44,18 @@ describe("the pool's page, alone", () => {
   };
   const lines = (root: HTMLElement) => all(root).filter(({ className }) => className === 'bl-size');
 
+  it('offers the old sizes again without the switch', () => {
+    vi.stubGlobal('location', { search: '?without=newtube' });
+    const change = vi.fn<(choice: SurfChoice) => void>(), { root } = open(metric, change);
+    expect(lines(root).map(({ attrs }) => attrs['aria-pressed'])).toEqual(['true', 'false']);
+    press(root, '1.8 m');
+    expect(change.mock.lastCall![0].conditions.swell).toBe('big');
+    press(root, '1.5 m');
+    expect(change.mock.lastCall![0].conditions.swell).toBe('small');
+  });
+
   it('says what the one wave is, in every way of reading surf, with nothing to press or stop at', () => {
+    vi.stubGlobal('location', { search: '?tubeRun=on' });
     for (const [words, said] of [
       [metric, ['Height', '2.0 m', 'head high']], [{ ...metric, units: 'imperial', surferHeight: 1.6 }, ['Height', '7 ft', 'overhead']], [{ ...metric, scale: 'hawaiian' }, ['Hawaiian height', '3 ft', 'head high']],
     ] as const) {
@@ -57,6 +68,7 @@ describe("the pool's page, alone", () => {
   });
 
   it("leaves the Canyon's swell as it was, and its table stands there", () => {
+    vi.stubGlobal('location', { search: '?tubeRun=on' });
     const change = vi.fn<(choice: SurfChoice) => void>(), { root, turn } = open(metric, change, 'canyon');
     press(root, 'Medium');
     turn();
