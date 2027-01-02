@@ -3,6 +3,15 @@ import { LATER_FILMS, MENU_FILMS } from '../../../menuFilms';
 import type { SurfChoice } from '../SurfScreen';
 import { FilmFrame, filmAfter } from './FilmFrame';
 import { FilmRound, orderFrom, type Scene } from './filmRound';
+// It comes late in the page; here it lies ready, because the clock is not the real one.
+import './filmStore';
+
+/** What comes in place of the piece that fetches the films. */
+let piece: (() => Promise<never>) | undefined;
+vi.mock('./filmStore', async (real) => {
+  const store = await real<typeof import('./filmStore')>();
+  return { ...store, openStore: (...how: Parameters<typeof store.openStore>) => piece ? piece() : store.openStore(...how) };
+});
 
 const films = ['canyon-dawn', 'canyon-dawn-2', 'canyon-midday', 'pool-dawn', 'pool-dawn-3', 'pool-dawn-2'];
 const NINE = [...MENU_FILMS, ...LATER_FILMS];
@@ -99,7 +108,7 @@ describe('the frame changes over', () => {
 
   beforeEach(() => { vi.useFakeTimers(); });
   const made: FilmFrame[] = [];
-  afterEach(() => { for (const player of made.splice(0)) player.dispose(); vi.useRealTimers(); vi.unstubAllGlobals(); });
+  afterEach(() => { piece = undefined; for (const player of made.splice(0)) player.dispose(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
   /** As index.html leaves it: the first still is there, and the frame says which files there are. `log`: what came on, and when (s). */
   function frame(first: string, { line = {}, calm = false, names = NINE, save = false, can }: { line?: Line; calm?: boolean; names?: readonly string[]; save?: boolean; can?: object } = {}) {
@@ -246,6 +255,30 @@ describe('the frame changes over', () => {
     await wait(40);
     expect(asked).toContain('canyon-dawn from 1500000');
     expect(log.some((line) => line.endsWith('film canyon-dawn'))).toBe(true);
+  });
+
+  it.each([
+    ['never comes', () => new Promise<never>(() => undefined)],
+    ['can not be had', () => Promise.reject(new Error('gone'))],
+  ])('goes on round the pictures, sharp ones too, where the piece that fetches the films %s', async (_, instead) => {
+    piece = instead;
+    const { player, asked, log, pictures, wait } = frame('canyon-dawn', { can: { supported: true, powerEfficient: true } });
+    player.show(true, false, true);
+    await wait(61);
+    expect([asked, log.length, log.every((line, i) => line.startsWith(`${5 * (i + 1)} picture`))]).toEqual([[], 12, true]);
+    expect(pictures().filter((src) => src.startsWith('films/sharp/')).length).toBe(9);
+  });
+
+  it('shows films once that piece comes at the second try', async () => {
+    piece = () => Promise.reject(new Error('gone'));
+    const { player, asked, log, wait } = frame('canyon-dawn');
+    player.show(true, false, true);
+    await wait(6);
+    expect([asked, log]).toEqual([[], ['5 picture canyon-midday-2']]);
+    piece = undefined;
+    await wait(12);
+    expect(asked[0]).toBe('canyon-midday-2');
+    expect(log.at(-1)).toContain('film');
   });
 
   it('asks once for a film that is not there', async () => {

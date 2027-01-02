@@ -1,7 +1,7 @@
 // Watches the main menu as a visitor's browser shows it: which picture or film comes on and when, how it looks at each change, and what has come over the line.
 //   node --experimental-strip-types scripts/surf-film/lobby.mjs <dist> <out folder> [--seconds=40] [--line=20 (Mbit/s; 0: free)] [--window=1512x982] [--scale=2] [--shots: pictures round every change] [--film: what was seen, as jpgs, 30 a second]
 //     [--ride=<second>: Surf and Paddle out are pressed then; what came over the line afterwards, and the pictures a second of the ride]
-//     [--spot=canyon --time=dawn (the sea chosen last)] [--twice: a second visit with the same browser] [--do=<seconds>:<js>, several with |]
+//     [--spot=canyon --time=dawn (the sea chosen last)] [--twice: a second visit with the same browser] [--do=<seconds>:<js>, several with |] [--block=<part of a file's name>: it can't be had]
 // The game is served by its own server's code (server/staticFiles.ts), so parts of files and the browser's keeping work as on the real host.
 import { copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -37,6 +37,7 @@ const page = await launch({ url: `${origin}build.json`, width, height, port: +(p
 try {
   const files = new Map(); let visit = 0;
   await page.send('Network.enable');
+  if (flags.block) await page.send('Network.setBlockedURLs', { urls: [`*${flags.block}*`] });
   if (line) await page.send('Network.emulateNetworkConditions', { offline: false, latency: 20, downloadThroughput: line * 125000, uploadThroughput: line * 31250 });
   page.on('Network.requestWillBeSent', ({ requestId, request }) => files.set(requestId, { url: request.url.replace(origin, '/'), visit, bytes: 0 }));
   page.on('Network.dataReceived', ({ requestId, encodedDataLength }) => { const file = files.get(requestId); if (file) file.bytes += encodedDataLength; });

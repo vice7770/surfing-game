@@ -1,6 +1,6 @@
 import type { SurfChoice } from '../SurfScreen';
 import { FilmRound, orderFrom, type Scene } from './filmRound';
-import { FilmStore } from './filmStore';
+import type { FilmStore } from './filmStore';
 
 /** The still, and the film if there is one, of a break in the light of an hour: that hour's own, else midday's. */
 export function filmFor({ spot, conditions }: SurfChoice, stills: readonly string[]): string {
@@ -27,12 +27,13 @@ const FIRST_PICTURES = 4;
 const AHEAD = 2;
 /** A film whose line broke is asked for again after this long, and then after twice that; the third time it is left, ms. */
 const AGAIN_MS = 10_000;
-/** A film that is there has this long to show its first picture, ms. */
-const START_MS = 4000;
+/** So long the pictures wait for what fetches the films, ms. */
+const LATE_MS = 1000;
 /** From so many lines on (of the screen, in its own pixels) the sharp files are worth their size; the others have 1080. */
 const SHARP_FROM = 1200;
-/** What the sharp films are: `docs/style/films/README.md`. */
-const SHARP = { contentType: 'video/mp4; codecs="hvc1.1.6.L150.B0"', width: 3840, height: 2160, bitrate: 10_000_000, framerate: 30 };
+
+/** The store's own name among what has failed. */
+const STORE = 'store';
 
 const GLIDE = { duration: 700, easing: 'cubic-bezier(.3, .7, .1, 1)' };
 
@@ -64,25 +65,22 @@ export class FilmFrame {
   private change?: symbol;
   private attempt?: Promise<void>;
   private round: FilmRound;
-  private readonly store: FilmStore;
+  /** Who fetches the films and keeps them. It comes after the game's own files (`fetchStore`); until then, and without it, the pictures go on alone. */
+  private store?: FilmStore;
+  private storing?: Promise<void>;
   private readonly pictures = new Map<string, { image: HTMLImageElement; sharp: boolean; ready: boolean }>();
   private readonly seen = new Set<string>();
   private readonly failed = new Map<string, { times: number; until: number }>();
   /** No films at all: a player who saves data, or a line too slow for them. */
   private sparing = false;
-  /** Films that this browser plays only as the small file. */
-  private readonly plain = new Set<string>();
   /** Pictures on their way. */
   private readonly coming = new Set<HTMLImageElement>();
-  private sharp?: Promise<boolean>;
-  private sharpFilms = false;
+  private sharp?: boolean;
   private fetching = false;
   /** Every wait that still runs, and the page's events: `dispose` ends them. */
   private readonly waiting = new Set<ReturnType<typeof setTimeout>>();
   private readonly ear = new AbortController();
   private gone = false;
-  /** The films it has put into the page. */
-  private readonly reels = new Set<HTMLElement>();
   private readonly stills: readonly string[];
   private readonly films: readonly string[];
   private readonly sharps: readonly string[];
@@ -97,7 +95,6 @@ export class FilmFrame {
     this.on = { name: root.dataset.shows!, film: false };
     this.round = new FilmRound(orderFrom(this.on.name, this.stills));
     this.round.saw(this.on);
-    this.store = new FilmStore((name) => `films/${this.sharpFilms && this.sharps.includes(name) && !this.plain.has(name) ? 'sharp/' : ''}${name}.mp4`, root.dataset.version ?? '');
     const first = this.layer = root.querySelector('img')!;
     if (first) this.pictures.set(this.on.name, { image: first as HTMLImageElement, sharp: false, ready: true });
     const net = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
@@ -114,9 +111,8 @@ export class FilmFrame {
     this.waiting.clear();
     this.clock = undefined;
     this.ear.abort();
-    this.store.stop();
+    this.store?.dispose();
     for (const image of this.coming) image.src = '';
-    for (const film of [...this.reels]) this.letGo(film);
   }
 
   /** `then` after so long, unless the frame is gone by then. */
@@ -216,7 +212,7 @@ export class FilmFrame {
       else if (this.runs && this.after()) this.clock = this.later(() => this.next(), Math.max(0, FADE_MS - since));
     }
     const wanted = this.held && this.runs ? this.wantedFilm() : undefined;
-    if (!this.awake || this.waits || !this.runs || (wanted !== undefined && this.store.loading !== wanted)) this.store.stop();
+    if (!this.awake || this.waits || !this.runs || (wanted !== undefined && this.store?.loading !== wanted)) this.store?.stop();
     if (this.stopped) for (const image of this.coming) image.src = '';
     void this.fetch();
   }
@@ -230,7 +226,7 @@ export class FilmFrame {
     attempt.then(over, over);
   }
 
-  private there = (name: string): boolean => this.runs && !this.sparing && this.store.has(name) && !((this.failed.get(name)?.until ?? 0) > performance.now());
+  private there = (name: string): boolean => this.runs && !this.sparing && this.store?.has(name) === true && !((this.failed.get(name)?.until ?? 0) > performance.now());
 
   /** What follows on a page that stays with one sea: its film, and then its next one, where there is another. */
   private after(): Scene | undefined {
@@ -289,14 +285,7 @@ export class FilmFrame {
   }
 
   private letGo(layer: HTMLElement): void {
-    if (this.reels.delete(layer)) {
-      const film = layer as HTMLVideoElement;
-      film.pause();
-      film.onended = film.onerror = null;
-      URL.revokeObjectURL(film.src);
-      film.removeAttribute('src');
-      film.load();
-    }
+    this.store?.close(layer);
     layer.remove();
   }
 
@@ -312,24 +301,20 @@ export class FilmFrame {
 
   /** The film of a scene: in the page, moving, its first picture drawn, not seen yet. */
   private async moving(name: string): Promise<HTMLElement | undefined> {
-    const bytes = await this.store.open(name);
-    if (!bytes || this.gone) return undefined;
-    const film = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto', src: URL.createObjectURL(bytes) });
+    const film = await this.store?.film(name);
+    if (!film) return undefined;
     film.dataset.film = name;
     film.dataset.coming = '';
     film.onended = () => { if (this.layer === film) this.next(); };
     film.onerror = () => {
       // A browser that had promised to play the sharp one gets the other.
-      this.plain.add(name);
-      void this.store.drop(name);
+      void this.store?.drop(name, true);
       if (this.layer !== film) return;
       this.blame(name);
       void this.turn({ name, film: false });
     };
-    this.reels.add(film);
     this.root.append(film);
-    const drawn = new Promise<void>((done) => { if (film.requestVideoFrameCallback) film.requestVideoFrameCallback(() => done()); else done(); });
-    const seen = await Promise.race([film.play().then(() => Promise.race([drawn, this.sleep(250)])).then(() => true, () => false), this.sleep(START_MS).then(() => false)]);
+    const seen = await this.store!.start(film, (ms) => this.sleep(ms));
     delete film.dataset.coming;
     if (seen) return film;
     this.letGo(film);
@@ -392,14 +377,16 @@ export class FilmFrame {
       await Promise.all(bare.map((name) => this.bring(name, false)));
       for (;;) {
         if (!this.runs || this.stopped) return;
-        const sharp = await this.wantsSharp();
+        const sharp = this.wantsSharp();
+        // A line that hangs holds no picture up.
+        if (!this.store) await Promise.race([this.fetchStore(sharp), this.sleep(LATE_MS)]);
         if (!this.runs || this.stopped) return;
         const film = this.wantedFilm(), from = orderFrom(this.on.name, this.stills);
         const better = (name: string) => !this.pictures.get(name)?.ready || (sharp && this.sharps.includes(name) && !this.pictures.get(name)!.sharp && !this.failed.has(`picture ${name}`));
         const picture = from.find(better);
         // The sea the player has chosen comes before all others.
         if (picture !== undefined && !(film !== undefined && this.held && picture !== this.on.name)) { await this.bring(picture, sharp && this.sharps.includes(picture) && !this.failed.has(`picture ${picture}`)); continue; }
-        if (film === undefined) return;
+        if (film === undefined || !this.store) return;
         const came = await this.store.load(film);
         if (came === 'slow') { this.sparing = true; return; }
         if (came === 'missing') this.failed.set(film, { times: 3, until: Infinity });
@@ -413,26 +400,28 @@ export class FilmFrame {
 
   /** The film to fetch next. */
   private wantedFilm(): string | undefined {
-    if (this.sparing) return undefined;
-    const may = (name: string) => this.films.includes(name) && !this.store.has(name) && !((this.failed.get(name)?.until ?? 0) > performance.now());
+    const { store } = this;
+    if (this.sparing || !store) return undefined;
+    const may = (name: string) => this.films.includes(name) && !store.has(name) && !((this.failed.get(name)?.until ?? 0) > performance.now());
     if (this.held) return this.films.filter((name) => seaOf(name) === seaOf(this.on.name)).find(may);
-    if (this.films.filter((name) => this.store.has(name) && !this.seen.has(`film ${name}`)).length >= AHEAD) return undefined;
+    if (this.films.filter((name) => store.has(name) && !this.seen.has(`film ${name}`)).length >= AHEAD) return undefined;
     const next = orderFrom(this.on.name, this.stills).filter(may);
-    return next.find((name) => this.store.half(name)) ?? next[0];
+    return next.find((name) => store.half(name)) ?? next[0];
   }
 
-  /** Whether this screen shows more than the small files have, and the graphics chip plays the sharp films. Found out once. */
-  private wantsSharp(): Promise<boolean> {
-    return this.sharp ??= (async () => {
-      const sharp = this.sharps.length > 0 && !this.sparing && Math.max(innerHeight, innerWidth * 9 / 16) * devicePixelRatio > SHARP_FROM;
-      if (sharp) {
-        const can = await navigator.mediaCapabilities?.decodingInfo({ type: 'file', video: SHARP }).catch(() => undefined);
-        // Not `smooth`: Chrome takes that from what it has played before, so a few pictures left out at one visit would give the next one the small films.
-        this.sharpFilms = can?.supported === true && can.powerEfficient;
-      }
-      await this.store.look(this.films);
-      return sharp;
-    })();
+  /** The films' store, by itself so that the page's first script stays small (`menuBundle.test.ts`). If it can't be had it is asked for again twice, like a film. */
+  private fetchStore(sharp: boolean): Promise<void> | undefined {
+    if (this.sparing || (this.failed.get(STORE)?.until ?? 0) > performance.now()) return undefined;
+    return this.storing ??= import('./filmStore').then(({ openStore }) => openStore(this.films, sharp ? this.sharps : [], this.root.dataset.version ?? '')).then((store) => {
+      if (this.gone) return;
+      this.store = store;
+      this.settle();
+    }, () => { this.storing = undefined; if (!this.gone) this.blame(STORE); });
+  }
+
+  /** Whether this screen shows more than the small files have. Found out once. */
+  private wantsSharp(): boolean {
+    return this.sharp ??= this.sharps.length > 0 && !this.sparing && Math.max(innerHeight, innerWidth * 9 / 16) * devicePixelRatio > SHARP_FROM;
   }
 
   /** Does `change` (another page, the rest), and lets the frame glide from where it was to where it is then. */

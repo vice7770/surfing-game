@@ -5,9 +5,22 @@ export type Came = 'there' | 'stopped' | 'broken' | 'missing' | 'slow';
 const SILENT_MS = 15_000;
 /** A line that brings less than this over its first seconds is no line for films: bytes a second. */
 const SLOW = { after: 8000, rate: 1.5e6 / 8 };
+/** A film that is there has this long to show its first picture, ms. */
+const START_MS = 4000;
 const CACHE = 'breakline-films-';
+/** What the sharp films are: `docs/style/films/README.md`. */
+const SHARP = { contentType: 'video/mp4; codecs="hvc1.1.6.L150.B0"', width: 3840, height: 2160, bitrate: 10_000_000, framerate: 30 };
 
 interface Part { parts: Uint8Array<ArrayBuffer>[]; bytes: number; tag?: string }
+
+/** The store for these films, with what came at earlier visits. `sharps`: those the screen is worth the sharp file of; it comes where the graphics chip plays it. */
+export async function openStore(films: readonly string[], sharps: readonly string[], version: string): Promise<FilmStore> {
+  // Not `smooth`: Chrome takes that from what it has played before, so a few pictures left out at one visit would give the next one the small films.
+  const can = sharps.length ? await navigator.mediaCapabilities?.decodingInfo({ type: 'file', video: SHARP }).catch(() => undefined) : undefined;
+  const store = new FilmStore(can?.supported && can.powerEfficient ? sharps : [], version);
+  await store.look(films);
+  return store;
+}
 
 /**
  * The films' files. One is fetched at a time, and a stop keeps what has come: the next time it goes on from there. A film that has come lies in the browser's own
@@ -18,9 +31,15 @@ export class FilmStore {
   private readonly kept = new Map<string, Blob>();
   private readonly begun = new Map<string, Part>();
   private readonly shelf: Promise<Cache | undefined>;
+  /** The films it has handed out. */
+  private readonly out = new Set<HTMLElement>();
+  private gone = false;
   private now?: { name: string; stop: AbortController };
 
-  constructor(private readonly file: (name: string) => string, version: string) {
+  private readonly sharps: Set<string>;
+
+  constructor(sharps: readonly string[], version: string) {
+    this.sharps = new Set(sharps);
     this.shelf = this.openShelf(CACHE + version);
   }
 
@@ -34,6 +53,8 @@ export class FilmStore {
       return undefined;
     }
   }
+
+  private file(name: string): string { return `films/${this.sharps.has(name) ? 'sharp/' : ''}${name}.mp4`; }
 
   has(name: string): boolean { return this.there.has(name); }
 
@@ -50,19 +71,48 @@ export class FilmStore {
     await Promise.all(names.map(async (name) => { if (await shelf.match(this.file(name)).catch(() => undefined)) this.there.add(name); }));
   }
 
-  /** The film's bytes. None: the browser has thrown them away, and it counts as not there. */
-  async open(name: string): Promise<Blob | undefined> {
-    const found = this.kept.get(name) ?? await this.shelf.then((shelf) => shelf?.match(this.file(name))).then((answer) => answer?.blob()).catch(() => undefined);
-    if (!found) this.there.delete(name);
-    return found;
+  /** The film, not yet in the page. None: the browser has thrown its bytes away, and it counts as not there. */
+  async film(name: string): Promise<HTMLVideoElement | undefined> {
+    const bytes = this.kept.get(name) ?? await this.shelf.then((shelf) => shelf?.match(this.file(name))).then((answer) => answer?.blob()).catch(() => undefined);
+    if (!bytes) this.there.delete(name);
+    if (!bytes || this.gone) return undefined;
+    const film = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto', src: URL.createObjectURL(bytes) });
+    this.out.add(film);
+    return film;
   }
 
-  /** It can't be shown: it is asked for anew, whole. */
-  async drop(name: string): Promise<void> {
+  /** Starts a film that stands in the page. Whether its first picture is there in time. */
+  start(film: HTMLVideoElement, sleep: (ms: number) => Promise<void>): Promise<boolean> {
+    const drawn = new Promise<void>((done) => { if (film.requestVideoFrameCallback) film.requestVideoFrameCallback(() => done()); else done(); });
+    return Promise.race([film.play().then(() => Promise.race([drawn, sleep(250)])).then(() => true, () => false), sleep(START_MS).then(() => false)]);
+  }
+
+  /** Gives a film's memory back. Anything else it leaves as it is. */
+  close(layer: HTMLElement): void {
+    if (!this.out.delete(layer)) return;
+    const film = layer as HTMLVideoElement;
+    film.pause();
+    film.onended = film.onerror = null;
+    URL.revokeObjectURL(film.src);
+    film.removeAttribute('src');
+    film.load();
+  }
+
+  /** Nothing is fetched or handed out any more, and the films leave the page. */
+  dispose(): void {
+    this.gone = true;
+    this.stop();
+    for (const film of [...this.out]) { this.close(film); film.remove(); }
+  }
+
+  /** It can't be shown: it is asked for anew, whole. `small`: as the small file from now on. */
+  async drop(name: string, small = false): Promise<void> {
+    const file = this.file(name);
     this.there.delete(name);
     this.kept.delete(name);
     this.begun.delete(name);
-    await this.shelf.then((shelf) => shelf?.delete(this.file(name))).catch(() => undefined);
+    if (small) this.sharps.delete(name);
+    await this.shelf.then((shelf) => shelf?.delete(file)).catch(() => undefined);
   }
 
   /** Every load stops here and now. */
