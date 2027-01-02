@@ -292,7 +292,8 @@ export class TubeProfile {
     this.bore = this.bare = 0;
     this.since = since;
     this.rolled = pass;
-    this.lumps = since > 0 && open ? t.s * open * (this.height / t.height) * lumpsAt(since) : 0;
+    // Before the landing it says, as less than nothing, how much of the lip will be thrown: the crest feathers by it (`featherAt`).
+    this.lumps = since > 0 ? (open ? t.s * open * (this.height / t.height) * lumpsAt(since) : 0) : -t.s * open;
     if (since > 0 && this.spread < 1 && open) {
       const r = a.ripples;
       const ripple = 1 + r[0] * Math.sin(r[1] * x + r[2] * since) + r[3] * Math.sin(r[4] * x + r[5] * since);

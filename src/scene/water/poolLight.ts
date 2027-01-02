@@ -1,6 +1,7 @@
 import { Vector3, Vector4 } from 'three';
 import type { PoolWave } from '../../wave/pool/PoolWave';
 import { TUBE_LUMPS_GLSL } from '../../wave/pool/tubeLumps';
+import { THIN_LIP_LINES, THIN_LIP_PARS } from './thinLip';
 import { POOL_SHADE_LIGHT } from './poolShade';
 import { MOOD_CORNER, MOOD_READ, waterMoodUniforms, type MoodShader } from './waterMood';
 
@@ -274,7 +275,10 @@ export function withPoolLight(shader: MoodShader, lanes: PoolLanes): void {
   v = once(v, MOOD_READ, run ? cornerPars.replace(POOL_LEVEL, TUBE_LEVEL) : cornerPars);
   if (run) v = once(v, FLOWS, `${FLOWS}
   vec4 pileLane, pileMore;
-  if ( poolLane( waterXZ, pileLane, pileMore ) ) vWaterFlow = tubeFlow( vWaterFlow, waterXZ.y - pileLane.x );`);
+  if ( poolLane( waterXZ, pileLane, pileMore ) ) {
+    vWaterFlow = tubeFlow( vWaterFlow, waterXZ.y - pileLane.x );
+    vWaterFoam = max( vWaterFoam, tubeFeather( waterXZ.y - pileLane.x ) );
+  }`);
   v = once(v, SUN_STRETCH, 'float front = poolFront( 0.5 * along * ( s + end ), along * stepLong );\n    float wet = clamp( ( poolBed - s ) / max( stepLong, 1e-3 ), 0.0, 1.0 );\n    fromSun += mix( vec3( 1.0 ), poolSunIn, front ) * lit * stepLong * (');
   v = once(v, SKY_STRETCH, 'fromSky += mix( vec3( 1.0 ), poolSkyIn, front ) * stepLong * (');
   // From the face, all that came in behind the crest came through the wave; behind it, as on the open sea.
@@ -317,15 +321,19 @@ const LIP_LIT = '#include <lights_fragment_end>';
  * The falling sheet under the same low sun (the pool's slab, `richLipEdge.ts`): the sun stands behind it, and water throws
  * light mostly onward, so against the sun the sheet is lit up and from inside, looking out, it is the darker for it. Its
  * water is the wave's (`waterMoodWater`), so the sheet and the wall it falls from have one colour. Its foam and its
- * opacity are as they were.
+ * opacity are as they were; the new tube's (`run`) is thin, clear and frayed (`thinLip.ts`).
  */
-export function withPoolLip(shader: MoodShader): void {
+export function withPoolLip(shader: MoodShader, run = false): void {
   Object.assign(shader.uniforms, { waterMoodWater: waterMoodUniforms.waterMoodWater, ...poolLightUniforms });
   let f = shader.fragmentShader;
   f = once(f, 'void main() {', 'uniform vec3 waterMoodWater;\nuniform vec4 poolLight;\nvoid main() {');
   f = once(f, LIP_WATER, 'vec3 lipThrough = exp( -waterMoodWater * lipOpticalDepth );');
   f = once(f, LIP_SCATTER, `float lipLobe = mix( poolLight.z, poolLight.w, smoothstep( -0.3, 0.95, dot( -lipV, waterSunDirection ) ) );
   vec3 lipScatter = ( lipWhite + ( lipLobe - 1.0 ) * lipFreshFoam * waterSunRadiance * max( 0.0, waterSunDirection.y ) * RECIPROCAL_PI ) * lipThrough`);
+  if (run) {
+    f = once(f, 'void main() {', `${THIN_LIP_PARS}void main() {`);
+    for (const [was, is] of THIN_LIP_LINES) f = once(f, was, is);
+  }
   // What the sheet mirrors, the sun and the bright sky round it: nothing where it closes and foams, and short of white.
   // As the sheet slumps its back leans toward the low sun, and its mirror there was one white patch, like paint.
   f = once(f, LIP_LIT, `${LIP_LIT}

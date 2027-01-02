@@ -16,6 +16,7 @@ import { ShallowWaterSolver, uniformEdges } from '../ShallowWaterSolver';
 import { FOAM_DECAY } from '../SurfZoneSimulation';
 import { POOL_CURL_ROWS } from './PoolCurtain';
 import { tubeFloor, type TubeProfile } from './TubeRun';
+import { featherAt, TUBE_LUMPS_GLSL } from './tubeLumps';
 import { POOL, poolStraightDepth } from '../pool';
 import { createSpot } from '../Bathymetry';
 import { SurfZoneSimulation, alongShoreOf, seaSpot, takeOffPoint, tankDepth, tankLayout } from '../SurfZoneSimulation';
@@ -275,6 +276,26 @@ it('draws lumps on the pile alone, and under the surfer the water they stand on'
       if (since === 5) expect((high - low) / run.s, said).toBeLessThan(0.5);
     }
     expect(most, `${h} m`).toBeGreaterThan(0.35);
+  }
+});
+
+it('feathers the crest white for some metres ahead of the throw, and not the face', () => {
+  for (const h of [1.5, 1.8, 2]) {
+    const run = new PoolWave(focus, h, 'on').tube!, { s } = run, flight = run.flight(-30) / run.tau;
+    // At the throw it is at its whitest; a second and more earlier, 3 to 4 m along the crest, there is none of it.
+    expect(featherAt(-flight, 0, 1, s)).toBeGreaterThan(0.6);
+    expect(featherAt(-flight - 0.5, 0, 1, s)).toBeGreaterThan(0.15);
+    expect(featherAt(-flight - 1.1, 0, 1, s)).toBe(0);
+    for (let since = -3; since < 3; since += 0.1) for (const d of [0.3, 0.6, 1, 3, -0.6]) expect(featherAt(since, d * s, 1, s)).toBe(0);
+    expect(featherAt(-flight, 0, 0, s)).toBe(0);
+    // The card does the same sums.
+    const glsl = /float tubeFeather\( float d \) \{([^]*?)\n\}/.exec(TUBE_LUMPS_GLSL)![1].replace('float s =', 'let s =');
+    const card = new Function('smoothstep', 'clamp', 'abs', 'tubeShape', 'tubeLump', 'd', glsl);
+    for (let since = -2; since < 0; since += 0.07) for (let d = -0.8; d < 0.5; d += 0.05) for (const open of [0, 0.4, 1]) {
+      const own = card((a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); },
+        (x: number, a: number, b: number) => Math.min(b, Math.max(a, x)), Math.abs, [0, 0, 0, { z: s }], { x: since, y: -s * open }, d);
+      expect(own).toBeCloseTo(featherAt(since, d, open, s), 9);
+    }
   }
 });
 

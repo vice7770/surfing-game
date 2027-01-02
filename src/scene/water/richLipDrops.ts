@@ -3,10 +3,12 @@ import { smoothstep } from '../../wave/Bathymetry';
 import { GRAVITY } from '../../wave/dispersion';
 import { POOL_CURL_ROWS } from '../../wave/pool/PoolCurtain';
 import { seededRandom } from '../../wave/random';
+import { tubeNoise } from '../../wave/pool/tubeLumps';
 import { foamAlbedoColour } from './foamAlbedo';
 import { hazeMaterial } from './hazeLand';
 import { CHURN_WIDTH, IMPACT_DEPTH } from './richLipEdge';
 import { rippleTexture } from './rippleTexture';
+import { LIP_VEIL, lipFinger, lipPuff } from './thinLip';
 
 /** Each group has a rolling core of entrained air and finer drops that separate
  * from it. The tip and the collapsing sheet share a bounded spray budget.
@@ -20,6 +22,14 @@ export class LipDrops {
   readonly mesh: Points<BufferGeometry, PointsMaterial>;
   /** Only its fine drops, none of its round clouds: the live foam (`PoolTubeFoam`) makes the sheet's white of pieces. */
   fine = false;
+  /** The new tube's: they come off the lip's fingers (`lipFinger`) and off patches of its crest. Even in every strip they stood in straight rows of dots. */
+  get torn(): boolean { return !!this.run; }
+  private run?: { height: number; speed: number };
+  /** The new tube whose lip it is (`tubeRun=on`), or none. */
+  setRun(run?: { height: number; speed: number }): void {
+    if (!!run !== !!this.run) this.mesh.material.needsUpdate = true;
+    this.run = run;
+  }
 
   constructor() {
     const geometry = new BufferGeometry();
@@ -39,7 +49,7 @@ export class LipDrops {
           vDrop.z = drop.z;
           // Fine spray stays pin-sharp near the camera. Only billowing
           // foam and diffuse mist are allowed a larger footprint.
-          gl_PointSize = clamp(gl_PointSize, 1.0, mix(3.0, 32.0, vDrop.y));
+          gl_PointSize = clamp(gl_PointSize, 1.0, mix(3.0, ${this.run ? '220.0' : '32.0'}, vDrop.y));
           #include <logdepthbuf_vertex>`);
       shader.fragmentShader = 'uniform sampler2D lipSprayMap;\nvarying vec3 vDrop;\n' + shader.fragmentShader
         .replace('#include <opaque_fragment>', `
@@ -58,7 +68,9 @@ export class LipDrops {
           diffuseColor.a *= vDrop.x * mix(1.0 - smoothstep(0.03, 1.0, r2), cloud, vDrop.y);
           #include <opaque_fragment>`);
     };
-    this.mesh = new Points(geometry, hazeMaterial(material));
+    const hazed = hazeMaterial(material), key = hazed.customProgramCacheKey.bind(hazed);
+    hazed.customProgramCacheKey = () => `${key()}${this.run ? '-run' : ''}`;
+    this.mesh = new Points(geometry, hazed);
     this.mesh.frustumCulled = false;
     this.mesh.name = 'lip-droplets';
     this.mesh.visible = false;
@@ -94,8 +106,8 @@ export class LipDrops {
         for (let j = 0; j < groups; j++) {
           // A low-discrepancy sequence keeps the first groups in the same place
           // when a wave enters the tank and the per-strip allowance changes.
-          const u = (offset + 0.61803398875 * j) % 1;
-          const weight = left + u * (right - left);
+          const u = this.torn ? rand() : (offset + 0.61803398875 * j) % 1;
+          const weight = (left + u * (right - left)) * (this.torn ? lipFinger(position.getX(first) + u * (position.getX(second) - position.getX(first))) ** 3 : 1);
           // Keep the crest attached. Shed foam across interior rows as they
           // fall with the sheet, never in a line along its trailing boundary.
           const row = body ? 1 + Math.floor(rand() * (rows - 2)) : 0;
@@ -157,13 +169,14 @@ export class LipDrops {
       // In the moving frame +X trails the peeling point into broken water.
       const rand = seededRandom(Math.round(x * 100), 947);
       const offset = rand();
+      const sheds = this.torn ? 1.6 * smoothstep(0.42, 0.8, tubeNoise(x / 0.55, 113)) : 1;
       for (let j = 0; j < flecks; j++) {
-        const u = (offset + 0.61803398875 * j) % 1;
-        const lift = 0.82 + 1.48 * rand();
+        const u = this.torn ? rand() : (offset + 0.61803398875 * j) % 1;
+        const lift = this.torn ? 0.3 + 2.6 * rand() ** 2 : 0.82 + 1.48 * rand();
         const life = 2 * lift / GRAVITY;
         const age = (time / life + rand()) % 1;
         const t = age * life;
-        const fade = strength * 4 * age * (1 - age);
+        const fade = Math.min(1, strength * sheds) * 4 * age * (1 - age);
         const mist = j % 4 === 0 && !this.fine;
         this.position.setXYZ(count,
           x + u * dx + (0.25 + 0.85 * rand()) * t,
@@ -171,6 +184,20 @@ export class LipDrops {
           z + u * dz + (0.15 + 1.25 * rand()) * t);
         this.drop.setXYZ(count++, mist ? 0.058 + 0.062 * rand() : 0.009 + 0.006 * rand(),
           fade * (mist ? 0.34 : 0.87), u);
+      }
+    }
+    const { run } = this;
+    if (run) for (let k = 0; k < indices.count && count + LIP_VEIL.many <= CAPACITY; k += strip) {
+      const first = indices.getX(k), crest = first + rows - 1;
+      const strength = smoothstep(LIP_VEIL.comes[0], LIP_VEIL.comes[1], edge.getX(crest)) * (1 - smoothstep(LIP_VEIL.goes[0], LIP_VEIL.goes[1], closure.getX(crest)));
+      if (!strength) continue;
+      const x = position.getX(crest), rand = seededRandom(Math.round(x * 100), 971);
+      // In gusts along the crest, not even.
+      const gust = 0.6 + 0.8 * smoothstep(0.3, 0.75, tubeNoise(x / 0.9, 149));
+      for (let j = 0; j < LIP_VEIL.many; j++) {
+        const puff = lipPuff((time / LIP_VEIL.lives + rand()) % 1, rand() * Math.min(1, gust), run.height, run.speed);
+        this.position.setXYZ(count, x + 0.6 * (rand() - 0.5), position.getY(crest) + puff.up, position.getZ(crest) - puff.back);
+        this.drop.setXYZ(count++, puff.wide * (0.75 + 0.5 * rand()), strength * puff.covers * Math.min(1.2, gust), rand());
       }
     }
     this.position.needsUpdate = this.drop.needsUpdate = true;

@@ -20,6 +20,8 @@ import type { PiecesAsset } from './piecesAsset';
 const TUBE_PIECES = { ...PIECES_LOOK, spans: 0.036, own: 0.22 };
 /** Its broken wave carries its foam on a wider front: in pieces of the Canyon's sizes that was 58,100 beside a surfer where today's tube has 39,800 (Medium, seven moments each). So much larger it is 36,400. */
 const TUBE_GRAIN = 1.3;
+/** Its flecks of spray: so much more than the Canyon's fronts have, and up with at most this share of the pace, about 0.6 of the wave's height over the crest (P). The soft veil among them is the lip's own (`LIP_VEIL`). */
+const TUBE_SPRAY = { spray: 5, sprayUp: [0.3, 1] as [number, number] };
 
 /**
  * The live foam on the Wave Pool's Peeling tube (`?poolSea=foam|new`): the Canyon's engine behind another door. The tube's own
@@ -43,10 +45,10 @@ export class PoolTubeFoam {
       rises: TUBE_LINE.rises,
       ...(wave.tube && { look: TUBE_PIECES }),
     }, foamOrderSwitches());
-    if (wave.tube) { const { filling } = this.live.motion; filling.least *= TUBE_GRAIN; filling.leastFar *= TUBE_GRAIN; }
+    if (wave.tube) { const { filling } = this.live.motion; filling.least *= TUBE_GRAIN; filling.leastFar *= TUBE_GRAIN; Object.assign(filling, TUBE_SPRAY); }
     scene.add(this.live.pieces.mesh);
     water.setPoolFoam(true);
-    lip.setLiveFoam(true);
+    lip.setLiveFoam(true, !!wave.tube);
   }
 
   /** The white of the water about to be drawn, at sea time `time`: the pieces' own, and none in the open tube. */

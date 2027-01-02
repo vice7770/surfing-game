@@ -73,17 +73,39 @@ export function lumpsOver(x: number, d: number, since: number, high: number, rol
 /** How much of it is drawn so far from the surfer, m. */
 export const lumpsNear = (x: number, z: number): number => step(TUBE_LUMPS.near[0], TUBE_LUMPS.near[1], Math.sqrt(x * x + z * z));
 
-const f = (v: number) => { const t = String(v); return /[.e]/.test(t) ? t : `${t}.0`; };
-const L = TUBE_LUMPS;
-/** The same for the card: `tubeLump` is the lane (s since its landing, its lumps' height, what its smooth ridge has over the ridden one, s since its crest was at the focus), `tubeAt` the place. */
-export const TUBE_LUMPS_GLSL = /* glsl */ `
-vec4 tubeLump = vec4( 0.0 );
-vec2 tubeAt = vec2( 0.0 );
-float tubeHash( float x, float y ) {
+/**
+ * The crest feathers before its lip is thrown: a narrow white edge, torn by the lace, for some metres along the crest ahead of the throw (the
+ * owner's Surf Abu Dhabi clip). Drawn only.
+ */
+export const TUBE_FEATHER = {
+  /** It comes between these, s before the landing of a 1.8 m wave (its lip flies 0.76 s and the throw runs 3 m along the crest in a second), and the pile's own white takes over between these after it. */
+  comes: [-1.75, -0.8],
+  goes: [0, 0.3],
+  /** How white it gets: under 1, so that it stays a net (P). */
+  white: 0.72,
+  /** Its middle lies so far ahead of the crest, and it reaches so far to each side, whole and at all, of a 1.8 m wave, m (P). The clean face begins behind it. */
+  lies: -0.12,
+  wide: [0.08, 0.36],
+} as const;
+/** How white the feathering crest is `d` m ahead of it, `since` s after the landing (negative: to come), where the share `open` of the lip will be thrown. */
+export function featherAt(since: number, d: number, open: number, s: number): number {
+  const F = TUBE_FEATHER;
+  return F.white * open * step(F.comes[0], F.comes[1], since) * (1 - step(F.goes[0], F.goes[1], since)) * (1 - step(F.wide[0], F.wide[1], Math.abs(d / s - F.lies)));
+}
+
+/** `hash` for the card. */
+export const TUBE_HASH_GLSL = /* glsl */ `float tubeHash( float x, float y ) {
   float a = mod( x, 289.0 );
   a = mod( mod( ( 34.0 * a + 1.0 ) * a, 289.0 ) + mod( y, 289.0 ), 289.0 );
   return mod( ( 34.0 * a + 1.0 ) * a, 289.0 ) / 288.0;
-}
+}`;
+const f = (v: number) => { const t = String(v); return /[.e]/.test(t) ? t : `${t}.0`; };
+const L = TUBE_LUMPS, E = TUBE_FEATHER;
+/** The same for the card: `tubeLump` is the lane (s since its landing, its lumps' height or, before the landing, less than nothing by the share of its lip that will be thrown, what its smooth ridge has over the ridden one, s since its crest was at the focus), `tubeAt` the place. */
+export const TUBE_LUMPS_GLSL = /* glsl */ `
+vec4 tubeLump = vec4( 0.0 );
+vec2 tubeAt = vec2( 0.0 );
+${TUBE_HASH_GLSL}
 float tubeRound( float x, float y ) {
   float i = floor( x ), j = floor( y ), u = smoothstep( 0.0, 1.0, x - i ), v = smoothstep( 0.0, 1.0, y - j );
   float a = tubeHash( i, j ), b = tubeHash( i + 1.0, j ), c = tubeHash( i, j + 1.0 ), d = tubeHash( i + 1.0, j + 1.0 );
@@ -109,6 +131,12 @@ float tubeLumps( float d ) {
   float x = tubeAt.x - tubeShape[3].w, heaps = ${f(L.heaps[0])} * s, few = ${f(L.small[0])} * s;
   return tubeLump.y * here * ( ${f(L.heaps[1])} * surge * ( tubeRound( x / heaps, ( d - ${f(L.heaps[2])} * tubeLump.w ) / heaps ) - ${f(L.sunk)} )
     + ${f(L.small[1])} * ( tubeRound( x / few + 7.3, ( d - ${f(L.small[2])} * tubeLump.w ) / few ) - ${f(L.sunk)} ) );
+}
+// How white the crest is before its lip is thrown (featherAt).
+float tubeFeather( float d ) {
+  float s = tubeShape[3].z, open = clamp( - tubeLump.y / s, 0.0, 1.0 );
+  return ${f(E.white)} * open * smoothstep( ${f(E.comes[0])}, ${f(E.comes[1])}, tubeLump.x ) * ( 1.0 - smoothstep( ${f(E.goes[0])}, ${f(E.goes[1])}, tubeLump.x ) )
+    * ( 1.0 - smoothstep( ${f(E.wide[0])}, ${f(E.wide[1])}, abs( d / s - ${f(E.lies)} ) ) );
 }
 // The foam on the pile goes with it and rolls as its heaps do. Carried by the water's own flow, which turns round between crest and toe, its picture was drawn out into streaks.
 // It changes at once and under closed white: spread over a metre, the change tore the picture into a strip of single white and blue points.
