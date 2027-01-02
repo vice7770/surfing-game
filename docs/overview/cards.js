@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-02T03:39:09+00:00',
+  updated: '2027-01-02T04:45:25+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -53,10 +53,10 @@ window.LINEUP = {
     { id: 'snap-films', area: 'Style', state: 'now', agents: 1,
       title: 'Videos of the Snap as a sharp top turn',
       what: 'You asked on 1 January for videos of the Snap used to do a sharp top turn.',
-      now: 'Your words of about 02:25 UTC, 2 January: “I want this to be in videos for the lobby, the videos in the long and short and simple”. Four films are being drawn in 4K: two short ones with only the turn (Medium and Big at sunset) and two long ones with more of the ride (Big at sunset, Medium at midday). The fifth ride was nearly the same as another and is left out. They are the quickest turns we found, but not steep: in about 25,600 test Snaps none was as sharp as in your videos.',
-      next: 'You see the films here first, then they go into the lobby.',
+      now: 'Your words of about 02:25 UTC, 2 January: “I want this to be in videos for the lobby, the videos in the long and short and simple”. Four films are drawn in 4K: two short ones with only the turn (Medium and Big at sunset) and two long ones with more of the ride (Big at sunset, Medium at midday). The first is in the chat. In the two on Big two thin slanted lines show in the water beside the surfer. Their cause is being looked for, and these two films are drawn again without them. The turns are the quickest we found, but not steep: in about 25,600 test Snaps none was as sharp as in your videos.',
+      next: 'You see all four here first. With your yes they go into the lobby. If the lines show in the game too, they are repaired there as well.',
       crew: [
-        { does: 'Makes the lobby films', model: 'Opus 5.6', effort: 'medium' },
+        { does: 'Repairs the two lines, draws two films again', model: 'Opus 5.6', effort: 'high' },
       ] },
     { id: 'canyon-wave', area: 'Waves', state: 'next', agents: 0, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
@@ -84,14 +84,11 @@ window.LINEUP = {
       what: 'You asked on 1 January for a pressure heat map on the body, for the videos and for the game, to understand the steps of a move and to improve what the balance has to do.',
       now: 'The map is finished. In five clips of a turn back the weight goes from the back foot to the front foot (40 to 71 %); our surfer stays near the middle (56 to 58 %), because nothing in the game asks for more. Tried in 471 turns beside the same turns of today: with the weight moved forward like in the clips our surfer stays up a little more often (358 turns instead of 340 after two seconds, none lost), but the turn gets a little slower, not sharper. What is missing more is the push: real surfers press with about 1.6 body weights at the start of the turn, ours with 1.1.',
       next: 'The early push is what the tighter turn back is being built for. When its trial is ready, the weight on the front foot is offered with it. Nothing in the balance changes without your word.' },
-    { id: 'roundhouse', area: 'Riding', state: 'now', agents: 1,
+    { id: 'roundhouse', area: 'Riding', state: 'now', agents: 0,
       title: 'The roundhouse: a long, smooth turn back to the white',
       what: 'You asked on 1 January whether a roundhouse cutback is possible in the game, with the legs fully extended, and sent three clips. You also wrote that the film of 23 December is from before the new balance, and that it should be tried again with it, at high speed.',
-      now: 'The body that stretches in the turn back is in your game since 03:26 UTC, 2 January. The tighter turn itself is a trial, off at first: the legs fold by themselves for half a second as the stick goes over, then stretch. On the test bench 92 of 100 turns come round on Big (today 59) and 60 on Medium (47), in 1.4 seconds in place of 1.7. A correction of what stood here: on Big it costs rides. Four seconds after the turn begins 12 of 39 surfers are still up, today 18; on Medium 35 of 60, today 28. The board keeps turning by itself once you let the stick go, and its edge catches.',
-      next: 'One last count of when to let the stick go, then a film of today beside the trial in the real game and a link for you to try it. Nothing changes in your normal game before your yes.',
-      crew: [
-        { does: 'The turn itself, tighter and deeper', model: 'Opus 5.6', effort: 'xhigh' },
-      ] },
+      now: 'The body that stretches in the turn back is in your game since 03:26 UTC, 2 January. The tighter turn itself is a finished trial, off at first, and its film is in the chat. The board points at the beach about half a second sooner. Still up four seconds after the turn begins: on Medium 41 of 60 surfers (today 31), on Big 18 of 39 (today 22). On Big the board keeps turning by itself once you let the stick go, and its edge catches.',
+      next: 'The link to try it comes together with the new lobby films, on one address. My advice: keep it out of the normal game until the board stops turning by itself. That is the next piece, after 5 January.' },
     { id: 'canyon-bend', area: 'Waves', state: 'now', agents: 1, title: 'The Canyon wave bends the wrong way after the catch',
       what: 'You played and saw it: about two seconds after catching the wave from the usual start, it bends to the outside and gets very steep. That shape is wrong and makes it hard to keep surfing.',
       now: 'The new shape leaves the corner and the steep wall as they are and brings the rest of the wave forward: seen from above its top is one straight line. But beside the wall it was a little worse than today: two seconds after meeting it 11 surfers were still up, today 14, out of 36 rides each. That is too few to be sure, so the same count runs again on the new waves.',
