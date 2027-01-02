@@ -98,7 +98,7 @@ import { boardGroove, boardGrooveProgramKey, grooveMaterial, onBoardGrooveChange
 import { GroovePatch, groovePatchUniforms } from './water/groovePatch';
 import { paddleMaterial, withPaddleWater, withPoolPaddle } from './water/paddleWaterGlsl';
 import type { PaddleWaterView } from './water/paddleWaterView';
-import { WaterTiles } from './water/waterTiles';
+import { TILE_STRIP, WaterTiles } from './water/waterTiles';
 import { denseLookOn, foamLookProgramKey, laceLookOn, lightLookOn, onFoamLookChange, waterChurnFreshGlsl, withDenseChurn, withFoamLight } from './water/foamLook';
 import {
   CLASSIC_FOAM, WATER_BODY_GAIN, WATER_IOR, applyOptics, applySun, createOpticsUniforms, waterBodyFragment, waterCrestPars, waterOpticsPars, withFacingNormal, type WaterOptics,
@@ -1564,7 +1564,8 @@ export class WaterSurface {
       this.poolLanes.bind(wave);
       if (wave) this.poolShade.bind(wave);
       this.patch.geometry = this.poolPatch?.geometry ?? createPatchGeometry(PATCH_SIZE, PATCH_SPACING);
-      if (wave && tiles) this.poolTiles = { coarse: new WaterTiles(this.mesh.geometry, 16), patch: new WaterTiles(this.patch.geometry, 8) };
+      const strip = wave?.tube && TILE_STRIP;
+      if (wave && tiles) this.poolTiles = { coarse: new WaterTiles(this.mesh.geometry, 16, strip), patch: new WaterTiles(this.patch.geometry, 8, strip) };
       this.mesh.material.needsUpdate = true;
       this.syncBarrelFallback();
     }

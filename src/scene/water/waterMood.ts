@@ -358,13 +358,16 @@ void moodCorner( vec3 ray, out vec3 fromSun, out vec3 fromSky, out vec3 fromBack
 const WORLD = 'vWaterWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;';
 /** Corners this far outside the picture, m, are left out: more than a triangle's side. Most of the sea's corners are. */
 const CORNER_MARGIN = 6;
+/** Whether a corner is in the picture or less than `margin` metres outside it (a number of the program's). */
+export const moodSeenWithin = (margin: string = n(CORNER_MARGIN)) =>
+  `moodSeen.w > -${margin} && abs( moodSeen.x ) < moodSeen.w + ${margin} * ( projectionMatrix[ 0 ][ 0 ] + 1.0 ) && abs( moodSeen.y ) < moodSeen.w + ${margin} * ( projectionMatrix[ 1 ][ 1 ] + 1.0 )`;
 /** The light at a corner of the mesh (the pool's works it out after its lip: `poolLight.ts`). */
 export const MOOD_CORNER = /* glsl */ `
 vMoodH = vec4( vWaterWorld.y );
 vMoodDip = vec2( 0.0, 1.0 );
 vMoodSun = vMoodSky = vMoodBack = vMoodSunTilt = vMoodBackTilt = vec3( 1.0 );
 vec4 moodSeen = projectionMatrix * viewMatrix * vec4( vWaterWorld, 1.0 );
-if ( moodSeen.w > -${n(CORNER_MARGIN)} && abs( moodSeen.x ) < moodSeen.w + ${n(CORNER_MARGIN)} * ( projectionMatrix[ 0 ][ 0 ] + 1.0 ) && abs( moodSeen.y ) < moodSeen.w + ${n(CORNER_MARGIN)} * ( projectionMatrix[ 1 ][ 1 ] + 1.0 ) ) {
+if ( ${moodSeenWithin()} ) {
   vec3 moodV = normalize( cameraPosition - vWaterWorld );
   vec2 moodSlope = -objectNormal.xz / max( objectNormal.y, 0.05 );
   // The side is the ray's in the water, not the eye's: a slope bends the ray uphill.

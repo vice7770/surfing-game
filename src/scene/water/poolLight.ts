@@ -3,7 +3,7 @@ import type { PoolWave } from '../../wave/pool/PoolWave';
 import { TUBE_LUMPS_GLSL } from '../../wave/pool/tubeLumps';
 import { THIN_LIP_LINES, THIN_LIP_PARS } from './thinLip';
 import { POOL_SHADE_LIGHT } from './poolShade';
-import { MOOD_CORNER, MOOD_READ, waterMoodUniforms, type MoodShader } from './waterMood';
+import { MOOD_CORNER, MOOD_READ, moodSeenWithin, waterMoodUniforms, type MoodShader } from './waterMood';
 
 /**
  * The big-wave light (`waterMood.ts`) on the Wave Pool's Peeling tube (`?poolSea=light|new`, `poolSea.ts`): what a tube
@@ -156,6 +156,16 @@ bool poolLane( vec2 xz, out vec4 a, out vec4 b ) {
 export const POOL_LEVEL = laneReader(REACH.toFixed(1)) + POOL_PROFILE;
 export const TUBE_LEVEL = TUBE_PROFILE + laneReader('tubeShape[0].w', 3);
 
+/**
+ * For the light in the wave the new tube's pile is smooth: its lumps lie under closed white, which takes the plain light. They were worked out
+ * at each of the 10 to 14 places a corner reads: 0.7 ms a picture on an M1, for a picture 0.007 steps of 255 away (2.6 at the most, one held moment).
+ */
+const LANE_READ = 'return poolLane( xz, a, b ) ? poolLevel(', SMOOTH_READ = 'bool lane = poolLane( xz, a, b );\n  tubeLump.y = min( tubeLump.y, 0.0 );\n  return lane ? poolLevel(';
+/**
+ * The new tube's corners outside the picture get no light from so far on, m: on the patch round the surfer, and on the metre-wide water.
+ * More than the longest side of a triangle there, 1.5 and 1.9 (`poolLight.test.ts`), so none that shows in the picture goes without.
+ */
+export const TUBE_MARGIN = [2, 3] as const;
 const cornerPars = /* glsl */ `${POOL_LEVEL}
 varying float vPoolSun;
 uniform vec4 poolLight;
@@ -272,7 +282,7 @@ export function withPoolLight(shader: MoodShader, lanes: PoolLanes): void {
   Object.assign(shader.uniforms, poolLightUniforms, lanes.uniforms);
   let v = shader.vertexShader;
   const run = lanes.uniforms.tubeShape.value.length > 0;
-  v = once(v, MOOD_READ, run ? cornerPars.replace(POOL_LEVEL, TUBE_LEVEL) : cornerPars);
+  v = once(v, MOOD_READ, run ? once(cornerPars.replace(POOL_LEVEL, TUBE_LEVEL), LANE_READ, SMOOTH_READ) : cornerPars);
   if (run) v = once(v, FLOWS, `${FLOWS}
   vec4 pileLane, pileMore;
   if ( poolLane( waterXZ, pileLane, pileMore ) ) {
@@ -293,6 +303,7 @@ export function withPoolLight(shader: MoodShader, lanes: PoolLanes): void {
   vPoolSun = dot( poolSunIn, vec3( 0.2126, 0.7152, 0.0722 ) );
   vec3 moodRay = moodInto( moodSlope, moodV );`);
   corner = once(once(corner, 'moodSlope + 0.2 * moodDip', tilted('+')), 'moodSlope - 0.2 * moodDip', tilted('-'));
+  if (run) corner = once(corner, moodSeenWithin(), moodSeenWithin(`( onPatch > 1.5 ? ${TUBE_MARGIN[0].toFixed(1)} : ${TUBE_MARGIN[1].toFixed(1)} )`));
   v = once(v, PROJECT, `vPoolSun = 1.0;${corner}\n${PROJECT}`);
   shader.vertexShader = v;
   let f = shader.fragmentShader;

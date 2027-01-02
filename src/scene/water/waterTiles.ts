@@ -16,6 +16,12 @@ import { DoubleSide, Frustum, Matrix4, type BufferGeometry, type Camera, type Ma
 
 /** Metres above and below the still water that no corner of the pool's water leaves: its Big crest stands 1.4 m over it, and the patch's skirt hangs 0.3 m down. */
 export const TILE_REACH = 9;
+/**
+ * So many squares wide are the strips a tile of the new tube's water is drawn in. The card keeps the last few corners it worked out: along a whole
+ * row of a tile (16 to 64 squares) each was forgotten before the next row asked for it, and worked out twice. On an M1 this is 5 ms a picture
+ * of 1440 x 810 (2 to 7 wide are alike, 8 gain nothing), and not a pixel is another.
+ */
+export const TILE_STRIP = 4;
 /** Room round a tile's sides, m, for roundings. */
 const ROOM = 0.25;
 
@@ -34,12 +40,20 @@ export class WaterTiles {
   /** Lowest and highest x, then z, of each tile. */
   private readonly boxes: Float32Array;
 
-  /** Puts `geometry`'s index in the order of tiles `size` metres wide, in place. */
-  constructor(readonly geometry: BufferGeometry, size: number) {
+  private readonly across: number;
+
+  /**
+   * Puts `geometry`'s index in the order of tiles `size` metres wide, in place.
+   *
+   * `strip`, the new tube's: within a tile in strips so many squares wide, and the rows of tiles are drawn from the camera on. They came far to near
+   * in the view from the beach, and the water behind the wave was coloured in full before the wave was drawn over it: 4 ms of a picture of 1440 x 810 on an M1.
+   */
+  constructor(readonly geometry: BufferGeometry, size: number, private readonly strip?: number) {
     const index = geometry.index!;
     const { array } = index;
     const { x0, z0, across, down } = spanOf(geometry, size);
     const tiles = across * down;
+    this.across = across;
     const place = geometry.attributes.position.array;
     const triangles = index.count / 3;
     const tileOf = new Uint32Array(triangles);
@@ -67,10 +81,27 @@ export class WaterTiles {
       array[to + 1] = was[3 * t + 1];
       array[to + 2] = was[3 * t + 2];
     }
+    if (strip) this.inStrips(strip);
     index.needsUpdate = true;
-    // Two runs never touch, so there are at most half as many as there are tiles.
-    this.starts = new Int32Array(Math.ceil(tiles / 2));
+    // Two runs of a row never touch, so there are at most half as many as there are tiles in it.
+    this.starts = new Int32Array(Math.ceil(across / 2) * down);
     this.counts = new Int32Array(this.starts.length);
+  }
+
+  /** Each tile's triangles strip by strip, in a strip as they came: row after row. */
+  private inStrips(strip: number): void {
+    const { array } = this.geometry.index!, place = this.geometry.attributes.position.array;
+    const columns = new Map<number, number>();
+    for (let v = 0; v < place.length; v += 3) columns.set(place[v], 0);
+    [...columns.keys()].sort((a, b) => a - b).forEach((x, column) => columns.set(x, Math.floor(column / strip)));
+    const stripOf = (t: number) => columns.get(Math.min(place[3 * array[t]], place[3 * array[t + 1]], place[3 * array[t + 2]]))!;
+    let from = 0;
+    for (const end of this.ends) {
+      const was = array.slice(from, end), strips = Array.from({ length: was.length / 3 }, (_, k) => stripOf(from + 3 * k));
+      const order = strips.map((_, k) => k).sort((a, b) => strips[a] - strips[b] || a - b);
+      order.forEach((k, to) => { for (let c = 0; c < 3; c += 1) array[from + 3 * to + c] = was[3 * k + c]; });
+      from = end;
+    }
   }
 
   /** Before `mesh` is drawn from `camera`: which runs, and the first of them for three to draw. */
@@ -99,12 +130,15 @@ export class WaterTiles {
   }
 
   /** Where the runs begin and end, for a view from the mesh's own metres to the picture. */
-  private see(view: Matrix4, camera: Pick<Camera, 'coordinateSystem' | 'reversedDepth'>): void {
+  private see(view: Matrix4, camera: Pick<Camera, 'coordinateSystem' | 'reversedDepth' | 'matrixWorld'>): void {
     const { planes } = frustum.setFromProjectionMatrix(view, camera.coordinateSystem, camera.reversedDepth);
     const { boxes, ends, starts, counts } = this;
     let runs = 0;
     let end = -1;
-    for (let tile = 0; tile < ends.length; tile += 1) {
+    // The camera looks along its own -z: toward the pool's -z the nearest row is the last.
+    const turned = this.strip !== undefined && camera.matrixWorld.elements[10] > 0, rows = ends.length / this.across;
+    for (let k = 0; k < ends.length; k += 1) {
+      const row = Math.floor(k / this.across), tile = turned ? (rows - 1 - 2 * row) * this.across + k : k;
       const from = tile ? ends[tile - 1] : 0;
       if (ends[tile] === from) continue;
       let seen = true;
