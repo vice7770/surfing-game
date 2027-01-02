@@ -16,6 +16,7 @@ JOINTS = ['crown', 'neck', 'shoulderF', 'elbowF', 'wristF', 'shoulderR', 'elbowR
 MIDDLE = ['neck', 'hipF', 'hipR', 'ankleF', 'ankleR']      # the points whose mean is "the surfer" for the speed
 HALF = 0.22                    # s, half width of the window a speed is fitted over (a triangle-like weight: about 0.3 s in effect)
 LEAST = 12                     # degrees: on a flatter face the way to the beach can't be told from the height
+SPREAD = 4.0                   # m/s: how far a surfer's way to the beach usually lies from the wave's own pace (our rides)
 HOLE = 0.45                    # s, a longer stretch without points is "not known"
 
 
@@ -89,6 +90,20 @@ def load_clip(folder):
         for r in json.load(open(f))['frames']:
             wave[round(r['t'], 3)] = r
     pan = json.load(open(folder + '/pan.json'))
+    if pan.get('way') == 'left':                          # everything here is reckoned as a ride to the right
+        W = pan.get('width', 1080)
+        pan['dx'] = [None if q is None else -q for q in pan['dx']]
+        for r in body.values():
+            for q in r['p'].values():
+                if q:
+                    q[0] = W - q[0]
+        for r in wave.values():
+            for k in ('crest', 'foot'):
+                r[k] = [[W - q[0], *q[1:]] if q else q for q in r[k]][::-1]
+            w = r.get('white') or {}
+            for k in ('crest', 'half', 'foot'):
+                if w.get(k) is not None:
+                    w[k] = W - w[k]
     return dict(body=[body[k] for k in sorted(body)], wave=[wave[k] for k in sorted(wave)], pan=pan)
 
 
@@ -165,8 +180,27 @@ def reckon(clip, a=None, b=None):
     level = fit(T[good], under[good], T, 0.3)[0] if good.sum() > 5 else under
     drop = -vy / np.tan(np.radians(np.clip(level, LEAST, 80)))
     Hs, _ = fit(tv, faceRaw, T, 1.2, 2)
+    most = np.sqrt(2 * G * np.maximum(Hs, 0.5))           # nobody runs ahead of a wave, or falls behind it, faster than its whole height gives
+    drop = np.clip(drop, -most, most)
     pace = np.array([wave_pace(h) if np.isfinite(h) and h > 0.2 else (np.nan, np.nan) for h in Hs])
     out['pace'], out['paceErr'] = pace[:, 0], pace[:, 1]
+    # the error of each moment (two of three lie within it, shown by prove.py): along the wave 7 % of the scale and the ripples' own drift, up 0.3 m/s,
+    # to the beach the pace's span and what a slope misread by 12 degrees (20 in white water) makes of the way up or down the face
+    on = np.array([(w.get('white') or {}).get('onSurfer') not in (None, 'none') for w in V], float)
+    foam = np.interp(T, tv, on) > 0.5
+    off = np.where(foam, 20.0, 12.0)
+    lev = np.clip(level, LEAST, 80)
+    cot = lambda q: 1 / np.tan(np.radians(np.clip(q, 8, 85)))
+    weak = np.zeros(n)                                    # moments in which spray hides the sea: the pan's own error, m/s
+    for q in pan.get('weak', []):
+        weak = np.maximum(weak, np.where((T >= q[0]) & (T <= q[1]), q[2], 0))
+    ex, ey = np.sqrt(0.5 ** 2 + (0.07 * vx) ** 2 + weak ** 2), 0.3
+    ez = np.sqrt((vy * (cot(lev - off) - cot(lev + off)) / 2) ** 2 + (ey * cot(lev) * 0.8) ** 2)
+    ez = np.hypot(ez, 7 * np.clip((0.12 - share) / 0.12, 0, 1))      # at the foot and in front of it the height tells next to nothing
+    # the less the height can tell, the less it is followed: what is left is the wave's own pace
+    trust = SPREAD ** 2 / (SPREAD ** 2 + ez ** 2)
+    drop = drop * trust
+    ez = ez * np.sqrt(trust)
     out['drop'] = drop
     out['flat'] = np.where(np.isfinite(under), (level < LEAST) * 1.0, np.nan)
     out['vz'] = vz = pace[:, 0] + drop
@@ -177,16 +211,6 @@ def reckon(clip, a=None, b=None):
     d = np.full(n, np.nan)
     d[FPS:] = v[FPS:] - v[:-FPS]
     out['lastSecond'] = d
-    # the error of each moment (two of three lie within it, shown by prove.py): along the wave 7 % of the scale and the ripples' own drift, up 0.3 m/s,
-    # to the beach the pace's span and what a slope misread by 12 degrees (20 in white water) makes of the way up or down the face
-    on = np.array([(w.get('white') or {}).get('onSurfer') not in (None, 'none') for w in V], float)
-    foam = np.interp(T, tv, on) > 0.5
-    off = np.where(foam, 20.0, 12.0)
-    lev = np.clip(level, LEAST, 80)
-    cot = lambda q: 1 / np.tan(np.radians(np.clip(q, 8, 85)))
-    ex, ey = np.hypot(0.5, 0.07 * vx), 0.3
-    ez = np.sqrt((vy * (cot(lev - off) - cot(lev + off)) / 2) ** 2 + (ey * cot(lev) * 0.8) ** 2)
-    ez = np.where(share < 0.05, np.maximum(ez, 2.0), ez)
     say = lambda z: np.sqrt((vx * ex) ** 2 + (vy * ey) ** 2 + (vz * z) ** 2) / np.maximum(v, 1)
     out['vErr'] = say(np.hypot(ez, pace[:, 1]))
     e = say(ez)

@@ -13,6 +13,7 @@ FPS = 30
 INK, SOFT, PAPER, LINE = (22, 30, 40), (92, 104, 118), (250, 249, 246), (214, 217, 220)
 BACK = (236, 234, 228)                                    # behind the wave: nothing is told there
 FRONT, REAR, TRUNK = (255, 122, 20), (176, 38, 190), (28, 32, 40)
+ARM = (58, 64, 76)                                        # an arm of which nobody can say whether it is the front or the rear one
 GAIN, LOSS = (22, 145, 62), (208, 40, 44)
 GAME = {'Works': ((28, 132, 70), 'works'), 'Partly': ((190, 118, 0), 'partly'), 'Missing': ((196, 48, 48), 'not yet')}
 BLUES = [(0, (222, 239, 251)), (15, (176, 214, 243)), (30, (110, 173, 226)), (45, (48, 122, 200)), (60, (14, 70, 148)), (80, (6, 32, 92))]
@@ -35,6 +36,13 @@ def mix(a, b, f):
     return tuple(int(round(p + (q - p) * f)) for p, q in zip(a, b))
 
 
+def pace_colour(g):
+    """Green where the board gains speed, red where it loses it, grey where it does neither: for the line and for the arrow alike (g in m/s each second)."""
+    if g is None:
+        return (120, 126, 134)
+    return mix((140, 146, 152), GAIN if g > 0 else LOSS, float(np.clip((abs(g) - 0.5) / 0.9, 0, 1)))
+
+
 def profile(steep, s):
     """Slope at every share s: the same rule as reckon.slope_at, for an array."""
     lo, mi, to = steep
@@ -44,10 +52,10 @@ def profile(steep, s):
 class Scene:
     """The wave, the board and the surfer as seen from the beach."""
 
-    def __init__(self, D, w, h, side=1, metre=None, low=-0.8):
+    def __init__(self, D, w, h, side=1, metre=None, low=-0.62):
         self.D, self.R, self.w, self.h, self.side = D, D['rows'], w, h, side
         tops = [max([q[1] for q in r['p'].values()] + [c[1] or 0 for c in r['crest']] + [0]) for r in self.R]
-        self.metre = float(metre or min(h / (np.percentile(tops, 99) + 0.3 - low), w / 6.2))
+        self.metre = float(metre or min(h / (np.percentile(tops, 98.5) + 0.12 - low), w / 6.2))
         self.low = low
         X = np.array([np.nan if r['X'] is None else r['X'] for r in self.R], float)
         ok = np.isfinite(X)
@@ -148,7 +156,7 @@ class Scene:
         # what the clip doesn't show fades out
         lo, hi = r['seen']
         if lo is not None:
-            f = np.clip(np.minimum(X - lo, hi - X) / 0.55, 0, 1)[0]
+            f = np.clip(np.minimum(X - lo, hi - X) / 0.35 + 0.5, 0, 1)[0] * 0.72 + 0.28      # outside it the wave goes on, pale
             if f.min() < 1:
                 a = Image.fromarray((255 * np.tile(1 - f, (2, 1))).astype(np.uint8)).resize((W, H), Image.BICUBIC)
                 im.paste(PAPER, (0, 0), a)
@@ -158,6 +166,12 @@ class Scene:
         """The board's way of the last two seconds: green where it gained speed, red where it lost it, thicker where it was faster."""
         a = max(0, i - int(trail * FPS))
         P = []
+        if self.R[i]['X'] is None or self.R[i]['Y'] is None:
+            return
+        for k in range(i, a, -1):                         # only since the surfer was last lost from sight
+            if self.R[k]['X'] is None or self.R[k]['Y'] is None:
+                a = k
+                break
         for k in range(a, i + 1):
             q = self.R[k]
             P.append(None if q['X'] is None or q['Y'] is None else (q['X'], q['Y'], q['gain'], q['v']))
@@ -165,8 +179,7 @@ class Scene:
             if P[k] is None or P[k + 1] is None:
                 continue
             g = P[k][2]
-            sure = 0 if g is None else min(1, abs(g) / 1.6)
-            c = (120, 126, 134) if g is None else mix((140, 146, 152), GAIN if g > 0 else LOSS, sure)
+            c = pace_colour(g)
             w = (2 + 1.0 * (P[k][3] or 4)) * SAMPLE
             p, q = self.xy(P[k][0], P[k][1], i), self.xy(P[k + 1][0], P[k + 1][1], i)
             d.line([p, q], fill=(255, 255, 255), width=int(w + 4 * SAMPLE))
@@ -175,8 +188,7 @@ class Scene:
             if P[k] is None or P[k + 1] is None:
                 continue
             g = P[k][2]
-            sure = 0 if g is None else min(1, abs(g) / 1.6)
-            c = (120, 126, 134) if g is None else mix((140, 146, 152), GAIN if g > 0 else LOSS, sure)
+            c = pace_colour(g)
             w = (2 + 1.0 * (P[k][3] or 4)) * SAMPLE
             p, q = self.xy(P[k][0], P[k][1], i), self.xy(P[k + 1][0], P[k + 1][1], i)
             d.line([p, q], fill=c, width=int(w))
@@ -189,8 +201,9 @@ class Scene:
             a, b = np.array(p['boardTail']), np.array(p['boardNose'])
             wide = (r['roll'][1] if r['roll'][1] is not None else 0.1) * 1.85 * m
             self.board(d, a, b, max(wide, 0.055 * m), m, r['roll'][0], min(sure['boardNose'], sure['boardTail']))
-        edge, th = 0.022 * m, dict(leg=0.088 * m, arm=0.068 * m, trunk=0.105 * m)
-        chains = [(('shoulderR', 'elbowR', 'wristR'), REAR, 'arm'), (('hipR', 'kneeR', 'ankleR'), REAR, 'leg'), ('trunk',), (('hipF', 'kneeF', 'ankleF'), FRONT, 'leg'), (('shoulderF', 'elbowF', 'wristF'), FRONT, 'arm')]
+        edge, th = 0.022 * m, dict(leg=0.108 * m, arm=0.084 * m, trunk=0.125 * m)
+        arm = dict(swap=(REAR, FRONT), dark=(ARM, ARM)).get(r.get('arms'), (FRONT, REAR))
+        chains = [(('hipR', 'kneeR', 'ankleR'), REAR, 'leg'), ('trunk',), (('shoulderR', 'elbowR', 'wristR'), arm[1], 'arm'), (('hipF', 'kneeF', 'ankleF'), FRONT, 'leg'), (('shoulderF', 'elbowF', 'wristF'), arm[0], 'arm')]
 
         def stick(a, b, c, w, pale):
             if pale:
@@ -228,7 +241,7 @@ class Scene:
         n = np.array([-v[1], v[0]]) / max(np.linalg.norm(v), 1)
         up = []
         for u in np.linspace(0, 1, 40):                   # square tail, widest a little behind the middle, pointed nose
-            w = (0.36 + 0.64 * math.sin(math.pi * min(1, u / 0.9 + 0.1) / 2 * 1.0)) if u < 0.45 else math.cos((u - 0.45) / 0.55 * math.pi / 2) ** 0.62
+            w = (0.42 + 0.58 * math.sin(math.pi / 2 * (u / 0.45) ** 0.8)) if u < 0.45 else math.cos((u - 0.45) / 0.55 * math.pi / 2) ** 0.62
             up.append((u, 0.5 * wide * w))
         out = [tuple(a + v * u + n * w) for u, w in up] + [tuple(a + v * u - n * w) for u, w in up[::-1]]
         fill = (255, 243, 196) if side != 'bottom' else (206, 198, 176)
@@ -257,7 +270,7 @@ class Scene:
         q, rng, size = ImageDraw.Draw(v), np.random.default_rng(3), 0.17
         for _ in range(46):                               # a low heap of soft round pieces, widest at the bottom
             h = rng.random() ** 1.6
-            a = self.xy(x + rng.normal(0, 0.5) * (1 - 0.5 * h) * 1.1 - 0.15, low + size + h * max(0.05, top - low - 2 * size), i)
+            a = self.xy(x + rng.normal(0, 0.36) * (1 - 0.5 * h), low + size + h * max(0.05, top - low - 2 * size), i)
             z = size * m * rng.uniform(0.7, 1.25)
             q.ellipse([c / 8 for c in (a[0] - z, a[1] - z, a[0] + z, a[1] + z)], fill=150)
         v = v.filter(ImageFilter.GaussianBlur(0.05 * m / 8)).resize((W, H), Image.BICUBIC)
@@ -285,6 +298,23 @@ def pill(d, x, y, game, size=30, lead='In our game: '):
     n = d.textlength(lead + w, font=font(size, True))
     d.rounded_rectangle((x, y, x + n + size * 1.1, y + size * 1.55), size * 0.78, fill=c)
     d.text((x + size * 0.55, y + size * 0.77), lead + w, font=font(size, True), fill='white', anchor='lm')
+
+
+def wrap(d, x, y, s, w, size, lines):
+    while True:
+        out, cur = [], ''
+        for q in s.split():
+            if d.textlength((cur + ' ' + q).strip(), font=font(size)) > w:
+                out.append(cur)
+                cur = q
+            else:
+                cur = (cur + ' ' + q).strip()
+        out.append(cur)
+        if len(out) <= lines or size <= 24:
+            break
+        size -= 2
+    for k, q in enumerate(out):
+        d.text((x, y + k * (size + 7)), q, font=font(size), fill=INK)
 
 
 def soles(d, x, y, r, w=92, h=196):
@@ -342,45 +372,57 @@ def panel(d, x, y, w, D, r, still=True):
         text(d, (x + n + 12, Y + 62), 'km/h', 44, True)
         if clip:
             text(d, (x + n + 12, Y + 112), f"± {math.ceil(r['vErr'] * 3.6 - 0.3):.0f}", 32, False, SOFT)
-        g = r['lastSecond']
-        gx = x + 330
+        g = r['gain']
+        gx = x + 306
         if g is None:
-            text(d, (gx, Y + 66), 'last second:', 28, False, SOFT)
-            text(d, (gx, Y + 100), 'not known', 28, False, SOFT)
+            text(d, (gx, Y + 66), 'gain: not known', 28, False, SOFT)
         else:
-            k = g * 3.6
-            sure = not clip or abs(k) >= r['lastErr'] * 3.6
-            c = (GAIN if k > 0 else LOSS) if sure and abs(k) >= 0.5 else SOFT
-            arrow(d, gx + 30, Y + 92, k > 0, c)
-            text(d, (gx + 72, Y + 54), f"{k:+.0f} km/h".replace('-', '−'), 40, True, c)
-            text(d, (gx + 72, Y + 102), 'in the last second', 24, False, SOFT, most=w - 402)
+            k = round(abs(g) * 3.6)
+            c = pace_colour(g) if k >= 2 else SOFT
+            if k >= 2:
+                arrow(d, gx + 30, Y + 78, g > 0, c, 1.1)
+                text(d, (gx + 72, Y + 36), 'gaining' if g > 0 else 'losing', 36, True, c)
+                text(d, (gx + 72, Y + 78), f'{about}{k} km/h', 30, True, c, most=w - 378)
+                text(d, (gx + 72, Y + 114), 'per second', 26, False, SOFT)
+            else:
+                d.rounded_rectangle((gx + 4, Y + 72, gx + 56, Y + 84), 6, fill=c)
+                text(d, (gx + 72, Y + 56), 'steady', 36, True, c)
+        if sec and D.get('_from', {}).get(sec['from']) is not None:
+            k = round((r['v'] - D['_from'][sec['from']]) * 3.6)
+            s = f'{k:+d} km/h'.replace('-', '−') if k else 'the same speed'
+            text(d, (x, Y + 166), f"since {'the turn' if 'turn' in sec['name'].lower() else 'this part'} began: {s}", 30, True, INK, most=w)
         bits = [('along', r['along']), ('up' if (r['up'] or 0) >= 0 else 'down', abs(r['up'] or 0)), ('to the beach' if (r['beach'] or 0) >= 0 else 'out to sea', abs(r['beach'] or 0))]
         s = '   '.join(f'{a} {abs(b) * 3.6:.0f}' for a, b in bits if b is not None)
-        text(d, (x, Y + 172), s, 28, False, SOFT, most=w)
-    Y += 216
+        text(d, (x, Y + 204), s, 26, False, SOFT, most=w)
+    Y += 250
     d.line((x, Y - 12, x + w, Y - 12), fill=LINE, width=2)
     text(d, (x, Y), 'Steepness under the board', 30, False, SOFT)
     u = r['under']
     if u is None:
         text(d, (x, Y + 42), 'not known', 44, True, SOFT)
     else:
-        text(d, (x, Y + 32), f"{about}{round(u / 5) * 5 if clip else round(u)}°", 52, True)
+        text(d, (x, Y + 32), f"{about}{min(90, round(u / 5) * 5 if clip else round(u))}°", 52, True)
     if r['face'] is not None and u is not None:
-        text(d, (x + w, Y + 36), f"wave {about}{r['face']:.1f} m high", 26, False, SOFT, 'ra')
-        text(d, (x + w, Y + 68), f"board at {round(min(1, max(0, r['share'])) * 20) * 5} % of it", 26, False, SOFT, 'ra')
-    bar = (x, Y + 110, x + w, Y + 142)
+        text(d, (x + w, Y + 34), f"wave {about}{r['face']:.1f} m high", 26, False, SOFT, 'ra')
+        text(d, (x + w, Y + 64), f"board at {round(min(1, max(0, r['share'])) * 20) * 5} % of it", 26, False, SOFT, 'ra')
+    bar = (x, Y + 100, x + w, Y + 132)
     for k in range(w):
         d.line((x + k, bar[1], x + k, bar[3]), fill=blue(k / w * 80))
     d.rectangle(bar, outline=(120, 130, 140), width=1)
     for q, s in ((0, 'flat'), (30, '30°'), (60, '60°')):
-        text(d, (x + w * q / 80, bar[3] + 6), s, 26, False, SOFT, 'la' if q == 0 else 'ma')
-    text(d, (x + w, bar[3] + 6), 'wall', 26, False, SOFT, 'ra')
+        text(d, (x + w * q / 80, bar[3] + 16), s, 26, False, SOFT, 'la' if q == 0 else 'ma')
+    text(d, (x + w, bar[3] + 16), 'wall', 26, False, SOFT, 'ra')
     if u is not None:
         q = x + w * min(u, 80) / 80
-        d.polygon([(q, bar[1] + 6), (q - 15, bar[1] - 18), (q + 15, bar[1] - 18)], fill=INK, outline='white')
+        q = min(max(q, x + 3), x + w - 3)
+        d.polygon([(q, bar[3] - 8), (q - 15, bar[3] + 16), (q + 15, bar[3] + 16)], fill=INK, outline='white')
         d.line((q, bar[1], q, bar[3]), fill='white', width=4)
     Y += 196
     d.line((x, Y - 12, x + w, Y - 12), fill=LINE, width=2)
+    if not D.get('feet', True):                           # never known in this clip: the room goes to our game
+        if sec and sec.get('why'):
+            wrap(d, x, Y, 'Our game: ' + sec['why'], w, 30, 3)
+        return
     n = text(d, (x, Y), 'Weight on the feet', 30, False, SOFT)
     if r['load'] is not None:
         text(d, (x + w, Y), f"{'about ' if clip else ''}{r['load']:.1f} × the body" if r['load'] < 1.7 or not clip else 'about 1.7 × the body or more', 26, True, INK, 'ra', most=w - n - 20)
@@ -396,7 +438,7 @@ class Strip:
         self.t0, self.t1 = (0.0 if R[0]['t'] < 0.5 else R[0]['t']), R[-1]['t'] + 1 / FPS
         self.im = Image.new('RGB', (w, h), PAPER)
         d = ImageDraw.Draw(self.im)
-        gh, top = h - 104, 8                               # the speed's field
+        gh, top = h - 68, 8                               # the speed's field
         most = max([r['v'] * 3.6 for r in R if r['v'] is not None] + [30])
         self.most = 10 * math.ceil((most + 4) / 10)
         Y = lambda v: top + gh - gh * v / self.most
@@ -434,24 +476,7 @@ class Strip:
             d.rectangle((a + 1, top + gh + 6, b - 2, top + gh + 16), fill=c)
             if n and a > 0:
                 d.line((a, top, a, top + gh), fill=(255, 255, 255), width=2)
-            self.label(d, s['name'], a, b - a, top + gh + 22)
         self.Y, self.top, self.gh = Y, top, gh
-
-    def label(self, d, s, x, w, y):
-        for size in (24, 22, 20):
-            lines, cur = [], ''
-            for word in s.split():
-                q = (cur + ' ' + word).strip()
-                if d.textlength(q, font=font(size)) <= w - 8:
-                    cur = q
-                else:
-                    lines.append(cur)
-                    cur = word
-            lines = [q for q in lines + [cur] if q]
-            if len(lines) <= 3 and all(d.textlength(q, font=font(size)) <= w - 6 for q in lines):
-                break
-        for k, q in enumerate(lines[:3]):
-            d.text((x + 3, y + k * (size + 2)), q, font=font(size), fill=INK)
 
     def X(self, t):
         return (t - self.t0) / (self.t1 - self.t0) * self.box[2]
@@ -463,6 +488,13 @@ class Strip:
         q = x + self.X(t)
         d.line((q, y, q, y + self.top + self.gh + 16), fill=(225, 40, 40), width=5)
         d.ellipse((q - 9, y - 6, q + 9, y + 12), fill=(225, 40, 40))
+        sec = section(self.D, t)
+        if sec:
+            a, b = (x + self.X(min(max(v, self.t0), self.t1)) for v in (sec['from'], sec['to']))
+            c = GAME.get(sec.get('game'), ((150, 154, 160), ''))[0]
+            d.rectangle((a + 1, y + self.top + self.gh + 4, b - 2, y + self.top + self.gh + 20), fill=c)
+            half = d.textlength(sec['name'], font=font(30, True)) / 2
+            text(d, (min(max((a + b) / 2, x + half), x + w - half), y + self.top + self.gh + 24), sec['name'], 30, True, INK, 'ma')
         for v in range(0, self.most + 1, 20):
             text(d, (x - 10, y + self.Y(v)), str(v), 24, False, SOFT, 'rm')
 
@@ -484,7 +516,8 @@ class Film:
         if note:
             text(d, (1258, 18), note, 30, True, SOFT, 'ra')
         if not r['p'] and self.hidden(i):
-            d.rounded_rectangle((400, 80, 880, 140), 26, fill=(255, 255, 255))
+            n = d.textlength(self.hidden(i), font=font(32, True)) / 2 + 30
+            d.rounded_rectangle((640 - n, 80, 640 + n, 140), 26, fill=(255, 255, 255))
             text(d, (640, 110), self.hidden(i), 32, True, SOFT, 'mm')
         panel(d, 1312, 18, 576, self.D, r)
         self.strip.paste(im, r['t'])
@@ -503,7 +536,7 @@ class Film:
             d.line((x, y + 16, x + 40, y + 16), fill=c, width=8)
             x += 50 + text(d, (x + 50, y), s, 26, False, INK) + 26
         if self.D['source'] == 'clip':
-            text(d, (x, y), 'pale = hidden, guessed', 26, False, SOFT)
+            text(d, (22, y + 36), 'pale: hidden, guessed' + ('.  dark arm: front or rear not certain' if any(r.get('arms') == 'dark' for r in self.D['rows']) else ''), 26, False, SOFT)
 
 
 def main(w):
@@ -515,7 +548,11 @@ def main(w):
     D = json.load(open(w[0]))
     if opt.get('title'):
         D['title'] = opt['title']
-    side = -1 if opt.get('way') == 'left' else 1
+    side = -1 if opt.get('way', D.get('way')) == 'left' else 1
+    D['feet'] = any(r['front'] is not None for r in D['rows'])
+    D['_from'] = {}                                       # the speed at the start of every part; where it isn't known there, nothing is told
+    for q in D['sections']:
+        D['_from'][q['from']] = next((r['v'] for r in D['rows'] if 0 <= r['t'] - q['from'] < 0.06 and r['v'] is not None), None)
     film, R = Film(D, side), D['rows']
     if 'sheet' in opt:
         ts = [float(q) for q in opt['sheet'].split(',')]

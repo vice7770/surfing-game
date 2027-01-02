@@ -92,7 +92,8 @@ if __name__ == '__main__':
             E[k].append(r[k])
     on = np.array(on)
     for k, e in (('v', 'vErr'), ('lastSecond', 'lastErr')):
-        q = np.abs(np.array(D[k])) / np.array(E[e])
+        q = np.abs(np.array(D[k], float)) / np.array(E[e], float)
+        q = q[np.isfinite(q)]
         print(f'  {k}: {100 * np.nanmean(q < 1):.0f} of 100 within the error the film names, {100 * np.nanmean(q < 2):.0f} within twice it; the error named: {np.nanmedian(E[e]) * 3.6:.1f} km/h in the middle, {np.nanpercentile(E[e], 90) * 3.6:.1f} at the worst tenth')
     print(f'{tries} readings with errors, {a} to {b} s: middle error, two of three within, nineteen of twenty within')
     for k, m, u in (('v', 3.6, 'km/h speed'), ('vx', 3.6, 'km/h along'), ('vy', 3.6, 'km/h up'), ('vz', 3.6, 'km/h to the beach'), ('gain', 3.6, 'km/h each second'),
