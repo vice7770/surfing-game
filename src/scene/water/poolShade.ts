@@ -3,12 +3,14 @@ import { poolWakeFor, wakePars, wakeVertex } from './poolWake';
 import { RICH_REFLECTION } from './richWaterGlsl';
 import type { PoolWave } from '../../wave/pool/PoolWave';
 
-// In one-metre bins around the take-off point, retain the furthest-thrown
+// In metre bins around take-off (the moving patch for tubeRun), retain the furthest-thrown
 // point and its height, the root and the mean thickness. A negative
 // thickness means open sky. The lip and water share one frame of data.
 const BINS = 64;
-type Wave = Pick<PoolWave, 'closureAt'> & Partial<Pick<PoolWave, 'focus'>>;
+type Wave = Pick<PoolWave, 'closureAt'> & Partial<Pick<PoolWave, 'focus' | 'tube'>>;
 const shades = new WeakMap<Wave, Float32Array>();
+// Lip snapshots may arrive before the patch is placed, or be reused by a second camera.
+const sheets = new WeakMap<Wave, { points: Float32Array; count: number; stride: number; center: number }>();
 const counts = new Uint16Array(BINS);
 function tipsFor(wave: Wave): Float32Array {
   let tips = shades.get(wave);
@@ -31,18 +33,36 @@ export class PoolShade {
     poolRailTime: { value: 0 },
   };
 
+  centerOn(wave: PoolWave, x: number): void {
+    if (!wave.tube) return;
+    const center = this.uniforms.poolShadeCenter.value = Math.round(x);
+    const sheet = sheets.get(wave);
+    if (!sheet) {
+      sheets.set(wave, { center, points: new Float32Array(0), count: 0, stride: 4 });
+      return;
+    }
+    if (sheet.center === center) return;
+    sheet.center = center;
+    binTips(wave, sheet.points, sheet.count, sheet.stride, center);
+  }
+
   bind(wave: PoolWave): void {
     this.uniforms.poolShadeTips.value = tipsFor(wave);
-    this.uniforms.poolShadeCenter.value = wave.focus.x;
+    this.uniforms.poolShadeCenter.value = sheets.get(wave)?.center ?? wave.focus.x;
     this.uniforms.poolRail.value = poolWakeFor(wave).knots;
   }
 }
 
 export function updatePoolShade(wave: Wave, points: Float32Array, count: number, stride: number): void {
+  const center = sheets.get(wave)?.center ?? wave.focus?.x ?? 0;
+  if (wave.tube) sheets.set(wave, { points, count, stride, center });
+  binTips(wave, points, count, stride, center);
+}
+
+function binTips(wave: Wave, points: Float32Array, count: number, stride: number, center: number): void {
   const tips = tipsFor(wave);
   tips.fill(-1);
   counts.fill(0);
-  const center = wave.focus?.x ?? 0;
   for (let k = 0; k < count; k += 1) {
     const o = k * stride;
     const across = center - points[o];

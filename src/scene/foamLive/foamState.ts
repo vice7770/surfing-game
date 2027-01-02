@@ -3,7 +3,7 @@ import {
   BufferGeometry, Camera, Color, DataTexture, DoubleSide, FloatType, GLSL3, Mesh, NearestFilter, Points, RGBAFormat, RawShaderMaterial, RedFormat, Scene, Sphere,
   WebGLRenderTarget, type Blending, type IUniform, type MagnificationTextureFilter, type Texture, type TextureDataType, type WebGLRenderer,
 } from 'three';
-import { foamLanesOf } from './foamLanes';
+import { foamLanesOf, foamShape } from './foamLanes';
 
 /**
  * The live foam's pieces on the graphics card (part 5 of the foam engine, contract 3.2 and 3.3): a ring of places, each one
@@ -86,6 +86,11 @@ export class FoamPass {
       name: 'foam-live', glslVersion: GLSL3, uniforms, vertexShader: points ? PRECISION + drawn(points.vertex) : FULL_VERTEX, fragmentShader: PRECISION + drawn(fragment),
       depthTest: false, depthWrite: false, side: DoubleSide, premultipliedAlpha: true, transparent: points?.blending !== undefined, ...(points?.blending === undefined ? {} : { blending: points.blending }),
     });
+    const shape = foamShape(uniforms);
+    if (shape) {
+      this.material.uniforms.tubeShape = { value: shape };
+      this.material.customProgramCacheKey = () => 'foam-live-run';
+    }
     this.geometry.setDrawRange(0, points ? 0 : 3);
     this.geometry.boundingSphere = new Sphere();
     const body = points && !points.triangles ? new Points(this.geometry, this.material) : new Mesh(this.geometry, this.material);

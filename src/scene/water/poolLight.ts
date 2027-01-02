@@ -21,32 +21,45 @@ import { MOOD_CORNER, MOOD_READ, waterMoodUniforms, type MoodShader } from './wa
 export const LANES = 65;
 /** How far the pulse reaches from its crest, m (`PoolWave`'s trough ends at 19): past it the water is the map's. */
 const REACH = 19;
-/** The lean of the machine's crest line over the metres along it, as `PoolWave` tells its pulses apart. */
-const SKEW = 0.18;
-
 /** The pool's cross-sections around the camera, one a metre along the crest: what `poolLevel` in the program reads. */
+const noShape = new Float32Array(0);
 export class PoolLanes {
   readonly uniforms = {
     /** Two of four a lane: crest z, height, front, depression; bore, bore's middle, 0, 0. */
     poolLanes: { value: new Float32Array(8 * LANES) as Float32Array },
+    tubeShape: { value: noShape as Float32Array },
     /** The first lane's x. */
     poolLaneFrom: { value: 0 },
     /** Whether the water is drawn with them now: for the layer of what lies under it (`seeThrough.ts`), no program's. */
     poolLanesDrawn: { value: false },
   };
 
+  bind(wave?: PoolWave): void {
+    this.uniforms.tubeShape.value = wave?.tube?.shape ?? noShape;
+  }
+
   /** The cross-sections of the pulse whose stretch of the pool holds (x, z), from half the lanes to its one side to half to its other. */
   update(wave: PoolWave, x: number, z: number, time: number): void {
+    this.bind(wave);
     const lanes = this.uniforms.poolLanes.value, from = this.uniforms.poolLaneFrom.value = Math.round(x) - (LANES - 1) / 2;
     const middle = wave['at'](x, z, time), id = middle.id;
     // The middle of the same pulse's stretch, so that no lane falls to the pulse before or after it.
-    const across = middle.crest - SKEW * x;
+    const across = middle.crest - wave.skew * x;
     for (let k = 0; k < LANES; k += 1) {
-      const p = wave['at'](from + k, across + SKEW * (from + k), time);
+      const p = wave['at'](from + k, across + wave.skew * (from + k), time);
       const o = 8 * k;
       const flat = p.id !== id;
       lanes[o] = flat ? 1e4 : p.crest; lanes[o + 1] = flat ? 0 : p.height; lanes[o + 2] = p.front; lanes[o + 3] = flat ? 0 : p.depression;
-      lanes[o + 4] = flat ? 0 : p.bore; lanes[o + 5] = p.boreCenter;
+      lanes[o + 4] = flat ? 0 : p.bore;
+      if ('back' in p) {
+        lanes[o + 2] = p.back;
+        lanes[o + 5] = p.f;
+        lanes[o + 6] = p.k;
+        lanes[o + 7] = p.mix;
+      } else {
+        lanes[o + 5] = p.boreCenter;
+        lanes[o + 6] = lanes[o + 7] = 0;
+      }
     }
   }
 }
@@ -89,8 +102,31 @@ float poolLevel( float d, vec4 a, vec4 b ) {
   }
   return y - a.w * ( 1.0 - smoothstep( 15.0, ${REACH.toFixed(1)}, abs( d ) ) );
 }`;
+/** New lanes keep the same eight floats. The steady pace, skew and ridge location
+ * belong to the whole sea, leaving b.yzw for form, inverse length and bore mix. */
+export const TUBE_PROFILE = /* glsl */ `
+uniform vec4 tubeShape[ 3 ];
+float tubeShare( float f, float q ) {
+  if ( q > 20.0 ) return 0.0;
+  float e = exp( -q );
+  return 2.0 * e * ( 1.0 + f ) / ( 1.0 + e * ( 2.0 * f + e ) );
+}
+float poolLevel( float d, vec4 a, vec4 b ) {
+  vec4 face = tubeShape[0];
+  vec4 ridge = tubeShape[1];
+  vec4 lobe = tubeShape[2];
+  float h = d < 0.0 ? 1.0 - smoothstep( 0.0, a.z, -d ) : tubeShare( b.y, b.z * d );
+  if ( d >= 0.0 && b.w > 0.0 ) h += b.w * ( tubeShare( face.x, face.y * d ) - h );
+  float y = a.y * h;
+  if ( b.x > 0.0 ) {
+    float q = d - ridge.x;
+    y += b.x * ( 1.0 - smoothstep( 0.0, q < 0.0 ? ridge.y : ridge.z, abs( q ) ) - ridge.w * ( 1.0 - smoothstep( 0.0, lobe.y, abs( d - lobe.x ) ) ) );
+  }
+  return y - a.w * ( 1.0 - smoothstep( face.z, face.w, abs( d ) ) );
+}`;
+
 /** The same, and the lane it is read from. */
-export const POOL_LEVEL = /* glsl */ `
+const laneReader = (reach: string) => /* glsl */ `
 uniform vec4 poolLanes[ ${2 * LANES} ];
 uniform float poolLaneFrom;
 bool poolLane( vec2 xz, out vec4 a, out vec4 b ) {
@@ -103,8 +139,10 @@ bool poolLane( vec2 xz, out vec4 a, out vec4 b ) {
   if ( max( a0.x, a1.x ) > 1e3 ) return false;
   a = mix( a0, a1, t );
   b = mix( poolLanes[ 2 * i + 1 ], poolLanes[ 2 * i + 3 ], t );
-  return abs( xz.y - a.x ) < ${REACH.toFixed(1)};
-}${POOL_PROFILE}`;
+  return abs( xz.y - a.x ) < ${reach};
+}`;
+export const POOL_LEVEL = laneReader(REACH.toFixed(1)) + POOL_PROFILE;
+export const TUBE_LEVEL = TUBE_PROFILE + laneReader('tubeShape[0].w');
 
 const cornerPars = /* glsl */ `${POOL_LEVEL}
 varying float vPoolSun;
@@ -220,7 +258,7 @@ if ( poolShade > 0.0 && vTubeShade.y > 0.0 ) {
 export function withPoolLight(shader: MoodShader, lanes: PoolLanes): void {
   Object.assign(shader.uniforms, poolLightUniforms, lanes.uniforms);
   let v = shader.vertexShader;
-  v = once(v, MOOD_READ, cornerPars);
+  v = once(v, MOOD_READ, lanes.uniforms.tubeShape.value.length ? cornerPars.replace(POOL_LEVEL, TUBE_LEVEL) : cornerPars);
   v = once(v, SUN_STRETCH, 'float front = poolFront( 0.5 * along * ( s + end ), along * stepLong );\n    float wet = clamp( ( poolBed - s ) / max( stepLong, 1e-3 ), 0.0, 1.0 );\n    fromSun += mix( vec3( 1.0 ), poolSunIn, front ) * lit * stepLong * (');
   v = once(v, SKY_STRETCH, 'fromSky += mix( vec3( 1.0 ), poolSkyIn, front ) * stepLong * (');
   // From the face, all that came in behind the crest came through the wave; behind it, as on the open sea.

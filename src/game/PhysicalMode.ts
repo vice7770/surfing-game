@@ -454,6 +454,7 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...suitSurfaceConfig(),
     // `?poolSea=light|foam|new`: the solo Peeling tube's water with the Canyon's new light, its foam, or both; drawn only.
     ...(peeling ? poolSeaConfig() : {}),
+    ...(peeling && devParam('tubeRun') === 'on' ? { tubeRun: 'on' as const } : {}),
     // `?poolSky=low|all`: the pool's practice waves in the big-wave light with its hours, and the evening sky with the sun in view; drawn only. The page's own list has `low`.
     ...(settings.spot === 'pool' && !peeling ? bigLight : {}),
     // `?moodHours=on`: dawn and sunset in the big-wave light of either; drawn only.
@@ -2931,7 +2932,7 @@ export class PhysicalMode {
       return mirrored + (edge - mirrored) * share;
     };
     this.focus = { ...init.focus };
-    this.poolWave = config.peelingPool === true ? PoolWave.forPool(this.focus, config.significantHeight) : undefined;
+    this.poolWave = config.peelingPool === true ? PoolWave.forPool(this.focus, config.significantHeight, config.tubeRun) : undefined;
     // The last tube's foam goes with its wave: the page draws the scene for the sky's light before the next picture, and its programs are none for a Canyon.
     this.dropPoolFoam();
     this.poolDepth = bedDepth;

@@ -1,3 +1,4 @@
+import type { TubeRun } from '../pool/TubeRun';
 /**
  * How much power each metre of a peeling tube gives its foam (the numbers, and the water-physics advice they come from:
  * docs/research/foam-engine/TUBE.md on the tube's own branch). Read from the Wave Pool's written wave in place of breaking
@@ -61,8 +62,15 @@ export interface TubeSection {
   readonly depression: number;
   readonly bore: number;
   readonly boreCenter: number;
+  readonly back?: number;
+  readonly f?: number;
+  readonly k?: number;
+  readonly mix?: number;
+  readonly flight?: number;
+  energyIntegral?(): number;
 }
 export interface TubeWave {
+  readonly tube?: TubeRun;
   readonly height: number;
   readonly focus: { readonly x: number; readonly z: number };
   /** The last pulse to let its lip go at x, read only and good until the next call. */
@@ -76,7 +84,7 @@ export function tubeWaveOf(wave: PoolWave): TubeWave {
   /** The first pulse's age in a lane at the clock's zero, s. */
   const firsts = new Map<number, number>();
   return {
-    height, focus,
+    height, focus, tube: wave.tube,
     sectionAt(x, time) {
       const dx = x - focus.x;
       let first = firsts.get(x);
@@ -97,7 +105,8 @@ export function tubeWaveOf(wave: PoolWave): TubeWave {
  * are those of `Profile.level`'s smoothsteps: a pulse 17 m long on a trough 15 m to each side that ends over 4 m more. The
  * ridge raised at the landing is left out: it is lent and given back within the section's life.
  */
-export function pulseEnergy(height: number, depression: number): number {
+export function pulseEnergy(height: number, depression: number, section?: TubeSection): number {
+  if (section?.energyIntegral) return SEA_WATER_DENSITY * GRAVITY * section.energyIntegral();
   return SEA_WATER_DENSITY * GRAVITY * (SQUARE * PULSE * height * height - PULSE * height * depression + TROUGH * depression * depression);
 }
 /**
@@ -122,6 +131,10 @@ interface Lane {
   depression: number;
   front: number;
   speed: number;
+  back: number;
+  f: number;
+  k: number;
+  mix: number;
   /** The wave's height its lip is thrown with, m, and how much of its own height that is, 0 … 1: less at the pool's two ends, and less as its lip is spent. */
   thrown: number;
   open: number;
@@ -142,14 +155,14 @@ interface Lane {
   /** J/m in the pulse. */
   energy: number;
 }
-const lane = (): Lane => ({ id: 0, age: 0, crest: 0, height: 0, depression: 0, front: 0, speed: 0, thrown: 0, open: 0, bore: 0, boreCenter: 0, since: -1, stop: 0, closure: 0, reach: 0, down: 0, flux: 0, power: 0, leaves: 0, energy: 0 });
+const lane = (): Lane => ({ id: 0, age: 0, crest: 0, height: 0, depression: 0, front: 0, speed: 0, back: 0, f: 0, k: 0, mix: 0, thrown: 0, open: 0, bore: 0, boreCenter: 0, since: -1, stop: 0, closure: 0, reach: 0, down: 0, flux: 0, power: 0, leaves: 0, energy: 0 });
 
 /** The columns along the pool: how many, how wide, m, and their middles. */
 export interface TubeColumns { readonly nx: number; readonly dx: number; readonly xCenters: Float64Array }
 
 /** The columns' places along the pool, whole halves of a metre, whatever the focus. */
-export function tubeColumns(focus: number): TubeColumns {
-  const { dx, lanes } = TUBE_POWER;
+export function tubeColumns(focus: number, lanes: readonly number[] = TUBE_POWER.lanes): TubeColumns {
+  const { dx } = TUBE_POWER;
   const first = Math.floor((focus + lanes[0]) / dx);
   const nx = Math.ceil((focus + lanes[1]) / dx) - first;
   return { nx, dx, xCenters: Float64Array.from({ length: nx }, (_, n) => (first + n + 0.5) * dx) };
@@ -193,7 +206,7 @@ export class TubePower {
   private readonly stops: Float64Array;
   private readonly speeds: Float64Array;
 
-  constructor(private readonly tube: TubeWave, private readonly depth: (x: number, z: number) => number, readonly grid: TubeColumns = tubeColumns(tube.focus.x)) {
+  constructor(private readonly tube: TubeWave, private readonly depth: (x: number, z: number) => number, readonly grid: TubeColumns = tubeColumns(tube.focus.x, tube.tube?.spec.banks)) {
     const { nx } = grid;
     const f = () => new Float64Array(nx);
     this.lip = f(); this.pulse = f(); this.landedAt = f(); this.endsAt = f(); this.back = f(); this.furthest = f(); this.homeAt = f();
@@ -201,8 +214,8 @@ export class TubePower {
     this.now = Array.from({ length: nx }, lane);
     this.breaks = new Uint8Array(nx);
     this.id = new Int32Array(nx).fill(UNSEEN);
-    this.stops = grid.xCenters.map((x) => curlStop(tube.height, x - tube.focus.x));
-    this.speeds = grid.xCenters.map((x) => curlSpeed(x - tube.focus.x));
+    this.stops = grid.xCenters.map((x) => tube.tube?.stop ?? curlStop(tube.height, x - tube.focus.x));
+    this.speeds = grid.xCenters.map((x) => tube.tube?.jet(x - tube.focus.x) ?? curlSpeed(x - tube.focus.x));
   }
 
   /** Forget every section: another pool, or its clock set anew. */
@@ -273,13 +286,17 @@ export class TubePower {
     }
     this.endsAt[c] = at + on;
     // A section thrown only in part breaks only in part.
-    loses = this.loses[c] = now.open * loses;
-    this.share[c] = loses > 0 ? now.open * Math.max(0, 1 - lip / loses) : 0;
+    // A flat bore at full height temporarily stores more energy than the hollow
+    // wall. Keep the SHRINKS timing but never spend that borrowed energy twice.
+    const available = this.tube.tube ? Math.max(0, now.energy - then.energy) : loses;
+    const budget = this.loses[c] = now.open * Math.min(loses, available);
+    this.share[c] = this.tube.tube ? (loses > 0 ? Math.max(0, budget - lip) / loses : 0)
+      : budget > 0 ? now.open * Math.max(0, 1 - lip / budget) : 0;
   }
 
   /** How much of its height breaking has left the column's pulse. */
   private wholeOf(c: number, at: Lane): number {
-    return 1 - SHRINKS * Math.max(0, 1 - at.open / this.open[c]);
+    return 1 - (this.tube.tube?.spec.shrinks ?? SHRINKS) * Math.max(0, 1 - at.open / this.open[c]);
   }
 
   /** The lane at x and `time`, by the arithmetic `PoolWave.update` lists its landings with. */
@@ -297,22 +314,31 @@ export class TubePower {
     out.open = p.height > 0 ? p.lip / p.height : 0;
     out.bore = p.bore;
     out.boreCenter = p.boreCenter;
-    out.energy = pulseEnergy(p.height, p.depression);
+    const run = this.tube.tube;
+    out.energy = pulseEnergy(p.height, p.depression, p);
+    if (run) {
+      out.back = p.back!;
+      out.f = p.f!;
+      out.k = p.k!;
+      out.mix = p.mix!;
+      // Depth at the leading foot of the broken front, independent of the launch toe.
+      out.front = run.center + run.fall;
+    }
     out.stop = this.stops[c];
     out.power = out.flux = out.leaves = 0;
     out.since = -1;
     out.closure = 1;
     if (!(p.age > 0) || p.lip < TUBE_POWER.least) return;
-    if (p.age < out.stop) out.leaves = p.feed * curlFeed(out.stop - p.age) * curlFlux(p.lip);
-    const flight = curlFlight(p.lip, along, p.height, p.front);
+    if (p.age < out.stop) out.leaves = p.feed * curlFeed((out.stop - p.age) / (run?.tau ?? 1)) * (run?.flux(p.lip) ?? curlFlux(p.lip));
+    const flight = p.flight ?? curlFlight(p.lip, along, p.height, p.front);
     const since = out.since = p.age - flight;
     const left = out.stop - since;
     out.closure = curlClosure(p.age, out.stop, flight);
-    const forward = curlLaunch(this.speeds[c], flight, p.front, since, out.stop);
+    const forward = curlLaunch(this.speeds[c], flight, p.front, since, out.stop, run?.tau);
     out.reach = flight * forward;
-    out.down = -curlImpactY(p.lip, along, p.height, p.front) * (1 - out.closure);
+    out.down = (run ? GRAVITY * flight - run.up : -curlImpactY(p.lip, along, p.height, p.front)) * (1 - out.closure);
     if (since < 0 || left <= 0) return;
-    out.flux = p.feed * curlFeed(left) * curlFlux(p.lip);
+    out.flux = p.feed * curlFeed(left / (run?.tau ?? 1)) * (run?.flux(p.lip) ?? curlFlux(p.lip));
     const on = p.speed + forward;
     out.power = TUBE_POWER.kept * 0.5 * SEA_WATER_DENSITY * out.flux * (out.down * out.down + on * on);
   }

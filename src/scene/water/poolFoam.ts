@@ -25,7 +25,9 @@ const smooth = (from: number, to: number, v: number) => { const t = Math.min(1, 
 /** Take the machine's white and bubbles off the page's water at sea time `time`, and leave the carried foam where it may lie. */
 export function clearPoolWhite(wave: PoolWave, surface: Float32Array, air: Float32Array, grid: SurfaceGrid, time: number): void {
   const { nx, nz, spacing, xMin, zMin } = grid;
-  const P = POOL_FOAM;
+  const P = POOL_FOAM, t = wave.tube;
+  const scale = t?.s ?? 1, toe = t ? t.center + t.fall : P.clean[2];
+  const from = P.from * (t?.tau ?? 1), edge = t ? toe + (P.clean[3] - P.clean[2]) * scale : P.clean[3];
   air.fill(0);
   for (let ix = 0; ix < nx; ix += 1) {
     const x = xMin + ix * spacing;
@@ -40,7 +42,7 @@ export function clearPoolWhite(wave: PoolWave, surface: Float32Array, air: Float
       const d = z - p.crest;
       const own = p.white(d);
       const carried = own < P.own ? Math.max(0, surface[k] - own) / (1 - own) : 0;
-      const clean = p.age > -P.from ? smooth(P.clean[0], P.clean[1], d) * (1 - smooth(P.clean[2], P.clean[3], d)) * (1 - p.spread) : 0;
+      const clean = p.age > -from ? smooth(P.clean[0] * scale, P.clean[1] * scale, d) * (1 - smooth(toe, edge, d)) * (1 - p.spread) : 0;
       surface[k] = carried * (1 - clean);
     }
   }
@@ -112,7 +114,7 @@ const RIDGE = { white: 0.82, fresh: 0.5, from: 0.12, whole: 0.45, stands: [0.03,
  * `landing`: the wave's crest there, how far ahead of it the lip lands and how high the ridge stands, m, for how long it has landed, s, and for how long the tube behind it has been closed. From
  * then on the trough between the landing and the foam of the crest is white with it.
  */
-export function whitenRidge(surface: Float32Array, air: Float32Array, grid: SurfaceGrid, landing: (x: number) => { crest: number; reach: number; ridge: number; since: number; closed: number } | undefined): void {
+export function whitenRidge(surface: Float32Array, air: Float32Array, grid: SurfaceGrid, landing: (x: number) => { crest: number; reach: number; ridge: number; since: number; closed: number } | undefined, tube?: PoolWave['tube']): void {
   const { nx, nz, spacing, xMin, zMin } = grid;
   for (let ix = 0; ix < nx; ix += 1) {
     const at = landing(xMin + ix * spacing);
@@ -121,13 +123,15 @@ export function whitenRidge(surface: Float32Array, air: Float32Array, grid: Surf
     const trough = smooth(0, RIDGE.trough, at.closed);
     if (!(there > 0)) continue;
     const line = at.crest + at.reach;
-    const last = Math.min(nz - 1, Math.floor((line + RIDGE.reach[1] - zMin) / spacing));
+    const middle = tube ? tube.center - at.reach : RIDGE.reach[0];
+    const end = tube ? middle + tube.fall : RIDGE.reach[1];
+    const last = Math.min(nz - 1, Math.floor((line + end - zMin) / spacing));
     const behind = at.reach * trough;
     for (let iz = Math.max(0, Math.ceil((line - behind - zMin) / spacing)); iz <= last; iz += 1) {
       const ahead = zMin + iz * spacing - line;
       // Behind the landing it comes with the trough's, from the landing back: whole from the first, a square metre was white at once.
       const comes = ahead < 0 ? smooth(-behind, 0, ahead) : 1;
-      const white = Math.max(ahead < 0.5 ? trough : 0, there * comes * (1 - smooth(RIDGE.reach[0], RIDGE.reach[1], ahead)));
+      const white = Math.max(ahead < 0.5 ? trough : 0, there * comes * (1 - smooth(middle, end, ahead)));
       const k = 2 * (iz * nx + ix);
       if (white > surface[k + 1]) surface[k + 1] = white;
       // Fresh, but no cloud under it: the air's depth stays nothing.
@@ -142,7 +146,8 @@ const pulses = new PoolPulses();
 export function awayFromLanding(wave: PoolWave, particles: Float32Array, count: number, stride: number, time: number): { particles: Float32Array; count: number } {
   if (kept.length < particles.length) kept = new Float32Array(particles.length);
   let n = 0;
-  const { landing, lasts } = POOL_FOAM, at = pulses.begin(wave, time);
+  const scale = wave.tube?.s ?? 1;
+  const landing = POOL_FOAM.landing.map(v => v * scale), lasts = POOL_FOAM.lasts * (wave.tube?.tau ?? 1), at = pulses.begin(wave, time);
   for (let k = 0; k < count; k += 1) {
     const x = particles[k * stride], z = particles[k * stride + 2];
     at.read(x, z);

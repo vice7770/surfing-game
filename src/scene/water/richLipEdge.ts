@@ -23,11 +23,11 @@ export const CHURN_WIDTH = 0.105;
  * is always wet, even when the last parcels thin and drop. Y is the rolling
  * texture phase in the moving crest frame, wrapped once per tile for precision.
  */
-export function shadeLipEdge(geometry: BufferGeometry, seaTime: number): void {
+export function shadeLipEdge(geometry: BufferGeometry, seaTime: number, speed = POOL_CURL_SPEED): void {
   const pos = geometry.getAttribute('position');
   const edge = new Float32Array(pos.count * 3);
   const tile = LIP_TILE_LENGTH;
-  const phase = ((seaTime * POOL_CURL_SPEED) / tile) % 1;
+  const phase = ((seaTime * speed) / tile) % 1;
   for (let start = 0; start < pos.count; start += POOL_CURL_ROWS) {
     const end = Math.min(start + POOL_CURL_ROWS, pos.count);
     const root = pos.getZ(end - 1);

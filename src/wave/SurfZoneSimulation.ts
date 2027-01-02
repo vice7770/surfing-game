@@ -1357,6 +1357,8 @@ export interface SurfZoneConfig {
    * Online rooms pin it absent.
    */
   poolSea?: 'light' | 'foam' | 'new';
+  /** Solo Peeling tube with a steady crest and hollow face. */
+  tubeRun?: 'on';
   /**
    * The Wave Pool's practice waves in the big-wave light with its hours, the sun in the picture (`?poolSky=low|all`,
    * `src/scene/water/poolSky.ts`): `low` at dawn and sunset alone, `all` at midday too. Drawn only. Absent: as before.
@@ -2651,7 +2653,7 @@ export class SurfZoneSimulation {
     this.surf = new SurfMeter([{ xMin: takeOff.x - TAKE_OFF_BAND, xMax: takeOff.x + TAKE_OFF_BAND }], config.peakPeriod);
     if (config.peelingPool && config.spot === 'pool' && poolFloorOf(config) === 'straight') {
       this.seaTimeOffset = 0;
-      this.poolWave = PoolWave.forPool(takeOff, config.significantHeight);
+      this.poolWave = PoolWave.forPool(takeOff, config.significantHeight, config.tubeRun);
       this.solver.time = spinUp;
       this.poolWave.update(this.solver, this.breaking.strength, this.foam, this.lipImpacts, 0, this.aeration);
     }

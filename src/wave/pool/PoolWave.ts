@@ -1,3 +1,6 @@
+import { GRAVITY } from '../dispersion';
+import { TubeRun, TubeProfile } from './TubeRun';
+export { TUBE_RUN } from './TubeRun';
 import type { WaterSample } from '../../physics/SurfWater';
 import type { RenderGrid } from '../SurfZoneSimulation';
 import type { ShallowWaterSolver } from '../ShallowWaterSolver';
@@ -187,24 +190,33 @@ export class PoolWave {
   time = 0;
   readonly curtain: PoolCurtain;
   readonly rollers: TubeRoller[] = [];
-  private readonly profile = new Profile();
+  readonly tube?: TubeRun;
+  readonly speed: number;
+  readonly skew: number;
+  readonly end: number;
+  private readonly profile: Profile | TubeProfile;
   private readonly sections: PoolSection[] = [];
   private readonly front: number;
   private solver?: ShallowWaterSolver;
   private readonly reactions = new Map<number, { x: number; z: number }>();
 
-  static forPool(focus: { x: number; z: number }, significantHeight: number): PoolWave {
+  static forPool(focus: { x: number; z: number }, significantHeight: number, tubeRun?: 'on'): PoolWave {
     const middle = (POOL_STRAIGHT_EDGE_HEIGHT.big + POOL_STRAIGHT_EDGE_HEIGHT.small) / 2;
     const size = significantHeight / Math.SQRT2 > middle ? 'big' : 'small';
-    return new PoolWave(focus, POOL_BARREL_FACES[size]);
+    return new PoolWave(focus, POOL_BARREL_FACES[size], tubeRun);
   }
 
   /** The machine overtakes a sub-crest-speed board during the push up.
    * Keep the same speed relative to √(g H) on the taller setting. */
   readonly takeOffSpeed: number;
 
-  constructor(readonly focus: { x: number; z: number }, readonly height: number) {
-    this.takeOffSpeed = SPEED * Math.sqrt(height / POOL_BARREL_FACES.small);
+  constructor(readonly focus: { x: number; z: number }, readonly height: number, tubeRun?: 'on') {
+    const tube = this.tube = tubeRun === 'on' ? new TubeRun(height) : undefined;
+    this.profile = tube ? new TubeProfile(tube) : new Profile();
+    this.speed = tube?.speed ?? SPEED;
+    this.skew = tube?.spec.skew ?? SKEW;
+    this.end = tube?.end ?? END;
+    this.takeOffSpeed = tube ? tube.spec.cue * tube.c : SPEED * Math.sqrt(height / POOL_BARREL_FACES.small);
     this.front = 1.5 * height / Math.tan(20 * Math.PI / 180);
     this.curtain = new PoolCurtain((x, z, jx, _jy, jz) => this.receive(x, z, jx, jz));
   }
@@ -226,9 +238,18 @@ export class PoolWave {
     this.reactions.set(i, q);
   }
 
-  private at(x: number, z: number, time: number): Profile {
+  /** Seconds from passage at the focus until release in a relative lane. */
+  release(x: number): number {
+    return this.tube ? this.tube.release(x) : lag(this.height) - Math.max(-123, x) / PEEL;
+  }
+
+  pulseAt(dx: number, z: number, time: number): number {
+    return Math.floor((time - (z - this.focus.z - this.skew * dx) / this.speed) / PERIOD);
+  }
+
+  private at(x: number, z: number, time: number): Profile | TubeProfile {
     const dx = x - this.focus.x;
-    const id = Math.floor((time - (z - this.focus.z - SKEW * dx) / SPEED) / PERIOD);
+    const id = this.pulseAt(dx, z, time);
     this.profile.set(dx, time, id, this.height, this.front, this.focus.z);
     return this.profile;
   }
@@ -286,14 +307,14 @@ export class PoolWave {
     const bump = 60 * q * q * (1 - q) ** 2;
     const base = smooth(q) - 0.25 * bump; // 1 at bed, zero mean
     const shear = 1 - 4 * (1 - t) ** 3 + 3 * q * q - 0.5 * bump;
-    const mean = SPEED * out.surfaceY / (Math.max(0.7, out.waterDepth) * (1 + SKEW * SKEW));
+    const mean = this.speed * out.surfaceY / (Math.max(0.7, out.waterDepth) * (1 + this.skew * this.skew));
     const carrier = mean + (out.flowZ - mean) * shear;
     const bed = (bedFactor - 1) * base;
     // Keep the grid correction below the riding layer. A quarter of a
     // board impulse follows the ocean profile, the rest mixes downwards.
     const correction = base + bump;
     const wake = 0.25 * horizontal + 0.75 * (1 - shear + bed);
-    out.flowX = -SKEW * carrier + (u + SKEW * mean) * correction + u * bed + wakeX * wake;
+    out.flowX = -this.skew * carrier + (u + this.skew * mean) * correction + u * bed + wakeX * wake;
     out.flowZ = carrier + (w - mean) * correction + w * bed + wakeZ * wake;
   }
 
@@ -312,11 +333,11 @@ export class PoolWave {
     // upper layer travels with the positive pulse until the lip mixes it.
     const h = Math.max(0, surface - out.bedY);
     const lift = surface + p.drawdown(Math.abs(d));
-    const pulse = SPEED * lift / ((POOL.terraceDepth + lift) * (1 + SKEW * SKEW));
-    const mean = SPEED * surface / (Math.max(0.7, h) * (1 + SKEW * SKEW));
+    const pulse = this.speed * lift / ((POOL.terraceDepth + lift) * (1 + this.skew * this.skew));
+    const mean = this.speed * surface / (Math.max(0.7, h) * (1 + this.skew * this.skew));
     const mixed = 0.22 * smooth((p.age + 0.85) / 0.8);
     out.flowZ = pulse + (mean - pulse) * mixed;
-    out.flowX = -SKEW * out.flowZ;
+    out.flowX = -this.skew * out.flowZ;
     const eps = 0.002;
     const across = (this.surfaceAt(x + eps, z, time) - this.surfaceAt(x - eps, z, time)) / (2 * eps);
     const rise = (this.surfaceAt(x, z, time + eps) - this.surfaceAt(x, z, time - eps)) / (2 * eps);
@@ -343,7 +364,7 @@ export class PoolWave {
       let previous = NaN;
       for (let iz = 0; iz < nz; iz++) {
         const z = zCenters[iz];
-        const id = Math.floor((this.time - (z - this.focus.z - SKEW * dx) / SPEED) / PERIOD);
+        const id = this.pulseAt(dx, z, this.time);
         if (previous !== id) {
           p.set(dx, this.time, id, this.height, this.front, this.focus.z);
           previous = id;
@@ -352,8 +373,8 @@ export class PoolWave {
         const d = z - p.crest;
         const eta = p.level(d);
         h[i] = Math.max(0, eta - bed[i]);
-        qz[i] = h[i] > 0.01 ? SPEED * eta / (1 + SKEW * SKEW) : 0;
-        qx[i] = -SKEW * qz[i];
+        qz[i] = h[i] > 0.01 ? this.speed * eta / (1 + this.skew * this.skew) : 0;
+        qx[i] = -this.skew * qz[i];
         const white = breaking[i] = p.white(d);
         // Seed an already-running machine once. Subsequent foam, bubbles and
         // turbulence travel with the flow between impacts, just as at sea.
@@ -374,9 +395,12 @@ export class PoolWave {
     }
     let count = 0;
     let rollerCount = 0;
-    for (let lane = -512; lane <= 120; lane++) {
+    const tube = this.tube;
+    const start = tube ? Math.ceil(tube.spec.banks[0] / SPAN) : -512;
+    const end = tube ? Math.floor(tube.spec.banks[1] / SPAN) : 120;
+    for (let lane = start; lane <= end; lane++) {
       const dx = lane * SPAN;
-      const id = Math.floor((this.time + dx / PEEL - lag(this.height)) / PERIOD - 0.5);
+      const id = tube ? Math.floor((this.time - tube.release(dx)) / PERIOD - 0.5) : Math.floor((this.time + dx / PEEL - lag(this.height)) / PERIOD - 0.5);
       p.set(dx, this.time, id, this.height, this.front, this.focus.z);
       const x = this.focus.x + dx;
       // The mixed air and water rolls outward from the impact, then subsides
@@ -392,6 +416,10 @@ export class PoolWave {
       if (p.age <= 0 || p.age >= 2.6 || p.lip < 0.01) continue;
       const y = p.level(0);
       const section: PoolSection = this.sections[count] ??= { id, x, y, z: p.crest, age: p.age, height: p.lip, speed: p.speed };
+      if (p instanceof TubeProfile) {
+        const face = section.face ??= new TubeProfile(p.tube);
+        face.set(dx, this.time, id, this.height, this.front, this.focus.z);
+      }
       section.nominalHeight = this.height;
       section.lane = dx;
       section.feed = p.feed;
@@ -407,17 +435,17 @@ export class PoolWave {
       section.height = p.lip;
       section.speed = p.speed;
       count++;
-      const flight = curlFlight(p.lip, dx, p.height, p.front);
-      const stop = curlStop(this.height, dx);
+      const flight = section.face?.flight ?? curlFlight(p.lip, dx, p.height, p.front);
+      const stop = tube?.stop ?? curlStop(this.height, dx);
       const remaining = stop + flight - p.age;
       if (p.age < flight || remaining <= 0 || !(dt > 0)) continue;
-      const forward = curlLaunch(curlSpeed(dx), flight, p.front, p.age - flight, stop);
+      const forward = curlLaunch(tube?.jet(dx) ?? curlSpeed(dx), flight, p.front, p.age - flight, stop, tube?.tau);
       const reach = flight * forward;
       // The leading bore keeps its original clock. The impact and local
       // stirring end with the actual sheet, just as in PoolCurtain.update.
       const open = 1 - curlClosure(p.age, stop, flight);
-      const fluxShare = p.feed * curlFeed(remaining);
-      const volume = fluxShare * curlFlux(p.lip) * dt * SPAN;
+      const fluxShare = p.feed * curlFeed(remaining / (tube?.tau ?? 1));
+      const volume = fluxShare * (tube?.flux(p.lip) ?? curlFlux(p.lip)) * dt * SPAN;
       if (p.feed < 1) {
         // A shorter throw can touch down behind the leading bore. Stir
         // that cell on contact, once even when two strips share a cell.
@@ -425,7 +453,7 @@ export class PoolWave {
         breaking[cell] = Math.max(breaking[cell], fluxShare * open);
       }
       impacts.push({ x, y: p.level(reach), z: p.crest + reach, volume, vx: 0,
-        vy: curlImpactY(p.lip, dx, p.height, p.front) * open, vz: p.speed + forward, height: p.lip });
+        vy: (tube ? tube.up - GRAVITY * flight : curlImpactY(p.lip, dx, p.height, p.front)) * open, vz: p.speed + forward, height: p.lip });
     }
     this.rollers.length = rollerCount;
     this.sections.length = count;
@@ -442,7 +470,7 @@ export class PoolWave {
       for (let iz = 0; iz < grid.nz; iz++) {
         const z = grid.zMin + (offsets?.[iz] ?? iz * grid.spacing);
         if (z > -25) break;
-        const id = Math.floor((this.time - (z - this.focus.z - SKEW * dx) / SPEED) / PERIOD);
+        const id = this.pulseAt(dx, z, this.time);
         if (previous !== id) {
           p.set(dx, this.time, id, this.height, this.front, this.focus.z);
           previous = id;

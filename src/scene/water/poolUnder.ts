@@ -1,4 +1,4 @@
-import { POOL_LEVEL } from './poolLight';
+import { POOL_LEVEL, TUBE_LEVEL } from './poolLight';
 import { PEELING_LIGHT } from './waterLight';
 import { WATER_MOOD } from './waterMood';
 
@@ -34,9 +34,9 @@ const NODE = 0.125;
  * metre-wide map, up to 20 cm lower at the crest and rounded off at the wall, a tail in the wall was bent out of its shape. And its place in the
  * picture comes from the face the eye looks through, not from the water straight above it (`withSteepLayer`).
  */
-export function withPoolLayer(vertex: string, { leastCosine, by, grows, steps, closer }: FaceSearch): string {
+export function withPoolLayer(vertex: string, { leastCosine, by, grows, steps, closer }: FaceSearch, run = false): string {
   const least = leastCosine.toFixed(3);
-  const own = once(once(vertex, 'void main() {', `${POOL_LEVEL}
+  const own = once(once(vertex, 'void main() {', `${run ? TUBE_LEVEL : POOL_LEVEL}
 /** The height of the water that is drawn at xz: the machine's cross-section, else the map's. */
 float poolHigh( vec2 xz ) {
   vec4 a, b;

@@ -14,6 +14,7 @@ export const BESIDE: ReadonlySet<string> = new Set(['room', 'sound', 'muted', 'g
  * them. Beside each of its switches stands what the list says instead; undefined: the switch goes. Of two words for the same switch the one further down counts.
  */
 export const PIECES: Readonly<Record<string, Readonly<Record<string, string | undefined>>>> = {
+  oldtube: { tubeRun: 'on' },
   // The light feet of the new Snap alone: the same Snap, calmer and slower round.
   quick: { snapMove: 'rhythm' },
   // The new Snap leans on the new turns: with the older ones under it, it throws the surfer, so it goes with them.
@@ -72,7 +73,9 @@ export function gameSearch(search = globalThis.location?.search ?? '', switches 
     const name = pair.split('=')[0];
     return !(name in left) ? [pair] : left[name] === undefined ? [] : [`${name}=${left[name]}`];
   }).join('&');
-  return `?${own}${beside && `&${beside}`}`;
+  // A trial can also add a switch absent from the shipped list.
+  const extra = Object.entries(left).filter(([name, value]) => value !== undefined && !given.has(name) && !new URLSearchParams(switches).has(name));
+  return `?${own}${extra.map(([name, value]) => `&${name}=${value}`).join('')}${beside && `&${beside}`}`;
 }
 
 /** The address as last filled in: some flags are asked for with every drawing. */

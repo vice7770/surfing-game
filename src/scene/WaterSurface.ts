@@ -738,7 +738,7 @@ export class WaterSurface {
     };
     // Every uniform its programs were ever handed, so a cached program finds its own (`keptUniforms.ts`).
     keepCompiledUniforms(material);
-    material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.canyonFoam ? '-canyon-foam' : ''}${this.laced && this.canyonFoam ? `-lace${this.poolPatch ? '' : foamSnowKey()}` : ''}${this.poolPatch && this.effectiveLook === 'rich' ? '-pool-wave' : ''}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}${lookSwitchKey(RICH_LOOK_SWITCHES)}${bedFadeProgramKey()}${rippleKeepProgramKey()}${this.vertexNormals ? '' : farWaterProgramKey()}${steadyMediumProgramKey()}${barEdgeProgramKey()}${faceLightProgramKey()}${waterMoodProgramKey()}${boardGrooveProgramKey()}${foamSlideProgramKey()}` : ''}${this.seeThroughUniforms ? seeThroughKey() : ''}${rockBedProgramKey(this.rockBedEnabled)}${this.beachShoreline ? '-beach-shoreline-' + this.beachShoreline : ''}${this.pocketEnabled ? '-pocket' : ''}${this.strip ? (this.wall.own ? '-steep-wall' : '-steep') : ''}`;
+    material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.canyonFoam ? '-canyon-foam' : ''}${this.laced && this.canyonFoam ? `-lace${this.poolPatch ? '' : foamSnowKey()}` : ''}${this.poolPatch && this.effectiveLook === 'rich' ? this.poolPatch.wave.tube ? '-pool-wave-run' : '-pool-wave' : ''}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}${lookSwitchKey(RICH_LOOK_SWITCHES)}${bedFadeProgramKey()}${rippleKeepProgramKey()}${this.vertexNormals ? '' : farWaterProgramKey()}${steadyMediumProgramKey()}${barEdgeProgramKey()}${faceLightProgramKey()}${waterMoodProgramKey()}${boardGrooveProgramKey()}${foamSlideProgramKey()}` : ''}${this.seeThroughUniforms ? seeThroughKey() : ''}${rockBedProgramKey(this.rockBedEnabled)}${this.beachShoreline ? '-beach-shoreline-' + this.beachShoreline : ''}${this.pocketEnabled ? '-pocket' : ''}${this.strip ? (this.wall.own ? '-steep-wall' : '-steep') : ''}`;
     // The glitter's mode (Sea detail, or a dev switch) changes the Rich program.
     onGlitterChange(() => {
       if (this.effectiveLook === 'rich') material.needsUpdate = true;
@@ -1561,6 +1561,7 @@ export class WaterSurface {
       }
       this.patch.geometry.dispose();
       this.poolPatch = wave ? new PoolPatch(wave) : undefined;
+      this.poolLanes.bind(wave);
       if (wave) this.poolShade.bind(wave);
       this.patch.geometry = this.poolPatch?.geometry ?? createPatchGeometry(PATCH_SIZE, PATCH_SPACING);
       if (wave && tiles) this.poolTiles = { coarse: new WaterTiles(this.mesh.geometry, 16), patch: new WaterTiles(this.patch.geometry, 8) };
@@ -1583,6 +1584,7 @@ export class WaterSurface {
     if (!this.poolPatch || this.effectiveLook !== 'rich') return;
     const rect = this.cameraRect(camera, POOL_PATCH_SIZE);
     this.poolPatch.update(this.poolTime, rect);
+    this.poolShade.centerOn(this.poolPatch.wave, (rect.x0 + rect.x1) / 2);
     if (waterMood.on) this.poolLanes.update(this.poolPatch.wave, (rect.x0 + rect.x1) / 2, (rect.z0 + rect.z1) / 2, this.poolTime);
   }
 

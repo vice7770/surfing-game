@@ -8,7 +8,7 @@ import { hourFoamSky, hourFoamSun } from '../water/hourTints';
 import { keepCompiledUniforms } from '../water/keptUniforms';
 import { EARLY_DEPTH, earlyDepth } from './earlyDepth';
 import { foamPilePars } from './foamFill';
-import { foamLanesOf } from './foamLanes';
+import { foamLanesOf, foamShape } from './foamLanes';
 import type { FoamMotion } from './foamMotion';
 import { foamSnowKey, onFoamSnowChange, withSnowPieces } from './foamSnow';
 import { FoamShade, foamLightOnce, foamLightPars, foamShadePars, PILE_SOFT } from './foamShade';
@@ -443,6 +443,8 @@ export class FoamPieces {
     material.onBeforeCompile = (shader, renderer) => {
       const early = earlyDepth(renderer?.getContext());
       Object.assign(shader.uniforms, uniforms, hourFoamSun(uniforms), pile.uniforms, pile.shade?.uniforms, pile.stand?.uniforms, this.inputs, { fpSheetA: { value: asset.a }, fpSheetB: { value: asset.b }, fpScreen: { value: screen } });
+      const shape = foamShape(uniforms);
+      if (shape) shader.uniforms.tubeShape = { value: shape };
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', `#include <common>\n${foamLanesOf(uniforms)(vertexPars(info, pile, look))}`)
         .replace('#include <beginnormal_vertex>', vertex(pile.stand !== undefined))
@@ -464,7 +466,7 @@ export class FoamPieces {
       }
     };
     keepCompiledUniforms(material);
-    material.customProgramCacheKey = () => `breakline-foam5-pieces-${pile.key}${'foamLanes' in uniforms ? '-lanes' : ''}${look === PIECES_LOOK ? '' : JSON.stringify(look)}${hazeLandKey(hazeLandRoute('front', 'rich'))}${steepProgramKey()}${uniforms.waterChurnMap ? foamSnowKey() : ''}`;
+    material.customProgramCacheKey = () => `breakline-foam5-pieces-${pile.key}${foamShape(uniforms) ? '-lanes-run' : 'foamLanes' in uniforms ? '-lanes' : ''}${look === PIECES_LOOK ? '' : JSON.stringify(look)}${hazeLandKey(hazeLandRoute('front', 'rich'))}${steepProgramKey()}${uniforms.waterChurnMap ? foamSnowKey() : ''}`;
     onHazeLandChange(() => { material.needsUpdate = true; });
     onFoamSnowChange(() => { material.needsUpdate = true; });
     this.mesh = new Mesh(geometry, material);

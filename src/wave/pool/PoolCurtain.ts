@@ -1,3 +1,4 @@
+import type { TubeProfile } from './TubeRun';
 import { Triangle, Vector3 } from 'three';
 import { LIP_CONTACT, LIP_QUERY_MARGIN, type LipContactParcel, type LipParcelSource } from '../../physics/DetachedSurfer';
 import { GRAVITY } from '../dispersion';
@@ -15,6 +16,8 @@ export interface PoolSection {
   lane?: number;
   /** Local crest above the trough, distance to the toe, and original wave size. */
   faceHeight?: number;
+  /** A snapshot per station when the receiving face is hollow. */
+  face?: TubeProfile;
   front?: number;
   /** Speed at which the receiving face lengthens during collapse, m/s. */
   frontRate?: number;
@@ -59,10 +62,10 @@ export function curlStop(nominalHeight: number, lane = 0): number {
 // towards the face. Each parcel keeps its own launch speed throughout flight.
 // Near a bank a short throw already lands on the slope. Limit the variation
 // to the horizontal clearance past the toe so it cannot change that crossing.
-export function curlLaunch(speed: number, flight: number, front: number, release: number, stop: number): number {
+export function curlLaunch(speed: number, flight: number, front: number, release: number, stop: number, tau = 1): number {
   if (!(speed * flight > front)) return speed;
-  const opening = Math.max(0, 1 - release / 0.35);
-  const closing = Math.max(0, Math.min(1, 1 - (stop - release) / 0.5));
+  const opening = Math.max(0, 1 - release / (0.35 * tau));
+  const closing = Math.max(0, Math.min(1, 1 - (stop - release) / (0.5 * tau)));
   const strength = Math.min(1, (1 - front / (speed * flight)) / 0.17);
   return speed * (1 - strength * (0.10 * opening * opening + 0.17 * closing * closing * (3 - 2 * closing)));
 }
@@ -86,10 +89,10 @@ export function curlFeed(remaining: number): number {
 }
 
 // Integral of curlFeed from the end of release back towards the first parcel.
-function fedTime(remaining: number): number {
-  const t = Math.max(0, remaining);
+export function fedTime(remaining: number, tau = 1): number {
+  const t = Math.max(0, remaining / tau);
   const u = Math.min(1, t / DRAIN);
-  return t - (1 - CURL_FILM) * DRAIN * (u - u ** 3 * (1 - 0.5 * u));
+  return tau * (t - (1 - CURL_FILM) * DRAIN * (u - u ** 3 * (1 - 0.5 * u)));
 }
 
 /** Seconds from launch to the first positive intersection with the underlying face. */
@@ -179,10 +182,11 @@ export class PoolCurtain implements LipParcelSource {
       const base = this.pointCount;
       const launch = RISE * Math.sqrt(GRAVITY * s.height);
       const lane = s.lane ?? s.x;
-      const speed = curlSpeed(lane);
-      const stop = curlStop(s.nominalHeight ?? s.height, lane);
+      const face = s.face, tube = face?.tube;
+      const speed = tube?.jet(lane) ?? curlSpeed(lane);
+      const stop = tube?.stop ?? curlStop(s.nominalHeight ?? s.height, lane);
       const remaining = stop - s.age;
-      const flight = curlFlight(s.height, lane, s.faceHeight, s.front);
+      const flight = face?.flight ?? curlFlight(s.height, lane, s.faceHeight, s.front);
       const last = Math.min(s.age, flight);
       const first = Math.min(last, Math.max(0, -remaining));
       // Stitch the final strip to one fully wet, zero-volume station.
@@ -195,12 +199,12 @@ export class PoolCurtain implements LipParcelSource {
       const faceHeight = s.faceHeight ?? s.height;
       const front = s.front ?? 1.5;
       // Flux through the crest is prescribed independently of launch angle.
-      const flux = (s.feed ?? 1) * curlFlux(s.height);
+      const flux = (s.feed ?? 1) * (tube?.flux(s.height) ?? curlFlux(s.height));
       // The rider remembers struck parcels across steps. Index by wave, station (cm)
       // and launch interval, so advancing rows or culling a strip cannot recycle IDs.
       // Lanes run from -123 to 29 m, with at most 414 intervals at the 1 cm cutoff.
       const station = (s.id * 32768 + Math.round(lane * 100)) * 2048;
-      const intervals = (ROWS - 1) / curlFlight(s.nominalHeight ?? s.height);
+      const intervals = (ROWS - 1) / (face?.flight ?? curlFlight(s.nominalHeight ?? s.height));
       // The material interval shrinks as parcels land. The geometric interval
       // still spans the whole face. Advancing its root with the last parcel
       // would open an air gap on the already broken side of the wave.
@@ -209,12 +213,28 @@ export class PoolCurtain implements LipParcelSource {
       // its wet seam out to the bore would bridge air over the curved face.
       const seamSpeed = sealed && s.landing !== undefined
         ? Math.min(s.landing / flight, curlLaunch(speed, flight, front, stop, stop)) : undefined;
+      // Rows are geometric samples, not fixed parcels. Differentiate the very same
+      // construction through touchdown and the rising floor, including drawdown.
+      const dt = 0.0005;
+      const earlier = face?.nearby(-dt), later = face?.nearby(dt);
       for (let j = 0; j < ROWS; j++) {
         const i = this.pointCount++;
         const fraction = (ROWS - 1 - j) / (ROWS - 1);
         const parcelTime = first + (last - first) * fraction;
         const t = last * fraction;
         this.parcelIds[i] = station + 2 * Math.floor((s.age - parcelTime + 0.5 * step) * intervals);
+        if (face && earlier && later) {
+          face.row(fraction, speed);
+          earlier.row(fraction, speed);
+          later.row(fraction, speed);
+          this.points[STRIDE * i] = s.x;
+          this.points[STRIDE * i + 1] = face.rowY;
+          this.points[STRIDE * i + 2] = s.z + face.rowD;
+          this.up[i] = (later.rowY - earlier.rowY) / (2 * dt);
+          this.forward[i] = s.speed + (later.rowD - earlier.rowD) / (2 * dt);
+          this.elapsed[i] = t;
+          continue;
+        }
         const forward = seamSpeed ?? curlLaunch(speed, flight, s.front ?? 0, s.age - t, stop);
         const d = forward * t;
         const rise = (launch - 0.5 * GRAVITY * t) * t;
@@ -243,7 +263,7 @@ export class PoolCurtain implements LipParcelSource {
         const hi = remaining + Math.min(last, t + step * 0.5);
         const after = j + 1 === ROWS ? 0 : Math.hypot(this.points[k + 1] - this.points[k + STRIDE + 1],
           this.points[k + 2] - this.points[k + STRIDE + 2]);
-        this.points[k + 3] = before + after > 0 ? 2 * flux * (fedTime(hi) - fedTime(lo)) / (before + after) : 0;
+        this.points[k + 3] = before + after > 0 ? 2 * flux * (fedTime(hi, tube?.tau) - fedTime(lo, tube?.tau)) / (before + after) : 0;
         before = after;
       }
       if (sealed) this.last.delete(s.id);

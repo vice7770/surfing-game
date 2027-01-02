@@ -559,6 +559,9 @@ export class SeeThroughLayer {
   private readonly steepMaterials = [new WeakMap<Material, ShaderMaterial>(), new WeakMap<Material, ShaderMaterial>()] as const;
   /** And in the Wave Pool's Peeling tube under its new light (`poolUnder.ts`). */
   private readonly poolMaterials = [new WeakMap<Material, ShaderMaterial>(), new WeakMap<Material, ShaderMaterial>()] as const;
+  private readonly runMaterials = [new WeakMap<Material, ShaderMaterial>(), new WeakMap<Material, ShaderMaterial>()] as const;
+  private get runningTube(): boolean { return !!(this.water.tubeShape?.value as Float32Array | undefined)?.length; }
+
   private readonly swapped: [Mesh, Material | Material[]][] = [];
   private readonly size = new Vector2();
   private readonly clear = new Color();
@@ -598,7 +601,7 @@ export class SeeThroughLayer {
     // The layer's own: shown where the wall is under the rider or the board (`render`), so that everywhere else its program reads the sea and leaves.
     if (water.steepShown) this.layerUniforms.steepShown = { value: 0 };
     // `?poolSea=light|new`: the wave the Peeling tube draws, for `withPoolLayer`.
-    for (const name of ['poolLanes', 'poolLaneFrom']) if (water[name]) this.layerUniforms[name] = water[name];
+    for (const name of ['poolLanes', 'poolLaneFrom', 'tubeShape']) if (water[name]) this.layerUniforms[name] = water[name];
     this.ladder.visible = false;
     this.together.matrixWorldAutoUpdate = false;
     LADDER_DEPTHS.forEach((depth, i) => {
@@ -639,7 +642,7 @@ export class SeeThroughLayer {
     if (outfit && drySkin) defines.LAYER_SKIN = '';
     if (ladderDepth !== undefined) defines.LAYER_LADDER = '';
     const vertex = smooth ? layerVertexSmooth : layerVertex;
-    return new ShaderMaterial({
+    const material = new ShaderMaterial({
       name: 'see-through-layer',
       defines,
       uniforms: {
@@ -651,15 +654,17 @@ export class SeeThroughLayer {
         layerAlphaTest: { value: standard?.alphaTest ?? 0 },
         ladderDepth: { value: ladderDepth ?? 0 },
       },
-      vertexShader: steepLook.on && this.layerUniforms.steepHead ? withSteepLayer(vertex, FACE_SEARCH) : this.inTube ? withPoolLayer(vertex, FACE_SEARCH) : vertex,
+      vertexShader: steepLook.on && this.layerUniforms.steepHead ? withSteepLayer(vertex, FACE_SEARCH) : this.inTube ? withPoolLayer(vertex, FACE_SEARCH, this.runningTube) : vertex,
       fragmentShader: smooth ? layerFragmentSmooth : layerFragment,
       ...(smooth ? { glslVersion: GLSL3 } : {}),
       side: ladderDepth !== undefined ? DoubleSide : (standard?.side ?? FrontSide),
     });
+    if (this.inTube && this.runningTube) material.customProgramCacheKey = () => 'see-through-layer-run';
+    return material;
   }
 
   private layerMaterial(source: Material, smooth = false): ShaderMaterial {
-    const cache = steepLook.on ? this.steepMaterials[smooth ? 1 : 0] : this.inTube ? this.poolMaterials[smooth ? 1 : 0] : smooth ? this.smoothMaterials : this.materials;
+    const cache = steepLook.on ? this.steepMaterials[smooth ? 1 : 0] : this.inTube ? (this.runningTube ? this.runMaterials : this.poolMaterials)[smooth ? 1 : 0] : smooth ? this.smoothMaterials : this.materials;
     let material = cache.get(source);
     if (!material) {
       material = this.layerMaterialFor(source, Boolean(source.userData.outfit), undefined, smooth);

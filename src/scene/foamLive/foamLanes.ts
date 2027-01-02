@@ -1,6 +1,6 @@
 import { DataTexture, FloatType, NearestFilter, RGBAFormat, Vector4, type IUniform, type Texture } from 'three';
 import { TUBE_LANE_STRIDE } from '../../wave/foamEngine/tubeLine';
-import { POOL_PROFILE } from '../water/poolLight';
+import { POOL_PROFILE, TUBE_PROFILE } from '../water/poolLight';
 
 /**
  * The live foam's water on the Wave Pool's tube. The pieces read the sea's height from its metre-wide map, which misses the
@@ -11,7 +11,7 @@ import { POOL_PROFILE } from '../water/poolLight';
  * A program takes it by its uniforms: with `foamLanes` among them its two readers of the water's height are exchanged
  * (`withFoamLanes`); without, it stays as it is, to the letter.
  */
-export interface FoamLaneUniforms { foamLanes: IUniform<Texture>; foamLanesFrom: IUniform<Vector4> }
+export interface FoamLaneUniforms { foamLanes: IUniform<Texture> & { shape?: Float32Array }; foamLanesFrom: IUniform<Vector4> }
 
 const LANES = /* glsl */ `
 uniform sampler2D foamLanes;
@@ -68,29 +68,41 @@ vec4 foamWaterAt( vec2 xz, out vec2 slope ) {
 vec4 foamMapWaterAt( vec2 xz, out vec2 slope ) {`;
 
 /** A program that reads the water's height, reading the tube's lanes. */
-export function withFoamLanes(source: string): string {
+export function withFoamLanes(source: string, run = false): string {
   let to = source;
   for (const [reader, lanes] of [[DRAWN, DRAWN_LANES], [MOVED, MOVED_LANES]]) {
     const found = source.split(reader).length - 1;
     if (found > 1) throw new Error(`Foam lanes: expected once at most: ${reader}`);
-    if (found === 1) to = to.replace(reader, () => lanes);
+    if (found === 1) to = to.replace(reader, () => run ? lanes
+      .replace(POOL_PROFILE, TUBE_PROFILE)
+      .replace('>= 19.0', '>= tubeShape[0].w')
+      .replace('  b.w = ( to.x - from.x ) / foamLanesFrom.y;', '')
+      .replace('- b.w * down', '- tubeShape[2].w * down')
+      .replace('- b.z * down', '- tubeShape[2].z * down') : lanes);
   }
   return to;
 }
 
 /** Whether these uniforms hold a tube's lanes, and the change to a program's text that goes with them. */
-export const foamLanesOf = (uniforms: object): ((source: string) => string) => ('foamLanes' in uniforms ? withFoamLanes : (source) => source);
+export function foamShape(uniforms: object): Float32Array | undefined {
+  return (uniforms as Partial<FoamLaneUniforms>).foamLanes?.shape;
+}
+
+export const foamLanesOf = (uniforms: object): ((source: string) => string) =>
+  'foamLanes' in uniforms ? (source) => withFoamLanes(source, !!foamShape(uniforms)) : (source) => source;
 
 /** The lanes on the card. */
 export class FoamLanes {
   readonly uniforms: FoamLaneUniforms;
   private readonly texture: DataTexture;
 
-  constructor(lanes: Float32Array, columns: { from: number; dx: number; count: number }) {
+  constructor(lanes: Float32Array, columns: { from: number; dx: number; count: number; shape?: Float32Array }) {
     this.texture = new DataTexture(lanes, TUBE_LANE_STRIDE / 4, columns.count, RGBAFormat, FloatType);
     this.texture.minFilter = this.texture.magFilter = NearestFilter;
     this.texture.needsUpdate = true;
-    this.uniforms = { foamLanes: { value: this.texture }, foamLanesFrom: { value: new Vector4(columns.from, columns.dx, columns.count - 1, 0) } };
+    // Every pass carries this same sampler. Keep the shape with it even while
+    // the water material is already being rebound to the next sea.
+    this.uniforms = { foamLanes: { value: this.texture, shape: columns.shape }, foamLanesFrom: { value: new Vector4(columns.from, columns.dx, columns.count - 1, 0) } };
   }
 
   /** The lanes have changed. */

@@ -51,7 +51,7 @@ export class PoolTubeFoam {
     this.under.write(surface, air, grid, front, fronts, this.carried, lag);
     const landing = (x: number) => this.line.landingAt(x, time);
     softenClosing(surface, air, grid, landing);
-    whitenRidge(surface, air, grid, landing);
+    whitenRidge(surface, air, grid, landing, this.wave.tube);
   }
 
   dispose(): void {

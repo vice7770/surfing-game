@@ -461,7 +461,7 @@ export class LipSheetMesh {
    * by age. For a peeling wave the foam attribute carries the physical closure of the pocket.
    */
   showTriangles(points: Float32Array, count: number, stride: number, triangles: Uint32Array, triangleCount: number,
-    seaTime = 0, wave?: Pick<PoolWave, 'closureAt'> & Partial<Pick<PoolWave, 'focus'>>): void {
+    seaTime = 0, wave?: Pick<PoolWave, 'closureAt'> & Partial<Pick<PoolWave, 'focus' | 'tube'>>): void {
     // `?lipShade=slab`: the thrown sheet as a slab of the spot's water; off, the look's own material, as before.
     const rich = this.currentLook === 'rich';
     const shown = this.slab ? (rich ? this.richSlabMaterial : this.classicSlabMaterial) : (rich ? this.richMaterial : this.classicMaterial);
@@ -498,7 +498,7 @@ export class LipSheetMesh {
     if (triangleCount > 0) geometry.computeVertexNormals();
     else geometry.setAttribute('normal', new BufferAttribute(new Float32Array(count * 3), 3));
     if (this.fray && rich) {
-      shadeLipEdge(geometry, seaTime);
+      shadeLipEdge(geometry, seaTime, wave?.tube?.forward);
       if (!this.drops) {
         this.drops = new LipDrops();
         this.drops.fine = this.liveFoam;

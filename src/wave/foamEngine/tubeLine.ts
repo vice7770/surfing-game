@@ -42,8 +42,10 @@ export class TubeLine implements BreakingLine {
   time = Number.NEGATIVE_INFINITY;
   readonly power: TubePower;
   readonly lanes: Float32Array;
+  private readonly shape?: Float32Array;
 
   constructor(wave: TubeWave, private readonly depth: (x: number, z: number) => number) {
+    this.shape = wave.tube?.shape;
     this.power = new TubePower(wave, depth);
     this.capacity = 2 * this.power.grid.nx;
     this.rows = new Float32Array(this.capacity * BREAK_LINE_STRIDE);
@@ -51,9 +53,9 @@ export class TubeLine implements BreakingLine {
   }
 
   /** The columns' places: the first one's x, m, their spacing, m, and how many. */
-  get columns(): { from: number; dx: number; count: number } {
+  get columns(): { from: number; dx: number; count: number; shape?: Float32Array } {
     const { nx, dx, xCenters } = this.power.grid;
-    return { from: xCenters[0], dx, count: nx };
+    return { from: xCenters[0], dx, count: nx, ...(this.shape && { shape: this.shape }) };
   }
 
   reset(): void {
@@ -73,11 +75,17 @@ export class TubeLine implements BreakingLine {
       const l = c * TUBE_LANE_STRIDE;
       lanes[l] = now.crest;
       lanes[l + 1] = now.height;
-      lanes[l + 2] = now.front;
+      lanes[l + 2] = this.shape ? now.back : now.front;
       lanes[l + 3] = now.depression;
       lanes[l + 4] = now.bore;
-      lanes[l + 5] = now.boreCenter;
-      lanes[l + 6] = now.speed;
+      if (this.shape) {
+        lanes[l + 5] = now.f;
+        lanes[l + 6] = now.k;
+        lanes[l + 7] = now.mix;
+      } else {
+        lanes[l + 5] = now.boreCenter;
+        lanes[l + 6] = now.speed;
+      }
       const breaks = power.breaks[c] === 1;
       const veil = now.leaves > 0 && now.age >= TUBE_LINE.veilFrom;
       if (!breaks && !veil) continue;
