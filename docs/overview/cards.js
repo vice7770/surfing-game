@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-02T03:31:41+00:00',
+  updated: '2027-01-02T03:39:09+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -44,11 +44,17 @@ window.LINEUP = {
       what: 'You wrote on 1 January that the videos of the lobby are good but low resolution, and how it should go: four pictures first, five seconds each, and the good videos come in as soon as they have loaded, so that nobody waits.',
       now: 'The new lobby is in your game and in main since 01:59 UTC, 2 January. The fault that it could stand still on its first picture is repaired and in main since 03:26.',
       next: 'Your other computer looks at it once with the eyes of the style. Not tried yet: Safari, Firefox and a really slow line.' },
+    { id: 'disk-space', area: 'Style', state: 'you', agents: 0,
+      title: 'Room on this Mac’s disk',
+      what: 'The test rides and films leave recordings on this Mac. On 2 January only 13 GB were free.',
+      now: 'My own old test builds are deleted, that made about 2 GB. The large rest are recordings of work that is finished: the gentler reef (19 GB, an idea you and I closed), the gold light through the wave (7 GB, closed), the pictures for dawn and sunset (6 GB, in your game) and for the stretched turn back (5 GB, in your game). The code, the numbers and the reports of all four are kept in the project.',
+      next: 'With your yes these four folders are deleted, about 37 GB. They cannot be brought back, only recorded again. Without it they stay, and the new films are drawn one at a time.',
+      need: 'Yes or no in the chat: may I delete about 37 GB of finished test recordings?' },
     { id: 'snap-films', area: 'Style', state: 'now', agents: 1,
       title: 'Videos of the Snap as a sharp top turn',
       what: 'You asked on 1 January for videos of the Snap used to do a sharp top turn.',
-      now: 'Your words of about 02:25 UTC, 2 January: “I want this to be in videos for the lobby, the videos in the long and short and simple”. Five rides are chosen, three on a Big wave and two on Medium: three short films with only the turn, two long ones. They are the quickest turns we found, but not steep: in about 25,600 test Snaps none was as sharp as in your videos. The nose points 1 to 8 degrees up when the turn starts, in the videos about 61.',
-      next: 'Then they are drawn in 4K like the other films of the lobby. You see them here first, then they go into the lobby.',
+      now: 'Your words of about 02:25 UTC, 2 January: “I want this to be in videos for the lobby, the videos in the long and short and simple”. Four films are being drawn in 4K: two short ones with only the turn (Medium and Big at sunset) and two long ones with more of the ride (Big at sunset, Medium at midday). The fifth ride was nearly the same as another and is left out. They are the quickest turns we found, but not steep: in about 25,600 test Snaps none was as sharp as in your videos.',
+      next: 'You see the films here first, then they go into the lobby.',
       crew: [
         { does: 'Makes the lobby films', model: 'Opus 5.6', effort: 'medium' },
       ] },
