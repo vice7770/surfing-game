@@ -38,6 +38,21 @@ Where the surfer can't be seen there is no body and no speed. Nothing is filled 
 - 4.33 to 4.63, 7.45 to 8.1 and 11.1 to 11.6 s: spray hides most of the sea. The middle value of what is left is taken and the error is larger there.
 - The board is moved under the ankles; its angle stays.
 
+## Ours beside the real one
+
+`pair.py` puts a turn of clip 66 above one of ours: the same scale of metres, the same blues, lined up where the board passes a quarter of the wave's height on its way up. The turn ends where the board comes down past the same quarter.
+
+| | Highest place | Steepest under the board | Speed going in | Speed coming out | Time |
+| --- | --- | --- | --- | --- | --- |
+| Clip, second turn at the top (6.9 s) | about 3.3 m, 100 % | about 90° | about 37 km/h | about 36 km/h | 1.4 s |
+| Ours, best turn at the top (ride a8) | 1.0 m, 70 % | 35° | 16 km/h | 22 km/h, falling | 0.7 s, then a fall |
+| Clip, turn back (3.3 s) | about 2.4 m, 80 % | about 55° | about 38 km/h | about 34 km/h | 1.5 s |
+| Ours, turn back (ride cutA) | 1.3 m, 40 % | 25° | 21 km/h | 33 km/h | 1.3 s |
+| Clip, fourth turn at the top (15.4 s) | about 2.1 m, 85 % | about 85° | about 33 km/h | about 31 km/h | 1.0 s |
+| Ours, Snap (ride dg4) | 1.0 m, 75 % | 30° | 18 km/h | 31 km/h | 1.6 s |
+
+Ride a8 follows a movement the computer searched for; it is not in normal play. The waves are not the same size (ours 1.4 m in a8 and dg4, 3.1 m in cutA; the clip's about 2.6 to 3.3 m), so the share of the height is the fairer comparison than the metres. These are three single rides, not an average of the game.
+
 ## One more clip
 
 Put into one folder, in the clip's seconds: `body-*.json` and `wave-*.json` from the readers, `sections.json` (`from`, `to`, `name`, `game` as Works, Partly or Missing, `why`) and `pan.json` (`width`, `fps`, `way`, `first`, `dx` and `dy` in pixels for each picture, `weak` stretches, `scale` in pixels for the standing surfer). `arms.json` and `board-unsure.json` are optional. Then:

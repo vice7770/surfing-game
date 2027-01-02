@@ -69,6 +69,10 @@ def half(im, d, y, s, t):
         d.rounded_rectangle((1236 - n, y + 8, 1272, y + 56), 12, fill=PAPER)
         text(d, (1254, y + 14), 'The surfer falls here', 32, True, W.LOSS, 'ra')
     x, w, about = 1312, 576, 'about ' if s.clip else ''
+    if over:                                              # no numbers once nobody rides
+        text(d, (x, y + 150), 'The ride is over', 50, True, SOFT)
+        text(d, (x, y + 214), f"{s.found['time']:.1f} s after the turn began", 32, False, SOFT)
+        return
     text(d, (x, y + 14), 'Speed over the ground', 28, False, SOFT)
     if r['v'] is None:
         text(d, (x, y + 60), 'not known', 50, True, SOFT)
@@ -102,7 +106,7 @@ def half(im, d, y, s, t):
         d.polygon([(q, bot - 8), (q - 15, bot + 16), (q + 15, bot + 16)], fill=INK, outline='white')
 
 
-def words(a, b):
+def words(a, b, falls):
     """What is different, ours against the real one, in plain words; differences inside the clip's own error are called the same."""
     d = round(b['metres'], 1) - round(a['metres'], 1)
     high = 'as high' if abs(d) < 0.3 else f"{abs(d):.1f} m {'higher' if d > 0 else 'lower'}"
@@ -111,7 +115,7 @@ def words(a, b):
     sp = lambda k: (lambda d: 'about the same' if abs(d) < a['err'] else f"{abs(d):.0f} km/h {'faster' if d > 0 else 'slower'}")(round(b[k]) - round(a[k]))
     d = round(b['time'], 1) - round(a['time'], 1)
     time = 'the same' if abs(d) < 0.15 else f"{abs(d):.1f} s {'longer' if d > 0 else 'shorter'}"
-    return high, steep, sp('into'), sp('out'), time
+    return high, steep, sp('into'), sp('out'), 'over before the turn is' if falls else time
 
 
 def table(d, y, A, B):
@@ -122,11 +126,11 @@ def table(d, y, A, B):
     for k, (name, f, s) in enumerate((('Real', a, A), ('Ours', b, B))):
         Y, e = y + 36 + 44 * k, 'about ' if s.clip else ''
         text(d, (20, Y), name, 36, True)
-        for x, q in zip(X, (f"{e}{f['metres']:.1f} m ({f['high']} %)", f"{e}{round(f['steep'] / 5) * 5}°", f"{e}{f['into']:.0f} km/h", f"{e}{f['out']:.0f} km/h", f"{f['time']:.1f} s" + (', then a fall' if s.falls else ''))):
+        for x, q in zip(X, (f"{e}{f['metres']:.1f} m ({f['high']} %)", f"{e}{round(f['steep'] / 5) * 5}°", f"{e}{f['into']:.0f} km/h", f"{e}{f['out']:.0f} km/h" + (', falling' if s.falls else ''), f"{f['time']:.1f} s" + (', then a fall' if s.falls else ''))):
             text(d, (x, Y), q, 34, True)
     d.line((20, y + 130, 1900, y + 130), fill=LINE, width=2)
     text(d, (20, y + 144), 'Ours is', 32, True, W.LOSS)
-    for x, q in zip(X, words(a, b)):
+    for x, q in zip(X, words(a, b, B.falls)):
         text(d, (x, y + 144), q, 32, True, W.LOSS)
 
 
