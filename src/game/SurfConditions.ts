@@ -1,10 +1,11 @@
+import { devParam } from '../devTools';
 import { t } from '../ui/strings';
 import { describeSurf, type SurfWords } from '../ui/surfHeight';
 import type { SpotName } from '../wave/Bathymetry';
 import { PRACTICE_SURF, SWELL_SURF, forecastSurf, type SurfForecast } from '../wave/surfForecast';
 import { DEFAULT_PHYSICAL_SETTINGS, REFRACTED_SPREADING, type PhysicalSettings } from './physicalSettings';
 import { solverStage } from '../wave/solverStage';
-import { POOL, POOL_STRAIGHT_EDGE_HEIGHT, POOL_BARREL_FACES, POOL_EDGE_HEIGHT, POOL_FACES, regularSignificantHeight, type PoolBarrelSize, type PoolSize, type PoolWaves } from '../wave/poolSizes';
+import { POOL, POOL_STRAIGHT_EDGE_HEIGHT, POOL_BARREL_FACES, POOL_EDGE_HEIGHT, POOL_FACES, POOL_RUN_FACES, regularSignificantHeight, type PoolBarrelSize, type PoolSize, type PoolWaves } from '../wave/poolSizes';
 
 /**
  * The game's two places (the owner, 2026-12-26: "keep only the pool and canyon"; the Beach, the Point, the Reef and Padang
@@ -74,8 +75,14 @@ export function poolBarrelChoice(waves?: PoolWavesChoice): boolean {
 }
 
 /** The Wave Pool's face height, in metres. */
-export function poolFace(swell: SwellSize, waves?: PoolWavesChoice): number {
-  return poolBarrelChoice(waves) ? POOL_BARREL_FACES[poolBarrelSize(swell)] : POOL_FACES[poolSize(swell)];
+export function poolFace(swell: SwellSize, waves?: PoolWavesChoice, online = false): number {
+  if (online) return POOL_FACES[poolSize(swell)];
+  if (poolBarrelChoice(waves)) return POOL_BARREL_FACES[poolBarrelSize(swell)];
+  return (poolRunRequested() ? POOL_RUN_FACES : POOL_FACES)[poolSize(swell)];
+}
+
+export function poolRunRequested(search?: string): boolean {
+  return devParam('poolRun', search) === 'on';
 }
 
 /**
@@ -137,9 +144,12 @@ export function swellChoice(_spot: SpotName, swell: Exclude<SwellSize, 'practice
  * The surf a swell size makes at a spot (the wave-sizes spec): the practice groundswell as measured, and a spot's own
  * swells as measured where its forecast can't follow them (SWELL_SURF: the Canyon), the others forecast.
  */
-export function surfForecastFor(spot: SpotName, swell: SwellSize, waves?: PoolWavesChoice): SurfForecast {
+export function surfForecastFor(spot: SpotName, swell: SwellSize, waves?: PoolWavesChoice, online = false): SurfForecast {
   // The Wave Pool's faces are its sizes: every wave the same.
-  if (spot === 'pool') return { typical: poolFace(swell, waves), sets: poolFace(swell, waves) };
+  if (spot === 'pool') {
+    const face = poolFace(swell, waves, online);
+    return { typical: face, sets: face };
+  }
   if (swell === 'practice') return { ...PRACTICE_SURF[spot] };
   const measured = SWELL_SURF[spot]?.[swell];
   if (measured) return { ...measured };

@@ -1,7 +1,7 @@
 import type { BrokenLimit } from '../wave/SurfZoneRunner';
 import type { SpotName } from '../wave/Bathymetry';
 import type { RideResult } from './RideTracker';
-import { DEFAULT_CONDITIONS, type SurfConditions } from './SurfConditions';
+import { DEFAULT_CONDITIONS, poolBarrelChoice, poolFace, poolRunRequested, type SurfConditions } from './SurfConditions';
 
 /** A ride as the logbook keeps it: the summary, where and in what, when (epoch ms), and its score when the player asked for one (P9). */
 export interface LoggedRide extends RideResult {
@@ -10,6 +10,8 @@ export interface LoggedRide extends RideResult {
   seed: number;
   at: number;
   score?: number;
+  /** Face in metres at the time of the pool trial, even after the sizes change. */
+  poolRunFace?: number;
   /** Surfed in an online room (N1). */
   online?: boolean;
 }
@@ -64,11 +66,12 @@ function validRide(value: unknown): StoredRide | undefined {
   if (![...SPOTS, ...PAST_SPOTS].includes(ride.spot as string) || !OUTCOMES.includes(ride.outcome as string) || typeof ride.reason !== 'string') return undefined;
   if (![ride.distance, ride.topSpeed, ride.seconds, ride.seed, ride.at].every(finite)) return undefined;
   const conditions = record(ride.conditions);
-  const { score, online, fall: stored, ...rest } = ride as unknown as StoredRide;
+  const { score, poolRunFace, online, fall: stored, ...rest } = ride as unknown as StoredRide;
   const fall = validFall(stored);
   return {
     ...rest,
     conditions: { ...DEFAULT_CONDITIONS, ...(conditions as Partial<SurfConditions>) },
+    ...(finite(poolRunFace) ? { poolRunFace } : {}),
     ...(finite(score) ? { score } : {}),
     ...(online === true ? { online } : {}),
     ...(fall ? { fall } : {}),
@@ -118,6 +121,9 @@ export class Logbook {
 
   /** Log a ride; returns the bests it set at its spot. */
   add(ride: LoggedRide): BestKind[] {
+    if (ride.spot === 'pool' && !ride.online && !poolBarrelChoice(ride.conditions.waves) && poolRunRequested()) {
+      ride = { ...ride, poolRunFace: poolFace(ride.conditions.swell) };
+    }
     this.entries = latest([ride, ...this.entries]);
     const bests = this.best[ride.spot] ?? {};
     const records = BEST_KINDS.filter((kind) => (ride[kind] ?? -Infinity) > (bests[kind] ?? -Infinity));

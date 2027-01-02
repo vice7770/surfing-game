@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest';
-import { SWELLS, surfForecastText, type SurfConditions } from '../../game/SurfConditions';
+import { describe, expect, it, vi } from 'vitest';
+import { POOL_FACES, POOL_RUN_FACES } from '../../wave/poolSizes';
+import { poolFace, SWELLS, surfForecastText, type SurfConditions } from '../../game/SurfConditions';
 import { PRACTICE_SWELL } from '../../game/physicalSettings';
 import { surfModel, type SurfChoice } from '../SurfScreen';
-import type { SurfWords } from '../surfHeight';
+import { formatSurfRange, type SurfWords } from '../surfHeight';
 import { t } from '../strings';
 import { surfOf } from './WavePage';
 
@@ -31,4 +32,24 @@ describe("the table of sizes on a break's page", () => {
     expect(surfOf(breaks[0], 'practice', metric).height).toMatch(/^[\d.]+ m$/);
     expect(surfOf(breaks[1], 'big', metric).seconds).toBeUndefined();
   });
+});
+
+it('poolRun shows the new faces only on the solo practice page', () => {
+  const choice: SurfChoice = { spot: 'pool', conditions };
+  try {
+    for (const size of ['small', 'medium', 'big'] as const) {
+      vi.stubGlobal('location', { search: '' });
+      const old = surfOf(choice, size, metric);
+      expect(poolFace(size)).toBe(POOL_FACES[size]);
+      vi.stubGlobal('location', { search: '?poolRun=on' });
+      const face = POOL_RUN_FACES[size];
+      expect(poolFace(size)).toBe(face);
+      expect(surfOf(choice, size, metric).height).toBe(formatSurfRange(face, face, 'metric', 'face'));
+      expect(surfOf(choice, size, metric, true)).toEqual(old);
+      const label = (online: boolean) => surfModel(choice, { online }).rows.find(row => row.id === 'swell')!.options.find(o => o.value === size)!.label;
+      expect(label(false)).toBe(`cond.swell.${size}`);
+      expect(label(true)).toBe(`cond.swell.pool.${size}`);
+    }
+    expect(poolFace('big', 'peeling')).toBe(1.8);
+  } finally { vi.unstubAllGlobals(); }
 });

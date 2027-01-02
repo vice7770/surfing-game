@@ -1,4 +1,4 @@
-import { OFFERED_POOL_WAVES, SURF_SPOTS, offeredPoolWaves, poolBarrelChoice, poolBarrelSize, poolSize, type SurfConditions } from '../game/SurfConditions';
+import { OFFERED_POOL_WAVES, SURF_SPOTS, offeredPoolWaves, poolBarrelChoice, poolBarrelSize, poolRunRequested, poolSize, type SurfConditions } from '../game/SurfConditions';
 import type { SpotName } from '../wave/Bathymetry';
 import { el, icon } from './dom';
 import { needsGame } from './gameWay';
@@ -75,9 +75,10 @@ export function surfModel(choice: SurfChoice, options: SurfModelOptions = {}): S
       }
       if (pool && id === 'swell') {
         const size = poolSize(choice.conditions.swell);
+        const label = !options.online && poolRunRequested() ? 'cond.swell' : 'cond.swell.pool';
         return {
           id, label: 'cond.size' as StringKey,
-          options: (['small', 'medium', 'big'] as const).map((value) => ({ value, label: `cond.swell.pool.${value}` as StringKey, selected: size === value })),
+          options: (['small', 'medium', 'big'] as const).map((value) => ({ value, label: `${label}.${value}` as StringKey, selected: size === value })),
         };
       }
       return {

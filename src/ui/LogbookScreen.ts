@@ -2,6 +2,7 @@ import type { LoggedRide, SpotBests } from '../game/Logbook';
 import { SURF_SPOTS } from '../game/SurfConditions';
 import type { SpotName } from '../wave/Bathymetry';
 import { el, icon } from './dom';
+import { formatSurfRange } from './surfHeight';
 import { ICONS } from './icons';
 import { t, type StringKey } from './strings';
 import { formatDistance, formatDuration, formatSpeed, type Units } from './units';
@@ -85,7 +86,10 @@ export function logbookModel(log: { recent: readonly LoggedRide[]; bests(spot: S
     }),
     recent: log.recent.map((ride) => ({
       title: `${t(`spot.${ride.spot}` as StringKey)} · ${t(OUTCOME_TITLES[ride.outcome])}${ride.online ? ` · ${t('log.online')}` : ''}`,
-      detail: [formatDistance(ride.distance, units), formatSpeed(ride.topSpeed, units), formatDuration(ride.seconds), when(ride.at, now)].join(' · '),
+      detail: [
+        ...(ride.poolRunFace === undefined ? [] : [formatSurfRange(ride.poolRunFace, ride.poolRunFace, units, 'face')]),
+        formatDistance(ride.distance, units), formatSpeed(ride.topSpeed, units), formatDuration(ride.seconds), when(ride.at, now),
+      ].join(' · '),
       ending: endingLine(ride),
     })),
     empty: log.recent.length === 0,

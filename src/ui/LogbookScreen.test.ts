@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import type { LoggedRide, SpotBests } from '../game/Logbook';
+import { describe, expect, it, vi } from 'vitest';
+import { POOL_RUN_FACES } from '../wave/poolSizes';
+import { Logbook, type LoggedRide, type SpotBests } from '../game/Logbook';
 import { DEFAULT_CONDITIONS } from '../game/SurfConditions';
 import type { SpotName } from '../wave/Bathymetry';
 import { endingLine, logbookModel } from './LogbookScreen';
@@ -109,4 +110,19 @@ describe('endingLine', () => {
   it('reads a stick barely off centre as what it is, not as a round zero', () => {
     expect(endingLine(ride({ fall: { ...fall, steer: 0.004 } }))).toContain('turn asked <1 % left');
   });
+});
+
+it('poolRun keeps the face ridden when the book reopens without the switch', () => {
+  let saved = '';
+  const storage = { getItem: () => saved, setItem: (_key: string, value: string) => { saved = value; } };
+  const book = new Logbook(storage);
+  const pool = ride({ spot: 'pool', conditions: { ...DEFAULT_CONDITIONS, swell: 'big', waves: 'training' } });
+  try {
+    vi.stubGlobal('location', { search: '?poolRun=on' });
+    book.add({ ...pool, online: true });
+    book.add(pool);
+  } finally { vi.unstubAllGlobals(); }
+  const reopened = new Logbook(storage);
+  expect(reopened.recent.map(r => r.poolRunFace)).toEqual([POOL_RUN_FACES.big, undefined]);
+  expect(logbookModel(reopened, 'metric', now).recent[0].detail).toContain(`${POOL_RUN_FACES.big} m`);
 });

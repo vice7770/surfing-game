@@ -26,8 +26,8 @@ export interface WavePage {
 }
 
 /** What a size of this break's surf is: its height (that it is a Hawaiian one stands over the column), the name for that height, and the seconds from one wave to the next (the pool's machine has one time for all, said in its words). */
-export function surfOf({ spot, conditions }: SurfChoice, size: SwellSize, words: SurfWords): { height: string; name: string; seconds?: number } {
-  const { typical, sets } = surfForecastFor(spot, size, conditions.waves);
+export function surfOf({ spot, conditions }: SurfChoice, size: SwellSize, words: SurfWords, online = false): { height: string; name: string; seconds?: number } {
+  const { typical, sets } = surfForecastFor(spot, size, conditions.waves, online);
   const range = words.scale === 'hawaiian' ? hawaiianFeet(typical, sets) : formatSurfRange(typical, sets, words.units, words.scale);
   // The same height twice, as rounded, is one height.
   const height = range.replace(/^([\d.]+)–\1 /, '$1 ');
@@ -59,7 +59,7 @@ export function createWavePage(initial: SurfChoice, handlers: WaveHandlers, word
     return el('div', { class: 'bl-sizes', attrs: { role: 'group', 'aria-label': t(row.label) } },
       el('div', { class: 'bl-sizes-head', attrs: { 'aria-hidden': 'true' } }, el('span', { text: t(row.label) }), el('span', { text: height }), el('span'), el('span', { text: canyon ? t('surf.between') : '' })),
       ...row.options.map((option) => {
-        const surf = surfOf(choice, option.value as SwellSize, words()), label = t(option.label);
+        const surf = surfOf(choice, option.value as SwellSize, words(), options.online), label = t(option.label);
         return el('button', {
           class: 'bl-size', attrs: { type: 'button', 'aria-pressed': String(option.selected) }, dataset: { nav: '', focusKey: `${row.id}:${option.value}` }, on: { click: () => pick(row.id, option.value) },
         }, el('span', { class: 'bl-choice' }, el('span', { text: label })), el('span', { class: 'bl-figure', text: surf.height === label ? '' : surf.height }), el('span', { text: surf.name }), el('span', { text: surf.seconds ? t('surf.seconds', { n: surf.seconds }) : '' }));

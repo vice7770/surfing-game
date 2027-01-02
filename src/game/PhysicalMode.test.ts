@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Quaternion, Scene, Vector3 } from 'three';
 import { WaterSurface } from '../scene/WaterSurface';
 import { RIG_SWITCHES } from '../scene/rig/stanceBlend';
@@ -10,7 +10,7 @@ import { PARTICLE_BUDGETS } from '../wave/particleBudget';
 import {
   DEFAULT_PHYSICAL_SETTINGS, GPU_TIER_COMPONENTS, LAB_SPREADING_FLOOR, PRACTICE_SWELL, PhysicalMode,
   REFRACTED_SPREADING, TANK_SWELL_LIMITS, chopForWind, balanceLimitRows, formatPhysicalReadout, labHeightLimit, labRawSea, labSpreadingFor, practiceSwell, spreadingFor,
-  balanceKneesSwitch, legPaceSwitch, backFootSwitch, comeUpSwitch, leanInSwitch, quickHandsSwitch, railWetSwitch, turnHoldSwitch, wallGlideSwitch, deckReadSwitch, snapLineSwitch, slowBoardSwitch, lyingSwitch, barBreakSwitch, canyonHoldSwitch, canyonLineSwitch, canyonFaceSwitch, seaSetsSwitch, swellFormSwitch, canyonMiddleSwitch, canyonAgeJoinSwitch, canyonBeachLookSwitch, poolHeldOld, poolReefShort, poolReachLong, canyonBedSwitch, canyonPocketSwitch, canyonJoinSwitch, canyonStartSwitch, canyonReefSeqSwitch, canyonTubeSwitch, startOutSwitch, strokeSwitch, surfaceMotionSwitch, flowWSwitch, swimSwitch, frothSwitch, foamLayerSwitch, rollerToeSwitch, extensionSwitch, snapSwitch, snapQuickSwitch, snapPivotSwitch, snapRecentreSwitch, snapUpturnSwitch, snapDepthSwitch, snapStampSwitch, agileSwitch, legDriveSwitch, hullSwitch, carveFlexSwitch, snapLegsSwitch, snapCrossSwitch, legPowerSwitch, waveSwitch, riderSwitch, feltFrameSwitch, kneeRoomSwitch, stanceReachSwitch, ankleLimitSwitch, ankleRangeSwitch, bankClampSwitch, bodyBankSwitch, askCapSwitch, stanceDeepSwitch, deepenSwitch, armCarrySwitch, buoyFrameSwitch, waterHeelSwitch, mountAgreeSwitch, riderBodySwitch, riderCostSwitch, plantFloorSwitch, plantSpeedSwitch, faceTrimSwitch, holdLineSwitch, leanPaceSwitch, turnGainsSwitch, driftSwitches, entrySwitches, turnFirstSwitch, deepPictureSwitch, fastRailSwitch, bothHeldSwitch, waterPictureSwitch, standRiseSwitch, kneeEndSwitch, slipAimSwitch, calmTurnSwitches, cueLaterSwitch, deckHollowSwitch, snapArmsSwitch, snapFanSwitch, boardSpraySwitch, spraySheetSwitch, duckDrawnOld, poolTubeCaseSwitch, plainHeightSwitch, contactRowsSwitch, deviceTrafficSwitches, formatDevice, barrelGpuSwitch, poolFloorSwitch, poolSizeSwitch, poolWindowSwitch, poolRefConfig, barrelHeightOld, cameraWaterOld, barrelMeshOld, surfZoneConfigFor, tubeFaceSwitches, tubeShapeSwitch, swellFor, swellHeightLimit, type PhysicalSettings,
+  balanceKneesSwitch, legPaceSwitch, backFootSwitch, comeUpSwitch, leanInSwitch, quickHandsSwitch, railWetSwitch, turnHoldSwitch, wallGlideSwitch, deckReadSwitch, snapLineSwitch, slowBoardSwitch, lyingSwitch, barBreakSwitch, canyonHoldSwitch, canyonLineSwitch, canyonFaceSwitch, seaSetsSwitch, swellFormSwitch, canyonMiddleSwitch, canyonAgeJoinSwitch, canyonBeachLookSwitch, poolHeldOld, poolReefShort, poolReachLong, canyonBedSwitch, canyonPocketSwitch, canyonJoinSwitch, canyonStartSwitch, canyonReefSeqSwitch, canyonTubeSwitch, startOutSwitch, strokeSwitch, surfaceMotionSwitch, flowWSwitch, swimSwitch, frothSwitch, foamLayerSwitch, rollerToeSwitch, extensionSwitch, snapSwitch, snapQuickSwitch, snapPivotSwitch, snapRecentreSwitch, snapUpturnSwitch, snapDepthSwitch, snapStampSwitch, agileSwitch, legDriveSwitch, hullSwitch, carveFlexSwitch, snapLegsSwitch, snapCrossSwitch, legPowerSwitch, waveSwitch, riderSwitch, feltFrameSwitch, kneeRoomSwitch, stanceReachSwitch, ankleLimitSwitch, ankleRangeSwitch, bankClampSwitch, bodyBankSwitch, askCapSwitch, stanceDeepSwitch, deepenSwitch, armCarrySwitch, buoyFrameSwitch, waterHeelSwitch, mountAgreeSwitch, riderBodySwitch, riderCostSwitch, plantFloorSwitch, plantSpeedSwitch, faceTrimSwitch, holdLineSwitch, leanPaceSwitch, turnGainsSwitch, driftSwitches, entrySwitches, turnFirstSwitch, deepPictureSwitch, fastRailSwitch, bothHeldSwitch, waterPictureSwitch, standRiseSwitch, kneeEndSwitch, slipAimSwitch, calmTurnSwitches, cueLaterSwitch, deckHollowSwitch, snapArmsSwitch, snapFanSwitch, boardSpraySwitch, spraySheetSwitch, duckDrawnOld, poolTubeCaseSwitch, plainHeightSwitch, contactRowsSwitch, deviceTrafficSwitches, formatDevice, barrelGpuSwitch, poolFloorSwitch, poolSizeSwitch, poolWindowSwitch, poolRefConfig, poolRunSwitch, poolRunConfig, usesLiveFoam, barrelHeightOld, cameraWaterOld, barrelMeshOld, surfZoneConfigFor, tubeFaceSwitches, tubeShapeSwitch, swellFor, swellHeightLimit, type PhysicalSettings,
 } from './PhysicalMode';
 import { SURF_SPOTS, physicalSettingsFor, swellChoice } from './SurfConditions';
 import { LocalSurfZone, type SurfZoneHost } from './SurfZoneHost';
@@ -18,10 +18,92 @@ import { SurfZoneWorkerCore, type SurfZoneReply } from './SurfZoneWorkerCore';
 import { WorkerSurfZone, type WorkerPort } from './WorkerSurfZone';
 import { SurfZoneSimulation, alongShoreOf, rideLineupAlong, rideLineupOffset, sweptBarrelOn, withoutOldTubes, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import { encodeSurfZoneState } from '../wave/surfZoneState';
+import { lessonConfig, schoolWave } from './school/lessonWave';
+import { POOL_RUN_FACES, regularSignificantHeight } from '../wave/poolSizes';
 import { POOL_REF } from '../wave/pool';
 import { RIDER_PHASES, RIDER_SNAPSHOT } from '../wave/SurfZoneRunner';
 
 const quick = { alongShore: 40, dx: 2, fineSpacing: 2, coarseSpacing: 4, spinUpPeriods: 1, componentCount: 8 };
+
+describe('poolRun', () => {
+  const settings = (size: keyof typeof POOL_RUN_FACES | 'peeling') => physicalSettingsFor('pool', {
+    swell: size === 'peeling' ? 'big' : size, waves: size === 'peeling' ? 'peeling' : 'training', tide: 'mid', wind: 'calm', time: 'midday',
+  }, { stage: 2, compute: 'cpu' });
+  const sea = (size: Parameters<typeof settings>[0], overrides?: Partial<SurfZoneConfig>) => surfZoneConfigFor(settings(size), 5, false, overrides);
+  const foam = '&foamEngine=on&foamLayer=steady&rollerToe=stage&boardGroove=on&boardSplash=engine&snapSplash=foam&splashVeil=torn';
+  const address = (search: string) => vi.stubGlobal('location', { search });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('takes only on, and only on the ordinary stage 2 pool', () => {
+    expect(poolRunSwitch('')).toEqual({});
+    expect(poolRunSwitch('?poolRun=yes')).toEqual({});
+    expect(poolRunSwitch('?poolRun=on')).toEqual({ poolRun: 'on' });
+    address('?poolRun=on');
+    expect(sea('medium').poolRun).toBe('on');
+    expect(sea('peeling').poolRun).toBeUndefined();
+    expect(surfZoneConfigFor(DEFAULT_PHYSICAL_SETTINGS, 5, false).poolRun).toBeUndefined();
+    for (const other of [{ stage: 1 }, { spot: 'canyon' }, { peelingPool: true }, { poolWaves: 'barrel' }] as const) {
+      expect(poolRunConfig({ ...sea('medium'), ...other })).not.toHaveProperty('poolRun');
+    }
+  });
+
+  it.each(['small', 'medium', 'big'] as const)('maps %s from the machine to its face', size => {
+    address('?poolRun=on');
+    expect(sea(size).significantHeight / Math.SQRT2).toBeCloseTo(POOL_RUN_FACES[size], 9);
+  });
+
+  it('continues both lines past their ends up to the limits', () => {
+    address('?poolRun=on');
+    const { small, medium, big } = POOL_RUN_FACES;
+    const face = (edge: number) => sea('medium', { significantHeight: regularSignificantHeight(edge) }).significantHeight / Math.SQRT2;
+    expect(face(0.695)).toBeCloseTo((small + medium) / 2, 9);
+    expect(face(0.534)).toBeCloseTo(small - (medium - small) / 5, 9);
+    expect(face(1.098)).toBeCloseTo(big + (big - medium) / 5, 9);
+    expect(face(0.1)).toBeCloseTo(1.3, 9);
+    expect(face(2)).toBeCloseTo(2.4, 9);
+  });
+
+  it('keeps the previous JSON for all three sizes and the Big Peeling tube', () => {
+    address('?poolRun=off');
+    const before = [
+      '{"spot":"pool","seed":5,"significantHeight":0.8202438661763951,"peakPeriod":10,"directionDegrees":0,"spreading":24,"tide":0,"windSpeed":0,"stage":2,"compute":"cpu","lips":false}',
+      '{"spot":"pool","seed":5,"significantHeight":1.145512985522207,"peakPeriod":10,"directionDegrees":0,"spreading":24,"tide":0,"windSpeed":0,"stage":2,"compute":"cpu","lips":false}',
+      '{"spot":"pool","seed":5,"significantHeight":1.48492424049175,"peakPeriod":10,"directionDegrees":0,"spreading":24,"tide":0,"windSpeed":0,"stage":2,"compute":"cpu","lips":false}',
+      '{"spot":"pool","seed":5,"significantHeight":1.8667619023324857,"peakPeriod":10,"directionDegrees":0,"spreading":24,"tide":0,"windSpeed":0,"stage":2,"compute":"cpu","poolWaves":"barrel","peelingPool":true,"sweptBarrel":false,"startOut":13,"lipShade":"slab"}',
+    ];
+    const sizes = ['small', 'medium', 'big', 'peeling'] as const;
+    expect(sizes.map(size => JSON.stringify(sea(size)))).toEqual(before);
+  });
+
+  it('uses the live foam and board switches only on the new practice wave', () => {
+    address('?poolRun=on' + foam);
+    const run = sea('medium');
+    expect(run).toMatchObject({ foamLayer: 'steady', rollerToe: 'stage', boardGroove: 'on', boardSplash: 'engine', snapSplash: 'foam', splashVeil: 'torn' });
+    expect(usesLiveFoam(run)).toBe(true);
+    expect(usesLiveFoam(sea('peeling'))).toBe(false);
+    address('?poolRun=off' + foam);
+    expect(usesLiveFoam(sea('medium'))).toBe(false);
+  });
+
+  it('pins the room before choosing the height and foam', () => {
+    const main = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
+    const block = main.slice(main.indexOf('const overrides: Partial<SurfZoneConfig> = {'));
+    expect(block.slice(0, block.indexOf('\n    };'))).toMatch(/\bpoolRun: undefined\b/);
+    address('?poolRun=off' + foam);
+    const old = sea('medium');
+    address('?poolRun=on' + foam);
+    expect(sea('medium', { poolRun: undefined })).toEqual(old);
+  });
+
+  it('keeps the recorded school sea even after the page switches are merged', () => {
+    const wave = schoolWave();
+    expect(wave.config.spot).toBe('pool');
+    address('?poolRun=off' + foam);
+    const old = sea('medium', lessonConfig(wave));
+    address('?poolRun=on' + foam);
+    expect(sea('medium', lessonConfig(wave))).toStrictEqual(old);
+  });
+});
 
 describe('PhysicalMode', () => {
   it('preserves supplied sea configurations, and sets no grid of its own', async () => {

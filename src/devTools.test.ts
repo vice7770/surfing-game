@@ -29,6 +29,9 @@ describe('devTools', () => {
     const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
     const own = (/<meta\s+name="breakline-switches"\s+content="([^"]*)"/.exec(page)?.[1] ?? '').trim().split(/\s+/), all = own.join('&');
     const read = (search: string) => new URLSearchParams(gameSearch(search, all));
+    expect(read('').get('poolRun')).toBe('off');
+    expect(read('?without=oldpool').get('poolRun')).toBe('on');
+    expect(read('?without=oldpool').get('foamEngine')).toBe('on');
     for (const [piece, switches] of Object.entries(PIECES)) {
       const without = read(`?without=${piece}`);
       for (const pair of own) {

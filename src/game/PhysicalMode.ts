@@ -71,6 +71,9 @@ import { SpectatorCamera, type FollowTarget } from '../scene/SpectatorCamera';
 import { SpotSeabed } from '../scene/SpotSeabed';
 import { PoolWave } from '../wave/pool/PoolWave';
 import { PoolScenery } from '../scene/PoolScenery';
+import { poolRunRequested } from './SurfConditions';
+import { POOL_RUN, poolRunOn } from '../wave/poolRun';
+import { POOL_EDGE_HEIGHT, POOL_RUN_FACES } from '../wave/poolSizes';
 import { POOL, POOL_REF, POOL_STRAIGHT, poolDeckZ, poolFloorOf, poolRefOn, regularSignificantHeight } from '../wave/pool';
 import { SPOT_OPTICS } from '../scene/waterOptics';
 import { sampleSurfaceHeight, type WaterSurface } from '../scene/WaterSurface';
@@ -78,7 +81,8 @@ import { SpillingCurlMesh } from '../scene/SpillingCurlMesh';
 import { SteepLip } from '../scene/steepLip';
 import { RollerFrontMesh, rollerFrontMode } from '../scene/RollerFrontMesh';
 import type { WaterLook } from '../scene/water/waterLook';
-import { CANYON_TERRACE, createSpot, smoothstep, type BarBreakRule, type CanyonLine, type CanyonMiddle, type SpotName } from '../wave/Bathymetry';
+import { FOAM_SECTIONS } from '../wave/foamEngine/foamSections';
+import { CANYON, CANYON_TERRACE, smoothstep, type BarBreakRule, type CanyonLine, type CanyonMiddle, type SpotName } from '../wave/Bathymetry';
 import { CANYON_HOLD } from '../wave/CanyonHold';
 import { FarFieldProfile } from '../wave/FarFieldProfile';
 import { FarWholeRows } from '../wave/FarWholeRows';
@@ -89,7 +93,7 @@ import { RIDER_PHASES, RIDER_SNAPSHOT, type RideRequest, type SurfZoneStatus } f
 import { SPRAY_STRIDE, type SprayLook } from '../wave/SprayCloud';
 import { particleBudget, type ParticleLevel } from '../wave/particleBudget';
 import { RIDE_VIEWS, type RideView, type SpectatorView } from '../scene/SpectatorCamera';
-import { SEA_COMPONENTS, alongShoreOf, solverStage, surfZoneSea, surfZoneWholeSea, sweptBarrelOn, sweptCrashOn, tankDepth, tankLayout, tubeFaceWith, wholeSeaOn, withoutOldTubes, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
+import { SEA_COMPONENTS, surfZoneSpot, solverStage, surfZoneSea, surfZoneWholeSea, sweptBarrelOn, sweptCrashOn, tankDepth, tankLayout, tubeFaceWith, wholeSeaOn, withoutOldTubes, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import type { TestWaveMode } from '../wave/testWave';
 import { SweptBarrel } from '../scene/barrel/SweptBarrel';
 import { LibraryZone } from '../scene/library/LibraryZone';
@@ -259,7 +263,26 @@ export interface HostExtras {
  * the page decides. Shared with the dev pages that time the game's own seas (gpu-check's `?mode=pipeline`).
  */
 export function surfZoneConfigFor(settings: PhysicalSettings, seed: number, tier: boolean, overrides: Partial<SurfZoneConfig> = {}): SurfZoneConfig {
-  return poolRefConfig(canyonReefConfig(switchedConfigFor(settings, seed, tier, overrides)), poolWindowSwitch().poolWindow, poolHeldOld(), poolReefShort(), poolReachLong());
+  const config = switchedConfigFor(settings, seed, tier, overrides);
+  return poolRefConfig(poolRunConfig(canyonReefConfig(config)), poolWindowSwitch().poolWindow, poolHeldOld(), poolReefShort(), poolReachLong());
+}
+
+// The slider still gives the old machine height. Continue each side of Medium to the new tank's limits.
+export function poolRunConfig(config: SurfZoneConfig): SurfZoneConfig {
+  if (!config.poolRun) return config;
+  if (!poolRunOn(config)) {
+    const { poolRun, ...rest } = config;
+    return rest;
+  }
+  const edge = config.significantHeight / Math.SQRT2;
+  const end = edge < POOL_EDGE_HEIGHT.medium ? 'small' : 'big';
+  const share = (edge - POOL_EDGE_HEIGHT.medium) / (POOL_EDGE_HEIGHT[end] - POOL_EDGE_HEIGHT.medium);
+  const height = POOL_RUN_FACES.medium + share * (POOL_RUN_FACES[end] - POOL_RUN_FACES.medium);
+  return { ...config, significantHeight: regularSignificantHeight(Math.min(2.4, Math.max(1.3, height))) };
+}
+
+export function usesLiveFoam(config: SurfZoneConfig): boolean {
+  return config.foamEngine === 'on' && (config.spot === 'canyon' || poolRunOn(config));
 }
 
 /**
@@ -311,6 +334,9 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
   const compute = stage !== settings.stage ? 'auto' : settings.compute;
   const diagnosticDx = Number(devParam('physicsDx'));
   const diagnosticDz = Number(devParam('physicsDz'));
+  const run = settings.spot === 'pool' && settings.poolWaves !== 'barrel' ? poolRunSwitch() : {};
+  // Rooms and recordings pin the wave before any of its foam switches are read.
+  const foamSpot = poolRunOn({ spot: settings.spot, stage, poolWaves: settings.poolWaves, ...run, ...overrides }) ? 'canyon' : settings.spot;
   const thrownPool = settings.spot === 'pool' && settings.poolWaves === 'barrel' && settings.poolLip === 'thrown';
   const peeling = settings.spot === 'pool' && settings.poolWaves === 'barrel' && settings.poolLip === 'peeling';
   // The sea's big-wave light, whichever switch brings it: the Peeling tube's own, the pool's practice waves', the Canyon's.
@@ -327,6 +353,7 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     windSpeed: settings.windSpeed,
     stage,
     compute,
+    ...run,
     // The Wave Pool's Barrel floor, when its Barrel waves are chosen (the Surf screen's Waves row; a room's conditions).
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? { poolWaves: 'barrel' as const } : {}),
     // Practice's groundswell is given at the tank's edge, so its sea stays as it was (the wave-sizes spec).
@@ -468,12 +495,12 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     // `?foamLight=snow`: the Canyon's flat foam in that light, its lumps lit and not painted; drawn only.
     ...foamSnowConfig(waterMoodConfig(settings.spot)),
     // `?boardGroove=on`: the groove the board cuts into the Canyon's Rich water; drawn only.
-    ...boardGrooveConfig(settings.spot),
+    ...boardGrooveConfig(foamSpot),
     // `?boardSplash=engine`: what the board throws, for the foam engine's pieces; drawn only.
-    ...boardSplashConfig(settings.spot),
-    ...snapSplashConfig(settings.spot),
+    ...boardSplashConfig(foamSpot),
+    ...snapSplashConfig(foamSpot),
     // `?splashVeil=torn`: after the wall of water of a sharp turn, the soft veil; drawn only.
-    ...splashVeilConfig(settings.spot),
+    ...splashVeilConfig(foamSpot),
     // `?boardDrops=on`: the board's spray as separate drops; drawn only.
     ...boardDropsConfig(),
     // `?paddleWater=on`: the water round a surfer who lies on the board; drawn only.
@@ -492,9 +519,9 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     // `?froth=old`: a roller's froth dragging a board anywhere in its footprint, uncapped, as before bottom-stop, for A/Bs.
     ...frothSwitch(),
     // `?foamLayer=steady`: the foam layer thin, it counts little, and it never changes between two steps faster than foam can.
-    ...(settings.spot === 'canyon' ? foamLayerSwitch() : {}),
+    ...(foamSpot === 'canyon' ? foamLayerSwitch() : {}),
     // `?rollerToe=stage`, with it: the foam layer no longer than a roller of the wave's height, and as much thicker.
-    ...(settings.spot === 'canyon' ? rollerToeSwitch() : {}),
+    ...(foamSpot === 'canyon' ? rollerToeSwitch() : {}),
     // `?extension=old`: the legs extending at their full pace letting Compress go, as before compress-exit, for A/Bs.
     ...extensionSwitch(),
     // `?snap=off`: the riders' Snap input ignored, as before the snap stance, for A/Bs.
@@ -818,6 +845,10 @@ export function canyonAgeJoinSwitch(search?: string): { canyonAgeJoin?: number }
   const text = devParam('canyonAgeJoin', search)?.trim();
   const join = text ? Number(text) : Number.NaN;
   return Number.isFinite(join) && join >= 0 ? { canyonAgeJoin: join } : {};
+}
+
+export function poolRunSwitch(search?: string): { poolRun?: 'on' } {
+  return poolRunRequested(search) ? { poolRun: 'on' } : {};
 }
 
 /**
@@ -2918,7 +2949,7 @@ export class PhysicalMode {
     // `?paddleWater`, the same way (a room's: absent, so off).
     if (this.paddle) this.paddle.asked = config.paddleWater === 'on';
     this.curtains.setOptics(optics);
-    const spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, canyonLine: config.canyonLine, canyonHeight: config.significantHeight, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
+    const spot = surfZoneSpot(config);
     // The tank this swell needs (the wave-sizes spec): the far field and seabed start at its edge.
     const tank = tankLayout(config);
     const offshoreDepth = tank.edgeDepth;
@@ -2950,7 +2981,10 @@ export class PhysicalMode {
     this.camera.overviewSide = this.atPool && poolFloorOf(config) === 'straight' ? (POOL_STRAIGHT.side > 0 ? -1 : 1)
       : config.spot === 'canyon' && config.canyonLine === 'reef' ? -1 : 1;
     if (this.atPool) {
-      this.poolScenery.show({ xMin: windowMin, xMax: windowMax, zBack: tank.offshore, zFront: poolDeckZ(), deck: POOL.deck, floor: POOL.feedDepth + 0.5 }, config.peelingPool === true);
+      const run = poolRunOn(config);
+      const zFront = run ? POOL.deck * POOL_RUN.beach : poolDeckZ();
+      const floor = (run ? tank.edgeDepth : POOL.feedDepth) + 0.5;
+      this.poolScenery.show({ xMin: windowMin, xMax: windowMax, zBack: tank.offshore, zFront, deck: POOL.deck, floor }, config.peelingPool === true);
       this.seabed.setPalette('#dfe6e4', '#a9c3c6');
     } else {
       this.poolScenery.hide();
@@ -3485,7 +3519,7 @@ export class PhysicalMode {
 
   /** Whether the sea in force carries the foam engine: its config says, not the address, since the row "New foam" decides at each sea's start. */
   private get foamEngineOn(): boolean {
-    return this.config?.foamEngine === 'on';
+    return !!this.config && usesLiveFoam(this.config);
   }
 
   /** Fetch the pieces' pictures once; until they are in, and if they can't be fetched, today's foam is drawn. */
@@ -3495,10 +3529,14 @@ export class PhysicalMode {
     const slope = foamSlopeSwitch();
     // Read now: the sea's worker takes this snapshot back while the pictures load, and its list is empty then.
     const { length } = sections;
+    const spacing = this.config?.dx ?? 1;
+    // The same live pieces serve both seas. The narrower pool can be the first to load them.
+    const canyonCapacity = Math.round(CANYON.alongShore / spacing) * FOAM_SECTIONS.perColumn;
     this.foamFetched = Promise.all([import('../scene/foamLive/FoamLive'), import('../scene/foamLive/piecesAsset'), import('../scene/foamLive/foamUnder'), import('../scene/foamLive/foamSteep')]).then(async ([{ FoamLive, foamCapacity, setFoamSlope }, { loadPieces }, { FoamUnder }, { SteepWall }]) => {
       if (slope !== undefined) setFoamSlope(slope);
       // One long step a picture counts its pieces at once: there is no second step to share the count with.
-      const live = new FoamLive(await loadPieces(), water, foamCapacity({ length }), this.config?.dx ?? 1, foamPileSwitch() && !foamPaceSwitch(), undefined, foamOrderSwitches());
+      const capacity = Math.max(foamCapacity({ length }), canyonCapacity);
+      const live = new FoamLive(await loadPieces(), water, capacity, spacing, foamPileSwitch() && !foamPaceSwitch(), undefined, foamOrderSwitches());
       this.scene.add(live.pieces.mesh);
       // The water is white under them. It takes its foam before they take their steps, so the fronts are carried on to its moment.
       const under = new FoamUnder(), lies = new FoamUnder('lies'), wall = new SteepWall();

@@ -70,6 +70,7 @@ export const POOL = {
 
 /** The pool's three sizes, as faces at the break, m (the movement-flow spec): the Surf screen's Small, Medium and Big. */
 export const POOL_FACES = { small: 1.0, medium: 1.25, big: 1.5 } as const;
+export const POOL_RUN_FACES = { small: 1.5, medium: 1.8, big: 2.1 } as const;
 export type PoolSize = keyof typeof POOL_FACES;
 
 /**
