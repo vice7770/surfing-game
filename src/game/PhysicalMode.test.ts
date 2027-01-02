@@ -18,6 +18,7 @@ import { LocalSurfZone, type SurfZoneHost } from './SurfZoneHost';
 import { SurfZoneWorkerCore, type SurfZoneReply } from './SurfZoneWorkerCore';
 import { WorkerSurfZone, type WorkerPort } from './WorkerSurfZone';
 import { SurfZoneSimulation, alongShoreOf, rideLineupAlong, rideLineupOffset, sweptBarrelOn, withoutOldTubes, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
+import { TUBE_RUN } from '../wave/pool/PoolWave';
 import { encodeSurfZoneState } from '../wave/surfZoneState';
 import { POOL_REF } from '../wave/pool';
 import { RIDER_PHASES, RIDER_SNAPSHOT } from '../wave/SurfZoneRunner';
@@ -861,7 +862,7 @@ describe('PhysicalMode', () => {
       vi.stubGlobal('location', { search: '?tubeRun=on' });
       const own = surfZoneConfigFor(tube, 5, false);
       expect(own).not.toHaveProperty('startAlong');
-      expect([rideLineupAlong(own), rideLineupOffset(own)]).toEqual([0, 13]);
+      expect([rideLineupAlong(own), rideLineupOffset(own)]).toEqual([TUBE_RUN.start, 13]);
     } finally { vi.unstubAllGlobals(); }
     expect(rideLineupAlong({ spot: 'canyon', startAlong: 0 })).toBe(0);
   });

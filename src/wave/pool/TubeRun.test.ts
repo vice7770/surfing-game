@@ -625,7 +625,7 @@ describe('the reef under the tube', () => {
   });
 });
 
-it('19 begins a ride with seven to eight seconds to the first wave, time to look and to paddle', () => {
+it('19 begins a ride with about eight seconds to the first wave, time to look and to paddle', () => {
   const before = sea('pool', 'peeling');
   vi.stubGlobal('location', { search: '?tubeRun=on' });
   const config = sea('pool', 'peeling');
@@ -639,8 +639,20 @@ it('19 begins a ride with seven to eight seconds to the first wave, time to look
     if (ahead && crest >= z) break;
     ahead = crest < z;
   }
-  expect(t - begins).toBeGreaterThan(7);
-  expect(t - begins).toBeLessThan(8);
+  expect(t - begins).toBeGreaterThan(7.5);
+  expect(t - begins).toBeLessThan(8.5);
   // Every other sea starts as it did.
   expect(before).not.toHaveProperty('spinUpPeriods');
+});
+
+it('20 starts the surfer a little further from the break than the old tube, and a trial start goes before it', () => {
+  const before = sea('pool', 'peeling');
+  vi.stubGlobal('location', { search: '?tubeRun=on' });
+  const config = sea('pool', 'peeling');
+  vi.stubGlobal('location', { search: '?tubeRun=on&startAlong=3' });
+  const trial = sea('pool', 'peeling');
+  vi.unstubAllGlobals();
+  expect(rideLineupAlong(config)).toBe(-6);
+  expect(rideLineupAlong(trial)).toBe(3);
+  expect(rideLineupAlong(before)).toBe(0);
 });

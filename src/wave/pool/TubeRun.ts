@@ -14,6 +14,7 @@ export const TUBE_RUN = {
   // 8 per cent fall within 5 s, 46 per cent are up at 9 s, 13 per cent are in the tube for a second. With 4.2 s 13 per cent fall early.
   lag: 4.35, // s from passage to release at the focus, at 1.8 m; grows with the root of the height
   angle: 60, // degrees
+  start: -6, // m along the shore from the focus, where the surfer waits: a second further from the break than the focus itself (the record, section 10)
   sections: [] as [number, number, number][], // pool m from/to, degrees, a faster break
   ramp: 8, // pool m, eased changes of peel angle
   banks: [-123, 29], // pool m, existing machine limits
