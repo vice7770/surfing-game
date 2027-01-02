@@ -16,12 +16,16 @@ import type { TubeRun } from '../pool/TubeRun';
  *
  * The machine also lets the big wave's crest down on its gentler shoulder, before the touchdown in some lanes and after it in
  * others, up to 104 kJ a metre. That is not breaking and makes no white (`brokenLoss`).
+ *
+ * The new tube (`tubeRun=on`) is another wave: its pile falls slowly from the landing on and pays as a standing bore does,
+ * eased in while its lip still pours (`tubePile.ts`). `loses` is then only what the written wave loses, to compare with.
  */
 import { GRAVITY } from '../dispersion';
 import { POOL } from '../pool';
 import { curlClosure, curlFeed, curlFlight, curlFlux, curlImpactY, curlLaunch, curlSpeed, curlStop } from '../pool/PoolCurtain';
 import type { PoolWave } from '../pool/PoolWave';
 import { SEA_WATER_DENSITY } from './breakingPower';
+import { TUBE_PILE, borePower, pileRow } from './tubePile';
 
 export const TUBE_POWER = {
   /** A column's width, m, and the lanes the machine's lip is thrown in, m along the pool from the wave's focus. The lip lands 9 cm of crest further each hundredth of a second: on the solver's metre the open tube's edge would jump. */
@@ -66,8 +70,11 @@ export interface TubeSection {
   readonly f?: number;
   readonly k?: number;
   readonly mix?: number;
+  readonly since?: number;
+  readonly lumps?: number;
+  readonly bare?: number;
+  readonly rolled?: number;
   readonly flight?: number;
-  readonly left?: number;
   energyIntegral?(): number;
 }
 export interface TubeWave {
@@ -136,6 +143,8 @@ interface Lane {
   f: number;
   k: number;
   mix: number;
+  /** The new tube's drawn pile (`TubeProfile`): since, lumps, bare, rolled. */
+  drawn: [number, number, number, number];
   /** The wave's height its lip is thrown with, m, and how much of its own height that is, 0 … 1: less at the pool's two ends, and less as its lip is spent. */
   thrown: number;
   open: number;
@@ -153,11 +162,10 @@ interface Lane {
   flux: number;
   power: number;
   leaves: number;
-  /** J/m in the pulse, and the share of its height breaking has left it (the new tube's own, `TubeProfile.left`). */
+  /** J/m in the pulse. */
   energy: number;
-  left: number;
 }
-const lane = (): Lane => ({ id: 0, age: 0, crest: 0, height: 0, depression: 0, front: 0, speed: 0, back: 0, f: 0, k: 0, mix: 0, thrown: 0, open: 0, bore: 0, boreCenter: 0, since: -1, stop: 0, closure: 0, reach: 0, down: 0, flux: 0, power: 0, leaves: 0, energy: 0, left: 1 });
+const lane = (): Lane => ({ id: 0, age: 0, crest: 0, height: 0, depression: 0, front: 0, speed: 0, back: 0, f: 0, k: 0, mix: 0, drawn: [0, 0, 0, 0], thrown: 0, open: 0, bore: 0, boreCenter: 0, since: -1, stop: 0, closure: 0, reach: 0, down: 0, flux: 0, power: 0, leaves: 0, energy: 0 });
 
 /** The columns along the pool: how many, how wide, m, and their middles. */
 export interface TubeColumns { readonly nx: number; readonly dx: number; readonly xCenters: Float64Array }
@@ -187,6 +195,8 @@ export class TubePower {
   readonly now: readonly Lane[];
   /** Where its white begins, m ahead of the crest: where the lip lands, and the crest once the void behind has filled. */
   readonly back: Float64Array;
+  /** Where its row of foam stands, m ahead of the crest: with its white, but on the new tube's pile, where it stays on the front. */
+  readonly stands: Float64Array;
   /** When its white reached the crest, solver time: from then on it leaves white behind it. */
   readonly homeAt: Float64Array;
   /** How far ahead of the crest its lip has landed at most, m. */
@@ -211,7 +221,7 @@ export class TubePower {
   constructor(private readonly tube: TubeWave, private readonly depth: (x: number, z: number) => number, readonly grid: TubeColumns = tubeColumns(tube.focus.x, tube.tube?.spec.banks)) {
     const { nx } = grid;
     const f = () => new Float64Array(nx);
-    this.lip = f(); this.pulse = f(); this.landedAt = f(); this.endsAt = f(); this.back = f(); this.furthest = f(); this.homeAt = f();
+    this.lip = f(); this.pulse = f(); this.landedAt = f(); this.endsAt = f(); this.back = f(); this.stands = tube.tube ? f() : this.back; this.furthest = f(); this.homeAt = f();
     this.loses = f(); this.landed = f(); this.given = f(); this.share = f(); this.open = f(); this.energy = f(); this.whole = f();
     this.now = Array.from({ length: nx }, lane);
     this.breaks = new Uint8Array(nx);
@@ -235,7 +245,7 @@ export class TubePower {
       this.measure(c, x, time, now);
       if (this.id[c] !== now.id) {
         this.breaks[c] = 0;
-        if (now.since < 0 || now.since > TUBE_POWER.most) continue;
+        if (now.since < 0 || now.since > this.most) continue;
         this.land(c, x, time);
       }
       this.breaks[c] = time < this.endsAt[c] ? 1 : 0;
@@ -244,7 +254,8 @@ export class TubePower {
       this.lip[c] = now.power * Math.min(1, since / dt);
       const whole = this.wholeOf(c, now);
       const counts = Math.min(1, (this.endsAt[c] - time) / dt + 1);
-      if (counts > 0) this.pulse[c] = (this.share[c] * counts * brokenLoss(this.energy[c], this.whole[c], now.energy, whole)) / dt;
+      if (this.tube.tube) this.pulse[c] = Math.max(0, counts) * this.boreOf(x, since, now);
+      else if (counts > 0) this.pulse[c] = (this.share[c] * counts * brokenLoss(this.energy[c], this.whole[c], now.energy, whole)) / dt;
       this.energy[c] = now.energy;
       this.whole[c] = whole;
       this.landed[c] += this.lip[c] * dt;
@@ -253,8 +264,19 @@ export class TubePower {
       const open = Math.max(0, 1 - now.closure / TUBE_POWER.filled);
       if (open === 0 && this.back[c] > 0) this.homeAt[c] = time;
       this.back[c] = this.furthest[c] * open;
+      if (this.tube.tube) this.stands[c] = pileRow(this.tube.tube, since, this.furthest[c], now.height);
     }
   }
+
+  /** What the new tube's pile pays as a bore, W/m. Under the pouring lip there is none yet, and its whole power from the first would count the lip's again. */
+  private boreOf(x: number, since: number, now: Lane): number {
+    const eased = Math.min(1, since / now.stop);
+    // Of a lip thrown in part only that part of the wave breaks.
+    return eased * eased * (3 - 2 * eased) * borePower(now.speed, now.open * now.height, this.depth(x, now.crest + now.front) - now.depression);
+  }
+
+  /** How long a section breaks at most, s. */
+  private get most(): number { return this.tube.tube ? TUBE_PILE.most * this.tube.tube.tau : TUBE_POWER.most; }
 
   /** A section's lip has landed: what its wave will lose while it breaks, and how much of that its lip brings, both from the written wave. */
   private land(c: number, x: number, time: number): void {
@@ -268,7 +290,7 @@ export class TubePower {
     this.landed[c] = this.given[c] = 0;
     this.furthest[c] = this.back[c] = now.reach;
     this.homeAt[c] = Number.POSITIVE_INFINITY;
-    const { parts, every, most, breaks } = TUBE_POWER;
+    const { parts, every, breaks } = TUBE_POWER, { most } = this;
     const part = now.stop / parts;
     let lip = 0;
     for (let k = 0; k <= parts; k += 1) {
@@ -287,18 +309,14 @@ export class TubePower {
       if (on >= now.stop && then.height < breaks * this.depth(x, then.crest)) break;
     }
     this.endsAt[c] = at + on;
-    // A section thrown only in part breaks only in part.
-    // A flat bore temporarily stores more energy than the hollow wall. Keep the
-    // timing of its fall but never spend that borrowed energy twice.
-    const available = this.tube.tube ? Math.max(0, now.energy - then.energy) : loses;
-    const budget = this.loses[c] = now.open * Math.min(loses, available);
-    this.share[c] = this.tube.tube ? (loses > 0 ? Math.max(0, budget - lip) / loses : 0)
-      : budget > 0 ? now.open * Math.max(0, 1 - lip / budget) : 0;
+    // A section thrown only in part breaks only in part: the new tube's wave is written so.
+    const budget = this.loses[c] = this.tube.tube ? now.energy - then.energy : now.open * loses;
+    this.share[c] = budget > 0 ? now.open * Math.max(0, 1 - lip / budget) : 0;
   }
 
   /** How much of its height breaking has left the column's pulse. */
   private wholeOf(c: number, at: Lane): number {
-    return this.tube.tube ? at.left : 1 - SHRINKS * Math.max(0, 1 - at.open / this.open[c]);
+    return 1 - SHRINKS * Math.max(0, 1 - at.open / this.open[c]);
   }
 
   /** The lane at x and `time`, by the arithmetic `PoolWave.update` lists its landings with. */
@@ -323,7 +341,7 @@ export class TubePower {
       out.f = p.f!;
       out.k = p.k!;
       out.mix = p.mix!;
-      out.left = p.left!;
+      out.drawn[0] = p.since!; out.drawn[1] = p.lumps!; out.drawn[2] = p.bare!; out.drawn[3] = p.rolled!;
       // Depth at the leading foot of the broken front, independent of the launch toe.
       out.front = run.center + run.fall;
     }

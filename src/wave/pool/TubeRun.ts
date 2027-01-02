@@ -1,6 +1,7 @@
 import { GRAVITY } from '../dispersion';
 import { POOL, POOL_STRAIGHT, poolRampFootZ, poolStraightPlatformZ } from '../pool';
 import { curlClosure, curlFeed, curlLaunch, DRAIN, fedTime } from './PoolCurtain';
+import { lumpsAt, lumpsNear, lumpsOver, NOBODY } from './tubeLumps';
 
 // Bench inputs. Each machine snapshots them, including the table and barrel sections.
 export const TUBE_RUN = {
@@ -174,9 +175,11 @@ export class TubeRun {
     this.middle = a.returnCenter * this.s;
     this.returned = (this.rise + this.fall) / (2 * this.radius);
     this.center = this.forward * this.flight(0) + this.rise;
-    // Three vec4s per sea. The two vec4s per lane are shared by the light and live foam.
+    // Four vec4s per sea; the last is the surfer's place, round whom the drawn pile is the ridden one, this wave's scale and its focus.
+    // The three vec4s per lane are shared by the light and live foam.
     this.shape = new Float32Array([a.boreForm, this.boreK, this.shoulder, this.end,
-      this.center, this.rise, this.fall, this.returned, this.middle, this.radius, this.speed, a.skew]);
+      this.center, this.rise, this.fall, this.returned, this.middle, this.radius, this.speed, a.skew,
+      NOBODY, NOBODY, this.s, 0]);
   }
 
   release(x: number): number {
@@ -239,8 +242,6 @@ export class TubeProfile {
   front = 0;
   frontRate = 0;
   lip = 0;
-  /** The share of its height that breaking has left it. */
-  left = 1;
   feed = 1;
   foam = 0;
   landing = 0;
@@ -250,6 +251,11 @@ export class TubeProfile {
   boreCenter = 0;
   speed: number;
   depression = 0;
+  /** Drawn only: s since the landing (of a 1.8 m wave), the lumps' height, what the smooth ridge has over the ridden one, m, and s since the crest was at the focus. */
+  since = 0;
+  lumps = 0;
+  bare = 0;
+  rolled = 0;
   f = 0;
   k = 0;
   back = 0;
@@ -328,10 +334,10 @@ export class TubeProfile {
     const k = this.k = Math.acosh(2 + f) / ((half + old * (a.oldHalf - half)) * t.s);
     this.back = t.width - 2 * ((1 - w) * (1 + f) * integral(f) / k + w * t.boreArea);
     // A section whose lip is thrown only in part, at the two ends, breaks only in part.
-    this.left = 1 - open * (1 - t.left(since));
+    const left = 1 - open * (1 - t.left(since));
     const tall = height * t.tall(b);
     this.beach = smooth((-this.crest - a.beach[0]) / a.beach[1]);
-    this.height = tall * this.left * this.beach;
+    this.height = tall * left * this.beach;
     this.rowsReady = false;
     this.tipSpeed = NaN;
     this.lip = this.height * open;
@@ -343,11 +349,16 @@ export class TubeProfile {
     this.foam = this.lip / height * smooth(since / a.foam[0]) * (1 - smooth((since - a.foam[1]) / a.foam[2]));
     this.spread = smooth((since - a.pour) / a.spread);
     this.landing = this.foam || (since >= 0 && this.airborne) ? this.flight * curlLaunch(t.jet(x), this.flight, t.toe, Math.max(0, Math.min(t.stop, age - this.flight)), t.stop, t.tau) : 0;
-    this.bore = 0;
+    this.bore = this.bare = 0;
+    this.since = since;
+    this.rolled = pass;
+    // Before the landing it says, as less than nothing, how much of the lip will be thrown: the crest feathers by it (`featherAt`).
+    this.lumps = since > 0 ? (open ? t.s * open * (this.height / t.height) * lumpsAt(since) : 0) : -t.s * open;
     if (since > 0 && this.spread < 1 && open) {
       const r = a.ripples;
       const ripple = 1 + r[0] * Math.sin(r[1] * x + r[2] * since) + r[3] * Math.sin(r[4] * x + r[5] * since);
       this.bore = a.ridge * this.height * open * smooth(since / a.build) * (1 - this.spread) * ripple / (1 + r[0] + r[3]);
+      this.bare = this.bore / ripple - this.bore;
     }
   }
 
@@ -602,6 +613,20 @@ export class TubeProfile {
         - t.returned * (1 - smooth(Math.abs(d - t.middle) / t.radius)));
     }
     return y - this.drawdown(Math.abs(d));
+  }
+
+  /** The height that is drawn there, in lane x and z of the sea: the ridden pile with its lumps and without its ripples, and the ridden one itself round the surfer. */
+  drawn(d: number, x: number, z: number): number {
+    const y = this.level(d);
+    if (!this.lumps && !this.bare) return y;
+    const t = this.tube, near = lumpsNear(x + t.shape[15] - t.shape[12], z - t.shape[13]);
+    if (!near) return y;
+    return y + near * (this.bare * this.ridge(d) + lumpsOver(x, d, this.since, this.lumps, this.rolled, t.s, t.center, t.rise, t.fall));
+  }
+
+  private ridge(d: number): number {
+    const t = this.tube, q = d - this.boreCenter;
+    return 1 - smooth(Math.abs(q) / (q < 0 ? t.rise : t.fall)) - t.returned * (1 - smooth(Math.abs(d - t.middle) / t.radius));
   }
 
   drawdown(r: number): number {

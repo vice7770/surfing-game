@@ -1,5 +1,4 @@
 import { DataTexture, FloatType, NearestFilter, RGBAFormat, Vector4, type IUniform, type Texture } from 'three';
-import { TUBE_LANE_STRIDE } from '../../wave/foamEngine/tubeLine';
 import { POOL_PROFILE, TUBE_PROFILE } from '../water/poolLight';
 
 /**
@@ -76,7 +75,7 @@ export function withFoamLanes(source: string, run = false): string {
     if (found === 1) to = to.replace(reader, () => run ? lanes
       .replace(POOL_PROFILE, TUBE_PROFILE)
       .replace('>= 19.0', '>= tubeShape[0].w')
-      .replace('  b.w = ( to.x - from.x ) / foamLanesFrom.y;', '')
+      .replace('  b.w = ( to.x - from.x ) / foamLanesFrom.y;', '  tubeLump = mix( texelFetch( foamLanes, ivec2( 2, i ), 0 ), texelFetch( foamLanes, ivec2( 2, i + 1 ), 0 ), t );\n  tubeAt = xz;')
       .replace('- b.w * down', '- tubeShape[2].w * down')
       .replace('- b.z * down', '- tubeShape[2].z * down') : lanes);
   }
@@ -97,7 +96,7 @@ export class FoamLanes {
   private readonly texture: DataTexture;
 
   constructor(lanes: Float32Array, columns: { from: number; dx: number; count: number; shape?: Float32Array }) {
-    this.texture = new DataTexture(lanes, TUBE_LANE_STRIDE / 4, columns.count, RGBAFormat, FloatType);
+    this.texture = new DataTexture(lanes, lanes.length / (4 * columns.count), columns.count, RGBAFormat, FloatType);
     this.texture.minFilter = this.texture.magFilter = NearestFilter;
     this.texture.needsUpdate = true;
     // Every pass carries this same sampler. Keep the shape with it even while

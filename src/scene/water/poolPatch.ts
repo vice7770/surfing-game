@@ -151,10 +151,11 @@ const poolRipples = /* glsl */ `
 
 /**
  * Rich Peeling tube only, after the optional water looks have run. `live`: under the live foam's pieces, whose lace
- * (`foamLace.ts`) is the foam here, with its own light; what the pool painted in their place is left out.
+ * (`foamLace.ts`) is the foam here, with its own light; what the pool painted in their place is left out. `run`: the new tube's foam
+ * is laid along its steep front, not seen from above through it: there it was drawn out.
  */
-export function withPoolWater(fragment: string, live = false): string {
-  if (live) return withPoolFace(withLiveWake(fragment));
+export function withPoolWater(fragment: string, live = false, run = false): string {
+  if (live) return withPoolFace(run ? withTubePile(withLiveWake(fragment)) : withLiveWake(fragment));
   return withPoolFace(fragment)
     .replace(/float waterLace = [^;]*;\s*vec2 waterChurn = waterChurnAt\( vWaterWorld.xz, vWaterFlow \);/, poolFoam)
     .replace('float waterCrease = mix( 1.0, 0.88 + 0.12 * waterChurn.y, waterFresh );',
@@ -205,6 +206,32 @@ function withLiveWake(fragment: string): string {
     fragment = fragment.replace(from, () => to);
   }
   return fragment;
+}
+
+/**
+ * The white of the new tube's pile: its picture is laid along the steep front, not straight down through it, and its fresh foam keeps only
+ * `PILE_PAINT` of the lumps and hollows the lace paints on it. Here the water itself stands in lumps (`tubeLumps.ts`) and the light falls on those;
+ * painted ones on top were dark blue streaks over the whole young front.
+ */
+const PILE_PAINT = 0.3;
+/** With air under it the foam is closed from this share of it on, and is none below the first: the lace's net began half a metre behind the pile's toe, in blue holes (P). */
+const PILE_EDGE = 'smoothstep( 0.3, 0.72, vWaterFoam )';
+/**
+ * The pile's foam goes with the pile and the water's round it with the water (`tubeFlow`): across the one triangle of the mesh between the two the
+ * whole net is squeezed, and drew a row of blue points. There the white is even. Nowhere else does the flow change by so many m/s in a metre (P).
+ */
+const FLOW_STEP = `
+  vec2 flowStep = fwidth( vWaterFlow );
+  float squeezed = smoothstep( 5.0, 12.0, length( flowStep ) / max( 1e-3, length( fwidth( vWaterWorld.xz ) ) ) ) * smoothstep( 0.3, 0.55, vWaterAir );
+  laced = mix( laced, vec3( max( laced.x, ${PILE_EDGE} ), 1.0, 1.0 ), squeezed );
+  waterCrease = mix( waterCrease, 1.0, squeezed );`;
+function withTubePile(fragment: string): string {
+  const laced = /vec3 laced = foamLaceCover\([^;]*;/;
+  if (!laced.test(fragment)) throw new Error('The new tube\'s white needs the live foam\'s lace');
+  const foam = 'foamLaceCover( vWaterWorld.xz, vWaterFlow, max( vWaterFoam,';
+  if (fragment.split(foam).length !== 2) throw new Error('The new tube\'s white needs the lace\'s share once');
+  return fragment.replace(foam, `foamLaceCover( vWaterWorld.xz, vWaterFlow, max( mix( vWaterFoam, ${PILE_EDGE}, smoothstep( 0.3, 0.55, vWaterAir ) ),`).replace(/(foamLaceCover|canyonFroth)\( vWaterWorld\.xz, vWaterFlow/g, '$1( vec2( vWaterWorld.x, vWaterWorld.z - 0.6 * vWaterWorld.y ), vWaterFlow')
+    .replace(laced, (line) => `${line}\n  laced.z = mix( laced.z, 1.0, ${(1 - PILE_PAINT).toFixed(2)} * foamLaceFresh );\n  waterCrease = mix( waterCrease, 1.0, ${(1 - PILE_PAINT).toFixed(2)} * foamLaceFresh );${FLOW_STEP}`);
 }
 
 /** The pool's own water, whatever foam lies on it: its bed's light, the shadows on it and the ripples of its wall. */

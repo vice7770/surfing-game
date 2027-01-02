@@ -296,7 +296,7 @@ export class LipSheetMesh {
     this.richSlabMaterial.onBeforeCompile = (shader) => this.compileRich(shader, true);
     // Every uniform its programs were ever handed, so a cached program finds its own (`keptUniforms.ts`).
     keepCompiledUniforms(this.richSlabMaterial);
-    this.richSlabMaterial.customProgramCacheKey = () => `breakline-lip-slab${this.fray ? '-fray' : ''}${this.fray && waterMood.on ? '-mood' : ''}${this.fray && this.liveFoam ? '-live' : ''}${glitterProgramKey()}${hazeLandKey(hazeLandRoute('lip', 'rich'))}${lookSwitchKey(['waterGlow'])}`;
+    this.richSlabMaterial.customProgramCacheKey = () => `breakline-lip-slab${this.fray ? '-fray' : ''}${this.fray && waterMood.on ? '-mood' : ''}${this.fray && this.liveFoam ? `-live${this.run ? '-run' : ''}` : ''}${glitterProgramKey()}${hazeLandKey(hazeLandRoute('lip', 'rich'))}${lookSwitchKey(['waterGlow'])}`;
     onGlitterChange(() => {
       this.richMaterial.needsUpdate = true;
       this.richSlabMaterial.needsUpdate = true;
@@ -343,7 +343,7 @@ export class LipSheetMesh {
     if (!slab) return;
     if (this.fray) withLipEdge(shader);
     // `?poolSea=light`: the Peeling tube's sheet under the big-wave light's low sun.
-    if (this.fray && waterMood.on) withPoolLip(shader);
+    if (this.fray && waterMood.on) withPoolLip(shader, this.run);
     // `?poolSea=foam`: where it closes it tears into the white of the live pieces.
     if (this.fray && this.liveFoam) shader.fragmentShader = withLiveLip(shader.fragmentShader);
     // The fog and the land haze fade only the light the slab adds: the background it lets through is faded already.
@@ -353,10 +353,13 @@ export class LipSheetMesh {
   }
 
   private liveFoam = false;
+  /** Of the new tube (`tubeRun=on`): thin, clear and frayed (`thinLip.ts`). */
+  private run = false;
   /** The sheet falls into the live foam's single pieces (`PoolTubeFoam`): it tears where it closes, and sheds fine drops only. */
-  setLiveFoam(on: boolean): void {
-    if (on === this.liveFoam) return;
+  setLiveFoam(on: boolean, run = false): void {
+    if (on === this.liveFoam && run === this.run) return;
     this.liveFoam = on;
+    this.run = run;
     if (this.drops) this.drops.fine = on;
     this.built.count = -1;
     this.richSlabMaterial.needsUpdate = true;
@@ -504,6 +507,7 @@ export class LipSheetMesh {
         this.drops.fine = this.liveFoam;
         this.mesh.add(this.drops.mesh);
       }
+      this.drops.setRun(this.run ? wave?.tube : undefined);
       this.drops.update(geometry, seaTime);
     } else geometry.deleteAttribute('lipEdge');
     this.thrownBuildMs = performance.now() - started;

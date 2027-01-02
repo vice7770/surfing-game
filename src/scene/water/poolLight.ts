@@ -1,5 +1,7 @@
 import { Vector3, Vector4 } from 'three';
 import type { PoolWave } from '../../wave/pool/PoolWave';
+import { TUBE_LUMPS_GLSL } from '../../wave/pool/tubeLumps';
+import { THIN_LIP_LINES, THIN_LIP_PARS } from './thinLip';
 import { POOL_SHADE_LIGHT } from './poolShade';
 import { MOOD_CORNER, MOOD_READ, waterMoodUniforms, type MoodShader } from './waterMood';
 
@@ -25,7 +27,7 @@ const REACH = 19;
 const noShape = new Float32Array(0);
 export class PoolLanes {
   readonly uniforms = {
-    /** Two of four a lane: crest z, height, front, depression; bore, bore's middle, 0, 0. */
+    /** Two of four a lane: crest z, height, front, depression; bore, bore's middle, 0, 0. The new tube has a third (`tubeLumps.ts`). */
     poolLanes: { value: new Float32Array(8 * LANES) as Float32Array },
     tubeShape: { value: noShape as Float32Array },
     /** The first lane's x. */
@@ -36,6 +38,8 @@ export class PoolLanes {
 
   bind(wave?: PoolWave): void {
     this.uniforms.tubeShape.value = wave?.tube?.shape ?? noShape;
+    const size = (wave?.tube ? 12 : 8) * LANES;
+    if (this.uniforms.poolLanes.value.length !== size) this.uniforms.poolLanes.value = new Float32Array(size);
   }
 
   /** The cross-sections of the pulse whose stretch of the pool holds (x, z), from half the lanes to its one side to half to its other. */
@@ -44,10 +48,10 @@ export class PoolLanes {
     const lanes = this.uniforms.poolLanes.value, from = this.uniforms.poolLaneFrom.value = Math.round(x) - (LANES - 1) / 2;
     const middle = wave['at'](x, z, time), id = middle.id;
     // The middle of the same pulse's stretch, so that no lane falls to the pulse before or after it.
-    const across = middle.crest - wave.skew * x;
+    const across = middle.crest - wave.skew * x, stride = lanes.length / LANES;
     for (let k = 0; k < LANES; k += 1) {
       const p = wave['at'](from + k, across + wave.skew * (from + k), time);
-      const o = 8 * k;
+      const o = stride * k;
       const flat = p.id !== id;
       lanes[o] = flat ? 1e4 : p.crest; lanes[o + 1] = flat ? 0 : p.height; lanes[o + 2] = p.front; lanes[o + 3] = flat ? 0 : p.depression;
       lanes[o + 4] = flat ? 0 : p.bore;
@@ -56,6 +60,7 @@ export class PoolLanes {
         lanes[o + 5] = p.f;
         lanes[o + 6] = p.k;
         lanes[o + 7] = p.mix;
+        lanes[o + 8] = p.since; lanes[o + 9] = flat ? 0 : p.lumps; lanes[o + 10] = flat ? 0 : p.bare; lanes[o + 11] = p.rolled;
       } else {
         lanes[o + 5] = p.boreCenter;
         lanes[o + 6] = lanes[o + 7] = 0;
@@ -103,9 +108,11 @@ float poolLevel( float d, vec4 a, vec4 b ) {
   return y - a.w * ( 1.0 - smoothstep( 15.0, ${REACH.toFixed(1)}, abs( d ) ) );
 }`;
 /** New lanes keep the same eight floats. The steady pace, skew and ridge location
- * belong to the whole sea, leaving b.yzw for form, inverse length and bore mix. */
+ * belong to the whole sea, leaving b.yzw for form, inverse length and bore mix.
+ * Whoever reads a lane also leaves its third four and the place for the lumps (`TUBE_LUMPS_GLSL`). */
 export const TUBE_PROFILE = /* glsl */ `
-uniform vec4 tubeShape[ 3 ];
+uniform vec4 tubeShape[ 4 ];
+${TUBE_LUMPS_GLSL}
 float tubeShare( float f, float q ) {
   if ( q > 20.0 ) return 0.0;
   float e = exp( -q );
@@ -118,31 +125,36 @@ float poolLevel( float d, vec4 a, vec4 b ) {
   float h = d < 0.0 ? 1.0 - smoothstep( 0.0, a.z, -d ) : tubeShare( b.y, b.z * d );
   if ( d >= 0.0 && b.w > 0.0 ) h += b.w * ( tubeShare( face.x, face.y * d ) - h );
   float y = a.y * h;
-  if ( b.x > 0.0 ) {
+  float near = tubeLump.y > 0.0 || tubeLump.z != 0.0 ? tubeNear() : 0.0;
+  float bore = b.x + near * tubeLump.z;
+  if ( near > 0.0 ) y += near * tubeLumps( d );
+  if ( bore > 0.0 ) {
     float q = d - ridge.x;
-    y += b.x * ( 1.0 - smoothstep( 0.0, q < 0.0 ? ridge.y : ridge.z, abs( q ) ) - ridge.w * ( 1.0 - smoothstep( 0.0, lobe.y, abs( d - lobe.x ) ) ) );
+    y += bore * ( 1.0 - smoothstep( 0.0, q < 0.0 ? ridge.y : ridge.z, abs( q ) ) - ridge.w * ( 1.0 - smoothstep( 0.0, lobe.y, abs( d - lobe.x ) ) ) );
   }
   return y - a.w * ( 1.0 - smoothstep( face.z, face.w, abs( d ) ) );
 }`;
 
 /** The same, and the lane it is read from. */
-const laneReader = (reach: string) => /* glsl */ `
-uniform vec4 poolLanes[ ${2 * LANES} ];
+const laneReader = (reach: string, each = 2) => /* glsl */ `
+uniform vec4 poolLanes[ ${each * LANES} ];
 uniform float poolLaneFrom;
 bool poolLane( vec2 xz, out vec4 a, out vec4 b ) {
   float at = xz.x - poolLaneFrom;
   if ( at < 0.0 || at >= ${(LANES - 1).toFixed(1)} ) return false;
   int i = int( at );
   float t = at - float( i );
-  vec4 a0 = poolLanes[ 2 * i ];
-  vec4 a1 = poolLanes[ 2 * i + 2 ];
+  vec4 a0 = poolLanes[ ${each} * i ];
+  vec4 a1 = poolLanes[ ${each} * i + ${each} ];
   if ( max( a0.x, a1.x ) > 1e3 ) return false;
   a = mix( a0, a1, t );
-  b = mix( poolLanes[ 2 * i + 1 ], poolLanes[ 2 * i + 3 ], t );
+  b = mix( poolLanes[ ${each} * i + 1 ], poolLanes[ ${each} * i + ${each + 1} ], t );${each > 2 ? `
+  tubeLump = mix( poolLanes[ ${each} * i + 2 ], poolLanes[ ${each} * i + ${each + 2} ], t );
+  tubeAt = xz;` : ''}
   return abs( xz.y - a.x ) < ${reach};
 }`;
 export const POOL_LEVEL = laneReader(REACH.toFixed(1)) + POOL_PROFILE;
-export const TUBE_LEVEL = TUBE_PROFILE + laneReader('tubeShape[0].w');
+export const TUBE_LEVEL = TUBE_PROFILE + laneReader('tubeShape[0].w', 3);
 
 const cornerPars = /* glsl */ `${POOL_LEVEL}
 varying float vPoolSun;
@@ -254,11 +266,19 @@ if ( poolShade > 0.0 && vTubeShade.y > 0.0 ) {
 }
 #endif`;
 
+const FLOWS = 'vWaterFlow = waterFlowAt( waterXZ );';
 /** The pool's light on a program the mood has already rewritten (`moodRewrite`, the tank's). */
 export function withPoolLight(shader: MoodShader, lanes: PoolLanes): void {
   Object.assign(shader.uniforms, poolLightUniforms, lanes.uniforms);
   let v = shader.vertexShader;
-  v = once(v, MOOD_READ, lanes.uniforms.tubeShape.value.length ? cornerPars.replace(POOL_LEVEL, TUBE_LEVEL) : cornerPars);
+  const run = lanes.uniforms.tubeShape.value.length > 0;
+  v = once(v, MOOD_READ, run ? cornerPars.replace(POOL_LEVEL, TUBE_LEVEL) : cornerPars);
+  if (run) v = once(v, FLOWS, `${FLOWS}
+  vec4 pileLane, pileMore;
+  if ( poolLane( waterXZ, pileLane, pileMore ) ) {
+    vWaterFlow = tubeFlow( vWaterFlow, waterXZ.y - pileLane.x );
+    vWaterFoam = max( vWaterFoam, tubeFeather( waterXZ.y - pileLane.x ) );
+  }`);
   v = once(v, SUN_STRETCH, 'float front = poolFront( 0.5 * along * ( s + end ), along * stepLong );\n    float wet = clamp( ( poolBed - s ) / max( stepLong, 1e-3 ), 0.0, 1.0 );\n    fromSun += mix( vec3( 1.0 ), poolSunIn, front ) * lit * stepLong * (');
   v = once(v, SKY_STRETCH, 'fromSky += mix( vec3( 1.0 ), poolSkyIn, front ) * stepLong * (');
   // From the face, all that came in behind the crest came through the wave; behind it, as on the open sea.
@@ -301,15 +321,19 @@ const LIP_LIT = '#include <lights_fragment_end>';
  * The falling sheet under the same low sun (the pool's slab, `richLipEdge.ts`): the sun stands behind it, and water throws
  * light mostly onward, so against the sun the sheet is lit up and from inside, looking out, it is the darker for it. Its
  * water is the wave's (`waterMoodWater`), so the sheet and the wall it falls from have one colour. Its foam and its
- * opacity are as they were.
+ * opacity are as they were; the new tube's (`run`) is thin, clear and frayed (`thinLip.ts`).
  */
-export function withPoolLip(shader: MoodShader): void {
+export function withPoolLip(shader: MoodShader, run = false): void {
   Object.assign(shader.uniforms, { waterMoodWater: waterMoodUniforms.waterMoodWater, ...poolLightUniforms });
   let f = shader.fragmentShader;
   f = once(f, 'void main() {', 'uniform vec3 waterMoodWater;\nuniform vec4 poolLight;\nvoid main() {');
   f = once(f, LIP_WATER, 'vec3 lipThrough = exp( -waterMoodWater * lipOpticalDepth );');
   f = once(f, LIP_SCATTER, `float lipLobe = mix( poolLight.z, poolLight.w, smoothstep( -0.3, 0.95, dot( -lipV, waterSunDirection ) ) );
   vec3 lipScatter = ( lipWhite + ( lipLobe - 1.0 ) * lipFreshFoam * waterSunRadiance * max( 0.0, waterSunDirection.y ) * RECIPROCAL_PI ) * lipThrough`);
+  if (run) {
+    f = once(f, 'void main() {', `${THIN_LIP_PARS}void main() {`);
+    for (const [was, is] of THIN_LIP_LINES) f = once(f, was, is);
+  }
   // What the sheet mirrors, the sun and the bright sky round it: nothing where it closes and foams, and short of white.
   // As the sheet slumps its back leans toward the low sun, and its mirror there was one white patch, like paint.
   f = once(f, LIP_LIT, `${LIP_LIT}

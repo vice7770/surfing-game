@@ -6,7 +6,8 @@
  *
  * - **The white starts where the lip lands**, two or three metres ahead of the crest, and the tube between them is clean. So a
  *   row stands at the landing, not at the crest. Once the lip has stopped pouring the void behind it fills, and in that
- *   half second the row goes back to the crest: from then on it is a broken wave like any other.
+ *   half second the row goes back to the crest: from then on it is a broken wave like any other. The new tube's pile stands
+ *   metres ahead of its crest, and its row stays on that front (`pileRow`).
  * - **The lip lets drops go** at the crest from a fifth of a second after it is thrown until it has poured out: the veil over the
  *   tube. That is a row of its own at the crest, with nothing but thrown water in it.
  * - **All of it is known at any moment**, so the line is read at every step of the foam and is the same at any frame rate.
@@ -17,6 +18,7 @@
 import type { BreakingLine } from './breakLine';
 import { BREAK_LINE_FIELD as F, BREAK_LINE_STRIDE } from './breakLine';
 import { TubePower, type TubeWave } from './tubePower';
+import type { PileThere } from './tubePile';
 
 export const TUBE_LINE = {
   /** The veil: from so many s after the lip is thrown (TUBE.md, "The veil"). */
@@ -30,8 +32,9 @@ export const TUBE_LINE = {
   rises: [0.6, 1] as const,
 } as const;
 
-/** Floats a lane, two texels: crest z, height over the trough, front's length, drawdown; ridge's height, ridge's middle ahead of the crest, pace, 0. */
+/** Floats a lane, two texels: crest z, height over the trough, front's length, drawdown; ridge's height, ridge's middle ahead of the crest, pace, 0. The new tube's have a third for the drawn pile's lumps (`TubeProfile`). */
 export const TUBE_LANE_STRIDE = 8;
+export const TUBE_RUN_STRIDE = 12;
 /** Numbers of the sections: the columns' own, the veil's behind them, and then the next pulse's. */
 const OF_PULSE = 1024, VEIL = 512, PULSES = 1024;
 
@@ -49,7 +52,7 @@ export class TubeLine implements BreakingLine {
     this.power = new TubePower(wave, depth);
     this.capacity = 2 * this.power.grid.nx;
     this.rows = new Float32Array(this.capacity * BREAK_LINE_STRIDE);
-    this.lanes = new Float32Array(this.power.grid.nx * TUBE_LANE_STRIDE);
+    this.lanes = new Float32Array(this.power.grid.nx * (this.shape ? TUBE_RUN_STRIDE : TUBE_LANE_STRIDE));
   }
 
   /** The columns' places: the first one's x, m, their spacing, m, and how many. */
@@ -69,10 +72,11 @@ export class TubeLine implements BreakingLine {
     const { power, rows, lanes } = this;
     const { nx, dx, xCenters } = power.grid;
     power.step(time, dt);
+    const stride = lanes.length / nx;
     let n = 0;
     for (let c = 0; c < nx; c += 1) {
       const now = power.now[c];
-      const l = c * TUBE_LANE_STRIDE;
+      const l = c * stride;
       lanes[l] = now.crest;
       lanes[l + 1] = now.height;
       lanes[l + 2] = this.shape ? now.back : now.front;
@@ -82,6 +86,7 @@ export class TubeLine implements BreakingLine {
         lanes[l + 5] = now.f;
         lanes[l + 6] = now.k;
         lanes[l + 7] = now.mix;
+        for (let k = 0; k < 4; k += 1) lanes[l + 8 + k] = now.drawn[k];
       } else {
         lanes[l + 5] = now.boreCenter;
         lanes[l + 6] = now.speed;
@@ -112,7 +117,7 @@ export class TubeLine implements BreakingLine {
         return o;
       };
       if (breaks) {
-        const back = power.back[c];
+        const back = power.stands[c];
         const o = row(id, back, now.height);
         rows[o + F.rolling] = power.pulse[c];
         rows[o + F.landing] = power.lip[c];
@@ -142,6 +147,23 @@ export class TubeLine implements BreakingLine {
     const now = power.now[c];
     return { crest: now.crest + now.speed * (time - this.time), reach: now.reach, ridge: now.bore, since: time - power.landedAt[c], closed: this.closedFor(x, time), back: power.back[c], furthest: power.furthest[c] };
   }
+
+  /** The new tube's broken wave at x and its crest, z, m; none before its lip has landed there. The same object each time. */
+  pileAt(x: number, time: number): PileThere & { crest: number } | undefined {
+    const { power, pile } = this;
+    const { nx, dx, xCenters } = power.grid;
+    const c = Math.round((x - xCenters[0]) / dx);
+    if (c < 0 || c >= nx || power.id[c] !== power.now[c].id) return undefined;
+    const now = power.now[c];
+    pile.crest = now.crest + now.speed * (time - this.time);
+    pile.since = time - power.landedAt[c];
+    pile.reach = power.furthest[c];
+    pile.back = power.back[c];
+    pile.closed = Math.max(0, time - power.homeAt[c]);
+    pile.open = now.open;
+    return pile;
+  }
+  private readonly pile = { crest: 0, since: 0, reach: 0, back: 0, closed: 0, open: 0 };
 
   /** For how long the white has reached back to the crest at x, s: 0 while the tube is open, and no white lies behind its landing. */
   closedFor(x: number, time: number): number {
