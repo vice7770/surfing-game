@@ -3028,6 +3028,7 @@ export class PhysicalMode {
     this.swept = false;
     this.sweptCrash = false;
     this.sweptBarrel?.setSpot(undefined);
+    this.pressureMap?.hide();
     this.board.visible = false;
     this.surfer.group.visible = false;
     this.leash.object.visible = false;

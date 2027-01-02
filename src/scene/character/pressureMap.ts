@@ -173,6 +173,9 @@ export class SolesCorner {
     const { canvas } = this;
     canvas.width = 300; canvas.height = 440; canvas.id = 'pressure-soles'; canvas.setAttribute('aria-hidden', 'true');
     Object.assign(canvas.style, { position: 'fixed', right: '16px', bottom: '16px', width: '150px', height: '220px', zIndex: '6', pointerEvents: 'none', borderRadius: '12px' });
+    // Only over the ride itself: not over the pause, the menu or the settings (`#app[data-screen]`, App.ts).
+    const only = document.createElement('style'); only.textContent = "#app[data-screen]:not([data-screen='ride']) ~ #pressure-soles { display: none !important; }";
+    document.head.append(only);
     document.body.append(canvas);
     this.draw = canvas.getContext('2d')!;
   }
