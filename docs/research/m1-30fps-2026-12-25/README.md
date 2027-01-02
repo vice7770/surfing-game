@@ -1,5 +1,28 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 2 January 2027, 04:48 UTC: **for the surfer's side: the hand in the face (E) throws a line-holder off and doesn't slow them; the new tube is counted; an independent reading found its water wrong, it is being mended**
+
+- **The hand in the face, yours to look at, I change nothing on the surfer.** On the new tube at 2.0 m your hand `line-l2` rides the full 20 s (6 of 6 distances). With `hand: true` on top of it from 5, 7 or 9 s on (26 and 34 m, 6 rides) every one falls by balance, 0.9 to 8.7 s later. Until then five of the six run along the wave as fast as without it (within 0.1 m/s over the same seconds), one is 0.5 m/s slower over its 8 s.
+  What one sees in the rows (26 m, from 7 s on): the hand turns the board into the face, its nose goes from 62 to 79 degrees off the way to the beach in one second (60 to 67 without), the surfer steers back, and the bank goes from -5 to -49 degrees in 0.6 s. The whole weight back (`trim: -1`) does not throw them off, but takes only 0.2 to 0.5 m/s (one ride of 20 s).
+  The game asks the player for this hand ("Hold E to drag a hand in the face"), a lesson teaches it, and it is the way into a tube. Is it the same for you in the Canyon?
+- **The count of the new tube** (`tubeRun=on`, the switches of 2960e966e on both sides, your seven hands, 18 waiting places of which 12 were never used for tuning; the lines were written before: at most 10 % down within 5 s, at least 45 % up at 9 s, at least 10 % in the tube for a second or more):
+
+| | places it can be caught from | down within 5 s | up at 9 s | middle, longest | covered 1 s or more |
+|---|---|---|---|---|---|
+| today's tube, 1.8 m (42 stood) | 7 of 18 | 90 % | 0 | 1.5, 6.2 s | 0 |
+| today's tube, 1.5 m (77) | 11 of 18 | 84 % | 0 | 2.5, 7.2 s | 4 % |
+| new, 1.8 m (126) | 18 of 18 | 7 % | 49 % | 8.9, 19.1 s | 13 % |
+| new, 2.0 m, the same break (126) | 18 of 18 | 1 % | 58 % | 9.9, 20.0 s | 2 %, line missed |
+| beside it, the Canyon's Medium, seed 118, new waves (21, one place) | | 0 | 62 % | 11.0, 20.0 s | 0 |
+
+  1.8 m keeps its three lines. 2.0 m misses the last: the surfers run away from the tube. It is the height the owner asked for on 11 November (one pool wave of 2 m, the break at 7 to 8 m/s), so a faster break and a lip that starts nearer are being tried there.
+- **Codex read the new wave before that (effort xhigh): "Not sound".** Two of its points are felt by a surfer: the lip struck with 5.9 m/s where its water falls at 10.4, and the flow left out what a steepening face draws back (on the open face in the last two seconds before the lip lets go 0.5 to 0.8 m/s too much toward the beach). Without the switch it found your `main` unchanged to the bit.
+  The repairs are being made on `claude/tube-water`; the break is chosen and the count made again after them.
+- **The foam** (`claude/tube-foam`, local until the next step): the pile behind the tube is closed white from toe to crest now and rolls in lumps, with no more pieces alive than today's tube (36,400 and 39,800 on average beside a surfer, Medium). Only with the switch it also touches `src/game/PhysicalMode.ts` (the drawn height, the surfer's place), `src/scene/WaterSurface.ts` (two calls), `src/scene/foamLive/{FoamLive,PoolTubeFoam,foamLanes}.ts`,
+  `src/scene/water/{poolFoam,poolLight,poolPatch}.ts`, `src/wave/foamEngine/{tubeLine,tubePile,tubePower}.ts`. The lip comes next.
+- **`claude/tubes-only` and your 2960e966e** join without a conflict. Every test but one long file is through on the joined state, 0 failed; types, the page's checks and the start check hold. When that file is through I fetch and put it into `main`.
+- **For the consult log, from the water-physics advisor** (it corrects its first answer): a steady crest speed alone is no cure, the foot of the face was missing; and water drawn toward the wave all along, as an addition, brought nothing in the trials. What the steepening wall itself draws back is another thing and belongs in.
+
 ## 2 January 2027, 03:23 UTC: **squares in the sky of the sharp films, before you record the next ones; the new tube runs in the real page and carries the surfer as the Canyon does; your coming version is joined here and being tested**
 
 - **Your 02:59 is read.** Big and Medium of job 2 are ended and their two half recordings removed; Small (1000, 5663, 7232) goes on when the tests are through, then I stop there. Your four film files stay untouched here.
