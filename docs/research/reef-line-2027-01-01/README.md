@@ -132,7 +132,22 @@ The new waves (`swellForm=whole`) do not shorten the steep part (`probe/wall45.t
 
 **Waiting for the wave at x 63**, 64 rides on 8 waves: the straight form and half of it do the same (8 and 10 down by 2 s, 34 and 34 by 5 s); only 5 of 64 come beside the wall.
 
-**From 27 m off the wall's first place** (x 75 and 69): being counted.
+**Coming along the wave to the wall** (from x 75 and 69, about 27 m before its first place; two hands that steer along the wave in Crouch; 15 s; Big seed 1, new waves, 36 rides on the same 9 waves). This is the count that decides, and **the straight top costs rides here**:
+
+| | today | straight |
+|---|---|---|
+| Came within 15 m of the white still up | 30 | 34 |
+| Met the wall | 25, after 5.0 s | 22, after 5.1 s |
+| Seconds beside it, middle and longest | 1.0, 2.5 | 0.9, 2.3 |
+| Still up 1, 2, 3 s after meeting it | 16, 14, 14 | 14, 7, 4 |
+| The time beside it ended by | a fall 11, got away in front 8, the wall gone 6 | a fall 15, got away 2, the wall gone 5 |
+| Down by 5 s, by 8 s | 8, 20 | 8, 28 |
+
+The waves are 1, 2, 10 and 11 (2 of 4 up after 3 s today, none with the straight top) and 8 (3 and 1). Why, by the middle of the rides:
+- Before the wall the water under the surfers stands at 10 degrees or more for 2.3 s today, for 0.8 s with the straight top. The crest is 3.2 m behind them when they meet it, straight 4.7 m. They sit lower and get less push.
+- After it, today's top, which the wall itself has pushed up to 2.2 m forward, falls back once the white has passed: from 9 to 5 m/s toward the beach within a second, and the surfer runs away from it. The straight top keeps 6 to 7 m/s and goes on coming; a second after the meeting the slope under them is 38 degrees, today 18.
+
+So today's bow is also what lets a surfer out of the wall.
 
 ## The price
 The running page, 2560 x 1440, Big seed 118 with the new waves, one and the same sea drawn with both walls by turns, 40 pairs at three moments, from the surfer's view and from the shoulder (`filmPrice=line` in `src/dev/steepFilm.ts`). Milliseconds a picture, straight less today:
@@ -157,7 +172,7 @@ So nothing that can be told from noise. The machine was busy; it is to be taken 
 - `places.ts` counts surfers who wait near the reef: the same sea, hands and places for each form.
 
 ## What is open
-- Rides that come to the wall after a real ride, today and straight.
+- Another way to a straight top, on paper only: leave the corner as it is and bring the shoulder forward to it, so that the top is one straight line from the white to 35 or 50 m ahead, at a slant to the far shoulder. From the recorded tops of today (Big 118 and 1, new waves): a slant of 6 to 9 degrees over 35 m or 4 to 6 over 50 m, in place of a bow that turns by 20 to 25; the shoulder comes forward by 2.1 to 2.4 m or 2.6 to 3.3 m; the corner goes back by less than half a metre. The map would need lanes further ahead than its 26 m.
 - The early falls at the reef itself: why there, and whether they matter.
 - The waves of today of Big seed 1, Medium 118 and Medium 1, for the tables.
 - The price on a quiet machine.
