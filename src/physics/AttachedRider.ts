@@ -2478,6 +2478,8 @@ export interface AttachedRiderOptions {
   turnForce?: 'on';
   /** `turnForce`: in the turn back the plan isn't slowed by the capture point's margin (`TurnForce.free`). */
   turnFree?: boolean;
+  /** And the turn back is the long one (`TurnForce.long`). */
+  turnLong?: boolean;
   /**
    * **The Snap in the rhythm of the turn** (`?snapMove=rhythm`; `docs/research/stability/top-turn/README.md`): the button only says when. Held on the climb the lean comes out and the legs come up; with the stick thrown over to the
    * other side the body goes over the quick way, the legs fold and the lean is deep (`SnapMove`), and the balance the surfer rides with goes on through it. Without it, today's Snap.
@@ -3916,7 +3918,7 @@ export class AttachedRider {
     this.goesAcross = planned && options.comeUp === 'across';
     if (planned && options.leanIn === 'quick') this.leanIn = { rest: 0 };
     if (planned && (options.quickHands === 'off' || options.quickHands === 'on' || options.quickHands === 'late')) { this.quickHands = new QuickHands(); this.quickSaid = options.quickHands; }
-    if (planned && options.turnForce === 'on') { this.turnForce = new TurnForce(); this.turnForce.free = options.turnFree === true; }
+    if (planned && options.turnForce === 'on') { this.turnForce = new TurnForce(); this.turnForce.free = options.turnFree === true; this.turnForce.long = options.turnLong === true; }
     if (planned && options.snapMove) this.snapMove = options.snapLine === 'always' ? new LineSnap(options.snapMove !== 'rhythm') : new SnapMove(options.snapMove !== 'rhythm', options.snapLine);
     if (this.snapMove && options.snapMove === 'wall') this.wallTurn = new WallTurn();
     if (this.comesUp && options.backFoot === 'press') this.press = new BackFootPress();
@@ -4296,7 +4298,9 @@ export class AttachedRider {
   private get compressKept(): number {
     const own = this.comeHeld > 0 && this.comeBy === 'compress' ? Math.max(this.compress, this.comeHeld) : this.compress;
     // `snapMove: 'wall'`: while that turn lasts its own legs count, not the Snap's fold.
-    return this.wallTurn?.legs ?? (this.snapMove ? Math.max(own, this.snapMove.fold) : own);
+    // `turnBack: 'long'`: the legs fold by themselves through the change of side.
+    const folds = this.turnForce ? Math.max(own, this.turnForce.folded) : own;
+    return this.wallTurn?.legs ?? (this.snapMove ? Math.max(folds, this.snapMove.fold) : folds);
   }
 
   /** How deep a stance the player's own hand holds, m: `crouch` and `compress` as they are asked, without what `comeUp`, Snap, a dip or a tube's cover make of them. */
@@ -5689,6 +5693,7 @@ export class AttachedRider {
         this.turnForce.snaps = this.snapping > 0 || (this.snapMove !== undefined && this.snapMove.held > 0 && !this.snapMove.idle);
         if (this.snapping <= 0 && most > 0) own = this.turnForce.lean(this.steer, speed, this.legLength, this.leanAsked, own) ?? own;
         else this.turnForce.turns(this.steer, this.leanAsked);
+        this.turnForce.fold(h);
       }
       // `snapMove`: over the new side the Snap leans at least so far, and no deeper than its tight turn holds at this speed.
       if (this.snapMove) {
@@ -6247,6 +6252,8 @@ export class AttachedRider {
       this.rdLastSide = side;
       this.rdSinceOut = 0;
     }
+    // `turnBack: 'long'`: the legs begin to fold by themselves a moment after the stick has gone over, and the sink goes with them.
+    if (this.turnForce?.foldBegins && this.rdSide === 0 && side !== 0) reversal = true;
     if (this.snapping > 0) {
       this.rdClock = -1;
       this.rdReturnAt = -1;
@@ -6263,7 +6270,8 @@ export class AttachedRider {
       this.rdPace = this.rdPaced;
       if (this.rdUpOn && this.compressHeld) this.rdUp = 0;
       if (this.rdSink) {
-        const held = this.rdStance;
+        // From the depth the surfer is folding to by themselves, as with Low held.
+        const held = Math.max(this.rdStance, CROUCH_DEPTH * (this.turnForce?.folded ?? 0));
         const rung = held < CROUCH_DEPTH - 1e-6 ? CROUCH_DEPTH : MANUAL_CROUCH_DEPTH;
         const low = held + REVERSE_DIP_HALF * (rung - held);
         if (rung > held + 1e-6) {
@@ -7507,7 +7515,7 @@ export class AttachedRider {
         LEG_FREQUENCY * LEG_FREQUENCY * (rest - this.leg.rest) - 2 * LEG_FREQUENCY * this.restRate));
     this.restRate = Math.max(-speedLimit * (1 - hold), Math.min(speedLimit, this.restRate + acceleration * h));
     // `turnForce`: a stance let go while the stick is out is one push of the legs, on a board no faster than it can drive. Off, on a faster board or without the stick, the law above.
-    this.turnForce?.hear(h, -this.playersDepth, Math.abs(this.steer) > STEER_DEADBAND ? Math.sign(this.steer) : 0);
+    this.turnForce?.hear(h, -Math.max(this.playersDepth, CROUCH_DEPTH * this.turnForce.folded), Math.abs(this.steer) > STEER_DEADBAND ? Math.sign(this.steer) : 0);
     if (this.turnForce && this.freeBody && this.phase === 'standing' && !fpPress && !dipping && snap === 0) this.restRate = this.turnForce.push(h, this.leg.rest, asked, Math.abs(this.steer) > STEER_DEADBAND ? Math.sign(this.steer) : 0, this.kneeUsed, this.restRate) ?? this.restRate;
     // Compress keeps its old stop; a deeper manual target opens more travel. A released tuck
     // retains its current travel limit while extending, so release cannot snap the body up.

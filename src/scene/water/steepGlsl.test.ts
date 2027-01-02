@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { STEEP_AHEAD, STEEP_BACK, emptyLane, steepForward, steepPlace, steepTop, type SteepLane, type SteepPoint } from '../../wave/steepMap';
-import { HALVINGS, steepOwnPars, steepPars } from './steepGlsl';
+import { HALVINGS, STRIP, steepOwnPars, steepPars, stripVertexPars } from './steepGlsl';
 
 /** `steepOwnOf` as the card has it, its own text read as JavaScript. What goes in is in the card's single precision; what the text works out is not. */
 const text = steepOwnPars.slice(steepOwnPars.indexOf('float steepOwnOf('), steepOwnPars.indexOf('/** `SteepStack.own`'));
@@ -96,5 +96,28 @@ describe('the sea\'s own place on the steep face, on the card', () => {
   it('leaves the water where it is without a wall, and past both of its ends', () => {
     for (const [H, g] of [[1.5, 0], [0.04, 1], [0, 1], [-0.2, 1]]) for (const z of [-85, -80, -77.5, -70]) expect(own(lane(5, 0.45, H, g, 0.4), z) - 80, `H ${H}, g ${g}`).toBeCloseTo(z, 4);
     for (const z of [-80 - STEEP_BACK, -120, -80 + 5 + STEEP_AHEAD, -20]) expect(own(lane(5, 0.45, 1.5, 1), z) - 80).toBeCloseTo(z, 4);
+  });
+});
+
+describe('the rim of the strip over the sea\'s grid', () => {
+  // `steepCross`, its own text read as JavaScript.
+  const text = /float steepCross\( float far, float lens \) \{([^}]*)\}/.exec(stripVertexPars)?.[1].replace('min(', 'Math.min(') ?? 'return 0.01;';
+  const cross = new Function('far', 'lens', text) as (far: number, lens: number) => number;
+  const step = (far: number, fov: number, height: number) => {
+    const lens = 1 / Math.tan((fov * Math.PI) / 360);
+    return (cross(far, lens) * lens * height) / (2 * far);
+  };
+
+  it('is no step one could see: under a pixel of a 4K picture, near by and far off, through a long lens and a wide one', () => {
+    for (const far of [1, 3, 6, 12, 40, 200]) for (const fov of [20, 33, 55, 75]) expect(step(far, fov, 2160)).toBeLessThan(0.6);
+  });
+
+  it('still crosses the grid, by a centimetre at the most', () => {
+    for (const far of [0.5, 6, 40, 200]) expect(cross(far, 1.9)).toBeGreaterThan(0);
+    expect(cross(200, 1.9)).toBe(STRIP.cross);
+  });
+
+  it('asks for nothing that a program of pixels lacks: the light\'s map reads this text too', () => {
+    expect(stripVertexPars).not.toMatch(/projectionMatrix|modelMatrix|position\./);
   });
 });

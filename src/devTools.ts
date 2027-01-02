@@ -19,7 +19,7 @@ export const PIECES: Readonly<Record<string, Readonly<Record<string, string | un
   // The light feet of the new Snap alone: the same Snap, calmer and slower round.
   quick: { snapMove: 'rhythm' },
   // The new Snap leans on the new turns: with the older ones under it, it throws the surfer, so it goes with them.
-  turns: { turnForce: undefined, turnHold: undefined, snapMove: undefined },
+  turns: { turnForce: undefined, turnHold: undefined, turnBack: undefined, snapMove: undefined },
   snap: { snapMove: undefined },
   // The Snap that answers on a straight line at any speed and from any stance; without it only from about 26 km/h, with the legs as deep as Crouch.
   always: { snapLine: 'throw' },
@@ -51,6 +51,8 @@ export const PIECES: Readonly<Record<string, Readonly<Record<string, string | un
   newwaves: { swellForm: undefined },
   // The surfer's body in the long turn back, drawn stretched, both arms long.
   stretch: { turnStretch: undefined },
+  // A trial the list has off: the long turn back to the white water: the legs fold by themselves as the stick goes over, then lengthen.
+  longturn: { turnBack: 'long' },
   // And another trial, on a Medium wave: the surfer waits 15 m further along it, where the long steep wall runs, and the Snap makes its turn for steep walls there.
   along: { canyonStart: 'along', snapMove: 'wall', snapLine: undefined },
 };

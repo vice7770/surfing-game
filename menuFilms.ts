@@ -8,7 +8,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 export const MENU_FILMS = ['canyon-dawn', 'canyon-midday', 'canyon-sunset', 'pool-dawn', 'pool-midday', 'pool-sunset'] as const;
 
 /** More films of an hour. On the main menu each is a scene of its own; on the page of its break it takes turns with the hour's first one (src/ui/magazine/FilmFrame.ts). */
-export const LATER_FILMS = ['canyon-dawn-2', 'canyon-midday-2', 'canyon-sunset-2'] as const;
+export const LATER_FILMS = ['canyon-dawn-2', 'canyon-midday-2', 'canyon-sunset-2', 'canyon-midday-3', 'canyon-sunset-3', 'canyon-sunset-4', 'canyon-sunset-5'] as const;
 
 const FOLDER = new URL('./public/films/', import.meta.url);
 

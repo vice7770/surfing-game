@@ -5,7 +5,7 @@ import { credits } from './credits';
 
 const entries = credits.flatMap(group => group.entries);
 const madeHere = [
-  'public/films/{canyon,pool}-{dawn,midday,sunset}.{webp,mp4}', 'public/films/canyon-{dawn,midday,sunset}-2.{webp,mp4}', 'public/films/sharp/{canyon-{dawn,midday,sunset}{,-2},pool-{dawn,midday,sunset}}.{avif,mp4}', 'public/films/ride-strip-[1-6].webp',
+  'public/films/{canyon,pool}-{dawn,midday,sunset}.{webp,mp4}', 'public/films/canyon-{dawn-2,midday-2,midday-3,sunset-2,sunset-3,sunset-4,sunset-5}.{webp,mp4}', 'public/films/sharp/{canyon-{dawn,midday,sunset}{,-2},canyon-{midday-3,sunset-3,sunset-4,sunset-5},pool-{dawn,midday,sunset}}.{avif,mp4}', 'public/films/ride-strip-[1-6].webp',
   'public/library/periodic-pool-c2-b{1,15,2,25,3,3s}-a[0-3]-l12.bin',
   'public/barrels/periodic-{canyon23-a29,canyon23-a38,canyon23-a49,canyon23f74-a38,pool-straight-big,pool-straight-small}-l13.bin',
   'public/lessons/pool-s2-{caught,pocket,waiting}.sea', 'src/ui/page/waves.webp',

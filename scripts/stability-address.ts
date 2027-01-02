@@ -52,7 +52,7 @@ export const PAGE_ONLY: Record<string, string> = {
  * with a word that means "as if it weren't there" (`index.html`, so that `src/devTools.ts` can turn its piece on by a word), and the config holds nothing. So it is with the
  * Wave Pool's tube (`tubeRun`): these rides are the Canyon's, which has none.
  */
-export const BUILT_AS: Record<string, Record<string, string | null>> = { canyonHold: { on: '5' }, railWet: { off: null }, canyonStart: { here: null }, swellForm: { sum: null }, snapLine: { off: null }, tubeRun: { on: null } };
+export const BUILT_AS: Record<string, Record<string, string | null>> = { canyonHold: { on: '5' }, railWet: { off: null }, turnBack: { own: null }, canyonStart: { here: null }, swellForm: { sum: null }, snapLine: { off: null }, tubeRun: { on: null } };
 
 /**
  * What the game takes out of the config on the Canyon's straight map (`canyonLine=reef`), whatever the address asks: it all belongs to the sandbars of the other map

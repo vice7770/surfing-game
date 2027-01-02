@@ -14,7 +14,9 @@ vi.mock('./filmStore', async (real) => {
 });
 
 const films = ['canyon-dawn', 'canyon-dawn-2', 'canyon-midday', 'pool-dawn', 'pool-dawn-3', 'pool-dawn-2'];
-const NINE = [...MENU_FILMS, ...LATER_FILMS];
+const ALL = [...MENU_FILMS, ...LATER_FILMS];
+/** The frame's own tests count scenes and seconds: they keep to a round of nine. */
+const NINE = ALL.filter((name) => !/-[3-9]$/.test(name));
 
 describe('the films of one hour take turns', () => {
   it('goes on to the next and back to the first', () => {
@@ -34,14 +36,17 @@ describe('the films of one hour take turns', () => {
 });
 
 describe('the round of the main menu', () => {
-  const sea = (name: string) => name.replace(/-2$/, '');
+  const sea = (name: string) => name.replace(/-\d$/, '');
 
   it('has every scene once, from any first, and never the same break at the same hour twice in a row', () => {
-    for (const first of NINE) {
-      const order = orderFrom(first, NINE);
-      expect([order[0], [...order].sort()]).toEqual([first, [...NINE].sort()]);
+    for (const first of ALL) {
+      const order = orderFrom(first, ALL);
+      expect([order[0], [...order].sort()]).toEqual([first, [...ALL].sort()]);
       order.forEach((name, i) => expect(sea(name)).not.toBe(sea(order[(i + 1) % order.length])));
     }
+    const far = Math.abs(orderFrom(ALL[0], ALL).indexOf('canyon-sunset-4') - orderFrom(ALL[0], ALL).indexOf('canyon-sunset-5'));
+    // Two rides on one wave.
+    expect(Math.min(far, ALL.length - far)).toBeGreaterThanOrEqual(3);
     expect(orderFrom('pool-dawn', ['canyon-dawn', 'pool-dawn'])).toEqual(['pool-dawn', 'canyon-dawn']);
   });
 
