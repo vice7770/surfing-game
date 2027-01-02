@@ -129,7 +129,7 @@ try {
   await page.waitFor(`document.getElementById('loading').classList.contains('is-hidden') && window.breaklinePhysical?.host?.snapshot.status.ride`, 120000);
   if (flags.widths) await page.eval(`window.__played.vary([${flags.widths}], ${1000 * Number(flags.block ?? 3)}); true`);
   if (flags.fence) await page.eval('window.__played.fence = true');
-  await page.eval('window.__played.begun = performance.now(); true'); if (flags.hand) { const [file, names] = flags.hand.split(':'); await page.eval(`${readFileSync(file, 'utf8')}; window.__hand.begin(${JSON.stringify(names.split(','))}, ${flags.spot === 'pool' ? 1 : -1}); true`); } const start = Date.now(); let standing = false, shot = 0, looked = 0, hung = false; const loads = [];
+  await page.eval('window.__played.begun = performance.now(); true'); if (flags.hand) { const [file, names] = flags.hand.split(':'); await page.eval(`${readFileSync(file, 'utf8')}; window.__hand.begin(${JSON.stringify(names.split(','))}, ${Number(flags.way ?? (flags.spot === 'pool' ? 1 : -1))}); true`); } const start = Date.now(); let standing = false, shot = 0, looked = 0, hung = false; const loads = [];
   const { config } = await page.eval(`(() => { const c = window.breaklinePhysical.host.config; return { config: { spot: c.spot, seed: c.seed, foamEngine: c.foamEngine } }; })()`);
   while (Date.now() - start < total * 1000) {
     if (!standing && flags.stand && Date.now() - start > 1000 * Number(flags.stand)) { await page.eval(`${STAND} window.__played.standing = true`); standing = true; }
