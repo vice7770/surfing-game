@@ -223,7 +223,7 @@ Two random seas, Big and Medium, four periods with surfers, are the same as in 4
 - Surfers on Small; a second seed of the new Medium; why surfers turn less on Big.
 - Other tides and wind: everything here is at mid tide without wind.
 - Other floors. The table of shapes, the three numbers the waves are told at and the shapes themselves belong to this floor. **A change of the Canyon's floor needs them made again** (`scripts/whole-shapes.ts`, then `scripts/wave-lane.ts` to count).
-- The tests were each broken on purpose, 12 ways, and saw all 12. The newest rule, the start, was broken later in 9 more ways: the tests in 20855a089 miss some of them. Sharper ones that see all but one are written and not in yet.
+- The tests were broken on purpose in 21 ways and saw 20. The one they miss is how long before a set the older rule starts, a number this work did not change.
 
 ## Sources
 
