@@ -67,6 +67,7 @@ export interface TubeSection {
   readonly k?: number;
   readonly mix?: number;
   readonly flight?: number;
+  readonly left?: number;
   energyIntegral?(): number;
 }
 export interface TubeWave {
@@ -152,10 +153,11 @@ interface Lane {
   flux: number;
   power: number;
   leaves: number;
-  /** J/m in the pulse. */
+  /** J/m in the pulse, and the share of its height breaking has left it (the new tube's own, `TubeProfile.left`). */
   energy: number;
+  left: number;
 }
-const lane = (): Lane => ({ id: 0, age: 0, crest: 0, height: 0, depression: 0, front: 0, speed: 0, back: 0, f: 0, k: 0, mix: 0, thrown: 0, open: 0, bore: 0, boreCenter: 0, since: -1, stop: 0, closure: 0, reach: 0, down: 0, flux: 0, power: 0, leaves: 0, energy: 0 });
+const lane = (): Lane => ({ id: 0, age: 0, crest: 0, height: 0, depression: 0, front: 0, speed: 0, back: 0, f: 0, k: 0, mix: 0, thrown: 0, open: 0, bore: 0, boreCenter: 0, since: -1, stop: 0, closure: 0, reach: 0, down: 0, flux: 0, power: 0, leaves: 0, energy: 0, left: 1 });
 
 /** The columns along the pool: how many, how wide, m, and their middles. */
 export interface TubeColumns { readonly nx: number; readonly dx: number; readonly xCenters: Float64Array }
@@ -286,8 +288,8 @@ export class TubePower {
     }
     this.endsAt[c] = at + on;
     // A section thrown only in part breaks only in part.
-    // A flat bore at full height temporarily stores more energy than the hollow
-    // wall. Keep the SHRINKS timing but never spend that borrowed energy twice.
+    // A flat bore temporarily stores more energy than the hollow wall. Keep the
+    // timing of its fall but never spend that borrowed energy twice.
     const available = this.tube.tube ? Math.max(0, now.energy - then.energy) : loses;
     const budget = this.loses[c] = now.open * Math.min(loses, available);
     this.share[c] = this.tube.tube ? (loses > 0 ? Math.max(0, budget - lip) / loses : 0)
@@ -296,7 +298,7 @@ export class TubePower {
 
   /** How much of its height breaking has left the column's pulse. */
   private wholeOf(c: number, at: Lane): number {
-    return 1 - (this.tube.tube?.spec.shrinks ?? SHRINKS) * Math.max(0, 1 - at.open / this.open[c]);
+    return this.tube.tube ? at.left : 1 - SHRINKS * Math.max(0, 1 - at.open / this.open[c]);
   }
 
   /** The lane at x and `time`, by the arithmetic `PoolWave.update` lists its landings with. */
@@ -321,6 +323,7 @@ export class TubePower {
       out.f = p.f!;
       out.k = p.k!;
       out.mix = p.mix!;
+      out.left = p.left!;
       // Depth at the leading foot of the broken front, independent of the launch toe.
       out.front = run.center + run.fall;
     }

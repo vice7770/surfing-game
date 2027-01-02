@@ -78,7 +78,7 @@ import { SpillingCurlMesh } from '../scene/SpillingCurlMesh';
 import { SteepLip } from '../scene/steepLip';
 import { RollerFrontMesh, rollerFrontMode } from '../scene/RollerFrontMesh';
 import type { WaterLook } from '../scene/water/waterLook';
-import { CANYON_TERRACE, createSpot, smoothstep, type BarBreakRule, type CanyonLine, type CanyonMiddle, type SpotName } from '../wave/Bathymetry';
+import { CANYON_TERRACE, smoothstep, type BarBreakRule, type CanyonLine, type CanyonMiddle, type SpotName } from '../wave/Bathymetry';
 import { CANYON_HOLD } from '../wave/CanyonHold';
 import { FarFieldProfile } from '../wave/FarFieldProfile';
 import { MIXED_PEAK_FIT, skillForPeel } from '../wave/Breaking';
@@ -88,7 +88,7 @@ import { RIDER_PHASES, RIDER_SNAPSHOT, type RideRequest, type SurfZoneStatus } f
 import { SPRAY_STRIDE, type SprayLook } from '../wave/SprayCloud';
 import { particleBudget, type ParticleLevel } from '../wave/particleBudget';
 import { RIDE_VIEWS, type RideView, type SpectatorView } from '../scene/SpectatorCamera';
-import { SEA_COMPONENTS, alongShoreOf, solverStage, surfZoneSea, sweptBarrelOn, sweptCrashOn, tankDepth, tankLayout, tubeFaceWith, withoutOldTubes, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
+import { SEA_COMPONENTS, seaSpot, solverStage, surfZoneSea, sweptBarrelOn, sweptCrashOn, tankDepth, tankLayout, tubeFaceWith, withoutOldTubes, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import type { TestWaveMode } from '../wave/testWave';
 import { SweptBarrel } from '../scene/barrel/SweptBarrel';
 import { LibraryZone } from '../scene/library/LibraryZone';
@@ -2911,7 +2911,7 @@ export class PhysicalMode {
     // `?paddleWater`, the same way (a room's: absent, so off).
     if (this.paddle) this.paddle.asked = config.paddleWater === 'on';
     this.curtains.setOptics(optics);
-    const spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, canyonLine: config.canyonLine, canyonHeight: config.significantHeight, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
+    const spot = seaSpot(config);
     // The tank this swell needs (the wave-sizes spec): the far field and seabed start at its edge.
     const tank = tankLayout(config);
     const offshoreDepth = tank.edgeDepth;

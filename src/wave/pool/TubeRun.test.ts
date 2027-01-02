@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { gameSearch } from '../../devTools';
 import { surfZoneConfigFor } from '../../game/PhysicalMode';
 import { physicalSettingsFor } from '../../game/SurfConditions';
@@ -15,6 +15,10 @@ import { FoamField } from '../FoamField';
 import { ShallowWaterSolver, uniformEdges } from '../ShallowWaterSolver';
 import { FOAM_DECAY } from '../SurfZoneSimulation';
 import { POOL_CURL_ROWS } from './PoolCurtain';
+import { tubeFloor } from './TubeRun';
+import { POOL, poolStraightDepth } from '../pool';
+import { createSpot } from '../Bathymetry';
+import { SurfZoneSimulation, alongShoreOf, seaSpot, takeOffPoint, tankDepth, tankLayout } from '../SurfZoneSimulation';
 import { FoamLanes, foamLanesOf } from '../../scene/foamLive/foamLanes';
 import { FoamPass } from '../../scene/foamLive/foamState';
 import { PoolShade, updatePoolShade } from '../../scene/water/poolShade';
@@ -65,10 +69,11 @@ it('02 keeps a straight steady crest through every lane and pulse', () => {
 });
 
 it('03 matches the ridden trial at the fixture sample sites', () => {
-  const saved = TUBE_RUN.sections;
-  TUBE_RUN.sections = [];
+  // That trial's wall broke at 66 degrees.
+  const { angle } = TUBE_RUN;
+  TUBE_RUN.angle = 66;
   const w = make();
-  TUBE_RUN.sections = saved;
+  TUBE_RUN.angle = angle;
   for (const [x, before, time, crest, height, ...levels] of fixture.rows) {
     const p = w['at'](x, crest, time);
     expect(p.age).toBeCloseTo(-before, 5);
@@ -82,7 +87,12 @@ it('03 matches the ridden trial at the fixture sample sites', () => {
 });
 
 it('04 joins the wall and barrel release speeds smoothly', () => {
+  const steady = make(), pace = 5.8 * (0.18 + 1 / Math.tan(71 * Math.PI / 180)) / Math.hypot(1, 0.18);
+  for (const x of [-110, -60, -30, 0, 20]) expect(1 / (steady.release(x - 1) - steady.release(x))).toBeCloseTo(pace, 8);
+  const { angle, sections } = TUBE_RUN;
+  Object.assign(TUBE_RUN, { angle: 66, sections: [[22, 62, 52]] });
   const w = make();
+  Object.assign(TUBE_RUN, { angle, sections });
   const slope = (x: number) => (w.release(x + 0.001) - w.release(x)) * 1000;
   for (let i = -12299; i < 2900; i++) {
     const x = i / 100;
@@ -190,7 +200,7 @@ it('09 holds a bore from crest to three metres after closure', () => {
   for (const x of [0, -12, -32]) for (let n = 150; n <= 200; n++) {
     const p = section(w, w.tube!.flight(x) + n / 100, x);
     for (let i = 0; i <= 30; i++) {
-      const h = (p.level(i / 10) + p.depression) / w.height;
+      const h = (p.level(i / 10) + p.depression) / p.height;
       expect(h).toBeGreaterThanOrEqual(0.8);
       expect(h).toBeLessThanOrEqual(1.15);
     }
@@ -338,4 +348,106 @@ it('recentres the sheet bins on the moving patch in either drawing order', () =>
   expect(shade.uniforms.poolShadeTips.value[4 * 32]).toBe(-130);
   shade.centerOn(w, -65);
   expect(shade.uniforms.poolShadeTips.value[4 * 37]).toBe(-130);
+});
+
+it('14 lets the broken water down by the table, without a step at the landing', () => {
+  const table = [[0.3, 0.97], [0.5, 0.94], [0.8, 0.90], [1.2, 0.85], [2, 0.79], [3, 0.75], [5, 0.67], [8, 0.57]];
+  for (const h of [1.5, 1.8, 2]) {
+    const w = make(h), { tau } = w.tube!, flight = w.tube!.flight(0);
+    for (const [since, left] of table) expect(Math.abs(section(w, flight + since * tau).height / h / left - 1), `${h} m, ${since} s`).toBeLessThan(0.02);
+    expect(section(w, flight + 16 * tau).height).toBe(0);
+    let last = h, pace = 0;
+    for (let t = -500; t <= 16000; t += 10) {
+      const now = section(w, flight + t / 1000 * tau).height, v = (now - last) * 100;
+      expect(now).toBeLessThanOrEqual(last);
+      if (t <= 0) expect(now).toBe(h);
+      // A corner in the table's own lines would leap by 0.18 m/s at the landing.
+      if (t > -500) expect(Math.abs(v - pace)).toBeLessThan(0.03);
+      [last, pace] = [now, v];
+    }
+  }
+});
+
+it('15 lets a section down only as far as its lip was thrown', () => {
+  const w = make(), p = w['at'](0, 0, 0);
+  // Sent off a kilometre out: in the last lanes it would have met the beach by then.
+  const height = (x: number, since: number) => {
+    p.set(x, 5 + w.release(x) + w.tube!.flight(x) + since, 0, 1.8, 0, -1000);
+    return p.height;
+  };
+  for (const x of [-123, -120, -114, -108, -105, 15, 18, 22, 26, 29]) {
+    const open = x < 0 ? (x + 123) / 18 : (29 - x) / 14, part = open * open * (3 - 2 * open);
+    expect(height(x, 5) / height(x, 0), String(x)).toBeCloseTo(1 - part * (1 - 0.67), 6);
+  }
+});
+
+describe('the reef under the tube', () => {
+  const at = (h: number, x: number, behind: number) => focus.z + 0.18 * x + speed(h) * make(h).release(x) + behind;
+  const beach = (z: number) => -z / 8;
+
+  it('16 lies along the break of every lane', () => {
+    for (const h of [1.5, 1.8, 2]) {
+      const s = h / 1.8, floor = tubeFloor(focus, h);
+      const w = make(h);
+      for (let x = -123; x <= 29; x += 1) {
+        const line = section(w, 0, x).crest;
+        expect(line).toBeCloseTo(at(h, x, 0), 9);
+        for (const [behind, depth] of [[-60, 4.5 / s], [-28, 3.3], [0, 1.6], [9, 1.6], [18, 1.6], [35, 2.5], [60, 2.5]]) {
+          // Off the first lanes the ramp up from the machine's floor is the deeper.
+          const z = line + behind * s, ramp = Math.min(9, 4.5 + (-277 - z) * 4.5 / 38.5);
+          expect(floor(x, z), `${h} m, lane ${x}, ${behind} m`).toBeCloseTo(Math.min(Math.max(depth * s, ramp), Math.max(-POOL.deck, beach(z))), 9);
+        }
+      }
+    }
+  });
+
+  it('17 is nowhere shallower than 1.4 m, nor steep along the way of the crest, but on the beach; and the old bar is gone', () => {
+    for (const h of [1.5, 1.8, 2]) {
+      const s = h / 1.8, floor = tubeFloor({ x: 84, z: -213 }, h);
+      for (let x = -140; x <= 140; x += 2) for (let z = -360; z < 8; z += 0.5) {
+        const depth = floor(x, z), sand = depth === Math.max(-POOL.deck, beach(z));
+        if (sand) continue;
+        expect(depth).toBeGreaterThan(1.4 * s);
+        expect(Math.abs(floor(x, z + 0.01) - depth) / 0.01).toBeLessThan(1 / 8 + 1e-6);
+      }
+    }
+    // Where the old bar stood 0.9 m deep and the new break is still far off: the level floor.
+    expect(poolStraightDepth(0, -124)).toBeLessThan(1.2);
+    expect(tubeFloor({ x: 84, z: -213 }, 1.8)(0, -124)).toBe(4.5);
+    // The machine's own floor and its ramp stay.
+    for (const z of [-400, -316, -300, -290]) expect(tubeFloor({ x: 84, z: -213 }, 1.8)(-130, z)).toBeCloseTo(poolStraightDepth(-130, z), 9);
+  });
+
+  it('18 is the one floor of the sea and of the page, and moves neither the focus nor any other sea', () => {
+    const grid = [-139.5, -60.5, 0.5, 40.5, 84.5, 120.5].flatMap((x) => [-330, -260, -220, -185, -150, -100, -60, -25, -5, 3].map((z) => [x, z]));
+    const before = sea('pool', 'peeling');
+    vi.stubGlobal('location', { search: '?tubeRun=on' });
+    const config = sea('pool', 'peeling');
+    vi.unstubAllGlobals();
+    expect(takeOffPoint(config)).toEqual(takeOffPoint(before));
+    const tank = tankLayout(config), simulation = new SurfZoneSimulation({ ...config, spinUpPeriods: 0 }, 'warm');
+    const floor = tubeFloor(takeOffPoint(before), 1.8);
+    for (const [x, z] of grid) {
+      expect(seaSpot(config).depthAt(x, z)).toBe(floor(x, z));
+      expect(simulation.spot.depthAt(x, z)).toBe(floor(x, z));
+    }
+    const { solver } = simulation;
+    for (let i = 0; i < solver.bed.length; i += 97) {
+      const x = solver.xCenters[i % solver.nx], z = solver.zCenters[Math.floor(i / solver.nx)];
+      expect(solver.bed[i]).toBeCloseTo(-tankDepth(seaSpot(config), tank.edgeDepth, x, z, tank), 5);
+    }
+    expect(simulation.breakPoint()).toEqual(takeOffPoint(before));
+    expect(simulation.poolWave!.focus).toEqual(takeOffPoint(before));
+    // Without the switch, and anywhere else, the spot is the one there was.
+    for (const [other, search] of [[before, ''], [sea('pool'), '?tubeRun=on'], [sea('canyon'), '?tubeRun=on']] as const) {
+      const { canyonBed, canyonMiddle, canyonLine, significantHeight, poolWaves, poolBarrel, poolFloor, poolSize, poolReef } = other;
+      const old = createSpot(other.spot, other.seed, { canyonBed, canyonMiddle, canyonLine, canyonHeight: significantHeight, poolWaves, poolBarrel, poolFloor, poolSize, poolWindow: alongShoreOf(other), poolReef });
+      const now = seaSpot(other);
+      for (const [x, z] of grid) expect(now.depthAt(x, z), search).toBe(old.depthAt(x, z));
+    }
+    // The page's bed, its light and the foam's depth come from this one spot.
+    const page = readFileSync(new URL('../../game/PhysicalMode.ts', import.meta.url), 'utf8');
+    expect(page).toContain('const spot = seaSpot(config);');
+    expect(page).not.toContain('createSpot(');
+  });
 });

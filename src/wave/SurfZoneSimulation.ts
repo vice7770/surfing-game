@@ -34,6 +34,7 @@ import { BreakingFront, type FrontOptions } from './barrel/BreakingFront';
 import { BARREL_SPOTS, barrelSpotOf, tubeFootMax, type PoolReachSwitch } from './barrel/barrelSpots';
 import { tubeFaceOf, type TubeFace } from './barrel/faceAnchor';
 import { PoolWave } from './pool/PoolWave';
+import { tubeFloor } from './pool/TubeRun';
 import { poolTubeCaseOf, type PoolTubeCase, type TubeShape } from './barrel/barrelLibrary';
 import type { HeldRule } from './barrel/heldJetStep';
 import { columnCrests, type CrestSample } from './barrel/crestOnset';
@@ -2011,6 +2012,20 @@ export function rideLineupAlong(config: Pick<SurfZoneConfig, 'spot' | 'canyonSta
 /** A focus take-off stays this far inside the window's open along-shore edges, m. */
 export const TAKE_OFF_EDGE_MARGIN = 30;
 
+/** The spot a sea's settings name. */
+function namedSpot(config: SurfZoneConfig): SurfSpot {
+  return createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, canyonLine: config.canyonLine, canyonHeight: config.significantHeight, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
+}
+
+/**
+ * The spot a sea runs over, and the page draws: the one its settings name, but under the pool's new tube (`tubeRun`) the floor
+ * laid along that tube's own break (`tubeFloor`). The take-off stays where the named spot puts it (`takeOffPoint`).
+ */
+export function seaSpot(config: SurfZoneConfig): SurfSpot {
+  if (config.spot !== 'pool' || !config.peelingPool || !config.tubeRun) return namedSpot(config);
+  return { name: 'pool', depthAt: tubeFloor(takeOffPoint(config), PoolWave.heightFor(config.significantHeight)) };
+}
+
 /**
  * Where the rider waits for waves: on the spot's take-off transect, where the
  * still depth first reaches the shoaled breaker depth. A focus transect is
@@ -2020,7 +2035,7 @@ export const TAKE_OFF_EDGE_MARGIN = 30;
 export function takeOffPoint(config: SurfZoneConfig): { x: number; z: number } {
   // The straight Canyon map's waves all start in one patch, at one distance (`CanyonRun`), whatever their size.
   if (config.spot === 'canyon' && canyonTerraceOn(canyonShapeOf(config))) return { x: CANYON_TERRACE.tip, z: CANYON_TERRACE.takeOffZ };
-  const spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, canyonLine: config.canyonLine, canyonHeight: config.significantHeight, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
+  const spot = namedSpot(config);
   const tank = tankLayout(config);
   const height = edgeHeight(config, tank.edgeDepth);
   // The Wave Pool's regular wave first breaks where its arm is poolBreakDepth deep (the size probe): the shoaled-breaker
@@ -2315,7 +2330,7 @@ export class SurfZoneSimulation {
 
   /** `barrel`: the swept barrel's profile library, at a swept spot (the page's cases): the crash runs on it (PR 5). */
   constructor(readonly config: SurfZoneConfig, start: SurfZoneStart = 'spun-up', barrel?: ProfileLibrary, waveLibrary?: WaveLibrary) {
-    this.spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, canyonLine: config.canyonLine, canyonHeight: config.significantHeight, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
+    this.spot = seaSpot(config);
     const tank = tankLayout(config);
     this.tank = tank;
     const offshoreDepth = tank.edgeDepth;

@@ -1,5 +1,5 @@
 import { GRAVITY } from '../dispersion';
-import { POOL } from '../pool';
+import { POOL, POOL_STRAIGHT, poolRampFootZ, poolStraightPlatformZ } from '../pool';
 import { curlClosure, curlLaunch, fedTime } from './PoolCurtain';
 
 // Bench inputs. Each machine snapshots them, including the table and barrel sections.
@@ -10,12 +10,12 @@ export const TUBE_RUN = {
   skew: 0.18, // dz/dx, existing pool alignment
   cue: 0.9, // share of normal pace, trial stand-up cue
   lag: 4.7, // s from passage to release at the focus, trial
-  angle: 66, // degrees, trial open wall
-  sections: [[22, 62, 52]] as [number, number, number][], // pool m from/to, degrees, first barrel
+  angle: 71, // degrees, the slowest break of the ridden trials
+  sections: [] as [number, number, number][], // pool m from/to, degrees, a faster break
   ramp: 8, // pool m, eased changes of peel angle
   banks: [-123, 29], // pool m, existing machine limits
   taper: [18, 14], // pool m, existing end fades
-  beach: [45, 35], // m offshore and transition length, existing pool
+  beach: [25, 20], // m offshore and transition length, its last lanes nearer the shore
   before: [0, 0.775, 1.55, 2.32, 3.87, 5.81, 9.68], // s before release, trial stations
   form: [-0.9, -0.3, 0.25, 1, 1, 1, 1], // dimensionless F, trial wall
   half: [0.85, 1.43, 1.95, 2.60, 3.08, 3.10, 3.36], // m to half height, trial wall
@@ -43,9 +43,10 @@ export const TUBE_RUN = {
   returnCenter: -9, // m, broad return on the back
   returnRadius: 7, // m, broad return radius
   ripples: [0.11, 4.7, -6, 0.08, 7.5, 5], // shares, rad/m and rad/s, existing pile
-  spent: 2.6, // s of breaking loss, existing pulse
-  shrinks: 0.62, // share of height lost, existing pulse
-  decay: [3, 15], // s from release and duration, existing height fade
+  since: [0, 0.3, 0.5, 0.8, 1.2, 2, 3, 5, 8, 16], // s after the landing, advice-pile.md, 2
+  left: [1, 0.97, 0.94, 0.90, 0.85, 0.79, 0.75, 0.67, 0.57, 0], // share of H in the broken water
+  bar: [-60, -28, 0, 18, 35], // m shoreward of the release, advice-pile.md, 5
+  deep: [3.3, 1.6, 1.6, 2.5], // m of still water there, behind the pool's own level floor
   foam: [0.2, 1, 6], // s to white, start and duration of fade, existing white
   white: [2, 7, 1.6, 2.2], // m behind landing, spread and crest blend, existing white
 };
@@ -54,7 +55,7 @@ const smooth = (t: number) => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
 const rate = (t: number) => t <= 0 || t >= 1 ? 0 : 6 * t * (1 - t);
 
 // Fritsch–Carlson limiter, horizontal at both constant continuations.
-function curve(x: number[], y: number[]) {
+function curve(x: readonly number[], y: readonly number[]) {
   const d = x.slice(1).map((v, i) => (y[i + 1] - y[i]) / (v - x[i]));
   const m = x.map((_, i) => i && i < d.length && d[i - 1] * d[i] > 0 ? (d[i - 1] + d[i]) / 2 : 0);
   d.forEach((v, i) => {
@@ -63,7 +64,7 @@ function curve(x: number[], y: number[]) {
     if (r > 3) { m[i] *= 3 / r; m[i + 1] *= 3 / r; }
   });
   return (b: number) => {
-    if (b <= 0) return y[0];
+    if (b <= x[0]) return y[0];
     let i = 0;
     while (i < d.length && b >= x[i + 1]) i++;
     if (i === d.length) return y[i];
@@ -118,6 +119,8 @@ export class TubeRun {
   readonly form: (b: number) => number;
   readonly half: (b: number) => number;
   readonly tall: (b: number) => number;
+  /** The share of its height a broken section has left, by seconds since its landing. */
+  readonly left: (since: number) => number;
   private readonly wall: number;
   private readonly sections: number[][];
   private readonly hollowK: number;
@@ -137,6 +140,7 @@ export class TubeRun {
     this.form = curve(a.before, a.form);
     this.half = curve(a.before, a.half);
     this.tall = curve(a.before, a.tall);
+    this.left = curve(a.since, a.left);
     this.hollowK = Math.acosh(2 + a.form[0]) / (a.half[0] * this.s);
     this.width = a.width * this.s;
     this.end = a.end * this.s;
@@ -215,6 +219,8 @@ export class TubeProfile {
   front = 0;
   frontRate = 0;
   lip = 0;
+  /** The share of its height that breaking has left it. */
+  left = 1;
   feed = 1;
   foam = 0;
   landing = 0;
@@ -254,7 +260,6 @@ export class TubeProfile {
     const since = (age - this.flight) / t.tau;
     const open = this.open;
     const closure = this.closure = curlClosure(age, t.stop, this.flight);
-    const spent = smooth((since - a.oldAt) / a.spent);
     const old = open * smooth((since - a.pour) / (a.oldAt - a.pour));
     const w = this.mix = closure * open * (1 - smooth((since - a.oldAt) / a.fade));
     const far = a.before[a.before.length - 1];
@@ -270,9 +275,10 @@ export class TubeProfile {
     const f = this.f = form + old * (a.oldForm - form);
     const k = this.k = Math.acosh(2 + f) / ((half + old * (a.oldHalf - half)) * t.s);
     this.back = t.width - 2 * ((1 - w) * (1 + f) * integral(f) / k + w * t.boreArea);
-    this.height = height * t.tall(b) * (1 - a.shrinks * spent) * (1 - smooth((age / t.tau - a.decay[0]) / a.decay[1]))
-      * smooth((-this.crest - a.beach[0]) / a.beach[1]);
-    this.lip = this.height * open * (1 - spent);
+    // A section whose lip is thrown only in part, at the two ends, breaks only in part.
+    this.left = 1 - open * (1 - t.left(since));
+    this.height = height * t.tall(b) * this.left * smooth((-this.crest - a.beach[0]) / a.beach[1]);
+    this.lip = this.height * open;
     this.depression = (this.height * t.width / 2 + t.volume(this.lip, age, this.flight)) / (t.end + t.shoulder);
     this.foam = open * smooth(since / a.foam[0]) * (1 - smooth((since - a.foam[1]) / a.foam[2]));
     this.spread = smooth((since - a.pour) / a.spread);
@@ -373,4 +379,22 @@ export class TubeProfile {
     }
     return (front + step * this.back) * h * h - t.width * h * y + 2 * (t.shoulder + step * (t.end - t.shoulder)) * y * y;
   }
+}
+
+/**
+ * The pool's floor under the tube's own break: the still depth at (x, z), m, negative on the deck. Its bar lies along the
+ * crest's place at each lane's release, oblique to the crest. Lengths and depths grow with the wave. The machine's floor, its
+ * ramp (which climbs on until it meets the bar) and the beach are the pool's own. The straight reef of `pool.ts` is not in it.
+ */
+export function tubeFloor(focus: { x: number; z: number }, height: number): (x: number, z: number) => number {
+  const run = new TubeRun(height), { banks, skew, bar, deep } = run.spec;
+  const level = POOL_STRAIGHT.platformDepth, edge = poolStraightPlatformZ();
+  const climb = (POOL.feedDepth - level) / (edge - poolRampFootZ());
+  const reef = curve(bar.map((d) => d * run.s), [level, ...deep.map((d) => d * run.s)]);
+  return (x, z) => {
+    const lane = Math.min(banks[1], Math.max(banks[0], x - focus.x));
+    const behind = z - (focus.z + skew * lane + run.speed * run.release(lane));
+    const ramp = Math.min(POOL.feedDepth, level + (edge - z) * climb);
+    return Math.min(Math.max(reef(behind), ramp), Math.max(-POOL.deck, -z * POOL.shoreSlope));
+  };
 }

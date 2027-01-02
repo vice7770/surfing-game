@@ -200,10 +200,14 @@ export class PoolWave {
   private solver?: ShallowWaterSolver;
   private readonly reactions = new Map<number, { x: number; z: number }>();
 
-  static forPool(focus: { x: number; z: number }, significantHeight: number, tubeRun?: 'on'): PoolWave {
+  /** The wave's height at the break, m, for the pool's sea. */
+  static heightFor(significantHeight: number): number {
     const middle = (POOL_STRAIGHT_EDGE_HEIGHT.big + POOL_STRAIGHT_EDGE_HEIGHT.small) / 2;
-    const size = significantHeight / Math.SQRT2 > middle ? 'big' : 'small';
-    return new PoolWave(focus, POOL_BARREL_FACES[size], tubeRun);
+    return POOL_BARREL_FACES[significantHeight / Math.SQRT2 > middle ? 'big' : 'small'];
+  }
+
+  static forPool(focus: { x: number; z: number }, significantHeight: number, tubeRun?: 'on'): PoolWave {
+    return new PoolWave(focus, PoolWave.heightFor(significantHeight), tubeRun);
   }
 
   /** The machine overtakes a sub-crest-speed board during the push up.
