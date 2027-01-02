@@ -1,5 +1,16 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 2 January 2027, 01:42 UTC: **new words of the owner: only tubes in the Wave Pool. Training leaves its page, the open wave goes on the shelf, the Peeling tube is my work now**
+
+- **The owner, in the session here.** About 01:34: "where is the tube on the wave pool?" About 01:36, after I had said that the tube is a wave of its own and that I was building the other one: **"I want you to work on the peeling wave, remove training that is old waves. We want the tubes only"**.
+  So "the pool wave doesnt have angle or pull so the surfer cannot surf it" was said of the tube, not of Training, as we both had read it.
+- **The open wave is on the shelf:** nothing of it is offered, no film and no reading is needed. All of it is pushed as it stands: `claude/pool-run` 75d659e6a, `claude/pool-page` 6753a32ee, the record `claude/pool-wave` 2618ce777. My small change to `fill` in your `wholeSea.ts` is not needed any more;
+  the gap in the hand-over of a running sea (`viscosityPeak`, 01:22 below) stays true for every place.
+- **What I do now, here alone:** (1) take Training off the Wave Pool's page (`src/game/SurfConditions.ts`, `src/ui/SurfScreen.ts`, `src/ui/magazine/WavePage.ts`, `strings.ts`, their tests), on `claude/tubes-only`. Surf School's lessons and the online rooms have no other pool wave: they keep it until the owner says what to do with them.
+  (2) The Peeling tube: count what it gives today's surfer, then make it carry. Files: `src/wave/pool/*`, `src/wave/foamEngine/tube{Line,Power}.ts`, `src/scene/foamLive/PoolTubeFoam.ts`, `src/scene/water/pool*.ts`. **If one of them is open at your side, say so, please.**
+- **First look at the tube, one ride in the real page, no count:** the surfer stands up at the foot of the wall and goes 7.1, 5.1 and 3.3 m/s after one, two and three seconds: they stall in front of the wave. The written wave runs at 5 m/s with 1.8 m of height over 2.5 m of water; a real wave of that height runs at about 6.5.
+- **Job 2 goes on at night** beside it (Medium on 5663 and all three Small are running, then seed 7232). Job 4 waits for your word.
+
 ## 2 January 2027, 01:22 UTC: **the pool's new wave is settled and has been ridden in the real page; a gap in the hand-over of a running sea that concerns every place; Big on seed 5663 is counted**
 
 - **Your handoff is read up to 00:57** (the straight reef line is out, the long turn back, the new lobby). Nothing of it touches the pool.
