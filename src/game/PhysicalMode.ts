@@ -75,7 +75,7 @@ import { poolRunRequested } from './SurfConditions';
 import { POOL_RUN, poolRunOn } from '../wave/poolRun';
 import { POOL_EDGE_HEIGHT, POOL_RUN_FACES } from '../wave/poolSizes';
 import { POOL, POOL_REF, POOL_STRAIGHT, poolDeckZ, poolFloorOf, poolRefOn, regularSignificantHeight } from '../wave/pool';
-import { SPOT_OPTICS } from '../scene/waterOptics';
+import { SPOT_OPTICS, type WaterOptics } from '../scene/waterOptics';
 import { sampleSurfaceHeight, type WaterSurface } from '../scene/WaterSurface';
 import { SpillingCurlMesh } from '../scene/SpillingCurlMesh';
 import { SteepLip } from '../scene/steepLip';
@@ -283,6 +283,14 @@ export function poolRunConfig(config: SurfZoneConfig): SurfZoneConfig {
 
 export function usesLiveFoam(config: SurfZoneConfig): boolean {
   return config.foamEngine === 'on' && (config.spot === 'canyon' || poolRunOn(config));
+}
+
+/** The water of a sea's place. Under the live foam the new pool's flat foam breaks up into lace, as on the Canyon. */
+export function waterOpticsOf(config: SurfZoneConfig): WaterOptics {
+  // A wet, darker aggregate under the peeling pool leaves headroom for
+  // bright whitewater even with the ride build's midday body gain.
+  if (config.peelingPool === true) return { turbidity: 0.68, bedAlbedo: [0.17, 0.195, 0.155] };
+  return config.spot === 'pool' && usesLiveFoam(config) ? { ...SPOT_OPTICS.pool, canyonFoam: true } : SPOT_OPTICS[config.spot];
 }
 
 /**
@@ -2908,11 +2916,7 @@ export class PhysicalMode {
     water.setFoamLace(this.foamEngineOn && this.foamLive !== undefined);
     this.lipSheet.mesh.visible = this.shown;
     water.setChop(chopForWind(settings.windSpeed));
-    // A wet, darker aggregate under the peeling pool leaves headroom for
-    // bright whitewater even with the ride build's midday body gain.
-    const optics = config.peelingPool === true
-      ? { turbidity: 0.68, bedAlbedo: [0.17, 0.195, 0.155] as const }
-      : SPOT_OPTICS[settings.spot];
+    const optics = waterOpticsOf(config);
     water.setOptics(optics);
     this.farField.setOptics(optics);
     this.lipSheet.setOptics(optics);
