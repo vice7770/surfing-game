@@ -209,8 +209,9 @@ const FIRST_SET = {
   middle: 0.85, sure: 1.3,
   /** A set is whole from so many good waves on; the start takes the first of the clear ones that reaches this share of the highest wave in any of them. */
   whole: 4, strong: 0.85,
-  /** With the waves told as they will come (`swellForm=whole`): the start stays where it is while the first good one of them is no further than this from `after`, s. */
-  near: 5,
+  /** With the waves told as they will come (`swellForm=whole`): the start stays where it is while the first clearly good one of them (so many times the
+   * line: they come within a tenth of what is told) is no further than `near` s from `after`. */
+  clearly: 1.1, near: 5,
 } as const;
 
 /** The waves of the linear sea at one place between two times, s: when their crests are there, and how high they are, m. */
@@ -278,10 +279,10 @@ export function planFirstSet(
     const surest = Math.max(...sets.map((set) => set.sure)), clear = sets.filter((set) => set.sure === surest), strongest = Math.max(...clear.map((set) => set.highest));
     return clear.find((set) => set.highest >= FIRST_SET.strong * strongest)!.crest - seen;
   };
-  const { after, ahead, near } = FIRST_SET;
+  const { after, ahead, clearly, near } = FIRST_SET;
   let handOverSeaTime = choose(linearWaves(omega, amplitude, phase, first - (after + ahead) - peakPeriod, first + cycle), FIRST_SET.middle, after + ahead);
   if (handOverSeaTime !== undefined && arriving) {
-    const from = handOverSeaTime, met = arriving(from, from + 3 * after).find((wave) => wave.height >= good);
+    const from = handOverSeaTime, met = arriving(from, from + 3 * after).find((wave) => wave.height >= clearly * good);
     if (!met || Math.abs(met.crest - from - after) > near) handOverSeaTime = choose(arriving(first - after - peakPeriod, first + cycle), 1, after) ?? from;
   }
   if (handOverSeaTime !== undefined) return { warmStartSeaTime: handOverSeaTime - spinUp, handOverSeaTime, setPeakSeaTime: sea.nextSetPeak(0, referenceZ, handOverSeaTime, 6 * peakPeriod) };
