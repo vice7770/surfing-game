@@ -8,6 +8,9 @@ import { Vector3 } from 'three';
 import { StandingBody } from '../../../../src/physics/standingBody';
 
 const ask = Number(process.env.ASK ?? 0), from = Number(process.env.ASK_FROM ?? 45), DEG = 180 / Math.PI;
+let steps = 0, most = 0;
+// Said at the end, so that a run whose ask never came can't pass for one without effect.
+process.on('exit', () => console.log(`asked ${ask} m from ${from} deg: ${steps} steps, at most ${most.toFixed(3)} m`));
 if (ask !== 0) {
   const body = StandingBody.prototype as any, prepare = body.prepare, nose = new Vector3(), ways = new WeakMap<object, { nose: number; rate: number; place: number; pace: number }>();
   body.prepare = function asked(h: number, ...rest: any[]) {
@@ -18,7 +21,8 @@ if (ask !== 0) {
     const step = ((at - way.nose + 540) % 360) - 180;
     way.nose = at; way.rate += (step / h - way.rate) * (1 - Math.exp(-h / 0.1));
     const beyond = at > 90 ? at - 360 : at, goal = beyond < -from && way.rate < -25 ? ask : 0;
-    way.pace += (81 * (goal - way.place) - 18 * way.pace) * h; way.place += way.pace * h;
+    if (goal !== 0) steps += 1;
+    way.pace += (81 * (goal - way.place) - 18 * way.pace) * h; way.place += way.pace * h; most = Math.max(most, Math.abs(way.place));
     if (Math.abs(way.place) < 1e-4 && goal === 0) return prepare.call(this, h, ...rest);
     const was = [this.goPlace, this.goPace];
     this.goPlace += way.place; this.goPace += way.pace;
