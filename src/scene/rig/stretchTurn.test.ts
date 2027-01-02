@@ -6,13 +6,13 @@ import { StretchTurn } from './stretchTurn';
 
 const DEG = Math.PI / 180;
 /** A long turn back, as the drawing sees it: `side` 1 toward the heels, -1 toward the toes; the nose from along the wave past the beach in `lasts` s, the board `most` degrees over. */
-function turn({ side = 1, stick = 1, most = 40, lasts = 2.4, hz = 60, lets = Infinity, leaves = 1 } = {}) {
+function turn({ side = 1, stick = 1, most = 40, lasts = 2.4, hz = 60, lets = Infinity, leaves = 1, top = 0, nose = (_at: number): number => 0 } = {}) {
   const moves = new StretchTurn(), rows: { t: number; at: number; lean: number; share: number; pose: BodyPose }[] = [];
   for (let n = 0; n <= 4.4 * hz; n += 1) {
     const t = n / hz, u = Math.max(0, Math.min(1, (t - 0.3) / lasts)), lean = most * Math.min(1, u / 0.25, (1 - u) / 0.2), at = -85 + 140 * u;
-    const board: BoardNow = { climb: 0, heading: side * at * DEG, points: side * at * DEG, nose: 0, lean: side * lean, out: 0, legs: 0.9, hang: 0 };
+    const board: BoardNow = { climb: 0, heading: side * at * DEG, points: side * at * DEG, nose: nose(at), lean: side * lean, out: 0, legs: 0.9, hang: 0 };
     if (n === 0) moves.reset(t);
-    moves.update(t, board, -side * (t > 0.2 && t < lets && t < 0.3 + 0.8 * lasts ? stick : 0), leaves);
+    moves.update(t, board, -side * (t > 0.2 && t < lets && t < 0.3 + 0.8 * lasts ? stick : 0), leaves, top);
     const pose = structuredClone(POSES.normal);
     moves.apply(pose);
     rows.push({ t, at, lean, share: moves.share, pose });
@@ -33,7 +33,10 @@ describe('the long turn back, stretched', () => {
     expect(first.pose.trunk.toes).toBeLessThan(-15);
     expect(up(then.pose.front)).toBeGreaterThan(75);
     expect(then.pose.front.toes).toBeLessThan(-70);
-    for (const { pose } of [first, then]) for (const arm of [pose.front, pose.rear]) expect(arm.reach).toBeGreaterThan(0.9);
+    for (const { pose } of [first, then]) {
+      expect(pose.front.reach).toBeGreaterThan(0.97);
+      expect(pose.rear.reach).toBeGreaterThan(0.85);
+    }
   });
 
   it('toward the toes the front arm is level ahead, then up and out on the other side, the rear one straight down to the water', () => {
@@ -65,6 +68,17 @@ describe('the long turn back, stretched', () => {
     low.reset(0);
     for (let n = 0; n < 120; n += 1) low.update(n / 60, { climb: 0, heading: (-n * DEG), points: -n * DEG, nose: 0, lean: -Math.min(40, n), out: 0, legs: 0.9, hang: 0 }, 1, 1);
     expect(low.share).toBe(0);
+  });
+
+  it('takes a turn the wave lifts a little, leaves one that begins steep to the turn at the top, and gives back one that gets steep', () => {
+    const most = (rows: ReturnType<typeof turn>) => Math.max(...rows.map((row) => row.share));
+    for (const side of [1, -1]) {
+      expect(most(turn({ side, top: 1, nose: () => 8 }))).toBeGreaterThan(0.95);
+      expect(most(turn({ side, top: 1, nose: () => 15 }))).toBeLessThan(0.02);
+      const later = turn({ side, top: 1, nose: (at) => (at < -20 ? 6 : 27) });
+      expect(near(later, -25).share).toBeGreaterThan(0.9);
+      expect(near(later, 20).share).toBeLessThan(0.1);
+    }
   });
 
   it('turns no arm by more than 40 degrees from one picture to the next, at 60, 30 and 20 a second, in today’s slow turn and a quick one', () => {

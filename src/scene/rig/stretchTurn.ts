@@ -20,7 +20,7 @@ const clip = (x: number) => Math.max(0, Math.min(1, x));
  */
 export const STRETCH = {
   /** A turn back: it began with the nose further from the beach than this, degrees, and it is over past the other side of it. Headings are counted in the turn's own way: -90 along the wave, 0 the beach, 90 back along it. */
-  begins: -35, from: [-178, -165], over: [95, 125],
+  begins: -35, from: [-178, -165], over: [130, 160],
   /**
    * The stick, a share of the whole way: a gentle turn asks for nothing, `least` begins one. What it brings of the arms by itself, before the board goes over, once it has been out from the one to the other of `sure`, s; and for how long: a board that doesn't follow gets no more.
    * Not on a board still over the other way (`against`, degrees), but one on its way back (`comes`, degrees a second).
@@ -33,7 +33,7 @@ export const STRETCH = {
   steep: { nose: [10, 13], till: 25, later: [17, 23] },
   /** How far the board is over, degrees, for none of it and all; the same with the stick let go, when it goes home with the board; and how fast it comes round, degrees a second, for that to count. */
   leans: [6, 24], turns: [5, 20],
-  /** So far over it is a long turn back whatever the stick asked for, degrees. */
+  /** So far over it is a long turn back whatever the stick asks for, and goes on though the board comes round no further, degrees. */
   deep: [32, 44],
   /** The trunk and the arms are as far over as the board: whole at this lean, degrees (the clips' boards are 46 to 55 over, today's 36 to 44), no more than `most` of it. */
   laid: { whole: 42, most: 1.15 },
@@ -61,16 +61,16 @@ const SHAPES: Record<Side, { reach: Shape; throw: Shape; /** The arms alone. */ 
       front: { nose: 24, toes: -30, reach: LONG, elbow: { nose: -0.5, up: 0, toes: -0.85 }, hand: spread },
       rear: { nose: 101, toes: 78, reach: 0.93, elbow: { nose: -0.7, up: 0.55, toes: 0.4 }, hand: soft },
     },
-    // 20.15-20.25 and 17.85-18.05.
+    // 20.15-20.25 and 17.85-18.05. The rear arm further out than the fit has it, here and on the way home: toward the camera the trace tells least, and in the pictures the hand hangs clear of the trunk, outside it.
     throw: {
       trunk: { nose: 17, toes: -21 }, chest: 18, hips: 42, look: 6, down: 24,
       front: { nose: 12, toes: -86, reach: LONG, elbow: { nose: -0.6, up: 0.75, toes: -0.2 }, hand: { ...soft, open: 0.5 } },
-      rear: { nose: 58, toes: 24, reach: 0.9, elbow: { nose: -0.3, up: -0.1, toes: 0.95 }, hand: low },
+      rear: { nose: 42, toes: 46, reach: 0.88, elbow: { nose: -0.75, up: 0.3, toes: 0.6 }, hand: low },
     },
     // 20.35-20.45 and 18.05-18.15.
     home: {
       front: { nose: 42, toes: -62, reach: 0.96, elbow: { nose: -0.2, up: 0.7, toes: -0.7 }, hand: soft },
-      rear: { nose: 22, toes: 34, reach: 0.9, elbow: { nose: -0.85, up: -0.35, toes: 0.3 }, hand: low },
+      rear: { nose: 2, toes: 46, reach: 0.86, elbow: { nose: -0.9, up: 0.2, toes: 0.4 }, hand: low },
     },
   },
   toes: {
@@ -154,7 +154,7 @@ class Way {
     this.last = seen;
     this.heading.follow(this.round, now);
     const turning = this.heading.rate;
-    const at = ((((seen + 225) % 360) + 360) % 360) - 225;
+    const at = ((((seen + 190) % 360) + 360) % 360) - 190;
     const over = this.lean.follow(way * board.lean, now);
     const asks = between(stick, STRETCH.asks.stick);
     const faces = between(at, STRETCH.from) * (1 - between(at, STRETCH.over));
@@ -173,7 +173,7 @@ class Way {
     else if (Number.isNaN(this.asked)) this.asked = now;
     if (this.on) this.stuck = Math.max(this.stuck, asks);
     const early = this.on && now - this.asked < STRETCH.asks.waits ? asks * between(now - this.asked, STRETCH.asks.sure) * Math.max(1 - between(-over, STRETCH.asks.against), between(this.lean.rate, STRETCH.asks.comes)) : 0;
-    const big = this.on ? between(over, STRETCH.leans) * Math.max(this.stuck, between(over, STRETCH.deep)) * Math.max(asks, between(turning, STRETCH.turns)) : 0;
+    const big = this.on ? between(over, STRETCH.leans) * Math.max(this.stuck, between(over, STRETCH.deep)) * Math.max(asks, between(turning, STRETCH.turns), between(over, STRETCH.deep)) : 0;
     const goal = Math.max(early, big) * faces * leaves;
     for (const part of PARTS) {
       const follower = this.parts[part];
