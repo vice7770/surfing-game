@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-02T00:40:19+00:00',
+  updated: '2027-01-02T00:43:38+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -47,11 +47,15 @@ window.LINEUP = {
       what: 'You wrote on 1 January that the pool wave has no angle and no pull, so nobody can surf it. It shall become surfable and better, and more real with the foam engine.',
       now: 'Your M1 is measuring since 20:40 UTC on 1 January what is missing today: how steep the face is, how fast the wave breaks along, and how much speed it gives a surfer who only stands, beside the Canyon on Medium.',
       next: 'Then a new floor and feed for the pool, the live foam and the light of the Canyon, all behind one switch that is off. You see a film of today beside new before anything goes into your game. It is the ordinary pool wave; the Peeling tube keeps its shape.' },
-    { id: 'lobby-films', area: 'Style', state: 'now', agents: 0,
+    { id: 'lobby-films', area: 'Style', state: 'you', agents: 1,
       title: 'Sharp films in the lobby, pictures first',
       what: 'You wrote on 1 January that the videos of the lobby are good but low resolution, and how it should go: four pictures first, five seconds each, and the good videos come in as soon as they have loaded, so that nobody waits.',
-      now: 'Built: all nine films drawn again in 4K, and the lobby shows pictures first, five seconds each, then the films as they arrive, in the order you described. Being checked now: the code, and one standstill of three seconds that was seen once. Nothing is in your game yet.',
-      next: 'You get a link to see it on your own screen. It goes into the game only after your yes.' },
+      now: 'Ready to look at: http://localhost:5194/ on your own screen (only for looking at the lobby; play on 5193 as before). Nine films drawn again in 4K. Pictures first, five seconds each, then each film as soon as it has arrived; when nothing new is there, the next picture. The menu and the game are there as early as today on a usual line, at 5 Mbit/s the game comes 0.4 seconds later. The standstill of two seconds that was seen in a test is not the lobby: the game prepares its sea behind the menu, once at a first visit, and it does so today as well.',
+      next: 'After your yes it goes into your game and into main. The price: a player who stays in the lobby for a minute loads about 78 MB (today 9), kept in the browser for the next visit. Loading stops as soon as the player goes surfing. Not tried yet: Safari, Firefox, a real slow line.',
+      need: 'Look at http://localhost:5194/ in a large window for half a minute without touching anything. Then say whether the new lobby shall go into your game. I recommend yes.',
+      crew: [
+        { does: 'Mends one test before it goes in', model: 'Opus 5.6', effort: 'high' },
+      ] },
     { id: 'snap-films', area: 'Style', state: 'now', agents: 1,
       title: 'Videos of the Snap as a sharp top turn',
       what: 'You asked on 1 January for videos of the Snap used to do a sharp top turn.',
@@ -79,7 +83,7 @@ window.LINEUP = {
     { id: 'stick-film', area: 'Riding', state: 'now', agents: 3,
       title: 'Your clip rebuilt with a stick surfer',
       what: 'Your words of 2 January, 00:27 UTC: a film as long as the clip with just a stick and the board, the steepness of the wave from light blue to deep blue, and the speed and the speed gained in the animation.',
-      now: 'Your 18-second clip is mapped, and the sheet with our game beside it is in the chat (00:41 UTC, 2 January): 16 sections, 2 work in our game, 6 partly, 8 are missing. Five of the missing ones are on or in the white water, three are turns at the top with the board standing 70 degrees and more. Now two readers trace the surfer, the board and the lines of the wave, the strongest two turns first. A builder works out the speed from the still things in the picture, tests that method on a ride of our own game whose speed is known, and draws the film.',
+      now: 'Your 18-second clip is mapped, and the sheet with our game beside it is in the chat (00:40 UTC, 2 January): 16 sections, 2 work in our game, 6 partly, 8 are missing. Five of the missing ones are on or in the white water, three are turns at the top with the board standing 70 degrees and more. Now two readers trace the surfer, the board and the lines of the wave, the strongest two turns first. A builder works out the speed from the still things in the picture, tests that method on a ride of our own game whose speed is known, and draws the film.',
       next: 'First a few stills so that you see how the film will look. Then the whole clip, 19.7 seconds. Then our own surfer in the same film, so that you see where ours is slower or stiffer. The clip of 29 seconds comes after it; two of its turns are traced already.',
       crew: [
         { does: 'Draws the film and works out speed and steepness', model: 'Opus 5.6', effort: 'high' },
