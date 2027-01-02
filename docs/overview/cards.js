@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-02T01:03:30+00:00',
+  updated: '2027-01-02T01:04:00+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -83,7 +83,7 @@ window.LINEUP = {
     { id: 'stick-film', area: 'Riding', state: 'now', agents: 1,
       title: 'Your clip rebuilt with a stick surfer',
       what: 'Your words of 2 January, 00:27 UTC: a film as long as the clip with just a stick and the board, the steepness of the wave from light blue to deep blue, and the speed and the speed gained in the animation.',
-      now: 'The first six stills are in the chat (00:58 UTC, 2 January): a test on one turn of the clip with the orange top. The way of working out the speed was proven on three rides of our own game whose speed is known: right to about 5 km/h, 10 at the worst; the steepness to 7 degrees. The body, board and wave of your 18-second clip are traced from beginning to end, and the whole film of it is being drawn.',
+      now: 'The first six stills are in the chat (about 01:00 UTC, 2 January): a test on one turn of the clip with the orange top. The way of working out the speed was proven on three rides of our own game whose speed is known: right to about 5 km/h, 10 at the worst; the steepness to 7 degrees. The body, board and wave of your 18-second clip are traced from beginning to end, and the whole film of it is being drawn.',
       next: 'The whole film of 19.7 seconds, then our own surfer in the same film beside the strongest turn. Where the surfer is inside the foam (12.6 to 13.3 seconds) the film says so.',
       crew: [
         { does: 'Works out the speed and draws the film', model: 'Opus 5.6', effort: 'high' },
@@ -99,8 +99,8 @@ window.LINEUP = {
     { id: 'roundhouse', area: 'Riding', state: 'now', agents: 2,
       title: 'The roundhouse: a long, smooth turn back to the white',
       what: 'You asked on 1 January whether a roundhouse cutback is possible in the game, with the legs fully extended, and sent three clips. You also wrote that the film of 23 December is from before the new balance, and that it should be tried again with it, at high speed.',
-      now: 'Two pieces are being built since your yes of 22:30 UTC on 1 January. The body, after your note of 23:17 UTC: a second strip is in the chat (00:21 UTC, 2 January): real surfer, ours today, ours new. Both arms are long now and the chest is open. The cause of the scared look: the drawing of the top turn had taken over this turn. The turn itself: round in about 1.3 seconds (today 2 to 2.5, your clips 0.65 to 1.3), 50 to 60 degrees of lean on long legs; its test rides wait for room on this Mac.',
-      next: 'A film of the new turn beside the one of today, then one link for you to try. It is off in your game until you have tried it and said yes. Then the white water: staying up in it and turning round on it.',
+      now: 'Two pieces of one trial, off at first. The body: the film of the stretched turn back is in the chat (today beside new, long arms, open chest). The turn itself: the first rides say that the legs must fold for about half a second while the stick goes over, and then lengthen. On Medium 77 of 100 come round in place of 57, in 1.6 seconds in place of 2.0. On Big there is little gain so far. More weight on the front foot did not make the turn quicker in these rides.',
+      next: 'Nine ways of folding and lengthening the legs on nine fresh waves, to choose one. Then both pieces under one trial link, with a film beside today. Nothing changes in your game before your yes.',
       crew: [
         { does: 'Builds the tighter, deeper turn back on long legs', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws the stretched body: long arms, one line', model: 'Opus 5.6', effort: 'high' },
