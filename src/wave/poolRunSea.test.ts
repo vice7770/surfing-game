@@ -1,6 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { BoussinesqSolver } from './BoussinesqSolver';
 import { FOAM_SECTION_FIELD as F, FOAM_SECTION_STRIDE as stride } from './foamEngine/foamSections';
+import { deviceStepRefusal } from './gpu/GpuBoussinesq';
+import { readbackFields, stepKernels } from './gpu/wgslTestSupport';
 import { poolRunDepth, poolRunHeld, poolRunLineZ, poolRunOn, poolRunPlan, poolRunShape } from './poolRun';
 import { WALL } from './ShallowWaterSolver';
 import {
@@ -185,6 +187,22 @@ describe('40 seconds on the 1.8 m long reef', () => {
     for (const field of ['h', 'qx', 'qz'] as const) {
       const b = bytes(other[field]);
       expect(bytes(solver[field]).findIndex((value, i) => value !== b[i]), field).toBe(-1);
+    }
+  });
+
+  // The page steps the sea on the graphics card. Node has none: the shader's own text runs here translated (`wgslTestSupport`), on the sea as it stands after 40 s.
+  it('steps on the card as on the processor: the walls, the held cells, their end and the machine', () => {
+    expect(deviceStepRefusal(solver)).toBeUndefined();
+    const breaking = solver.breakingStrength.reduce((count, b) => count + (b > 0.15 ? 1 : 0), 0);
+    expect(breaking).toBeGreaterThan(100);
+    const dt = 0.5 * solver.maxStableStep(), device = stepKernels(solver, dt);
+    solver.step(dt);
+    const own = readbackFields(solver);
+    for (const [field, values] of device) {
+      const cpu = own.get(field)!;
+      let worst = 0, scale = 1;
+      for (let i = 0; i < values.length; i++) { worst = Math.max(worst, Math.abs(values[i] - cpu[i])); scale = Math.max(scale, Math.abs(cpu[i])); }
+      expect(worst / scale, `field ${field}`).toBeLessThan(1e-12);
     }
   });
 });

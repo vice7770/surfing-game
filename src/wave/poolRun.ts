@@ -16,6 +16,13 @@ export const POOL_RUN = {
   period: 10,
   /** Seconds from hand-over to the first crest at the waiting surfer. */
   first: 9,
+  /**
+   * Seconds the column that fills the tank runs before the tank itself. The surge of its start from still water is back from the beach after 105 to 115 s:
+   * with the sea's usual 75 s it came under the third and fourth wave of the 2.1 m pool, a second crest of 14 and 9 per cent behind them.
+   */
+  settle: 150,
+  /** Metres of a row across the machine's zone, as fine as the rest: on the other seas' 4 m the 1.5 m wave lost 3 to 4 per cent of its height there. */
+  rows: 1,
   /** Still depth under the machine in wave heights. */
   floor: 2,
   /** Metres toward shore for each metre the reef climbs. */

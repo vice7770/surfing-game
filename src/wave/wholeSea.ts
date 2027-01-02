@@ -152,16 +152,16 @@ export class WholeSea {
   }
 
   /**
-   * Fill the tank with the water these waves have made in it by sea time `seaTime`: one column of it over `depthAt` runs the `SETTLE` s before that, fed as the tank is, and every
+   * Fill the tank with the water these waves have made in it by sea time `seaTime`: one column of it over `depthAt` runs the `settle` s before that, fed as the tank is, and every
    * column takes its water. The ripples that run ahead of a wave not yet in, and the lower level its neighbours leave, are in it: without them the first set's first wave came with a
    * hump before it. `sea`: the linear sea they come from.
    */
-  fill(solver: ShallowWaterSolver, sea: SeaState, seaTime: number, depthAt: (z: number) => number): void {
+  fill(solver: ShallowWaterSolver, sea: SeaState, seaTime: number, depthAt: (z: number) => number, settle: number = SETTLE): void {
     solver.markAllWater();
     const { nx, nz, zCenters, dz } = solver, zEdges = Float64Array.from({ length: nz + 1 }, (_, i) => (i < nz ? zCenters[i] - dz[i] / 2 : zCenters[nz - 1] + dz[nz - 1] / 2));
     const column = new BoussinesqSolver({ nx: 1, xMin: -0.5, dx: 1, xBoundary: 'periodic', zEdges }, (_x, z) => depthAt(z), { sharpCrests: true });
-    column.addRelaxationZone(new SeaStateBoundary(column, sea, column.zoneWeightsAlongZ(this.referenceZ, this.referenceZ - this.zone), seaTime - SETTLE, this));
-    for (let n = Math.round(SETTLE / FILL_STEP); n > 0; n -= 1) column.step(FILL_STEP);
+    column.addRelaxationZone(new SeaStateBoundary(column, sea, column.zoneWeightsAlongZ(this.referenceZ, this.referenceZ - this.zone), seaTime - settle, this));
+    for (let n = Math.round(settle / FILL_STEP); n > 0; n -= 1) column.step(FILL_STEP);
     for (let iz = 0; iz < nz; iz += 1) {
       const eta = column.surfaceAt(iz) - column.restLevel, q = column.qz[iz];
       for (let ix = 0; ix < nx; ix += 1) {

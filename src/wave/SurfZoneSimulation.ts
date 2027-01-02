@@ -2373,7 +2373,7 @@ export class SurfZoneSimulation {
       // The Barrel's straight floor wraps its sides when its machine's wave fits the window (`POOL_STRAIGHT.periodicWaves`).
       nx: Math.round(alongShore / dx), xMin: -alongShore / 2, dx,
       xBoundary: run ? 'wall' as const : config.spot === 'pool' && poolFloorOf(config) === 'straight' && POOL_STRAIGHT.periodicWaves > 0 ? 'periodic' as const : 'open' as const,
-      zEdges: stretchedEdges(tank.offshore, tank.shore, tank.fineFrom, config.fineSpacing ?? 1, config.coarseSpacing ?? 4),
+      zEdges: stretchedEdges(tank.offshore, tank.shore, tank.fineFrom, config.fineSpacing ?? 1, config.coarseSpacing ?? (run ? POOL_RUN.rows : 4)),
     };
     const depthAt = (x: number, z: number) => tankDepth(this.spot, offshoreDepth, x, z, tank);
     const onset = config.breakingOnset ?? (run ? POOL_RUN.onset : BREAKING_ONSET[config.spot]);
@@ -2438,7 +2438,7 @@ export class SurfZoneSimulation {
       this.plan = planFirstSet(this.solver, this.sea, waitingPlace(config, this.breakPoint()), tank.zoneInner, config.peakPeriod, spinUp, whole && ((from, to) => whole.whole.arriving(from, to)));
     } else this.plan = planSetRun(this.sea, 0, tank.zoneInner, 0, config.lead ?? 25, spinUp);
     this.seaTimeOffset = config.startSeaTime !== undefined ? config.startSeaTime - spinUp : this.plan.warmStartSeaTime;
-    if (whole) whole.whole.fill(this.solver, this.sea, this.seaTimeOffset, whole.depthAt);
+    if (whole) whole.whole.fill(this.solver, this.sea, this.seaTimeOffset, whole.depthAt, run ? POOL_RUN.settle : undefined);
     else warmStart(this.solver, this.sea, { referenceZ: tank.zoneInner, seaTime: this.seaTimeOffset });
     this.boundary = new SeaStateBoundary(
       this.solver, this.sea, this.solver.zoneWeightsAlongZ(tank.zoneInner, tank.offshore), this.seaTimeOffset, whole?.whole,
