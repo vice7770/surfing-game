@@ -16,7 +16,7 @@ The owner's words (1 January 2027): "it spanws a wave after other very close the
 - **The heights.** The middle good wave is as high as before (0.98 on Big, 1.00 on Medium and Small). Single waves differ: on Big one in three is more than a tenth off. The highest of thirty minutes is 3.88 m, before 4.11.
 - **There are fewer waves to try.** On Big 51 in the same time, before 67, because the close second ones are gone. Surfers were carried by 27 of them, before by 29.
 - **Surfers on Big, three seeds.** They stood up on 53 % of the tries, before 43 %. Of those who stood, 15 % fell within 5 s, before 23 %. Three seeds are few: both could still be luck (see below).
-- **They turn a little less on Big**: 30 degrees in 5 s, before 34, and less on each of the three seeds. The cause is not known yet.
+- **The turn on Big**: counted by tries the middle one is 30 degrees in 5 s, before 34, less on each of the three seeds. Counted by waves it is 36, before 34. So three seeds do not show that the new waves turn a surfer less (see "Open").
 - **Medium is thin**: one seed with the new waves, two with the older ones. Nobody has surfed the new Small in a count.
 - **The start.** The first good wave comes 10 to 20 s after the start on 58 of 60 seas, before on 49.
 - **The price on the processor.** A step of the sea costs no more than before. Making the sea ready takes about half a second longer. The price on the graphics card is not in these numbers.
@@ -169,7 +169,7 @@ Each wave of four periods of the sea is tried: on Big by nine surfers a wave, on
 
 - **How sure this is.** A wave of Big carries all nine surfers or none, so the count is of 67 and 51 waves, not of hundreds of tries. 27 of 51 against 29 of 67 can be luck. So can the falls: 18 of the 37 new ones are two waves that threw all nine, 27 of the 60 older ones are three such waves.
 - **Seed 1 got worse**: 2 falls of 54 before, 21 of 99 now. Nine of them are one wave, 2.15 m high (2.33 before): the surfers stand up, but it does not carry them.
-- **The speed is the same or a little higher**: 9.0 > 9.4 m/s on Big. So is the hardest pull in the turn, 0.68 > 0.71 g. The turn is smaller all the same, with every way of holding the legs.
+- **The speed is the same or a little higher**: 9.0 > 9.4 m/s on Big. So is the hardest pull in the turn, 0.68 > 0.71 g.
 
 ## The bend at the reef
 
@@ -219,11 +219,50 @@ Two random seas, Big and Medium, four periods with surfers, are the same as in 4
 - A film of the waves as they are now. The film shown on 1 January has the trial's form, whose highest waves were lower.
 - The steep wall at the reef: its height, its slope and how long it stands, before and after.
 - Places 30 m further out and 15 m along from where the surfer waits.
-- The stability report: neither with the new waves, nor its quick run with the switch off, which still waits for its turn.
-- Surfers on Small; a second seed of the new Medium; why surfers turn less on Big.
+- The stability report, by this work: neither with the new waves nor its quick run with the switch off, which never got a place. Two random seas with the switch off are the same to the last digit.
+- Surfers on Small; a second seed of the new Medium.
 - Other tides and wind: everything here is at mid tide without wind.
 - Other floors. The table of shapes, the three numbers the waves are told at and the shapes themselves belong to this floor. **A change of the Canyon's floor needs them made again** (`scripts/whole-shapes.ts`, then `scripts/wave-lane.ts` to count).
 - The tests were broken on purpose in 21 ways and saw 20. The one they miss is how long before a set the older rule starts, a number this work did not change.
+
+## Open, for after 5 January
+
+**1. Do surfers turn less on Big, and why?** What is known, from the rides in the table above (`probe/turns.py`, the tries that lasted 5 s):
+
+- A wave carries all nine surfers or none, so waves must be counted: 25 waves each, the middle one turned 34 degrees before and 36 now.
+- The faster a surfer goes, the less they turn: 9 degrees less for each m/s, on both seas. At the same speed the new sea adds 2.4 degrees (90 %: -2.0 to +6.9).
+- The older sea had slow waves among its good ones, second crests, with turns of 50 to 70 degrees at 7 to 8 m/s. Those are gone. The new good crests run about 0.5 m/s faster where the surfer waits (6.2 > 6.7 and 6.3 > 6.9 m/s on seeds 2 and 3, on the strip).
+
+So the likely answer is the speed of the crest, not where the surfer stands or the slope. That is **not proven**: these are the same rides the idea came from, and the slope and the place on the wave were not measured.
+
+*The one test to do first*: measure each crest's own speed without the surfers, and lay it beside the turn on that wave. A first try failed: the strip takes its sea at x 0 and the surfers ride at x 105, so the crests did not match (4 s too early to 9 s too late). The strip must stand in the sea at x 105: in `scripts/wave-lane.ts`, `runLane`, add `k.kx * 105` to the phase of each part of `sea` right after `surfZoneSea(config)`. The idea is wrong if the crests are equally fast in both seas, if the turn does not go with their speed, or if the new sea still takes more than 4 degrees away at the same crest speed.
+
+```
+node_modules/.bin/rolldown scripts/wave-lane.ts -o <folder>/wave-lane.mjs --format esm --platform node
+CASES=<folder>/cases.json OUT=<folder>/strips ADDRESS=docs/research/stability/address-2027-01-01.txt node <folder>/wave-lane.mjs
+```
+
+`cases.json` is a list, for seeds 1, 2 and 3, each once with `"feed": "sea"` (before) and once with `"feed": "whole"` (new): `{"name": "S-big-1-whole", "swell": "big", "seed": 1, "feed": "whole", "seconds": 340}`. The `.bin` holds the surface every 0.2 s as whole numbers, 5000 a metre, one column a metre from `z0`. Follow each crest from z -225 to -175.
+
+**2. Medium on a second seed.** The older waves have seeds 1 and 2, the new ones only seed 1. One ride of about 20 to 60 minutes:
+
+```
+node_modules/.bin/rolldown scripts/stability-ride.ts -o <folder>/stability-ride.mjs --format esm --platform node
+ADDRESS=docs/research/stability/address-2027-01-01.txt MODE=organic SWELL=medium SEED=2 PERIODS=20 SCRIPTS=hisway,none:left,none:right EXTRA='&swellForm=whole' OUT=<folder>/medium-2-whole.jsonl node <folder>/stability-ride.mjs
+python3 docs/research/whole-waves-2027-01-01/probe/turns.py <folder>
+```
+
+Without `EXTRA` it rides the older waves. Big was ridden with `SCRIPTS=hisway,none:left,none:right,crouch:left,crouch:right,compress:left,compress:right,snap:left,snap:right`. The ride files themselves are not in the repository.
+
+**3. Small.** Nobody has surfed it in a count: `scripts/stability-ride.ts` knows only `medium` and `big` for `SWELL`. Its map over the whole width was made before its waves were told 8 % lower. Again, with `scripts/wave-map.ts` built the same way:
+
+```
+ADDRESS=docs/research/stability/address-2027-01-01.txt SWELL=small SEED=118 SECONDS=300 EXTRA='&swellForm=whole' OUT=<folder>/small-118-whole node <folder>/wave-map.mjs
+```
+
+**4. The seam to the far sea at dawn and sunset**, by eye, in a page: Big, from the surfer's place and from above, with the new waves and with `?without=newwaves`. The code is `src/wave/FarWholeRows.ts` and `farSeaAt` in `src/scene/FarFieldOcean.ts`.
+
+**5. The price on the graphics card.** Only the processor's is measured here (`probe/price.ts`, built like the others, with `ADDRESS`). On the card the new sea feeds five lines of the zone in place of a sum of sines (`src/wave/gpu/GpuBoussinesq.ts`).
 
 ## Sources
 
