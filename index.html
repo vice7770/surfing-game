@@ -40,8 +40,8 @@
         <img id="still" src="/src/ui/page/waves.webp" alt="" fetchpriority="high" />
         <video id="film" muted loop playsinline preload="none" aria-hidden="true"></video>
       </template>
-      <!-- The magazine's (src/ui/magazine): one frame for all its pages, a still or a film in it by the break and the hour. The build writes which there are (menuFilms.ts). -->
-      <div id="frame" class="bl-film" data-stills="%STILLS%" data-films="%FILMS%" aria-hidden="true"></div>
+      <!-- The magazine's (src/ui/magazine): one frame for all its pages, a still or a film in it by the break and the hour (FilmFrame.ts). The build writes which there are, which of them are there sharp too, and the number of this set (menuFilms.ts). -->
+      <div id="frame" class="bl-film" data-stills="%STILLS%" data-films="%FILMS%" data-sharp="%SHARP%" data-version="%FILMS_VERSION%" aria-hidden="true"></div>
       <script>
         // The look of the menus, known before anything is seen: `menuLook` in the address, else in the page's own list (src/devTools.ts says when that counts).
         (() => {

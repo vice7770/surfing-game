@@ -40,6 +40,8 @@ export class Magazine {
   private pointer?: { x: number; y: number };
   private share?: number;
   private song?: HTMLElement;
+  /** The sea the player has chosen. The film's can be another on the main menu. */
+  private choice?: SurfChoice;
   /** The song that has begun, until its name has been seen. */
   private begun?: SongName;
   private named?: { root: HTMLElement; ends: ReturnType<typeof setTimeout> };
@@ -59,6 +61,7 @@ export class Magazine {
     song(begins: (song?: SongName) => void): HTMLElement;
   }) {
     this.frame = new FilmFrame(document.getElementById('frame')!, () => this.calm);
+    this.frame.onSea = () => this.caption();
     this.marked = ui.querySelector('.is-focus') ?? undefined;
     // Before anyone else hears them.
     for (const type of ['keydown', 'keyup', 'pointerdown', 'click', 'wheel', 'pointermove']) window.addEventListener(type, (event) => this.touched(event), { capture: true, passive: false });
@@ -103,6 +106,9 @@ export class Magazine {
       if (sheet) this.ui.querySelectorAll<HTMLElement>('.bl-sheet').forEach((paper) => this.lit(paper));
       this.app.classList.toggle('bl', own);
       this.app.classList.toggle('bl-app', own);
+      // The main menu goes round the scenes. Where a break is chosen stands that one; any other page keeps what is on.
+      this.frame.hold(id !== 'menu');
+      if (id === 'surf' && this.choice) this.frame.sea(this.choice);
       if (own && this.app.dataset.blPage !== id) {
         this.app.dataset.blPage = id;
         this.app.scrollTop = 0;
@@ -138,6 +144,7 @@ export class Magazine {
       this.lit(card);
     }
     this.away('is-out', shown && own);
+    this.frame.wait(shown);
     if (!shown) this.name();
   }
 
@@ -184,9 +191,9 @@ export class Magazine {
     event.stopImmediatePropagation();
   }
 
-  /** Once a picture: left alone long enough, the page rests. Only where a film runs, and not while something is being said: a notice, or the line about the game's way. */
+  /** Once a picture: left alone long enough, the page rests. Only where a film runs or the pictures take turns, and not while something is being said: a notice, or the line about the game's way. */
   private rest(intervalMs: number): void {
-    const may = this.whole && RESTS.has(this.app.dataset.blPage) && this.frame.running && !this.options.calm() && !this.ui.querySelector('.notice, .bl-loading');
+    const may = this.whole && RESTS.has(this.app.dataset.blPage) && this.frame.alive && !this.options.calm() && !this.ui.querySelector('.notice, .bl-loading');
     // A window that was hidden, or a long halt, is no time that somebody looked at.
     this.quiet = may ? this.quiet + Math.min(intervalMs, 100) : 0;
     this.away('is-resting', this.quiet >= REST_MS);
@@ -194,14 +201,24 @@ export class Magazine {
 
   /** The break and the hour: the film's sea, the paper's light, the words under the film. */
   sea(choice: SurfChoice): void {
+    this.choice = choice;
     this.app.dataset.blLight = choice.conditions.time;
     this.frame.sea(choice);
   }
 
   /** The main menu's own: what the film shows, and as many pictures of the ride as its files have come. */
-  home(root: HTMLElement, { spot }: SurfChoice, share: number): void {
-    root.querySelector('[data-caption]')!.textContent = t('surf.caption', { spot: t(`spot.${spot}` as StringKey), blurb: t(`spot.${spot}.caption` as StringKey) });
+  home(root: HTMLElement, share: number): void {
+    this.caption(root);
     this.fill(root, share);
+  }
+
+  /** The line under the film names what is on the screen. It keeps the room of the longest one, or the film would move when the break changes. */
+  private caption(root: HTMLElement = this.ui): void {
+    const line = root.querySelector<HTMLElement>('[data-caption]'), { spot, spots } = this.frame;
+    if (!line) return;
+    const words = (one: string) => t('surf.caption', { spot: t(`spot.${one}` as StringKey), blurb: t(`spot.${one}.caption` as StringKey) });
+    line.textContent = words(spot);
+    if (line.parentElement) line.parentElement.dataset.longest = spots.map(words).reduce((a, b) => b.length > a.length ? b : a, '');
   }
 
   fill(root: HTMLElement, share: number): void {

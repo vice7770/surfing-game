@@ -8,7 +8,6 @@ import { LessonFlow } from '../game/school/lessonFlow';
 import { LESSONS } from '../game/school/lessons';
 import { Controls } from '../game/Controls';
 import { AudioEngine } from '../audio/AudioEngine';
-import { FilmFrame } from './magazine/FilmFrame';
 import { Magazine } from './magazine/Magazine';
 import { MenuFilm } from './behindMenu';
 import { App, type GameHost } from './App';
@@ -695,27 +694,20 @@ describe('behind the menus', () => {
 
   it.each(['playing', 'paused', 'reduced motion'])('repeats only for a playing magazine film (%s)', async (state) => {
     const menu = page('still', false);
-    const calm = state === 'reduced motion', playing = state === 'playing';
-    const classes = new Set<string>();
-    const video = {
-      dataset: { film: 'pool-midday' }, paused: state === 'paused', play: async () => {}, pause: vi.fn(),
-      classList: { contains: (name: string) => classes.has(name), remove: (name: string) => classes.delete(name),
-        toggle: (name: string, on: boolean) => on ? classes.add(name) : classes.delete(name) },
-    };
-    menu.app.film = new FilmFrame({
-      dataset: { shows: 'pool-midday', films: 'pool-midday', stills: 'pool-midday' },
-      children: [video], querySelectorAll: () => [video], querySelector: () => classes.has('is-on') ? video : null,
-    } as unknown as HTMLElement, () => calm);
+    const playing = state === 'playing', film = { running: playing, show: vi.fn() };
+    if (state === 'reduced motion') menu.settings.update('accessibility', { reducedMotion: true });
+    menu.app.film = film;
     await menu.ready();
-    expect(classes.has('is-on')).toBe(!calm);
+    expect(film.show).toHaveBeenLastCalledWith(state !== 'reduced motion', state === 'reduced motion', true);
     menu.frames(330, 0.8);
     expect(menu.app.detecting).toBe(playing);
     if (playing) {
-      expect(classes.has('is-on')).toBe(false);
-      expect(video.pause).toHaveBeenCalledOnce();
+      // The still alone, for the second measurement.
+      expect(film.show).toHaveBeenLastCalledWith(false, true, true);
+      film.running = false;
       menu.frames(330, 0.8);
       await settled();
-      expect(classes.has('is-on')).toBe(true);
+      expect(film.show).toHaveBeenLastCalledWith(true, false, true);
     }
     expect(menu.settings.value.detected?.preset).toBe('low');
   });
@@ -777,7 +769,10 @@ describe('the menu and loading card', () => {
   const opened: App[] = [];
   afterEach(() => {
     // What a page still fetches must not arrive in a later test.
-    for (const app of opened.splice(0)) app['disposeScreen']?.();
+    for (const app of opened.splice(0)) {
+      app['disposeScreen']?.();
+      app['magazine']?.frame.dispose();
+    }
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
@@ -859,7 +854,6 @@ describe('the menu and loading card', () => {
     }));
     vi.stubGlobal('window', new EventTarget());
     vi.stubGlobal('KeyboardEvent', class extends Event {});
-    vi.stubGlobal('HTMLVideoElement', class {});
     vi.stubGlobal('matchMedia', () => ({ matches: false }));
     vi.stubGlobal('location', { search: '' });
     const app = new App({} as never, new SettingsStore(undefined, defaultSettings()), { start: 'menu' });
@@ -1190,22 +1184,30 @@ describe('the menu and loading card', () => {
     expect(app['sound'].needsGesture).toBe(false);
   });
 
-  it('applies reduced motion to a playing film and resumes it on the same page', async () => {
-    const { app, film, frame } = page(true);
-    frame.dataset.shows = 'pool-midday';
+  it('applies reduced motion to the film and lets it go on, on the same page', () => {
+    const { app } = page(true), show = vi.spyOn(app['magazine']!.frame, 'show');
     Object.assign(app, { rested: true });
     app['cover']();
-    await Promise.resolve();
-    expect(film.classes.has('is-on')).toBe(true);
+    expect(show).toHaveBeenLastCalledWith(true, false, true);
     app.settings.update('accessibility', { reducedMotion: true });
-    expect([film.paused, film.classes.has('is-on')]).toEqual([true, false]);
+    expect(show).toHaveBeenLastCalledWith(false, true, true);
     app.settings.update('accessibility', { reducedMotion: false });
-    app.settings.update('accessibility', { reducedMotion: true });
-    await Promise.resolve();
-    expect(film.classes.has('is-on')).toBe(false);
-    app.settings.update('accessibility', { reducedMotion: false });
-    await Promise.resolve();
-    expect([film.paused, film.classes.has('is-on')]).toEqual([false, true]);
+    expect(show).toHaveBeenLastCalledWith(true, false, true);
+  });
+
+  it('the scenes take turns on the main menu alone, and a page with a break stands at the choice', () => {
+    const { app, press } = magazinePages(), { frame } = app['magazine']!, hold = vi.spyOn(frame, 'hold'), sea = vi.spyOn(frame, 'sea'), wait = vi.spyOn(frame, 'wait');
+    app.go('settings');
+    expect([hold.mock.lastCall, sea.mock.calls.length]).toEqual([[true], 0]);
+    press('Back').click();
+    expect(hold).toHaveBeenLastCalledWith(false);
+    app.go('surf');
+    expect([hold.mock.lastCall, sea.mock.lastCall]).toEqual([[true], [app['surfChoice']]]);
+    // A ride on its way needs the line.
+    app['showLoading'](true);
+    expect(wait).toHaveBeenLastCalledWith(true);
+    app['showLoading'](false);
+    expect(wait).toHaveBeenLastCalledWith(false);
   });
 
   it.each([true, false])('honours early Sound once (magazine %s)', magazine => {
@@ -1228,27 +1230,6 @@ describe('the menu and loading card', () => {
     wake('pointerdown');
     expect(click(1)).toBe(false);
     expect(click(0)).toBe(true);
-  });
-
-  it('only counts successful playback and retries after a pause, refusal or error', async () => {
-    const { app, film, frame } = page(true);
-    frame.dataset.shows = 'pool-midday';
-    const player = app['magazine']!.frame;
-    const play = async () => { player.show(true); await Promise.resolve(); };
-    await play();
-    expect(player.running).toBe(true);
-    film.paused = true;
-    expect(player.running).toBe(false);
-    film.play.mockRejectedValueOnce(new Error('blocked'));
-    await play();
-    expect(film.play).toHaveBeenCalledTimes(2);
-    expect(player.running).toBe(false);
-    await play();
-    expect(player.running).toBe(true);
-    film.error = new Error('decode');
-    expect(player.running).toBe(false);
-    await play();
-    expect(player.running).toBe(true);
   });
 
   it('replaces an earlier window’s Canyon sunset with the choice read by App', () => {

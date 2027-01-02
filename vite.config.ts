@@ -2,7 +2,7 @@ import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import { fileBytes } from './fileBytes.ts';
-import { menuFilms } from './menuFilms.ts';
+import { filmsVersion, menuFilms } from './menuFilms.ts';
 import packageJson from './package.json' with { type: 'json' };
 
 /** The build's id (spec N1): a room only takes players on the build that created it. */
@@ -46,8 +46,8 @@ function menuFirst(): Plugin {
       handler(html) {
         const sheets = html.match(/<link rel="stylesheet"[^>]*>/g) ?? [];
         const without = sheets.reduce((page, sheet) => page.replace(sheet, ''), html);
-        const { stills, films } = menuFilms();
-        return without.replaceAll('%VERSION%', packageJson.version).replace('%STILLS%', stills.join(' ')).replace('%FILMS%', films.join(' ')).replace('</body>', () => `${sheets.join('')}</body>`);
+        const { stills, films, sharp } = menuFilms();
+        return without.replaceAll('%VERSION%', packageJson.version).replace('%STILLS%', stills.join(' ')).replace('%FILMS%', films.join(' ')).replace('%SHARP%', sharp.join(' ')).replace('%FILMS_VERSION%', filmsVersion()).replace('</body>', () => `${sheets.join('')}</body>`);
       },
     },
   };

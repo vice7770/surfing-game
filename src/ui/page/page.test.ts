@@ -59,6 +59,8 @@ describe('the main menu in the page', () => {
     // The magazine's own stills, one of which it brings instead; that one waits in a template, where no browser fetches it.
     expect(page).toMatch(/<template>\s*<img id="still" src="\/src\/ui\/page\/waves\.webp"/);
     for (const still of menuFilms().stills) expect(statSync(`public/films/${still}.webp`).size, still).toBeLessThan(80_000);
+    // The sharp ones come later, one at a time.
+    for (const still of menuFilms().sharp) expect(statSync(`public/films/sharp/${still}.avif`).size, still).toBeLessThan(350_001);
   });
 
   it('holds the same in the look of the magazine, awake but for the Wave Lab: a press is kept until the app is there', () => {
@@ -117,10 +119,11 @@ describe('the look of the menus', () => {
   });
 
   it('names a film for each break and hour, and only those that are there', () => {
-    expect(page).toContain('data-stills="%STILLS%" data-films="%FILMS%"');
+    expect(page).toContain('data-stills="%STILLS%" data-films="%FILMS%" data-sharp="%SHARP%" data-version="%FILMS_VERSION%"');
     expect([...MENU_FILMS].sort()).toEqual(SURF_SPOTS.flatMap((spot) => ['dawn', 'midday', 'sunset'].map((hour) => `${spot}-${hour}`)).sort());
-    expect(first).toEqual({ stills: ['canyon-dawn', 'canyon-midday', 'canyon-sunset', 'pool-midday'], films: ['canyon-midday', 'canyon-sunset', 'pool-midday'] });
-    expect(all).toEqual({ stills: MENU_FILMS, films: [...MENU_FILMS, ...LATER_FILMS] });
+    expect(first).toEqual({ stills: ['canyon-dawn', 'canyon-midday', 'canyon-sunset', 'pool-midday'], films: ['canyon-midday', 'canyon-sunset', 'pool-midday'], sharp: [] });
+    const nine = [...MENU_FILMS, ...LATER_FILMS];
+    expect(all).toEqual({ stills: nine, films: nine, sharp: nine });
     // A later film goes with the first of its hour, never alone.
     expect(menuFilms((file) => file !== 'canyon-dawn.mp4').films).toEqual([...MENU_FILMS, ...LATER_FILMS].filter((name) => !name.startsWith('canyon-dawn')));
     const css = readFileSync('src/ui/magazine/pages.css', 'utf8');
@@ -129,8 +132,11 @@ describe('the look of the menus', () => {
       expect(css, `${film}: which third of it is empty, behind "Your surfer"?`).toContain(`.bl-film > [data-film$='${film.slice(-2)}']`);
     }
     // A film without its still is not named: the still comes first, always.
-    expect(menuFilms((file) => file.endsWith('.mp4'))).toEqual({ stills: [], films: [] });
+    expect(menuFilms((file) => file.endsWith('.mp4'))).toEqual({ stills: [], films: [], sharp: [] });
+    // Nor is a sharp film without its sharp picture, or the other way round.
+    for (const one of ['sharp/pool-dawn.mp4', 'sharp/pool-dawn.avif']) expect(menuFilms((file) => file !== one)).toEqual({ ...all, sharp: nine.filter((name) => name !== 'pool-dawn') });
     for (const film of now.films) expect(statSync(`public/films/${film}.mp4`).size, film).toBeLessThan(7_000_000);
+    for (const film of now.sharp) expect(statSync(`public/films/sharp/${film}.mp4`).size, film).toBeLessThan(15_000_001);
     for (const spot of SURF_SPOTS) expect(now.stills).toContain(`${spot}-midday`);
     // The tool that makes them knows the same names.
     const tool = readFileSync('docs/style/tools/menu-films.mjs', 'utf8');
