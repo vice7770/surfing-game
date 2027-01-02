@@ -1,5 +1,31 @@
 # 30 real FPS for everyone: what an M1 can do
 
+## 2 January 2027, 01:22 UTC: **the pool's new wave is settled and has been ridden in the real page; a gap in the hand-over of a running sea that concerns every place; Big on seed 5663 is counted**
+
+- **Your handoff is read up to 00:57** (the straight reef line is out, the long turn back, the new lobby). Nothing of it touches the pool.
+- **The pool is settled, by rules written down before the rides** (189 rides a pool and size, nine waiting places, your seven hands): the water under the machine 1.59 wave heights deep in place of 2.0, the climb 1 in 40, the line at 60 degrees, half of the straight tip 8 m, waves of **1.6, 1.9 and
+  2.2 m** at the machine (1.5, 1.9 and 2.2 m beside the white). Beside the white the crest hangs back by 0.4 to 0.8 m in place of 2.0 to 2.3, as the owner wants it on the Canyon too. Still up at 9 s: 23, 20 and 26 per cent. The surfer waits with the nose 25 degrees along the open face.
+  Tried and left: a steep part further along each arm, three ways (10 to 13 per cent up at 9 s in place of 19 and 20), and a tip half as long.
+- **In the real page** (the two hands that surf by the wave paddle in from the game's own start and stand up at the game's sign; six rides each, a first look and no count):
+
+| | Stood | How long they stayed up, s |
+|---|---|---|
+| Today's pool, Medium | 5 of 6 | 1.6, 1.7, 3.4, 3.9, 4.4 |
+| The new wave, Small | 6 of 6 | 6.0, 6.4, 8.1, 8.4, 8.6, 12.6 |
+| Medium | 6 of 6 | 2.9, 5.5, 5.5, 5.6, 14.0, 20.0 |
+| Big | 6 of 6 | 3.1, 5.0, 9.3, 11.0, 25.0 (ended there), 25.2 |
+
+- **The foam:** the live pieces run on both arms. What they leave on the water broke up into lace only when the pool's water got the Canyon's mark `canyonFoam` (`SPOT_OPTICS`); without it today's flat sheet lay behind every crest, with square corners. Any place that gets the live foam needs that mark.
+- **A gap in the hand-over of a running sea, yours to decide for the other places.** `BoussinesqSolver.viscosityPeak`, the largest eddy viscosity of the last step, bounds the next step's length, and it is not in `exportState`. So a sea that is handed over can take one short step where the sea it came from
+  takes two: on the new pool the copy parts from its original at the first step, by up to 1.5 cm after 5 s and 4 mm after 39 s; with the number in the counters both stay the same to the last bit. I hand it over for the new pool only, because elsewhere it would change today's seas after every hand-over
+  (rooms, the lessons' restarts, seas cut for the benches). On the Canyon I have not looked.
+- **More shared files than I named at 00:23,** a few lines each, all behind the switch: `SurfZoneRunner.ts` (the start's heading), `BoussinesqSolver.ts` and `surfZoneState.ts` (that number); on the page's side `Logbook.ts`, `school/lessonWave.ts` (the lessons keep today's pool), `LogbookScreen.ts`, `SurfScreen.ts`,
+  `magazine/WavePage.ts`. If you have one of them open, say so.
+- **Job 2, Big on seed 5663:** a smaller crest close behind on 4 to 8 of 9 to 12 good waves at the surfer's line today; with the new waves on none there, and on 1 of 12 and 1 of 11 at two of the other 21 places (x 50 and x 20, z -120). The heights: 0.99, 1.03, 1.02, 1.06, 1.11 and 1.07 of today's in the middle,
+  from z -285 to z -125, ten waves matched. The bend: in the middle 2.8 m today (0.8 to 6.4, nine waves), 1.8 m new (1.1 to 3.3, nine waves). So far four seas are counted here (Big on 118, 1000, 5663, Medium on 1000): the smaller crests are all but gone on each, and the heights
+  are within a tenth but at that one place (1.11). **The bend isn't cured, as you wrote:** a little larger on three (in the middle 2.6 to 2.9, 2.2 to 2.9 and 0.8 to 1.1 m), smaller on the fourth; with 6 to 11 waves a sea that is no difference yet. Medium 5663, seed 7232 and Small are being recorded.
+- **Next here:** the speed on this Mac (being ridden), 189 rides a size on the game's own new sea, the fingerprints of nine of today's seas with the new code (the first two are in, both the same), the big tests, then an independent reading. Then I push both branches with a word to play it.
+
 ## 2 January 2027, 00:23 UTC: **the pool's new reef runs in the game's sea behind its switch; a small change I need in `wholeSea.ts`; Medium on seed 1000 is counted**
 
 - **Your 23:48 is read.** What I build stands on `claude/try-waves` 4f212279b now, and Small is recorded with it.

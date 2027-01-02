@@ -1,5 +1,6 @@
 // A ride as a player comes into it (dev only): the page's own switches, the new menus, nothing warmed up, and every second by itself from the first picture after "Paddle out".
 //   WAVE=7232 node docs/research/m1-30fps-2026-12-25/as-played.mjs <dist> <low|medium|high> <out.json> [--waves=big] [--limit=30] [--seconds=100] [--stand=45] [--window=1440x810] [--add='&pictureGuard=off'] [--shots=<prefix>] [--port=9478]
+// `--hand=<file>:surf-r2,surf-l2`: from the first picture on a hand paddles in, stands up at the game's sign and rides, again after every fall (the pool's: tools/page-hand.ts in docs/research/pool-wave-2027-01-01, bundled).
 // `--stand=45`: from the 45th second on a surfer is put standing on a wave, again a second after each fall (stand.mjs). Before that the surfer lies in the line-up, as after the menu.
 // A picture counts when the page has really drawn it: the renderer's count of drawings moved and the page did not leave the picture out (`pictureHold.ts`).
 // A sea that stops, and what the page says in red, stand in the file (`stopped`, `errors`) and in lines of their own; `--hang=10` stops it on purpose at that second, to see that.
@@ -14,7 +15,7 @@
 // `--beside`: no measurement but a search for a fault: beside whatever else works, without the machine's turn.
 // Real FPS of a second = pictures drawn in it times the sea's speed (at most 1). It is slow under 85 % of the limit. `seconds.mjs` reads the file it writes.
 import { execFileSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { launch, sleep } from '../../../scripts/browser/cdp.mjs';
 import { CHANCE, HEADLESS, WAVE, holdRides, serve, settingsOf, takeTurn } from './lib.mjs';
@@ -128,7 +129,7 @@ try {
   await page.waitFor(`document.getElementById('loading').classList.contains('is-hidden') && window.breaklinePhysical?.host?.snapshot.status.ride`, 120000);
   if (flags.widths) await page.eval(`window.__played.vary([${flags.widths}], ${1000 * Number(flags.block ?? 3)}); true`);
   if (flags.fence) await page.eval('window.__played.fence = true');
-  await page.eval('window.__played.begun = performance.now(); true'); const start = Date.now(); let standing = false, shot = 0, looked = 0, hung = false; const loads = [];
+  await page.eval('window.__played.begun = performance.now(); true'); if (flags.hand) { const [file, names] = flags.hand.split(':'); await page.eval(`${readFileSync(file, 'utf8')}; window.__hand.begin(${JSON.stringify(names.split(','))}, ${flags.spot === 'pool' ? 1 : -1}); true`); } const start = Date.now(); let standing = false, shot = 0, looked = 0, hung = false; const loads = [];
   const { config } = await page.eval(`(() => { const c = window.breaklinePhysical.host.config; return { config: { spot: c.spot, seed: c.seed, foamEngine: c.foamEngine } }; })()`);
   while (Date.now() - start < total * 1000) {
     if (!standing && flags.stand && Date.now() - start > 1000 * Number(flags.stand)) { await page.eval(`${STAND} window.__played.standing = true`); standing = true; }
