@@ -1,5 +1,6 @@
 import type { SeaState } from './SeaState';
 import type { RelaxationZone, WaterTarget } from './ShallowWaterSolver';
+import type { WholeSea } from './wholeSea';
 
 export interface ZoneGrid {
   readonly nx: number;
@@ -29,6 +30,8 @@ export class SeaStateBoundary implements RelaxationZone {
   private readonly columnSin: Float64Array;
   private readonly rowCos: Float64Array;
   private readonly rowSin: Float64Array;
+  /** The whole waves' water on each zone row at `cachedTime`, if the sea comes in them. */
+  private readonly rowWater?: { eta: Float64Array; q: Float64Array };
   private cachedTime = Number.NaN;
   private cachedFirstX = Number.NaN;
 
@@ -48,6 +51,8 @@ export class SeaStateBoundary implements RelaxationZone {
     readonly sea: SeaState,
     readonly weights: Float64Array,
     private offset = 0,
+    /** The sea's waves as whole waves (`WholeSea`) in place of its sum of sines. */
+    readonly whole?: WholeSea,
   ) {
     const components = sea.components;
     this.count = components.length;
@@ -70,6 +75,7 @@ export class SeaStateBoundary implements RelaxationZone {
     this.rowSin = new Float64Array(this.rows * this.count);
     this.columnCos = new Float64Array(grid.nx * this.count);
     this.columnSin = new Float64Array(grid.nx * this.count);
+    if (whole) this.rowWater = { eta: new Float64Array(this.rows), q: new Float64Array(this.rows) };
     components.forEach((component, c) => {
       const speed = component.omega / component.k;
       this.amplitude[c] = component.amplitude;
@@ -85,6 +91,10 @@ export class SeaStateBoundary implements RelaxationZone {
 
   target(x: number, z: number, t: number, out: WaterTarget, index = -1): void {
     const row = index >= 0 ? Math.floor(index / this.grid.nx) - this.firstRow : -1;
+    if (this.whole) {
+      this.wholeTarget(this.whole, row, z, t, out);
+      return;
+    }
     if (row < 0 || row >= this.rows) {
       this.direct(x, z, t, out);
       return;
@@ -105,6 +115,39 @@ export class SeaStateBoundary implements RelaxationZone {
     out.eta = eta;
     out.qx = qx;
     out.qz = qz;
+  }
+
+  /** The whole waves' water: they run straight to the beach, so a row's cells all want the same. */
+  private wholeTarget(whole: WholeSea, row: number, z: number, t: number, out: WaterTarget): void {
+    const water = this.rowWater!, seaTime = t + this.offset;
+    out.qx = 0;
+    if (row < 0 || row >= this.rows) {
+      const here = whole.at(z, seaTime, { eta: 0, q: 0 });
+      out.eta = here.eta;
+      out.qz = here.q;
+      return;
+    }
+    if (t !== this.cachedTime) {
+      const here = { eta: 0, q: 0 }, waves = whole.between(seaTime - 30, seaTime + 30);
+      for (let r = 0; r < this.rows; r += 1) {
+        whole.at(this.grid.zCenters[this.firstRow + r], seaTime, here, waves);
+        water.eta[r] = here.eta;
+        water.q[r] = here.q;
+      }
+      this.cachedTime = t;
+    }
+    out.eta = water.eta[row];
+    out.qz = water.q[row];
+  }
+
+  /** The whole waves' water the zone wants at solver time `t`, row by row, surface and flux: what the device is told each step. */
+  rowsAt(t: number, out: Float32Array, from = 0): void {
+    const water = { eta: 0, qx: 0, qz: 0 };
+    for (let r = 0; r < this.rows; r += 1) {
+      this.wholeTarget(this.whole!, r, 0, t, water);
+      out[from + 2 * r] = water.eta;
+      out[from + 2 * r + 1] = water.qz;
+    }
   }
 
   private refresh(t: number): void {

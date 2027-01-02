@@ -3,7 +3,8 @@ import { surfZoneConfigFor } from '../../game/PhysicalMode';
 import { physicalSettingsFor } from '../../game/SurfConditions';
 import { BoussinesqSolver, type KennedyOptions } from '../BoussinesqSolver';
 import { uniformEdges, type AlongShoreBoundary } from '../ShallowWaterSolver';
-import { SurfZoneSimulation } from '../SurfZoneSimulation';
+import { SeaStateBoundary } from '../SeaStateBoundary';
+import { SurfZoneSimulation, surfZoneSea, surfZoneWholeSea, tankLayout, type SurfZoneConfig } from '../SurfZoneSimulation';
 import { FIELD, boussinesqWgsl } from './boussinesqWgsl';
 import { GpuBoussinesq, deviceStepRefusal } from './GpuBoussinesq';
 import { emulatedGpu, readbackFields, stepKernels } from './wgslTestSupport';
@@ -178,6 +179,37 @@ describe('the device step periodic along shore (barrel-gpu)', () => {
     for (let i = 0; i < cpu.h.length; i += 1) worst = Math.max(worst, Math.abs(mirrored.h[i] - cpu.h[i]));
     expect(worst).toBeLessThan(1e-4);
   }, 300_000);
+
+  // whole-waves (2027-01-01): the sea's edge zone told row by row (`WholeSea`), in a shader of its own; every other sea's text stays.
+  it('feeds whole waves on the device as the CPU does, in a shader of their own', async () => {
+    expect(boussinesqWgsl(false, true, false)).toBe(boussinesqWgsl(false, true));
+    const waves = 'value = S[o] * cos(';
+    expect(boussinesqWgsl(false, true)).toContain(waves);
+    expect(boussinesqWgsl(false, true, true)).not.toContain(waves);
+    const config = { spot: 'canyon', seed: 118, significantHeight: 2.4, peakPeriod: 14, directionDegrees: 0, spreading: 6000, tide: 0, windSpeed: 0, stage: 2, canyonBed: 'b', canyonMiddle: 'shifted', canyonLine: 'reef', seaSets: 'on', swellForm: 'whole' } as SurfZoneConfig;
+    const sea = surfZoneSea(config), { whole, depthAt } = surfZoneWholeSea(config, sea), { offshore, zoneInner } = tankLayout(config), offset = whole.waves.reduce((a, b) => (b.height > a.height ? b : a)).at - 4;
+    const made = () => {
+      const solver = new BoussinesqSolver({ nx: 8, xMin: 0, dx: 1, zEdges: uniformEdges(offshore, -300, 90), xBoundary: 'open' }, (_x, z) => depthAt(z), { sharpCrests: true, breaking: { onset: 0.65 } });
+      whole.fill(solver, sea, offset, depthAt);
+      solver.addRelaxationZone(new SeaStateBoundary(solver, sea, solver.zoneWeightsAlongZ(zoneInner, offshore), offset, whole));
+      return solver;
+    };
+    const solver = made();
+    for (let trial = 0; trial < 3; trial += 1) {
+      const dt = 0.5 * solver.maxStableStep(), device = stepKernels(solver, dt);
+      solver.step(dt);
+      for (const [field, gap] of Object.entries(gaps(device, solver))) expect(gap, field).toBeLessThan(1e-12);
+    }
+    // Frames of one substep and of several, its buffer growing: 32-bit fields within the device tier's drift.
+    const cpu = made(), mirrored = made(), device = await GpuBoussinesq.create(mirrored, emulatedGpu());
+    if (!device) throw new Error('refused');
+    for (let frame = 0; frame < 60; frame += 1) { const dt = frame % 3 ? 1 / 60 : 1 / 2; cpu.step(dt); await device.step(dt); }
+    expect(device.lastSubsteps).toBe(1);
+    let worst = 0, high = 0;
+    for (let i = 0; i < cpu.h.length; i += 1) { worst = Math.max(worst, Math.abs(mirrored.h[i] - cpu.h[i])); high = Math.max(high, cpu.surfaceAt(i)); }
+    expect(high).toBeGreaterThan(1);
+    expect(worst).toBeLessThan(1e-4);
+  }, 120_000);
 
   it('accepts periodic seas, but not a row too short for two distinct ends', () => {
     const grid = { xMin: 0, dx: 1, zEdges: uniformEdges(-8, 0, 8), xBoundary: 'periodic' as const };

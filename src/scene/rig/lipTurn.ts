@@ -359,6 +359,11 @@ export class LipTurn {
     return Math.max(0, Math.min(1, this.steepness.value));
   }
 
+  /** How far the turn under way is this one, before the body has come into it. */
+  get takes(): number {
+    return Math.max(this.top, this.steep, this.most.top, this.most.steep);
+  }
+
   /** Whether a turn toward the heels from this heading goes away from the wave. */
   private away(heading: number): number {
     const { from, to, band } = LIP.headings;
@@ -370,8 +375,8 @@ export class LipTurn {
     return Math.max(0, Math.min(1, this.asks.value / LIP.asks.share));
   }
 
-  /** `pose` moved toward the shape there, each part as far as it has come into it. In place. How much of the trunk is so. */
-  apply(pose: BodyPose): number {
+  /** `pose` moved toward the shape there, each part as far as it has come into it, by what the long turn back `leaves` of it (`StretchTurn.quiets`). In place. How much of the trunk is so. */
+  apply(pose: BodyPose, leaves = 1): number {
     const stays = 1 - LIP.held * this.held.value;
     const before = this.up * stays;
     // Let go, the body stays in it till the turn underneath is over (its `side`), then stands as the stance has it.
@@ -381,13 +386,13 @@ export class LipTurn {
     // A turn steeply up the wave comes in by its own share, beside what the Snap's button leaves of any other.
     const steep = clip(this.steepness.value), chosen = this.chosen.value;
     const free = (part: Part) => this.left[part].value * this.free.value;
-    const share = (part: Part) => clip(Math.max((before + (chosen - before) * into(part)) * free(part), steep * into(part) * this.left[part].value));
+    const share = (part: Part) => leaves * clip(Math.max((before + (chosen - before) * into(part)) * free(part), steep * into(part) * this.left[part].value));
     const [body, head] = [share('body'), share('front')];
     // The arms go on from the way up as far as the board comes round, and back as it ends: toward the turn's own whole shape, not toward half a shape by half.
-    const rise = (part: Part) => clip(this.rises.value * stays * Math.max(free(part), this.left[part].value * steep));
+    const rise = (part: Part) => leaves * clip(this.rises.value * stays * Math.max(free(part), this.left[part].value * steep));
     const turn = (part: 'front' | 'rear') => {
       const asked = Math.max(into(part), this.keen), swung = 1 - (1 - this.swing[part].value) * (1 - this.asks.value);
-      return clip(Math.max(chosen * asked * swung * free(part), steep * asked * swung * this.left[part].value));
+      return leaves * clip(Math.max(chosen * asked * swung * free(part), steep * asked * swung * this.left[part].value));
     };
     if (body + head + rise('front') + rise('rear') + turn('front') + turn('rear') < 1e-6) return 0;
     // Its shape, by its part of what there is.

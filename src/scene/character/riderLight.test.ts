@@ -17,6 +17,20 @@ function program(material: MeshStandardMaterial) {
   return { key: material.customProgramCacheKey(), vertex: shader.vertexShader, fragment: shader.fragmentShader, uniforms: shader.uniforms };
 }
 const body = () => dressMaterial(wetMaterial(new MeshStandardMaterial(), 'skin', 'new'), DEFAULT_COLORS, undefined, 'new');
+/** What a card told these words reads of a program: `#if defined` and `#ifdef` as it reads them, a condition of another kind as true. */
+function standing(text: string, ...words: string[]): string[] {
+  const told = new Set(words), open: boolean[] = [], stands: string[] = [];
+  const holds = (said: string) => { const asked = said.replace(/defined\(\s*(\w+)\s*\)/g, (_, word: string) => String(told.has(word))); return !/^[\s!&|()truefalse]+$/.test(asked) || !!new Function(`return ${asked}`)(); };
+  for (const line of text.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '').split('\n')) {
+    const [, word, rest = ''] = /^\s*#\s*(ifdef|ifndef|if|else|endif|define)\b(.*)$/.exec(line) ?? [];
+    if (word === 'ifdef' || word === 'ifndef') open.push(told.has(rest.trim()) === (word === 'ifdef'));
+    else if (word === 'if') open.push(holds(rest));
+    else if (word === 'else') open.push(!open.pop());
+    else if (word === 'endif') open.pop();
+    else if (open.every(Boolean)) { stands.push(line); if (word === 'define') told.add(rest.trim().split(/\W/)[0]!); }
+  }
+  return stands;
+}
 const under = (material: MeshStandardMaterial) => { const root = new Group(); root.add(new Mesh(undefined, material)); return root; };
 
 describe('?riderLight=sea', () => {
@@ -109,6 +123,19 @@ void main() {
     // The relief's picture is behind the board's own word: no sampler more on the hair.
     expect(fragment).toContain('#define RL_BOARD\n');
     expect(program(hair).fragment).not.toContain('#define RL_BOARD');
+  });
+
+  it.each([['before the sky has come', []], ['with the sky', ['USE_ENVMAP', 'ENVMAP_TYPE_CUBE_UV']]] as const)('%s every word of ours that a program uses is declared in it before', (_, sky) => {
+    setRiderLight(true);
+    for (const [board, make] of [[true, () => new MeshPhysicalMaterial({ clearcoat: 1 })], [false, body]] as const) {
+      const material = make();
+      riderLit(under(material), board);
+      const first = new Map<string, string>();
+      for (const line of standing(program(material).fragment, 'USE_CLEARCOAT', 'USE_ROUGHNESSMAP', 'STANDARD', 'PHYSICAL', ...sky)) for (const word of line.match(/\brl[A-Z]\w*/g) ?? []) if (!first.has(word)) first.set(word, line);
+      expect(first.has('rlDeck')).toBe(sky.length > 0);
+      // Named right after its type, or later in a list that begins with one.
+      expect([...first].filter(([word, line]) => !new RegExp(`(float|int|bool|vec[234]|sampler[23]D) ${word}\\b|^\\s*(float|vec[234]) .*, ${word} = `).test(line))).toEqual([]);
+    }
   });
 
   it('a limb takes no more than all the light from what lies close to it or inside it, and nothing at its own axis', () => {
