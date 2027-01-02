@@ -244,7 +244,7 @@ The one list of films is `menuFilms.ts` in the root. The build names those whose
 
 ## How the lobby plays them
 
-The owner's order of 1 January 2027: pictures first, and the sharp films when they are there. The code: `filmRound.ts` (who is next), `filmStore.ts` (fetching and keeping; it comes by itself after the game's own files, so that the page's first script stays small), `FilmFrame.ts` (the screen), all in `src/ui/magazine`.
+The owner's order of 1 January 2027: pictures first, and the sharp films when they are there. In the owner's game and in `main` since 2 January 2027, at their “Yes, put it in”. The code: `filmRound.ts` (who is next), `filmStore.ts` (fetching and keeping; it comes by itself after the game's own files, so that the page's first script stays small), `FilmFrame.ts` (the screen), all in `src/ui/magazine`.
 
 - **On the main menu nine scenes take turns.** The first is the sea chosen last. Neighbours differ in break or hour (`ORDER`).
 - **A picture stands five seconds.** Then comes a film that is there and not yet shown in this round, whole; else the next picture; and after the last one the round begins again. When all films are there, only films run.

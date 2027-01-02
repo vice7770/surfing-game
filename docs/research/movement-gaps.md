@@ -276,6 +276,12 @@ The owner's question of 12:24 UTC, about clip 51: "tell me if the game supports 
 
 **Set aside by the owner on 2026-12-23, about 13:26 UTC:** "what i want from the video is not the turn into the foam". G13 comes first.
 
+> **1 January 2027: asked for again, now as the long, smooth turn back with the legs long** (handoff item 87, with the owner's words). **The first half works in today's game, at high speed; the second half does not.**
+>
+> - **The surfer in the clips** (61, 62 and 63): from along the wave to pointing back at the white water in 0.6 to 1.15 s, at 0.55 to 0.85 of the wave's height, leaning 50 to 60°; the front leg long at the deepest lean, often both; then into the white water and round again off it.
+> - **The game** (today's address, 1,144 turns on six waves of Medium and Big): begun under 24 km/h 3 of 272 get round to the white, above 36 km/h 75 of 80; a second later 46 in 100 of the fastest are still up. In the filmed ride 2.4 s from along the wave to pointing back, 44° of lean on long legs, at 0.2 to 0.4 of the height. Turning round again in front of the white water: 3 of 18.
+> - **What is missing:** a circle as tight as a real board's (ours 80 to 105° a second, sensors 126 to 183), a lean of 50 to 60° below 6 m/s, more height on the wave, and a surfer who can meet the foam (G10).
+
 ### G13. Straight up the wave with the board standing, then a sharp turn at the top (added 2026-12-23)
 
 > **Where the owner's rides are (24 December, 11:03 UTC):** the Canyon's very steep part begins about 48 m along the wave from the owner's start. In stored rides, held along the wave from 1.0 s, 5 of 102 on Big get that far and none of 129 on Medium gets 30 m. The count on the steep part itself therefore has a second start at the reef's corner beside the owner's own. **What came of it (25 December): from that second start too our surfer comes too slowly; see the last point of this section.**
