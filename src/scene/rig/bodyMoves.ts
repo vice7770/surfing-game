@@ -4,6 +4,7 @@ import { LipTurn, type BoardNow } from './lipTurn';
 import { DropTurn } from './dropTurn';
 import { LowTurn } from './lowTurn';
 import { KneeTurn } from './rearKnee';
+import { StretchTurn } from './stretchTurn';
 import type { HandPose } from './surferHand';
 import { RIG_SWITCHES } from './stanceBlend';
 import { TopStick } from './topStick';
@@ -639,6 +640,8 @@ export class BodyMoves {
   readonly drop = new DropTurn();
   /** The way out of the low turn (clip 52), and whether the turn let go was one: the toes to the wave. */
   readonly low = new LowTurn();
+  /** `?turnStretch=long`: the long turn back, stretched (clips 61 and 62). */
+  readonly stretch = new StretchTurn();
   /** How far the surfer is in a turn, for the rear knee. */
   readonly kneeTurn = new KneeTurn();
   private wasLow = false;
@@ -647,6 +650,10 @@ export class BodyMoves {
   atLip = 0;
   /** `?topBody=on`: how far this is a turn steeply up the wave (`LipTurn.steep`). */
   upWave = 0;
+  /** How far the drawn hips are the ride's own, wherever the trunk goes: round at the top, and in the long turn back. */
+  get ownHips(): number {
+    return Math.max(this.atLip, this.stretch.body);
+  }
   private readonly clocks = CHANNELS.map(() => new BodyClock());
   /** The shape held, and where every channel was as the movement began. */
   private readonly goals = CHANNELS.map(() => 0);
@@ -770,6 +777,7 @@ export class BodyMoves {
     this.wasLow = false;
     this.lip.reset(now);
     this.drop.reset(now);
+    this.stretch.reset(now);
     shape(held, stance, this.goals);
   }
 
@@ -962,7 +970,10 @@ export class BodyMoves {
       pose.rear.nose += CLEAR.nose * flat;
       pose.rear.toes += CLEAR.toes * flat;
       this.low.apply(pose);
-      this.atLip = Math.max(this.lip.apply(pose), this.drop.apply(pose));
+      const stretched = RIG_SWITCHES.turnStretch === 'long';
+      if (stretched) this.stretch.update(this.clock, seen, way * Math.min(1, Math.abs(held.stick)), Math.max(0, 1 - Math.max(this.drop.share, this.offTop)) * (1 - (held.snap ?? 0)), Math.max(this.lip.takes, Math.min(1, 2 * this.lip.up)));
+      this.atLip = Math.max(this.lip.apply(pose, stretched ? 1 - this.stretch.quiets : 1), this.drop.apply(pose));
+      if (stretched) this.stretch.apply(pose);
       this.upWave = this.lip.steep;
     }
     return pose;

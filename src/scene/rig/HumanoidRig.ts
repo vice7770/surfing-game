@@ -27,6 +27,7 @@ import { StageBlend, WaterStages } from './stageBlend';
 import { HEAD_CENTRE, RAIL_MIDDLE } from './stanceGauge';
 import { LEASH } from '../../physics/Leash';
 import { RIG_SWITCHES, TURN_FULL, snapShare, stanceBlend, weightBack, type StanceBlend } from './stanceBlend';
+import { LONG_ARMS, legsOut } from './stretchTurn';
 import {
   FALL_POSES, LYING_POSES, SIT, TAKE_OFF, createStandingPose, lyingPose, sitScan, stagePose,
   type HandOffset, type LegAngles, type LyingPose, type StageWeights, type StandingPose, type WaterWeights,
@@ -1513,8 +1514,8 @@ export class HumanoidRig {
     else if (!fallen) this.headShift.setScalar(0);
     // Getting up, on their own way over the hands (`placeRising`).
     if (upright && !rising) {
-      // The lift is for a body over its feet: round at the top the hips hang out past them, and stay the ride's own.
-      const over = this.clips ? 1 - this.bodyMoves.atLip : 1;
+      // The lift is for a body over its feet: round at the top, and in the long turn back, the hips hang out past them, and stay the ride's own.
+      const over = this.clips ? 1 - this.bodyMoves.ownHips : 1;
       // It is over in 0.4 s: the hips trail the ride's by no more than its board's wobble there.
       const trail = this.behind.length();
       if (over < 1 && trail > 1e-6) hipsAt.addScaledVector(this.behind, (1 - over) * (1 - softCap(trail, CLIPS.trail, 0.02) / trail));
@@ -1531,6 +1532,16 @@ export class HumanoidRig {
     else if (this.settles < 1) this.handOver(state, hipsAt);
     if (this.frontKnee.hips > 0) this.hipsToFrontKnee(state, hipsAt);
     this.placeHips(hipsAt);
+    // In the long turn back they push out from the feet till the longer leg is long (`legsOut`).
+    if (upright && this.clips && this.bodyMoves.stretch.body > 0) {
+      let longest = 0;
+      for (const side of SIDES) {
+        this.ankleTarget(state, side, target);
+        longest = Math.max(longest, this.bones.get(BONES.upLeg[side])!.getWorldPosition(this.scratch).distanceTo(target));
+      }
+      const by = this.bodyMoves.stretch.body * legsOut(longest / this.legLength) * this.legLength;
+      if (by > 0) this.placeHips(hipsAt.addScaledVector(this.scratch.subVectors(hipsAt, this.feetMiddle).normalize(), by));
+    }
     if (upright) {
       let drop = 0;
       for (const side of SIDES) {
@@ -1858,7 +1869,7 @@ export class HumanoidRig {
         own.drop += deep * DEEP[which].hand.drop;
         own.side += deep * DEEP[which].hand.side;
         own.open += deep * DEEP[which].hand.open;
-        this.clipsArm(arm, deep, DEEP[which].elbow, which === 'front' ? state.pumpSwing : -state.pumpSwing, side, shoulder, target, pole);
+        this.clipsArm(arm, deep, DEEP[which].elbow, which === 'front' ? state.pumpSwing : -state.pumpSwing, side, shoulder, target, pole, this.bodyMoves.stretch.arm(which));
       }
       // Getting up, the hand is planted.
       else if (rising) this.softReach(shoulder, hand, target, 1, TAKE_OFF.hand.lift);
@@ -1900,10 +1911,12 @@ export class HumanoidRig {
       // Told further than it reaches, or moved there clear of a leg, the arm comes near to straight and back softly: its elbow isn't there or
       // back in a picture, which the smoothing carried on past the line, the arm bent the wrong way.
       const softly = this.ownBack && this.clips !== undefined;
-      if (softly) this.softReach(shoulder, target, target, 1, BACK.arms.soft);
+      // In the long turn back the arms are long (the clips' elbows 4 to 15 from straight).
+      const soft = BACK.arms.soft * (1 - LONG_ARMS * (this.clips ? this.bodyMoves.stretch.arm(this.isRearFoot(state, side) ? 'rear' : 'front') : 0));
+      if (softly) this.softReach(shoulder, target, target, 1, soft);
       if (this.clips) this.clearForearm(side, shoulder, target, pole, state.clock);
       if (state.ownRise) this.elbowsOut(state, side, pole);
-      if (softly) this.softReach(shoulder, target, target, 1, BACK.arms.soft);
+      if (softly) this.softReach(shoulder, target, target, 1, soft);
       if (this.ownBack) this.elbowSide[side].copy(pole).normalize();
       solveTwoBone(shoulder, this.upperArm, this.lowerArm, target, pole, this.joints.elbow[side], this.joints.wrist[side]);
       // Straight on the planted hand the arm has no bend to turn by: from the elbow's side, as fallen.
@@ -3362,7 +3375,7 @@ export class HumanoidRig {
     let nose = clips.trunk.nose * (1 - CLIPS.squat.back * low * (1 - own)) + (1 - own) * CLIPS.ride.share * (ride.nose - CLIPS.ride.usual);
     let toes = clips.trunk.lean * ride.toes + clips.trunk.toes * (1 - CLIPS.squat.up * low * (1 - own));
     // The resting fold, less and less as the board leans toward the heels; round at the top the body has its own shape.
-    const rides = 1 - this.bodyMoves.atLip;
+    const rides = 1 - this.bodyMoves.ownHips;
     const fold = (clips.fold ?? 0) * rides * (1 - this.bodyMoves.drop.share) * (1 - smooth((-ride.toes - REST_FOLD.from) / (REST_FOLD.whole - REST_FOLD.from)));
     nose += fold * REST_FOLD.nose;
     toes += fold * REST_FOLD.toes;
@@ -3387,7 +3400,8 @@ export class HumanoidRig {
     const over = up.angleTo(line);
     const axis = this.bendAxis.crossVectors(up, line);
     // Round at the top the hips are the ride's own (clip 53: over the board, wherever the trunk goes).
-    this.hipsBack(up, line, 1 - this.bodyMoves.atLip, hipsAt);
+    // So they are in the long turn back: the trunk laid over inward doesn't push them back over the board.
+    this.hipsBack(up, line, rides, hipsAt);
     // As low as the shape has them (`BodyPose.sink`): the knees bend by it.
     hipsAt.addScaledVector(this.liftUp, -rides * (clips.sink ?? 0));
     this.clipsChest.copy(line);
@@ -3427,7 +3441,7 @@ export class HumanoidRig {
    * over to a hand really at the water, on its rail or in the face as far as it is (`reaching`); and out to the sides as
    * the balance goes (`alarm`), as before. `target` in is the ride's hand, out the drawn wrist; `pole` the elbow's side.
    */
-  private clipsArm(arm: ArmPose, deep: number, further: ArmPose['elbow'], swing: number, side: Side, shoulder: Vector3, target: Vector3, pole: Vector3): void {
+  private clipsArm(arm: ArmPose, deep: number, further: ArmPose['elbow'], swing: number, side: Side, shoulder: Vector3, target: Vector3, pole: Vector3, own = 0): void {
     const { arms } = RIG_DETAIL;
     const ride = this.rideHand.copy(target);
     const direction = this.swung(arm.nose, arm.toes, this.nose.copy(WORLD_UP).negate(), this.clipsHand);
@@ -3441,14 +3455,22 @@ export class HumanoidRig {
         .addScaledVector(this.boardUp, FRONT_PUMP_ARM_LIFT * Math.max(0, swing));
       this.blendAim(shoulder, target, swung, 1);
     }
-    if (this.alarm > 0) {
+    // Laid out in the long turn back the arms are out already, and keep their way there with the balance low.
+    const alarm = this.alarm * (1 - own);
+    if (alarm > 0) {
       const down = this.bend.copy(this.chestLine).negate();
       const out = this.aimAcross.copy(direction).addScaledVector(down, -direction.dot(down));
       if (out.lengthSq() < 0.04) out.addScaledVector(this.left, side === 'left' ? 0.3 : -0.3);
       const spread = this.spreadArm(shoulder, down, out.normalize(), Math.min(arms.alarmElevation, this.pose.alarm), Math.min(arms.alarmElbow, this.pose.alarmElbow), this.spreadAt);
-      this.blendAim(shoulder, target, spread, this.alarm, Math.max(RIG_DETAIL.armReach * this.armLength, spread.distanceTo(shoulder)));
+      this.blendAim(shoulder, target, spread, alarm, Math.max(RIG_DETAIL.armReach * this.armLength, spread.distanceTo(shoulder), this.longArm(shoulder, target, own, alarm)));
     }
-    if (this.reaching[side] > 0) this.blendAim(shoulder, target, ride, this.reaching[side]);
+    if (this.reaching[side] > 0) this.blendAim(shoulder, target, ride, this.reaching[side], Math.max(RIG_DETAIL.armReach * this.armLength, this.longArm(shoulder, target, own, this.reaching[side])));
+  }
+
+  /** How long an arm of the long turn back (`own`, its share) may stay while it is handed over by `weight`, m: its own length with none of that, `armReach` with all of it. */
+  private longArm(shoulder: Vector3, target: Vector3, own: number, weight: number): number {
+    const least = RIG_DETAIL.armReach * this.armLength;
+    return least + Math.max(0, shoulder.distanceTo(target) - least) * Math.min(1, 4 * own) * (1 - weight);
   }
 
   /**
@@ -4294,7 +4316,7 @@ export class HumanoidRig {
     if (dt === 0) return;
     for (const side of SIDES) {
       // On the way out of the low turn, from where it is let go, and round at the top the arms are the body's own, off the water.
-      const now = state.phase === 'standing' ? this.reachDepth(this.drawnHand[side]) * this.touching(state, side) * (this.clips ? (1 - Math.max(this.bodyMoves.atLip, this.bodyMoves.low.lets)) * (1 - WATER_NEAR * Math.max(0, this.bodyMoves.pose.trunk.side ?? 0)) : 1) : 0;
+      const now = state.phase === 'standing' ? this.reachDepth(this.drawnHand[side]) * this.touching(state, side) * (this.clips ? (1 - Math.max(this.bodyMoves.atLip, this.bodyMoves.low.lets)) * (1 - WATER_NEAR * Math.max(0, this.bodyMoves.pose.trunk.side ?? 0)) * (1 - this.bodyMoves.stretch.lets((side === 'left') === (this.blend.stance === 'regular') ? 'front' : 'rear')) : 1) : 0;
       if (dt > 0 && dt < 0.25) {
         const most = dt / RIG_DETAIL.reachHandover;
         this.reaching[side] += Math.max(-most, Math.min(most, now - this.reaching[side]));

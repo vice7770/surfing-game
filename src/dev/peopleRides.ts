@@ -19,14 +19,17 @@ import { newSurfers, surferFile } from '../scene/character/surferFiles';
 import { waitForFabric } from '../scene/character/surferMaterial';
 import { RIG_SWITCHES } from '../scene/rig/HumanoidRig';
 import { BONES } from '../scene/rig/humanoidBones';
-import { duckDrawnSwitch, fallStartSwitch, turnOverSwitch } from '../scene/rig/stanceBlend';
+import { deepBodySwitch, duckDrawnSwitch, fallStartSwitch, topBodySwitch, turnOverSwitch, turnStretchSwitch } from '../scene/rig/stanceBlend';
 import { RiderMotion } from '../scene/rig/riderMotion';
 import { NO_STROKE, NO_WHITE, createRiderVisualState, readRiderSnapshot } from '../scene/rig/riderVisualState';
 
 const UP = new Vector3(0, 1, 0);
 const SEA = 13, SEA_STEP = 0.5;
 /** Where a camera stands: degrees from the board's nose toward the surfer's chest, height over the body, distance, m, and how much fits the height. */
-const SIDES: Record<string, { round: number; height: number; distance: number; tall: number }> = {
+const SIDES: Record<string, { round: number; height: number; distance: number; tall: number; /** From one place in the world whichever way the board points: `round` from the beach. */ world?: boolean }> = {
+  beach: { round: 0, height: 0.5, distance: 6, tall: 2.5, world: true },
+  along: { round: 70, height: 0.5, distance: 6, tall: 2.5, world: true },
+  beachnear: { round: 0, height: 0.5, distance: 3.6, tall: 1.5, world: true },
   side: { round: 80, height: 0.5, distance: 3.6, tall: 2.1 },
   behind: { round: 155, height: 0.7, distance: 3.6, tall: 2.1 },
   back: { round: 250, height: 0.7, distance: 3.6, tall: 2.1 },
@@ -64,6 +67,8 @@ interface Spec {
   lines?: (number | null)[];
   /** The page's `?fallStart` for this strip alone (`old`: without). */
   fallStart?: 'slow' | 'old';
+  /** The page's `?turnStretch` for this strip alone. */
+  turnStretch?: 'long' | 'off';
   title?: string;
 }
 
@@ -125,6 +130,8 @@ async function rider(spec: Spec): Promise<Actor> {
       motion.update(state, f.t);
       state.stroking = f.paddle && state.phase === 'prone' ? 1 : 0;
       state.clock = f.t;
+      // The water beside the surfer, which the page gives its own surfer (`deepBody`).
+      state.water = RIG_SWITCHES.deepBody ? actor.level : undefined;
       surfer.update(state, camera);
       surfer.updateOcean(f.t, actor.level, 2);
       board.position.copy(state.boardPosition);
@@ -186,7 +193,7 @@ const camera = new Vector3();
 
 export async function setUpRides(renderer: WebGLRenderer, sky: PhotoSky, canvas: HTMLCanvasElement, status: HTMLElement): Promise<void> {
   // The owner's address: the new surfer, three flows, the clips' movements and the human back (`PhysicalMode`); the new fall and the duck-dive's trailing leg by the page's switches.
-  Object.assign(RIG_SWITCHES, { twistHips: 'whole', turnLead: 'on', turnTrunk: 'into', bodyMoves: 'clips', backShape: 'human' }, turnOverSwitch(window.location.search), duckDrawnSwitch(window.location.search), fallStartSwitch(window.location.search), fallUpSwitch(), fallBodySwitch());
+  Object.assign(RIG_SWITCHES, { twistHips: 'whole', turnLead: 'on', turnTrunk: 'into', bodyMoves: 'clips', backShape: 'human' }, turnOverSwitch(window.location.search), duckDrawnSwitch(window.location.search), fallStartSwitch(window.location.search), topBodySwitch(window.location.search), deepBodySwitch(window.location.search), turnStretchSwitch(window.location.search), fallUpSwitch(), fallBodySwitch());
   await waitForFabric();
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
@@ -227,6 +234,8 @@ export async function setUpRides(renderer: WebGLRenderer, sky: PhotoSky, canvas:
     const actor = await load(spec);
     const falls = RIG_SWITCHES.fallStart;
     if (spec.fallStart) RIG_SWITCHES.fallStart = spec.fallStart === 'slow' ? 'slow' : undefined;
+    const stretch = RIG_SWITCHES.turnStretch;
+    if (spec.turnStretch) RIG_SWITCHES.turnStretch = spec.turnStretch === 'long' ? 'long' : undefined;
     let kept: number | undefined;
     scene.add(actor.stands);
     if (actor.board) scene.add(actor.board);
@@ -268,8 +277,8 @@ export async function setUpRides(renderer: WebGLRenderer, sky: PhotoSky, canvas:
           const seen = middle.clone().project(own);
           own.setViewOffset(1512, 850, ((seen.x + 1) / 2) * 1512 - width / 2, ((1 - seen.y) / 2) * 850 - height / 2, width, height);
         } else {
-          const { round, height: up, distance } = SIDES[view], tall = spec.still ? 2.8 : SIDES[view].tall;
-          const bearing = actor.heading + (actor.chest * round * Math.PI) / 180;
+          const { round, height: up, distance, world } = SIDES[view], tall = spec.still ? 2.8 : SIDES[view].tall;
+          const bearing = world ? (round * Math.PI) / 180 : actor.heading + (actor.chest * round * Math.PI) / 180;
           eye.fov = (2 * Math.atan(tall / 2 / distance) * 180) / Math.PI;
           eye.aspect = width / height;
           eye.position.copy(middle).add(new Vector3(0, 0, distance).applyAxisAngle(UP, bearing)).add(new Vector3(0, up, 0));
@@ -298,6 +307,7 @@ export async function setUpRides(renderer: WebGLRenderer, sky: PhotoSky, canvas:
     if (actor.board) scene.remove(actor.board);
     actor.surfer.resetOcean();
     RIG_SWITCHES.fallStart = falls;
+    RIG_SWITCHES.turnStretch = stretch;
     return sheet;
   };
   /** Several strips under one another, each under its `title`. */

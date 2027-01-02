@@ -47,6 +47,8 @@ export const PIECES: Readonly<Record<string, Readonly<Record<string, string | un
   stiff: { railWet: 'on' },
   // A trial the list has off: every wave of the Canyon's sets comes in with the shape that arrives whole, without a small one behind it.
   oldwaves: { swellForm: 'whole' },
+  // Another trial the list has off: in the long turn back the surfer's body is drawn stretched, both arms long.
+  longturn: { turnStretch: 'long' },
   // And another trial, on a Medium wave: the surfer waits 15 m further along it, where the long steep wall runs, and the Snap makes its turn for steep walls there.
   along: { canyonStart: 'along', snapMove: 'wall', snapLine: undefined },
 };
