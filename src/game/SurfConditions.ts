@@ -1,3 +1,4 @@
+import { devParam } from '../devTools';
 import { t } from '../ui/strings';
 import { describeSurf, type SurfWords } from '../ui/surfHeight';
 import type { SpotName } from '../wave/Bathymetry';
@@ -71,23 +72,26 @@ export function poolBarrelChoice(waves?: PoolWavesChoice): boolean {
   return waves === 'barrel' || soloPoolWave(waves);
 }
 
-/** The Wave Pool's face height, in metres: the Peeling tube has one, whatever swell is stored for the Canyon. */
+/** Use the same page switches as the machine, including `?without=newtube`. */
+export function newTube(waves?: PoolWavesChoice): boolean {
+  return waves === 'peeling' && devParam('tubeRun') === 'on';
+}
+
+/** The Wave Pool's face height, in metres. */
 export function poolFace(swell: SwellSize, waves?: PoolWavesChoice): number {
-  if (waves === 'peeling') return POOL_TUBE_FACE;
+  if (newTube(waves)) return POOL_TUBE_FACE;
   return poolBarrelChoice(waves) ? POOL_BARREL_FACES[poolBarrelSize(swell)] : POOL_FACES[poolSize(swell)];
 }
 
-/**
- * Training keeps its practice aids at every machine size. A tube never has them: its
- * page has no swell to choose, so the one stored for the Canyon says nothing of it.
- */
-export function ridesAsPractice(spot: SpotName, swell: SwellSize, waves?: PoolWavesChoice): boolean {
-  return spot === 'pool' ? !poolBarrelChoice(waves) : swell === 'practice';
+/** Training always has aids. The new tube has no size choice, so ignore the Canyon's saved swell. */
+export function rideSwell(spot: SpotName, { swell, waves }: Pick<SurfConditions, 'swell' | 'waves'>): SwellSize {
+  if (spot !== 'pool') return swell;
+  if (!poolBarrelChoice(waves)) return 'practice';
+  return newTube(waves) ? 'big' : swell;
 }
 
-/** The swell a ride's practice aids go by: Practice where it has them; a tube is ridden as Big, whose sea it has. */
-export function rideSwell(spot: SpotName, { swell, waves }: Pick<SurfConditions, 'swell' | 'waves'>): SwellSize {
-  return ridesAsPractice(spot, swell, waves) ? 'practice' : spot === 'pool' ? 'big' : swell;
+export function ridesAsPractice(spot: SpotName, swell: SwellSize, waves?: PoolWavesChoice): boolean {
+  return rideSwell(spot, { swell, waves }) === 'practice';
 }
 
 export type SwellSize = 'practice' | 'small' | 'medium' | 'big';
@@ -191,8 +195,8 @@ export function physicalSettingsFor(spot: SpotName, conditions: SurfConditions, 
   if (spot === 'pool') {
     const barrel = poolBarrelChoice(conditions.waves);
     // The Barrel's default floor, its straight reef (`?poolBarrel=aframe`'s A-frame takes its own heights: PhysicalMode).
-    // The Peeling tube is one wave, so its sea is one too: Big's.
-    const height = barrel ? POOL_STRAIGHT_EDGE_HEIGHT[conditions.waves === 'peeling' ? 'big' : poolBarrelSize(conditions.swell)] : POOL_EDGE_HEIGHT[poolSize(conditions.swell)];
+    // The new tube always runs on Big's sea.
+    const height = barrel ? POOL_STRAIGHT_EDGE_HEIGHT[poolBarrelSize(rideSwell(spot, conditions))] : POOL_EDGE_HEIGHT[poolSize(conditions.swell)];
     return {
       ...DEFAULT_PHYSICAL_SETTINGS, spot, ...raisedWater(spot, water), source: 'buoy',
       significantHeight: regularSignificantHeight(height), peakPeriod: POOL.period,
