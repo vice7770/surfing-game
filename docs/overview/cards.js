@@ -4,7 +4,7 @@
 // The finished cards stand newest first: the page shows them in one row, from the left.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2027-01-02T00:36:28+00:00',
+  updated: '2027-01-02T00:40:19+00:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -79,7 +79,7 @@ window.LINEUP = {
     { id: 'stick-film', area: 'Riding', state: 'now', agents: 3,
       title: 'Your clip rebuilt with a stick surfer',
       what: 'Your words of 2 January, 00:27 UTC: a film as long as the clip with just a stick and the board, the steepness of the wave from light blue to deep blue, and the speed and the speed gained in the animation.',
-      now: 'The clip you sent at 00:35 UTC on 2 January goes first (19.7 seconds, one ride, four turns at the top). Two readers map it now and then trace the surfer, the board and the lines of the wave, the strongest two turns first. A builder works out the speed from the still things in the picture, tests that method on a ride of our own game whose speed is known, and draws the film.',
+      now: 'Your 18-second clip is mapped, and the sheet with our game beside it is in the chat (00:41 UTC, 2 January): 16 sections, 2 work in our game, 6 partly, 8 are missing. Five of the missing ones are on or in the white water, three are turns at the top with the board standing 70 degrees and more. Now two readers trace the surfer, the board and the lines of the wave, the strongest two turns first. A builder works out the speed from the still things in the picture, tests that method on a ride of our own game whose speed is known, and draws the film.',
       next: 'First a few stills so that you see how the film will look. Then the whole clip, 19.7 seconds. Then our own surfer in the same film, so that you see where ours is slower or stiffer. The clip of 29 seconds comes after it; two of its turns are traced already.',
       crew: [
         { does: 'Draws the film and works out speed and steepness', model: 'Opus 5.6', effort: 'high' },
