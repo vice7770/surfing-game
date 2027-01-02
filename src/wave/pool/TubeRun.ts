@@ -10,9 +10,9 @@ export const TUBE_RUN = {
   minimum: 5.6, // m/s, catchable floor on Small
   skew: 0.18, // dz/dx, existing pool alignment
   cue: 0.9, // share of normal pace, trial stand-up cue
-  // 15 pairs of 55, 60, 65 degrees and 3.4 to 4.7 s ridden on 2 January; the nearest lip that keeps the early falls under 10 per cent
-  // and 45 per cent of the rides up at 9 s.
-  lag: 4.2, // s from passage to release at the focus
+  // 15 pairs of 55, 60, 65 degrees and 3.4 to 4.7 s ridden on 2 January 2027, then two of them from 18 waiting places: with 4.35 s
+  // 8 per cent fall within 5 s, 46 per cent are up at 9 s, 13 per cent are in the tube for a second. With 4.2 s 13 per cent fall early.
+  lag: 4.35, // s from passage to release at the focus, at 1.8 m; grows with the root of the height
   angle: 60, // degrees
   sections: [] as [number, number, number][], // pool m from/to, degrees, a faster break
   ramp: 8, // pool m, eased changes of peel angle
