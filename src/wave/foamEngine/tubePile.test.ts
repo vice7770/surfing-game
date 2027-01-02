@@ -44,7 +44,11 @@ describe.each([1.5, 1.8, 2])('the new tube\'s broken wave, %s m', (height) => {
   });
 
   it('pays no more than the wave has in the last lanes before the beach, where the wave is let down sooner than a bore would be', () => {
-    for (const lane of [-60, -70, -75]) {
+    // Where the wave breaks so far off the shore, m, or the last that break whole.
+    const { banks, taper } = run.spec, last = banks[0] + taper[0];
+    for (const off of [80, 60, 50]) {
+      let lane = 0;
+      while (lane > last && focus.z + wave.skew * lane + wave.speed * wave.release(lane) < -off) lane -= 1;
       const { power, steps } = follow(lane);
       const paid = steps.reduce((sum, s) => sum + (s.lip + s.bore) * DT, 0);
       expect(paid).toBeGreaterThan(0);

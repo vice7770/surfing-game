@@ -75,11 +75,11 @@ it('02 keeps a straight steady crest through every lane and pulse', () => {
 });
 
 it('03 matches the ridden trial at the fixture sample sites', () => {
-  // That trial's wall broke at 66 degrees.
-  const { angle } = TUBE_RUN;
-  TUBE_RUN.angle = 66;
+  // That trial's wall broke at 66 degrees, 4.7 s after it had passed the focus.
+  const { angle, lag } = TUBE_RUN;
+  Object.assign(TUBE_RUN, { angle: 66, lag: 4.7 });
   const w = make();
-  TUBE_RUN.angle = angle;
+  Object.assign(TUBE_RUN, { angle, lag });
   for (const [x, before, time, crest, height, ...levels] of fixture.rows) {
     const p = w['at'](x, crest, time);
     expect(p.age).toBeCloseTo(-before, 5);
@@ -94,7 +94,7 @@ it('03 matches the ridden trial at the fixture sample sites', () => {
 });
 
 it('04 joins the wall and barrel release speeds smoothly', () => {
-  const steady = make(), pace = 5.8 * (0.18 + 1 / Math.tan(71 * Math.PI / 180)) / Math.hypot(1, 0.18);
+  const steady = make(), pace = 5.8 * (0.18 + 1 / Math.tan(TUBE_RUN.angle * Math.PI / 180)) / Math.hypot(1, 0.18);
   for (const x of [-110, -60, -30, 0, 20]) expect(1 / (steady.release(x - 1) - steady.release(x))).toBeCloseTo(pace, 8);
   const { angle, sections } = TUBE_RUN;
   Object.assign(TUBE_RUN, { angle: 66, sections: [[22, 62, 52]] });
@@ -288,26 +288,29 @@ it('draws lumps on the pile alone, and under the surfer the water they stand on'
     const w = new PoolWave(focus, h, 'on'), run = w.tube!, toe = run.center + run.fall;
     let most = 0;
     for (const since of [-1, 0.05, 0.4, 0.8, 1.2, 2, 3, 5, 9.2, 12]) {
-      const age = run.flight(-30) + since * run.tau, time = 5 + w.release(-30) + age;
-      const { crest } = w['at'](focus.x - 30, focus.z + w.skew * -30 + w.speed * (w.release(-30) + age), time);
-      let low = 0, high = 0, off = 0, under = 0;
-      for (let x = focus.x - 31; x < focus.x - 29; x += 0.1) for (let d = -4; d < toe + 3; d += 0.1) {
-        w.rider();
-        const z = crest + w.skew * (x - focus.x + 30) + d, lift = w.drawnAt(x, z, time) - w.surfaceAt(x, z, time);
-        low = Math.min(low, lift); high = Math.max(high, lift);
-        // The open tube, the crest's back and the water ahead are as ridden.
-        if (d < -2 * run.s || d > toe + 0.5 * run.s || (since < 0.5 && d < run.center - run.rise - 1.5 * run.s)) off = Math.max(off, Math.abs(lift));
-        w.rider(x + 0.6, z - 0.8);
-        under = Math.max(under, Math.abs(w.drawnAt(x, z, time) - w.surfaceAt(x, z, time)));
-      }
-      const said = `${h} m, ${since} s`;
-      expect(off, said).toBeLessThan(0.05);
-      expect(under, said).toBe(0);
-      if (since <= 0 || since > 8.5) expect(high - low, said).toBe(0);
-      // A strip of 2 m: a hollow may fill it at one moment, not at all of them.
-      if (since >= 0.8 && since <= 2) { expect((high - low) / run.s, said).toBeGreaterThan(0.25); most = Math.max(most, (high - low) / run.s); }
-      expect((high - low) / run.s, said).toBeLessThan(1);
-      if (since === 5) expect((high - low) / run.s, said).toBeLessThan(0.5);
+      // Strips of 2 m: a hollow may fill one of them at one moment, not most of them.
+      const strips = [-10, -20, -30, -40, -50].map((lane) => {
+        const age = run.flight(lane) + since * run.tau, time = 5 + w.release(lane) + age;
+        const { crest } = w['at'](focus.x + lane, focus.z + w.skew * lane + w.speed * (w.release(lane) + age), time);
+        let low = 0, high = 0, off = 0, under = 0;
+        for (let x = focus.x + lane - 1; x < focus.x + lane + 1; x += 0.1) for (let d = -4; d < toe + 3; d += 0.1) {
+          w.rider();
+          const z = crest + w.skew * (x - focus.x - lane) + d, lift = w.drawnAt(x, z, time) - w.surfaceAt(x, z, time);
+          low = Math.min(low, lift); high = Math.max(high, lift);
+          // The open tube, the crest's back and the water ahead are as ridden.
+          if (d < -2 * run.s || d > toe + 0.5 * run.s || (since < 0.5 && d < run.center - run.rise - 1.5 * run.s)) off = Math.max(off, Math.abs(lift));
+          w.rider(x + 0.6, z - 0.8);
+          under = Math.max(under, Math.abs(w.drawnAt(x, z, time) - w.surfaceAt(x, z, time)));
+        }
+        const said = `${h} m, ${since} s, lane ${lane}`;
+        expect(off, said).toBeLessThan(0.05);
+        expect(under, said).toBe(0);
+        if (since <= 0 || since > 8.5) expect(high - low, said).toBe(0);
+        expect((high - low) / run.s, said).toBeLessThan(1);
+        if (since === 5) expect((high - low) / run.s, said).toBeLessThan(0.5);
+        return (high - low) / run.s;
+      }).sort((a, b) => a - b);
+      if (since >= 0.8 && since <= 2) { expect(strips[2], `${h} m, ${since} s`).toBeGreaterThan(0.25); most = Math.max(most, strips[4]); }
     }
     expect(most, `${h} m`).toBeGreaterThan(0.35);
   }
@@ -506,9 +509,16 @@ describe('the reef under the tube', () => {
         expect(Math.abs(floor(x, z + 0.01) - depth) / 0.01).toBeLessThan(1 / 8 + 1e-6);
       }
     }
-    // Where the old bar stood 0.9 m deep and the new break is still far off: the level floor.
-    expect(poolStraightDepth(0, -124)).toBeLessThan(1.2);
-    expect(tubeFloor({ x: 84, z: -213 }, 1.8)(0, -124)).toBe(4.5);
+    // Nowhere off the beach is it as shallow as the old bar was; and where the new break is still far off, it is the level floor.
+    const pool = { x: 84, z: -213 }, floor = tubeFloor(pool, 1.8), w = new PoolWave(pool, 1.8, 'on');
+    let places = 0;
+    for (let x = pool.x - 123; x <= pool.x + 29; x += 1) for (let z = -238; z < -40; z += 1) {
+      if (poolStraightDepth(x, z) > 1.2) continue;
+      places += 1;
+      if (z + 60 > pool.z + w.skew * (x - pool.x) + w.speed * w.release(x - pool.x)) expect(floor(x, z), `${x}, ${z}`).toBeGreaterThan(1.4);
+      else expect(floor(x, z), `${x}, ${z}`).toBe(4.5);
+    }
+    expect(places).toBeGreaterThan(20);
     // The machine's own floor and its ramp stay.
     for (const z of [-400, -316, -300, -290]) expect(tubeFloor({ x: 84, z: -213 }, 1.8)(-130, z)).toBeCloseTo(poolStraightDepth(-130, z), 9);
   });

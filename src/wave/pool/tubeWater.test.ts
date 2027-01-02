@@ -32,6 +32,13 @@ function tank(height = 1.8, focus = { x: 0, z: -200 }) {
   }
   return { wave, tube, solver, write, section };
 }
+/** The first lane from the focus on, among those the lip is thrown in (every 0.24 m), where `is` holds. */
+function laneWhere(is: (lane: number) => boolean): number {
+  for (let n = 0; n * 0.24 < -TUBE_RUN.banks[0]; n++) if (is(-n * 24 / 100)) return -n * 24 / 100;
+  throw new Error('no such lane');
+}
+/** So far towards the shore that at any break some lanes die on the beach. */
+const near = { x: 0, z: -140 };
 
 it('supplies the changing volume ahead in the grid, riding layer and substep mean', () => {
   const { wave, tube, solver, write, section } = tank();
@@ -74,8 +81,9 @@ it('supplies the changing volume ahead in the grid, riding layer and substep mea
   }
 });
 
-it.each([0, -75.12, -78])('returns the launch flux and draws down only the airborne volume in lane %s', x => {
-  const { wave, tube, write, section } = tank();
+it.each([0, 0.4, 0.2])('returns the launch flux and draws down only the airborne volume, in the focus and where the beach has left that much of the wave: %s', part => {
+  const { wave, tube, write, section } = tank(1.8, near);
+  const x = part && laneWhere((lane) => section(lane, 5 + wave.release(lane)).beach < part);
   const start = 5 + wave.release(x);
   let emitted = 0, landed = 0, error = 0;
   for (let j = 0; j < 120; j++) {
@@ -160,8 +168,9 @@ it('sends the water behind the crest seaward at 3.6 m/s at most, until the beach
 });
 
 it('leaves no breaking, rollers or impacts where the wave died before release', () => {
-  const { wave, write, section } = tank();
-  const x = -85.44, time = 6 + wave.release(x);
+  const { wave, write, section } = tank(1.8, near);
+  const x = laneWhere((lane) => !section(lane, 5 + wave.release(lane)).height), time = 6 + wave.release(x);
+  expect(section(x + 0.24, 5 + wave.release(x + 0.24)).height).toBeGreaterThan(0);
   const p = section(x, time);
   expect(p.height).toBe(0);
   expect(p.white(p.landing)).toBe(0);
@@ -209,8 +218,9 @@ it('lands with the velocity of the tip as the hollow fills', () => {
 });
 
 it('returns water without a strike when the wave dies during flight', () => {
-  const { wave, write, section } = tank();
-  const x = -79.2, time = 5 + wave.release(x) + 1;
+  const { wave, tube, write, section } = tank(1.8, near);
+  const x = laneWhere((lane) => !section(lane, 5 + wave.release(lane) + tube.flight(lane)).height), time = 5 + wave.release(x) + 1;
+  expect(section(x, time - 1).height).toBeGreaterThan(0);
   expect(section(x, time).height).toBe(0);
   const hit = write(time).find(h => Math.abs(h.x - x) < 1e-6)!;
   expect(hit.volume).toBeGreaterThan(0);
@@ -394,14 +404,12 @@ it('has no step in its level, its flow or their rates at the release, the landin
 });
 
 it('has no step along its crest where the lanes that break whole begin and end', () => {
-  const { angle, lag, banks, taper } = TUBE_RUN, out = createWaterSample();
-  const waves = [tank(2)];
-  // A faster break, for the last whole lane to stand in the pool and not on the beach.
-  Object.assign(TUBE_RUN, { angle: 55, lag: 4 });
-  waves.push(tank(2));
-  Object.assign(TUBE_RUN, { angle, lag });
-  for (const { wave } of waves) for (const lane of [banks[1] - taper[1], banks[0] + taper[0]]) for (const age of [-0.018, -0.011, -0.004]) for (const d of [0.3, 0.6, 1, 2, 3, 4]) {
+  const { banks, taper } = TUBE_RUN, out = createWaterSample();
+  // Far enough out for the last whole lane to break in the pool and not on the beach.
+  const focus = { x: 0, z: -300 }, { wave, section } = tank(2, focus);
+  for (const lane of [banks[1] - taper[1], banks[0] + taper[0]]) for (const age of [-0.018, -0.011, -0.004]) for (const d of [0.3, 0.6, 1, 2, 3, 4]) {
     const time = 5 + wave.release(lane) + age;
+    expect(section(lane, time).beach).toBe(1);
     const read = (x: number) => {
       out.bedY = -1.8;
       wave.sampleSurface(x, 0, focus.z + wave.skew * x + wave.speed * (time - 5) + d, out, time);
