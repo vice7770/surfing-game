@@ -27,7 +27,7 @@ After the wave films, on 29 December 2026:
 3. **One surfer, never cut off.** Crouched about a quarter of the height, standing about a third, and always between 34 % and 76 % of it, because a wave's page shows only that band. No fall, no empty board. No words, no labels, no meters, no sound. (The wave films had nobody in the picture.)
 4. **A loop without a jump.** The last second is blended into the first; with a surfer only 0.4 s, or one sees two people.
 5. **In the wave films the horizon stands at 58 % of the height**, counted from the top. The breaking part of the wave stays between 35 % and 75 % of the height, near the middle. The tool does this.
-6. **A third with nobody in it, from the first picture to the last:** the right third of an hour's first film, the left third of its second. That part stands behind the player's own surfer on "Your surfer", and there a second surfer looks like a fault. Spray may reach in. Look before a film goes in: `swift docs/style/tools/film-crops.swift public/films <a picture outside the repository>.jpg 690 1080 100 0` lays out both thirds of every film in under a minute. A third film of an hour needs its empty third named in `src/ui/magazine/pages.css` (`--at-2`); a test says so.
+6. **A third with nobody in it, from the first picture to the last:** the right third of an hour's first film, the left third of its second. That part stands behind the player's own surfer on "Your surfer", and there a second surfer looks like a fault. Spray may reach in. Look before a film goes in: `swift docs/style/tools/film-crops.swift public/films <a picture outside the repository>.jpg 690 1080 100 0` lays out both thirds of every film in under a minute. The third to fifth film of an hour show their left third too (`--at-3` in `src/ui/magazine/pages.css`). One with another number needs its empty third named there; a test says so.
 
 ## The surfing films
 
@@ -83,6 +83,25 @@ In these three the surfer is small, about a tenth of the height: that is the wid
 **Seen in these films, the game's own and not mended:** in `canyon-midday-2` thin white blades and then a curved white line behind the board (about 1 to 3.5 s), then a dark straight trough (about 4 to 6.5 s); in the pool the tail of the board goes under the water in the low turn; in `canyon-dawn-2` and `canyon-sunset-2` a ribbon of white with a sawtooth edge behind the board (about 2 s) and dark straight streaks after it (about 3.5 s); in `canyon-dawn` small white dots that float in the sky; at sunset the pale board is hard to see on the bright water. The pale straight-edged patches of 29 December were not seen in the new films.
 
 The job of every film also names the surfer's look. The address for all of them is the page's whole list of switches (109 on 31 December).
+
+### The sharp turns
+
+*2 January 2027.* The owner asked for the sharpest rides as films for the lobby, “long and short and simple”. Four films, two short ones (only the turn at the top) and two long ones. They have no blend (`"fade": 0`), like the second films, and each begins at its own first picture.
+
+| Name | The ride | Seconds after the stand | Camera | Surfer, board | Length |
+| --- | --- | --- | --- | --- | --- |
+| `canyon-sunset-3` | Canyon, Medium, `medium1w2-dg4_0_2` | 2.9 to 6.1 | 7.5 m, 33 degrees | `surfer2`, rash vest, coral; `sea-glass` | 6.4 s |
+| `canyon-sunset-4` | Canyon, Big, `big1w4-pg2_1_6n4` | 5.5 to 9.0 | 7.5 m, 33 degrees | `surfer1`, spring suit, teal; `sunset-fade` | 7 s |
+| `canyon-sunset-5` | Canyon, Big, `big1w4-q1g4_5_11n2` | 3.5 to 10.0 | 8 m, 34 degrees | `surfer3`, rash vest, sand; `midnight` | 13 s |
+| `canyon-midday-3` | Canyon, Medium, `medium1w2-pg5_0_10` | -0.4 to 5.6 | 8.5 m, 34 degrees | `surfer5`, rash vest, teal; `coral-rail` | 12 s |
+
+**The rides** were found by a search over many hands on two waves of seed 1, with the game `44c646445` and a hand that can press Snap. They do not lie on the sea of a later game, so these four films were drawn with that built game (without `instruments`) on High, not by `menu.mjs`, whose rides are drawn on Ultra. The pictures, 3840 by 2160 from a game drawn 1.5 times larger, were then packed by `menu.mjs --pack`. The ride files are not in git: to make these films in a later look, search new rides.
+
+**The camera** is planned by `scripts/surf-film/snapplan.ts`: `UP=0.12 LEAD=0.35 ANGLE=60 HIGH=1`, with `DIST` and `FOV` from the table. **How far the drawn ride lies from the stored one** in the shown seconds: 0 mm on Medium; on Big at most 2 mm in `canyon-sunset-4` and 7 mm in `canyon-sunset-5`. Never show those two later than 10 s after the stand.
+
+**Seen in these films, the game's own and not mended:** in the climb on the Big wave two thin lines run slantwise down the water to the left of the surfer, where its pattern doesn't meet: in `canyon-sunset-4` from 0.1 to about 2.7 s, in `canyon-sunset-5`, fainter, from about 4.5 to 6.7 s. They stand still in the sea and the surfer comes toward them. They are seen best in the sharp films; the cause was not looked for.
+
+**Chosen so:** at midday the surfer's shadow lies as long dark stripes under the turn on the Big wave, so both Big rides stand at sunset; at dawn the surfer was almost black. `canyon-sunset-4` and `-5` are two rides on one wave and stand far apart in `ORDER`. Both outer thirds are empty; the pages show the left one.
 
 ## The six wave films of 28 December
 
@@ -246,7 +265,8 @@ The one list of films is `menuFilms.ts` in the root. The build names those whose
 
 The owner's order of 1 January 2027: pictures first, and the sharp films when they are there. In the owner's game and in `main` since 2 January 2027, at their “Yes, put it in”. The code: `filmRound.ts` (who is next), `filmStore.ts` (fetching and keeping; it comes by itself after the game's own files, so that the page's first script stays small), `FilmFrame.ts` (the screen), all in `src/ui/magazine`.
 
-- **On the main menu nine scenes take turns.** The first is the sea chosen last. Neighbours differ in break or hour (`ORDER`).
+- **On the main menu thirteen scenes take turns** (nine until the sharp turns came). The first is the sea chosen last. Neighbours differ in break or hour (`ORDER`).
+- **What comes over the line** at 20 Mbit/s, sharp films: 75 MB of films in the first minute (80 MB with nine scenes), 167 MB for all thirteen (120 MB). The first round ends after about two and a half minutes (2 January 2027).
 - **A picture stands five seconds.** Then comes a film that is there and not yet shown in this round, whole; else the next picture; and after the last one the round begins again. When all films are there, only films run.
 - **A scene's own film starts to move out of its picture** without a fade.
 - **The game goes first.** The first small still comes with the page, the next three each one scene ahead (all four at once made the game 2.6 % later at 20 Mbit/s). The sharp stills and then the films, one at a time, begin only when the game's own files are there. Never more than two films lie ready that nobody has seen.
